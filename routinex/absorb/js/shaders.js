@@ -1,8 +1,18 @@
 // GLSL for the one shared stage. Everything is procedural: impostor spheres (orbs), impostor capsules (rods),
 // a ceramic plate disc, kiwi cross-sections and a gradient background. No textures.
 
-export const TUN = { A: 3.2, B: 2.4, Y0: -30.0 };   // gut centre-line, shared with stage.js
+// Gut centre-line and tube shape, shared with stage.js. The tube is SEG rings of DZ, so it ends at END:
+// the camera really flies out of that opening, and the glass film is seen through it.
+export const TUN = { A: 3.2, B: 2.4, Y0: -30.0, SEG: 310, DZ: 0.52, END: -161.7 };
+
 const f = (n) => (Number.isInteger(n) ? n.toFixed(1) : String(n));
+// Radius of the wall at (z, angle). Keep in step with tubeR() in stage.js.
+const RAD = `
+float ridge(float z,float th){ return pow(.5+.5*sin(z*.58+.45*sin(th*2.+z*.07)),4.); }
+float tubeR(float z,float th){
+  float lip = 1.-smoothstep(${f(TUN.END)}, ${f(TUN.END + 9)}, z);
+  return 5.0 + .5*sin(z*.35) + .3*sin(z*.9+th*2.) - .62*ridge(z,th) + 2.2*lip*lip;
+}`;
 
 const HEAD = `#version 300 es
 precision highp float;
@@ -44,7 +54,7 @@ void place(out vec3 p,out float sz,out float rad,out float al,out vec3 col,out v
   dir = normalize(aDir + .16*vec3(sin(uT*.7+ph*6.),cos(uT*.6+ph*9.),sin(uT*.5+ph*3.)));
   sz = aP.x*(.85+.4*wave); rad=aP.y;
   p = aH0 + dir*sz*.5;
-  col = aC*(.82+.3*wave);
+  col = aC*vec3(.8,.56,.54)*(.82+.3*wave);
   al = uWall * (.6+.4*seed);
 }`,
 micro: `
@@ -233,7 +243,7 @@ void main(){ vec2 p = vec2((gl_VertexID<<1)&2, gl_VertexID&2); vUV=p; gl_Positio
 const bgFS = `#version 300 es
 precision highp float;
 in vec2 vUV; out vec4 o;
-uniform vec3 uTop; uniform vec3 uBot; uniform vec3 uGlowC; uniform vec3 uGlowP; uniform float uAsp; uniform float uVig;
+uniform vec3 uTop; uniform vec3 uBot; uniform vec3 uGlowC; uniform vec3 uGlowP; uniform float uAsp; uniform float uVig; uniform float uHole;
 float hash(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
 void main(){
   vec3 c = mix(uBot,uTop,smoothstep(0.,1.,vUV.y));
@@ -243,7 +253,8 @@ void main(){
   vec2 q=(vUV-.5)*vec2(uAsp,1.);
   c *= 1.-uVig*smoothstep(.35,1.05,length(q));
   c += (hash(gl_FragCoord.xy)-.5)/255.;
-  o = vec4(c,1.);
+  float a = 1.-uHole;
+  o = vec4(c*a,a);
 }`;
 
 const discVS = `#version 300 es
@@ -318,52 +329,102 @@ void main(){
 const tubeVS = `#version 300 es
 precision highp float;
 uniform mat4 uV; uniform mat4 uP; uniform float uWall;
-out vec3 vW; out float vFade; out vec2 vTZ;
+out vec3 vW; out vec3 vN; out float vFade; out vec2 vTZ; out float vRidge;
 vec3 cl(float z){ return vec3(${f(TUN.A)}*sin(z*.041), ${f(TUN.Y0)}+${f(TUN.B)}*sin(z*.027+.7), z); }
+${RAD}
+vec3 surf(float th,float z){ float R = tubeR(z,th); return cl(z) + vec3(cos(th)*R, sin(th)*R*.92, 0.); }
 void main(){
-  int ring = gl_InstanceID + (gl_VertexID & 1);
+  // far rings first: nearer folds then paint over what lies behind them
+  int ring = ${TUN.SEG - 1} - gl_InstanceID + (gl_VertexID & 1);
   int ti = gl_VertexID >> 1;
-  float z = -0.5 - float(ring)*0.52;
+  float z = -0.5 - float(ring)*${f(TUN.DZ)};
   float th = float(ti)/56.*6.28318531;
-  float R = 5.0 + .5*sin(z*.35) + .3*sin(z*.9+th*2.);
-  vec3 c = cl(z);
-  vec3 p = c + vec3(cos(th)*R, sin(th)*R*.92, 0.);
-  vW = p; vTZ = vec2(th, z);
-  vFade = uWall * smoothstep(-.5,-9.,z);
+  vec3 p = surf(th,z);
+  vN = cross(surf(th+.03,z)-p, surf(th,z-.08)-p);
+  vW = p; vTZ = vec2(th, z); vRidge = ridge(z,th);
+  vFade = uWall * (1.-smoothstep(-9.,-.5,z));
   gl_Position = uP*(uV*vec4(p,1.));
 }`;
 const tubeFS = `#version 300 es
 precision highp float;
-in vec3 vW; in float vFade; in vec2 vTZ; out vec4 o;
-uniform vec3 uCam; uniform vec3 uFog; uniform float uFogD; uniform float uT;
+in vec3 vW; in vec3 vN; in float vFade; in vec2 vTZ; in float vRidge; out vec4 o;
+uniform vec3 uCam; uniform vec3 uFog; uniform float uFogD; uniform float uT; uniform vec3 uEnd; uniform float uExit;
 float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
-float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
-float field(vec2 q){ return vn(q*1.6)*.55 + vn(q*4.3+7.)*.3 + vn(q*11.+3.)*.15; }
+// value noise that wraps around the tube (x period = per), so there is no seam along the wall
+float vn(vec2 p,float per){
+  vec2 i=floor(p),f=fract(p); f=f*f*f*(f*(f*6.-15.)+10.);
+  float x0=mod(i.x,per), x1=mod(i.x+1.,per);
+  return mix(mix(h(vec2(x0,i.y)),h(vec2(x1,i.y)),f.x),mix(h(vec2(x0,i.y+1.)),h(vec2(x1,i.y+1.)),f.x),f.y);
+}
+// Swelling of the tissue: noise taken in space and turned off-axis, so the wall never shows a grid.
+float h3(vec3 p){ return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453); }
+float vn3(vec3 p){
+  vec3 i=floor(p),f=fract(p); f=f*f*f*(f*(f*6.-15.)+10.);
+  return mix(mix(mix(h3(i),h3(i+vec3(1.,0.,0.)),f.x),mix(h3(i+vec3(0.,1.,0.)),h3(i+vec3(1.,1.,0.)),f.x),f.y),
+             mix(mix(h3(i+vec3(0.,0.,1.)),h3(i+vec3(1.,0.,1.)),f.x),mix(h3(i+vec3(0.,1.,1.)),h3(i+vec3(1.,1.,1.)),f.x),f.y),f.z);
+}
+const mat3 R1 = mat3(.36,.48,-.8, -.8,.6,0., .48,.64,.6);
+float field(vec3 p){ vec3 a = R1*p; return vn3(a*.8)*.66 + vn3(R1*a*2.1+vec3(3.1,7.7,1.3))*.34; }
 void main(){
-  vec2 q = vec2(vTZ.x*5.0, vTZ.y*.9);
-  float fd = field(q);
-  vec3 dx = dFdx(vW), dy = dFdy(vW);
-  vec3 gn = normalize(cross(dx,dy));
-  vec3 toC = uCam - vW;
-  if(dot(gn,toC)<0.) gn=-gn;
-  float e = .015;
-  float fx = field(q+vec2(e,0.))-fd, fy = field(q+vec2(0.,e))-fd;
-  vec3 tX = normalize(dx), tY = normalize(dy);
-  vec3 n = normalize(gn - (tX*fx + tY*fy)*2.2);
-  float d = length(toC); vec3 V = toC/d; vec3 L = V;
-  float att = 1./(1.+.012*d*d);
-  float fold = smoothstep(.15,-.85,sin(vTZ.y*.35));
-  vec3 base = mix(vec3(.9,.47,.42), vec3(.98,.62,.5), fd);
-  base = mix(base, vec3(.42,.15,.2), fold*.75);
-  float cells = smoothstep(.5,.75,vn(q*7.+2.));
-  base *= .88 + .18*cells;
-  float dif = clamp(dot(n,L),0.,1.);
-  float spec = pow(clamp(dot(reflect(-L,n),V),0.,1.), 28.)*.8;
-  float rim = pow(1.-clamp(dot(n,V),0.,1.), 2.);
-  vec3 c = base*(.12 + 1.15*dif*att) + spec*att*vec3(1.,.86,.78) + rim*.06*vec3(1.,.6,.5);
-  float fog = 1.-exp(-d*uFogD*.9);
-  c = mix(c, uFog, clamp(fog,0.,1.));
+  vec2 q = vec2(vTZ.x*5.09295818, vTZ.y);       // 32 cells around, one per unit along
+  vec3 toC = uCam - vW; float d = length(toC); vec3 V = toC/d;
+  vec3 gn = normalize(vN); if(dot(gn,V)<0.) gn=-gn;
+  // soft, wet tissue: two sizes of gentle swelling, no pattern the eye can lock on to
+  float e = .12, near = 1.-smoothstep(14.,64.,d);
+  vec3 tZ = normalize(vec3(0.,0.,1.) - gn*gn.z), tT = cross(gn,tZ);
+  float f0 = field(vW), fx = field(vW+tT*e)-f0, fy = field(vW+tZ*e)-f0;
+  vec3 n = normalize(gn - (tT*fx + tZ*fy)*(1.4+2.4*near));
+  vec3 ns = normalize(mix(gn,n,.3));              // calmer surface for the broad light from the opening
+  float ndv = clamp(dot(n,V),0.,1.);
+  float att = 1./(1.+.0075*d*d);
+
+  vec3 base = mix(vec3(.80,.27,.30), vec3(1.,.62,.52), smoothstep(.2,.8,f0));
+  float vein = smoothstep(.05,0.,abs(vn(q*.45+11.,29.)-.5));
+  base = mix(base, vec3(.52,.09,.18), vein*.42);
+  float ao = mix(.42, 1., vRidge)*(.8+.2*smoothstep(.25,.7,f0));   // folds and hollows sit in shade
+
+  vec3 Le = uEnd - vW; float de = length(Le); Le /= de;
+  float ke = uExit/(1.+.011*de*de);               // how much daylight from the way out reaches this spot
+  vec3 c = base*(.09 + 1.3*clamp(ndv*.7+.3,0.,1.)*att*(1.-.55*ke))*ao;
+  // light scattering inside the tissue, strongest where the wall turns away
+  c += vec3(1.,.34,.30)*pow(1.-ndv,1.6)*(.08+.4*att)*ao;
+  // wet highlights (the light travels with the camera)
+  c += vec3(1.,.9,.84)*pow(ndv,46.)*att*.85*(1.-.6*ke);
+  // daylight coming in from the way out
+  c += base*vec3(1.25,1.02,.8)*clamp(dot(ns,Le)*.6+.4,0.,1.)*ke*1.05*mix(.6,1.,vRidge);
+  c += vec3(1.,.84,.62)*pow(clamp(dot(reflect(-Le,ns),V),0.,1.),14.)*ke*.35;
+  // depth: deep red haze, warmed by the opening
+  float fog = 1.-exp(-d*uFogD*.8);
+  vec3 haze = mix(uFog + vec3(.24,.045,.07), vec3(.95,.6,.43), clamp(uExit*2./(1.+.02*de*de),0.,.6));
+  c = mix(c, haze, clamp(fog,0.,1.));
+  c = 1.-exp(-c*1.2);
+  c += (h(gl_FragCoord.xy)-.5)/255.;
   o = vec4(c*vFade, vFade);
+}`;
+
+// Light from the tunnel mouth: a halo over the rim and soft rays. Added on top, never covers the film.
+const glowFS = `#version 300 es
+precision highp float;
+in vec2 vUV; out vec4 o;
+uniform vec3 uMouth; uniform float uAsp; uniform float uK; uniform float uIn; uniform float uFlash; uniform float uT;
+float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+float vn(vec2 p,float per){
+  vec2 i=floor(p),f=fract(p); f=f*f*f*(f*(f*6.-15.)+10.);
+  float x0=mod(i.x,per), x1=mod(i.x+1.,per);
+  return mix(mix(h(vec2(x0,i.y)),h(vec2(x1,i.y)),f.x),mix(h(vec2(x0,i.y+1.)),h(vec2(x1,i.y+1.)),f.x),f.y);
+}
+void main(){
+  vec2 d = (vUV-uMouth.xy)*vec2(uAsp,1.);
+  float x = length(d)/max(uMouth.z,1e-4);
+  float u = atan(d.y,d.x)/6.28318531 + .5;
+  float inside = 1.-smoothstep(.72,1.02,x);
+  float halo = exp(-max(x-.86,0.)*1.5);
+  float rays = vn(vec2(u*9.,uT*.06),9.)*.65 + vn(vec2(u*23.,4.-uT*.09),23.)*.35;
+  rays = smoothstep(.38,.8,rays)*exp(-max(x-1.,0.)*.42)*(1.-inside);
+  float g = uK*(halo*.3*(1.-inside*uIn) + rays*.3);
+  vec3 c = vec3(1.,.84,.62)*g + vec3(1.,.93,.82)*uFlash;
+  c += (h(gl_FragCoord.xy)-.5)/255.*step(.004,g+uFlash);
+  o = vec4(max(c,0.), 0.);
 }`;
 
 export const SRC = {
@@ -374,5 +435,5 @@ export const SRC = {
   strand: [rodVS('strand'), rodFS],
   scfa: [orbVS('scfa'), orbFS],
   dust: [orbVS('dust'), orbFS],
-  bg: [bgVS, bgFS], disc: [discVS, discFS], kiwi: [kiwiVS, kiwiFS],
+  bg: [bgVS, bgFS], glow: [bgVS, glowFS], disc: [discVS, discFS], kiwi: [kiwiVS, kiwiFS],
 };

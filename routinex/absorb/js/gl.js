@@ -3,7 +3,8 @@
 export function getGL(canvas) {
   try {
     return canvas.getContext('webgl2', {
-      alpha: false, antialias: false, depth: false, stencil: false,
+      // alpha: the glass film sits behind the canvas and shows through the tunnel mouth
+      alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false,
       powerPreference: matchMedia('(max-width: 820px), (pointer: coarse)').matches ? 'low-power' : 'default', preserveDrawingBuffer: false,
     });
   } catch (e) { return null; }

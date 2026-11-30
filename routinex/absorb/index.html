@@ -27,7 +27,7 @@
 <meta name="theme-color" content="#f5efe6">
 <link rel="preload" href="fonts/ibm-plex-sans-thai-thai-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/ibm-plex-sans-thai-thai-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/absorb.css?v=reveal1">
+<link rel="stylesheet" href="css/absorb.css?v=exit2">
 <link rel="stylesheet" href="/routinex/room.css?v=20261130">
 <link rel="stylesheet" href="/routinex/brand-bridge.css?v=20261109">
 <script type="module" src="/routinex/brand-bridge.js?v=20261130"></script>
@@ -48,8 +48,8 @@
   </div>
 </header>
 
+<div class="film" id="film"><video id="filmVideo" muted playsinline preload="none" poster="assets/ritual-first.jpg" role="img" aria-label="ภาพประกอบ: ผงสีพีชกระจายตัวในแก้วน้ำใส ไม่ใช่การวัดจริงของความเร็วการละลายหรือสีเครื่องดื่ม"></video></div>
 <canvas id="stage" aria-hidden="true"></canvas>
-<div class="film" id="film"><video id="filmVideo" muted playsinline preload="none" poster="assets/ritual-poster.jpg" role="img" aria-label="ภาพประกอบ: ผงสีพีชกระจายตัวในแก้วน้ำใส ไม่ใช่การวัดจริงของความเร็วการละลายหรือสีเครื่องดื่ม"></video></div>
 <div class="veil" aria-hidden="true"></div>
 <div class="grain" aria-hidden="true"></div>
 <div class="meal-film" id="mealFilm" aria-hidden="true">
@@ -72,6 +72,8 @@
 <main id="story" tabindex="-1">
 
 <!-- ฉากเลื่อน 5 ตอนสั้น: data-t คือช่วงเวลาของฉาก (T) ที่ตอนนั้นเล่น ดู js/stage.js
+     ทางออกจากลำไส้ (T ราว 5.86 ถึง 6.13) ปล่อยให้ภาพเล่าเอง: data-until / data-from บอกเวลาที่ตัวหนังสือหายและกลับมา
+     data-land คือจุดที่ปุ่มข้ามตอนพาไปลง (หลังกล้องออกจากอุโมงค์แล้ว)
      เรื่องที่ลึกกว่านี้อยู่ในหน้าต่าง "อ่านลึก" (dialog.rx-dd ท้ายไฟล์) ผู้อ่านเลือกเปิดเอง -->
 
 <!-- 0 · จากจาน ซูมเข้าไป -->
@@ -130,7 +132,7 @@
       <p class="lede">ลำไส้ใหญ่เป็นบ้านของจุลินทรีย์จำนวนมหาศาล พวกมันใช้ใยอาหารเป็นแหล่งพลังงาน</p>
       <button type="button" class="rx-more" data-dd="micro"><i aria-hidden="true">+</i>เขาได้อาหาร แล้วเราได้อะไร?</button>
     </div>
-    <div class="beat" data-pos="l">
+    <div class="beat" data-pos="l" data-until="5.86">
       <p class="kick">ตัวช่วยที่เราเลือก · แนวคิดสูตรจาก HabiX</p>
       <h2 class="big" id="h5"><span class="ln" style="--i:0">จากความเข้าใจนี้</span><span class="ln" style="--i:1">สู่แนวคิดของ</span><span class="ln accent" style="--i:2">G.U.S.+</span></h2>
       <p class="lede">สามเส้นใย สามลักษณะ กับกีวีสองสี</p>
@@ -141,9 +143,9 @@
 </section>
 
 <!-- 4 · แก้วที่อยู่ในวันของคุณ (แผ่นสรุปจะเลื่อนขึ้นมาทับฉากนี้) -->
-<section class="chapter" id="ch4" data-ch="4" data-t="5.9,6.9" style="--len:300" aria-labelledby="h6">
+<section class="chapter" id="ch4" data-ch="4" data-t="5.9,6.9" data-land="6.36" style="--len:360" aria-labelledby="h6">
   <div class="pin">
-    <div class="beat beat--stay" data-pos="l" data-film>
+    <div class="beat beat--stay" data-pos="l" data-film data-from="6.13">
       <h2 class="big small" id="h6"><span class="ln" style="--i:0">จากเรื่องข้างใน</span><span class="ln" style="--i:1">สู่แก้วใน<span class="accent">วันของคุณ</span></span></h2>
       <ol class="steps steps--row">
         <li><b>1</b>ฉีก 1 ซอง</li>
@@ -542,7 +544,7 @@
 
 <noscript><p class="noscript">เนื้อหาทั้งหมดอ่านได้โดยไม่ต้องใช้ JavaScript แต่ฉากภาพเคลื่อนไหวต้องใช้ JavaScript และ WebGL</p></noscript>
 
-<script type="module" src="js/main.js?v=short1"></script>
+<script type="module" src="js/main.js?v=exit7"></script>
 <script type="module" src="/routinex/room.js?v=20261129"></script>
 <script defer src="/share/ref.js?v=20261126d"></script>
 <script defer src="/routinex/sell.js?v=20261129"></script>

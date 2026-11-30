@@ -1,12 +1,17 @@
 // The stage: one WebGL2 canvas that draws the whole journey, driven only by scroll-time T (chapters, in units).
 // T = chapterIndex + progressInsideChapter. Same T → same frame (idle drift aside), forwards or backwards.
-import { getGL, program, persp, lookAt, rng, hex, clamp, lerp, smooth, sstep } from './gl.js?v=arrival3';
-import { SRC, TUN } from './shaders.js?v=journey3';
+import { getGL, program, persp, lookAt, rng, hex, clamp, lerp, smooth, sstep } from './gl.js?v=exit1';
+import { SRC, TUN } from './shaders.js?v=exit4';
 
 const STRIDE = 23; // H0(3) H1(3) H2(3) P(4) Q(4) C(3) DIR(3)
 const cl = (z) => [TUN.A * Math.sin(z * 0.041), TUN.Y0 + TUN.B * Math.sin(z * 0.027 + 0.7), z];
 const at = (z, ox = 0, oy = 0, oz = 0) => { const c = cl(z); return [c[0] + ox, c[1] + oy, c[2] + oz]; };
 const norm3 = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+// Wall radius at (z, angle): the same folds and flared lip as tubeR() in shaders.js.
+const ridge = (z, th) => Math.pow(.5 + .5 * Math.sin(z * .58 + .45 * Math.sin(th * 2 + z * .07)), 4);
+const tubeR = (z, th) => { const lip = 1 - sstep(TUN.END, TUN.END + 9, z); return 5.0 + .5 * Math.sin(z * .35) + .3 * Math.sin(z * .9 + th * 2) - .62 * ridge(z, th) + 2.2 * lip * lip; };
+// Story time at which the camera passes the tunnel mouth, and when the scene has settled on the glass.
+export const EXIT = { see: 5.3, out: 6.1, settled: 6.3 };
 
 // ── particle buffers ────────────────────────────────────────────────────────
 class Buf {
@@ -78,8 +83,8 @@ function buildWall(r) {
   const b = new Buf();
   const cols = [[.93, .56, .5], [.87, .46, .43], [.96, .68, .56], [.74, .38, .38], [.9, .6, .52]];
   for (let i = 0; i < 180; i++) {
-    const z = -3 - r() * 195, th = r() * 6.283;
-    const R = 5.0 + 0.5 * Math.sin(z * 0.35) + 0.3 * Math.sin(z * 0.9 + th * 2);
+    const z = -3 - r() * (-TUN.END - 6), th = r() * 6.283;
+    const R = tubeR(z, th);
     const c = cl(z), cx = Math.cos(th), sy = Math.sin(th);
     const base = [c[0] + cx * R, c[1] + sy * R * 0.92, z];
     const d = norm3([-cx + (r() - .5) * .4, -sy + (r() - .5) * .4, -0.35 * r() - .1]);
@@ -104,7 +109,7 @@ function buildMicro(r) {
     [[.95,.52,.55],[.98,.78,.36]],
   ];
   const counts = [[14, 10], [12, 16], [20, 14], [8, 6]];
-  const zr = [[-46, -14], [-80, -44], [-140, -82], [-190, -8]];
+  const zr = [[-46, -14], [-80, -44], [-140, -82], [-150, -8]];
   const add = (buf, n, g, sizeF) => {
     const tints = groupTints[g];
     for (let i = 0; i < n; i++) {
@@ -189,7 +194,8 @@ const PAL = [
   [4.5, '#2b1a17', '#0e0808', '#ffb075', .55, .5, .38, '#0c0707', .04, .35],
   [5.4, '#2d1c12', '#0d0806', '#ffd067', .5, .5, .42, '#0b0705', .034, .35],
   [5.78, '#33200f', '#150d07', '#ffc45a', .5, .5, .4, '#100a05', .03, .3],
-  [6.0, '#b9906d', '#d2b28f', '#ffd9b0', .62, .5, .3, '#c9a684', .003, .1],
+  [5.98, '#3a2110', '#190e08', '#ffc45a', .5, .5, .4, '#150b06', .026, .3],
+  [6.1, '#b9906d', '#d2b28f', '#ffd9b0', .62, .5, .3, '#c9a684', .003, .1],
   [6.9, '#c39b76', '#dcc09d', '#ffdcb6', .62, .5, .28, '#d2b391', .003, .1],
   [7.7, '#f2e3cf', '#ecd0b2', '#ffe1c2', .5, .5, .3, '#f0ddc6', .003, .1],
   [8.6, '#fbe9d7', '#f5c9a5', '#ffd8b4', .5, .55, .45, '#f8dcc0', .003, .1],
@@ -216,10 +222,12 @@ const CAM = [
   [5.00, [...at(-72, 0, .2)], [...at(-95)], 44, 20, 2.0], // deep: SCFA distinct beat
   [5.30, [...at(-94, 0, .3)], [...at(-116)], 46, 16, 3],
   [5.62, [...at(-104, .3, .3)], [...at(-124)], 46, 12, 3.5],
-  [5.90, [...at(-124)], [...at(-150)], 46, 20, 2.4],
-  [6.10, [...at(-152)], [...at(-182)], 46, 24, 1.5],
-  [7.00, [...at(-160, 0, .5)], [...at(-192)], 46, 20, 1.5],
-  [10.0, [...at(-170, 0, .5)], [...at(-202)], 46, 20, 1.5],
+  [5.90, [...at(-121)], [...at(-147)], 46, 20, 2.4],
+  [6.02, [...at(-141)], [...at(-167)], 47, 22, 2.0], // gathering speed towards the light
+  [6.10, [...at(-162.2)], [...at(-190)], 48, 24, 1.5], // through the mouth (TUN.END)
+  [6.30, [...at(-172, 0, .5)], [...at(-200)], 46, 20, 1.5],
+  [7.00, [...at(-176, 0, .5)], [...at(-206)], 46, 20, 1.5],
+  [10.0, [...at(-180, 0, .5)], [...at(-212)], 46, 20, 1.5],
 ];
 
 function cr(p0, p1, p2, p3, u) {
@@ -281,12 +289,13 @@ export function createStage(canvas) {
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   gl.bindVertexArray(null);
   const emptyVAO = gl.createVertexArray();
-  const TUBE = { ring: 114, seg: 380 };
+  const TUBE = { ring: 114, seg: TUN.SEG };
+  const END = cl(TUN.END);
 
   const V = new Float32Array(16), Pm = new Float32Array(16);
   let W = 1, H = 1;
   const S = { q: 1, dpr: 1 };
-  const state = { tone: 0, bg: [1, 1, 1] };
+  const state = { tone: 0, bg: [1, 1, 1], portal: null, passed: false };
 
   function resize(w, h, dpr) {
     const nextW = Math.max(2, Math.floor(w * dpr)), nextH = Math.max(2, Math.floor(h * dpr));
@@ -321,7 +330,9 @@ export function createStage(canvas) {
     const side = sideAt(T);            // -1 text left, +1 text right, 0 centred
     const stack = layout === 'stack';
     const sx = stack ? 0 : -side * 0.3 * (1 + 0.0);
-    const sy = stack ? 0.34 : 0;
+    // On a phone the tunnel sits in the upper half above the text; on the way out it drifts to the
+    // middle, so the opening swallows the whole screen evenly.
+    const sy = stack ? 0.34 * (1 - sstep(5.86, 6.08, T)) : 0;
     const px = (pointer[0] || 0) * 0.012, py = (pointer[1] || 0) * 0.008;
     persp(Pm, cam.fov * Math.PI / 180 * (stack ? (1.18 + .52 * sstep(2.85, 3.05, T) * (1 - sstep(3.95, 4.15, T))) : 1), asp, 0.25, 420, sx + px, sy + py);
     const pos = cam.pos.slice();
@@ -331,14 +342,16 @@ export function createStage(canvas) {
     const dl = norm3([cam.tgt[0] - pos[0], cam.tgt[1] - pos[1], cam.tgt[2] - pos[2]]);
     if (Math.abs(dl[1]) > 0.985) lookAt(V, pos, cam.tgt, [0, 0, -1]);
 
-    // Project the actual final tube ring through this frame's camera, not a CSS guess.
-    if (T > 5.5 && T < 6.3) {
-      const end = cl(-0.5 - TUBE.seg * 0.52);
-      const x = V[0]*end[0] + V[4]*end[1] + V[8]*end[2] + V[12];
-      const y = V[1]*end[0] + V[5]*end[1] + V[9]*end[2] + V[13];
-      const z = V[2]*end[0] + V[6]*end[1] + V[10]*end[2] + V[14];
-      state.portal = z < -.25 ? [(1 + (Pm[0]*x + Pm[8]*z)/-z)/2, (1 - (Pm[5]*y + Pm[9]*z)/-z)/2] : null;
-    } else state.portal = null;
+    // Project the real tunnel mouth through this frame's camera: [x, y] from the top-left (0..1),
+    // radius as a share of the canvas height, and distance. null once it is behind the camera.
+    state.passed = pos[2] < TUN.END + .4;
+    state.portal = null;
+    if (T > EXIT.see - .1 && !state.passed) {
+      const x = V[0]*END[0] + V[4]*END[1] + V[8]*END[2] + V[12];
+      const y = V[1]*END[0] + V[5]*END[1] + V[9]*END[2] + V[13];
+      const z = V[2]*END[0] + V[6]*END[1] + V[10]*END[2] + V[14];
+      if (z < -.3) state.portal = [(1 + (Pm[0]*x + Pm[8]*z)/-z)/2, (1 - (Pm[5]*y + Pm[9]*z)/-z)/2, 7.0 * Pm[5] / (2 * -z), -z];
+    }
 
     const L = lum([(pal.top[0] + pal.bot[0]) / 2, (pal.top[1] + pal.bot[1]) / 2, (pal.top[2] + pal.bot[2]) / 2]);
     state.tone = L; state.bg = [(pal.top[0] + pal.bot[0]) / 2, (pal.top[1] + pal.bot[1]) / 2, (pal.top[2] + pal.bot[2]) / 2];
@@ -350,7 +363,9 @@ export function createStage(canvas) {
     gl.disable(gl.BLEND);
     // background
     gl.useProgram(P.bg.p);
-    u3('bg', 'uTop', pal.top); u3('bg', 'uBot', pal.bot); u3('bg', 'uGlowC', pal.gc); u3('bg', 'uGlowP', pal.gp); u1('bg', 'uAsp', asp); u1('bg', 'uVig', pal.vig);
+    // From here on the background is a window: the film behind the canvas shows through the mouth.
+    const hole = sstep(EXIT.see, EXIT.see + .2, T);
+    u3('bg', 'uTop', pal.top); u3('bg', 'uBot', pal.bot); u3('bg', 'uGlowC', pal.gc); u3('bg', 'uGlowP', pal.gp); u1('bg', 'uAsp', asp); u1('bg', 'uVig', pal.vig); u1('bg', 'uHole', hole);
     gl.bindVertexArray(emptyVAO); gl.drawArrays(gl.TRIANGLES, 0, 3);
 
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -361,8 +376,10 @@ export function createStage(canvas) {
     const m1 = w(1.70, 2.10, T), m2 = w(2.05, 2.42, T);
     const foodVis = w(1.65, 1.90, T) * (1 - w(2.75, 3.15, T));
     const plateVis = 0; // Opening plate is the authored meal illustration.
-    const wallVis = w(2.55, 2.95, T) * (1 - w(5.85, 6.15, T));
-    const microStage = w(2.8, 3.3, T), microVis = w(2.75, 3.05, T) * (1 - w(5.9, 6.2, T));
+    // The wall stays solid until the camera is out: its own edge is the frame around the film.
+    const wallVis = state.passed ? 0 : w(2.55, 2.95, T);
+    const exitLight = w(5.2, 5.8, T);
+    const microStage = w(2.8, 3.3, T), microVis = w(2.75, 3.05, T) * (1 - w(5.92, 6.08, T));
     const hero = w(3.0, 3.2, T) * (1 - w(3.95, 4.1, T));
     const grey = w(3.55, 3.75, T) * (1 - w(3.95, 4.1, T));
     const s0 = w(3.45, 3.75, T) * (1 - w(4.0, 4.25, T));
@@ -372,7 +389,7 @@ export function createStage(canvas) {
     const strVis = inCh5 ? w(5.0, 5.15, T) * (1 - w(5.8, 5.95, T)) : w(4.05, 4.20, T) * (1 - w(4.40, 4.60, T));
     const scfaVis = w(4.28, 4.40, T) * (1 - w(4.95, 5.1, T));
     const kiwiVis = w(5.28, 5.4, T) * (1 - w(5.75, 5.9, T));
-    const dustVis = 0.9;
+    const dustVis = 0.9 * (1 - w(6.0, 6.1, T)); // nothing floats in front of the film once we are out
     const dustCol = dark > .5 ? [1, .72, .5] : [1, .78, .58];
 
     // plate disc
@@ -388,6 +405,7 @@ export function createStage(canvas) {
       const tu = P.tube.u;
       gl.uniformMatrix4fv(tu.uV, false, V); gl.uniformMatrix4fv(tu.uP, false, Pm);
       u1('tube', 'uWall', wallVis); u3('tube', 'uCam', pos); u3('tube', 'uFog', pal.fog); u1('tube', 'uFogD', pal.fogD); u1('tube', 'uT', time);
+      u3('tube', 'uEnd', END); u1('tube', 'uExit', exitLight);
       gl.bindVertexArray(emptyVAO); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, TUBE.ring, TUBE.seg);
     }
     if (wallVis > 0.01) {
@@ -441,9 +459,20 @@ export function createStage(canvas) {
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       });
     }
-    // dust (bokeh) last
+    // dust (bokeh)
     common('dust', c, T, time, 1); u1('dust', 'uDust', dustVis); u3('dust', 'uDustCol', dustCol);
     draw(G.dust, q);
+    // light pouring in from the mouth, then a breath of over-exposure as the camera comes out
+    const pr = state.portal;
+    const glowK = hole * (pr ? sstep(.6, 5, pr[3]) : 0);
+    const flash = w(5.98, 6.09, T) * (1 - w(6.1, 6.3, T)) * .13;
+    if (glowK > .004 || flash > .004) {
+      gl.useProgram(P.glow.p);
+      u3('glow', 'uMouth', pr ? [pr[0], 1 - pr[1], pr[2]] : [.5, .5, 9]); u1('glow', 'uAsp', asp);
+      u1('glow', 'uK', glowK); u1('glow', 'uIn', pr ? lerp(.45, 1, sstep(.04, .3, pr[2])) : 1);
+      u1('glow', 'uFlash', flash); u1('glow', 'uT', time);
+      gl.bindVertexArray(emptyVAO); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
 
     gl.bindVertexArray(null);
     return state;

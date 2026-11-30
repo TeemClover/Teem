@@ -15,6 +15,7 @@
 | (ห้อง C ใช้ร่วม) `/xircle/assets/real-app/*` `/xircle/assets/official/*` | หน้าจอแอปจริง คลิปสแกนอาหารจริง ภาพ Band และ Scale จริง | ดูที่มาใน `xircle/assets/real-app/README.md` และ `xircle/assets/official/provenance.json` ห้อง C ไม่มีภาพสินค้าที่สร้างด้วย AI |
 | `peek-a.mp4` `peek-b.mp4` `peek-a.webp` `peek-b.webp` | คลิปวนสั้น ๆ ในปุ่ม "แอบดูข้างในห้อง A / B" (หน้าแรก และประตูไปห้องถัดไปท้ายห้อง) พร้อมภาพนิ่งเฟรมแรก | ตัดจากคลิปเปิดของห้องนั้นเอง: `absorb/assets/meal-zoom-v3.mp4` และ `build/assets/build-assembly.mp4` ครอป 3:2 ย่อเหลือ 420×280 เร่งความเร็ว แล้วต่อด้วยตัวมันเองแบบย้อนกลับให้วนได้เนียน (ffmpeg, H.264 crf 30, ไม่มีเสียง) 29 พ.ย. 2026 |
 | `logo-*.webp` `og-*.jpg` | โลโก้และภาพแชร์ | Source `lg-03-routinex` |
+| `../absorb/assets/ritual-h264.mp4` `ritual-first.jpg` | สำเนา H.264 ของคลิปแก้วน้ำท้ายห้อง A สำหรับเบราว์เซอร์ที่เล่น HEVC ไม่ได้ และภาพเฟรมแรกของคลิปเดียวกัน (ใช้เป็นภาพรอโหลด เพื่อให้ภาพนิ่งกับวิดีโอต่อกันสนิท) | แปลงด้วย ffmpeg จาก `absorb/assets/ritual.mp4` ที่มีอยู่เดิม 30 พ.ย. 2026 ไม่ได้เจนภาพใหม่ |
 
 ## กติกา
 
