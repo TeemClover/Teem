@@ -1,8 +1,8 @@
 // RoutineX · ห้อง A — runtime: native-scroll choreography, stage driver, small interactions.
 // Contract: all copy lives in the DOM. This file only reveals it in sequence and drives the canvas.
 import { createProgress } from './progress.js?v=short1';
-import { createOpening } from './opening.js?v=touch2';
-import { createStage, EXIT } from './stage.js?v=smooth1';
+import { createOpening } from './opening.js?v=tract4';
+import { createStage, EXIT, SCENE_FROM } from './stage.js?v=tract4';
 import { clamp, lerp, sstep } from './gl.js?v=smooth1';
 
 const root = document.documentElement;
@@ -321,12 +321,12 @@ function ensureStage() {
   resizeStage();
   // Built ahead of time, while the opening film still covers the canvas: every scene gets drawn
   // once out of sight, so no shader is used for the first time in the middle of a scroll.
-  warm.list = st.Ts < WARM_UNTIL ? [1.95, 2.9, 3.4, 4.35, 5.35, 5.6, 5.95, 6.05] : null;
+  warm.list = st.Ts < WARM_UNTIL ? [1.3, 1.95, 2.2, 2.5, 2.9, 3.4, 4.35, 5.35, 5.6, 5.95, 6.05] : null;
 }
 function dropStage() { root.classList.add('no-gl'); st.stage = null; }
 
 // ── warm-up and a first speed check, both hidden under the opening film ──
-const WARM_UNTIL = 1.5;
+const WARM_UNTIL = SCENE_FROM - 0.1;
 const warm = { list: null, sync: null, t0: 0, ticks: 0, step: 0, base: 0, done: false };
 const PROBE = 12;
 const warmArgs = (T) => ({ T, time: 3, sideAt, layout: st.layout, lens: st.lensV, pointer: [0, 0] });
@@ -350,7 +350,7 @@ function warmStage() {
   if (warm.step === 0) { warm.step = 1; fence(); return; }
   if (warm.step === 1) {
     warm.step = 2; warm.base = took;
-    for (let i = 0; i < PROBE; i++) stage.frame(warmArgs(3.6));
+    for (let i = 0; i < PROBE; i++) stage.frame(warmArgs(i % 2 ? 3.6 : 2.1));   // the two heaviest scenes
     fence(); return;
   }
   warm.done = true;
@@ -384,8 +384,8 @@ function tick(now) {
   if (document.hidden) { st.hidden = true; st.last = now; return; }
   st.hidden = false;
   const target = scrollT();
-  const inOpening = target < 1.98;
-  const frameBudget = compactView() && target >= 1.62 ? 1000 / 30 : 1000 / 60;
+  const inOpening = target < SCENE_FROM;
+  const frameBudget = compactView() && target >= SCENE_FROM ? 1000 / 30 : 1000 / 60;
   if (st.last && now - st.last < frameBudget - 1) return;
   const dt = Math.min(0.1, (now - (st.last || now)) / 1000); st.last = now;
   const rate = st.reduced ? 3 : 7.5;
@@ -399,7 +399,7 @@ function tick(now) {
   if (Math.abs(pd[0]) + Math.abs(pd[1]) > 0.001) { st.pointer[0] += pd[0] * (1 - Math.exp(-dt * 3)); st.pointer[1] += pd[1] * (1 - Math.exp(-dt * 3)); st.dirty = true; }
 
   updateBeats(dt);
-  opening.update(st.Ts);
+  opening.update(st.Ts, !!st.stage?.status.ready, dt);
   // The summary sheet now hides the scene: stop drawing and decoding behind it.
   const covered = !st.flow && scrollY >= st.endY - 1;
   if (covered !== st.covered) {
@@ -412,7 +412,7 @@ function tick(now) {
   if (!st.flow && chapters.some((c) => c.beats.some((b) => b.ae != null && b.ae !== (b.o > 0.45 ? 1 : 0)))) st.dirty = true;
   if (st.flow) { applyTone(1, 0); updateFilm(st.Ts); updateRail(st.Ts); return; }
   // The opaque opening film does not need a second renderer running behind it.
-  if (st.Ts < 1.62) { warmStage(); applyTone(1, sideAt(st.Ts)); updateFilm(st.Ts); updateRail(st.Ts); return; }
+  if (st.Ts < SCENE_FROM) { warmStage(); applyTone(1, sideAt(st.Ts)); updateFilm(st.Ts); updateRail(st.Ts); return; }
   ensureStage();
   if (st.stage && !st.stage.status.ready && !st.stage.poll() && st.stage.status.failed) dropStage();
   if (!st.stage || !st.stage.status.ready) { updateFilm(st.Ts); updateRail(st.Ts); return; }
