@@ -17,8 +17,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&text=XVISOR%C2%B7AICMPN&display=swap">
 <link rel="stylesheet" href="/xvisor/launch.css?v=20261124p">
-<link rel="stylesheet" href="/xvisor/course.css?v=20261130a">
-<script defer src="/xvisor/site.js?v=20261130a"></script>
+<link rel="stylesheet" href="/xvisor/course.css?v=20261130b">
+<link rel="stylesheet" href="/xvisor/guide.css?v=20261130a">
+<script defer src="/xvisor/site.js?v=20261130b"></script>
 </head>
 <body class="lx">
 <a class="skip" href="#main">ข้ามไปที่เนื้อหา</a>
@@ -38,47 +39,37 @@
       </div>
     </section>
 
-    <h2 style="font-size:clamp(26px,4.6vw,38px)">มือถือ หรือ คอม ต่างกันตรงไหน</h2>
+    <h2 style="font-size:clamp(26px,4.6vw,38px)">แชต หรือ ตัดเป็นไฟล์ ต่างกันตรงไหน</h2>
     <div class="pick2">
       <div class="glass">
-        <h3>📱 มือถือ · แชต Claude</h3>
+        <h3>💬 แชต · แอป Claude หรือ ChatGPT</h3>
         <p>ได้บท ช็อต ข้อความบนจอ แคปชัน และลำดับตัดให้พี่กดตามในแอปตัดต่อ</p>
         <p class="ok">ทุกคนใช้ได้ เริ่มได้เลย</p>
       </div>
       <div class="glass">
-        <h3>🖥️ คอม · Cowork หรือ Claude Code</h3>
+        <h3>🖥️ ตัดเป็นไฟล์ · Cowork หรือ Claude Code</h3>
         <p>Claude ตัดให้เป็นไฟล์คลิปแนวตั้ง ซับไล่คำ ป้ายชื่อ การ์ดสินค้า ฉากปิด และหน้าตรวจงาน ตามสูตร DK-05</p>
         <p class="ok">ต้องใช้ Claude แบบเสียเงิน (Pro ขึ้นไป)</p>
       </div>
     </div>
 
-    <h2 style="font-size:clamp(26px,4.6vw,38px)">ตั้งเครื่องทีละขั้น</h2>
-    <p class="sub" style="margin-bottom:18px">ทำครั้งแรกประมาณ 20–30 นาที (รวมเวลาที่คู่หูติดตั้งของให้) ครั้งต่อไปเริ่มที่ขั้นที่ 3</p>
+    <h2 id="folder" style="font-size:clamp(26px,4.6vw,38px)">ตั้งโฟลเดอร์ แล้วเริ่มใน Claude Code</h2>
+    <p class="sub" style="margin-bottom:6px">ทำครั้งแรกประมาณ 20–30 นาที (รวมเวลาที่คู่หูติดตั้งของให้) ขั้นนี้สำคัญที่สุด ไฟล์ต้องอยู่ในโฟลเดอร์ที่ Claude เปิด Claude ถึงจะเห็น</p>
+    <div class="fg">
+      <p class="fg-pre"><span><b>ก่อนเริ่ม:</b> ติดตั้งแอป Claude บนคอม (Mac หรือ Windows) และเข้าสู่ระบบ แล้วโหลดชุดคู่หู</span>
+        <a href="https://claude.ai/download" rel="noopener">โหลดแอป Claude</a>
+        <a href="https://github.com/TeemClover/xvisor/archive/refs/heads/main.zip" rel="noopener">โหลด xvisor-main.zip</a></p>
+{{FOLDER_STEPS}}
+      <p class="fg-note">ภาพจำลองให้เห็นขั้นตอน หน้าจอจริงอาจต่างเล็กน้อย ใช้แท็บ Cowork แทน Code ได้ เลือกโฟลเดอร์เดียวกัน</p>
+    </div>
+
+    <h2 style="font-size:clamp(24px,4vw,32px);margin-top:30px">สั่งตัดตามสูตร DK-05</h2>
     <ol class="howto">
       <li>
-        <b>ติดตั้งแอป Claude บนคอม แล้วเข้าสู่ระบบ</b>
-        <p>ใช้ได้ทั้ง Mac และ Windows</p>
-        <div class="btn-row"><a class="btn btn--line btn--small" href="https://claude.ai/download" rel="noopener">ไปหน้าดาวน์โหลด Claude</a></div>
-      </li>
-      <li>
-        <b>โหลดชุดคู่หูทั้งชุด แล้วแตกไฟล์</b>
-        <p>ดับเบิลคลิกไฟล์ zip จะได้โฟลเดอร์ <code>xvisor-main</code> ลากไปวางไว้ที่หน้าจอ (Desktop) หาง่าย</p>
-        <div class="btn-row"><a class="btn btn--glow btn--small" href="https://github.com/TeemClover/xvisor/archive/refs/heads/main.zip" rel="noopener">ดาวน์โหลด xvisor-main.zip</a></div>
-      </li>
-      <li>
-        <b>ใส่คลิปรีวิวไว้ในโฟลเดอร์เดียว</b>
-        <p>ในโฟลเดอร์ <code>xvisor-main</code> สร้างโฟลเดอร์ใหม่ตั้งชื่อลูกค้า เช่น <code>คุณแดง</code> แล้วลากคลิปรีวิวเข้าไป มีภาพแทรกก็ใส่ด้วย ตั้งชื่อตามรหัสข้างล่าง</p>
-      </li>
-      <li>
-        <b>เปิดแอป Claude เลือกแท็บ Cowork หรือ Code แล้วเลือกโฟลเดอร์ <code>xvisor-main</code></b>
-        <p>Claude จะอ่านคู่มือในโฟลเดอร์เอง ไม่ต้องวางลิงก์</p>
-      </li>
-      <li>
-        <b>คัดลอกข้อความนี้ไปวาง แล้วกดส่ง</b>
-        <div class="cmd" id="cutText">พี่เป็น X-VISOR อยากตัดคลิปรีวิวในโฟลเดอร์ คุณแดง ตามสูตร DK-05 ถ้าเครื่องยังขาดอะไร บอกพี่ทีละขั้น</div>
-        <div class="btn-row"><button class="btn btn--line btn--small" type="button" data-copy="text" data-text="พี่เป็น X-VISOR อยากตัดคลิปรีวิวในโฟลเดอร์ คุณแดง ตามสูตร DK-05 ถ้าเครื่องยังขาดอะไร บอกพี่ทีละขั้น" data-status="#cutStatus">คัดลอกข้อความ</button></div>
+        <b>คัดลอกข้อความนี้ไปวางในแท็บ Code แล้วกดส่ง</b>
+        <div class="cmd" id="cutText">พี่เป็น X-VISOR อยากตัดคลิปรีวิวในโฟลเดอร์ my-clips ตามสูตร DK-05 ถ้าเครื่องยังขาดอะไร บอกพี่ทีละขั้น</div>
+        <div class="btn-row"><button class="btn btn--line btn--small" type="button" data-copy="text" data-text="พี่เป็น X-VISOR อยากตัดคลิปรีวิวในโฟลเดอร์ my-clips ตามสูตร DK-05 ถ้าเครื่องยังขาดอะไร บอกพี่ทีละขั้น" data-status="#cutStatus">คัดลอกข้อความ</button></div>
         <div class="status" id="cutStatus" role="status" aria-live="polite"></div>
-        <p>เปลี่ยนคำว่า คุณแดง เป็นชื่อโฟลเดอร์ของพี่</p>
       </li>
       <li>
         <b>ครั้งแรก คู่หูจะตรวจเครื่องและขออนุญาตติดตั้งของที่ขาด</b>
@@ -88,11 +79,15 @@
         <b>ได้ไฟล์คลิป และหน้าตรวจงาน</b>
         <p>เปิดดูและฟังทุกคลิปก่อนโพสต์ อยากแก้ตรงไหน พิมพ์บอกเป็นคำพูดธรรมดาได้เลย เช่น "ตอนที่ 2 สั้นลงอีกหน่อย"</p>
       </li>
+      <li>
+        <b>ครั้งต่อไป</b>
+        <p>ใส่ไฟล์ของลูกค้าคนใหม่ใน my-clips (หรือสร้างโฟลเดอร์ใหม่ข้าง ๆ แล้วบอกชื่อ) เปิดโฟลเดอร์ xvisor-main ใน Claude Code แล้วสั่งได้เลย</p>
+      </li>
     </ol>
 
     <section class="tool-group" aria-labelledby="codes">
       <h2 id="codes">ตั้งชื่อภาพแทรกตามรหัส</h2>
-      <p class="sub">ชื่อไฟล์ขึ้นต้นด้วยรหัส ตามด้วยเลข เช่น <code>E1.jpg</code> <code>app1.jpg</code> คู่หูจะวางภาพตรงคำที่ลูกค้าพูดถึง</p>
+      <p class="sub">ภาพแทรกใส่ไว้ใน my-clips ด้วย ชื่อไฟล์ขึ้นต้นด้วยรหัส ตามด้วยเลข เช่น <code>E1.jpg</code> <code>app1.jpg</code> คู่หูจะวางภาพตรงคำที่ลูกค้าพูดถึง</p>
       <div class="tools">
         <div class="tool"><span class="tic" aria-hidden="true">🍽️</span><b>E · อาหาร</b><span>มื้ออาหาร การชง การทาน Routine</span></div>
         <div class="tool"><span class="tic" aria-hidden="true">🏃</span><b>M · ขยับร่างกาย</b><span>เดิน วิ่ง ออกกำลัง</span></div>
@@ -109,7 +104,7 @@
         <p>สำหรับคนที่ติดตั้ง Claude Code ไว้แล้ว เปิดโฟลเดอร์ชุดคู่หูแล้วเริ่ม Claude</p>
         <div class="cmd">cd ~/Desktop/xvisor-main
 claude</div>
-        <p style="margin-top:12px">แล้ววางข้อความในขั้นที่ 5 ได้เลย</p>
+        <p style="margin-top:12px">แล้ววางข้อความสั่งตัด DK-05 ข้างบนได้เลย</p>
       </div>
     </details>
     <details class="glass">
@@ -119,10 +114,10 @@ claude</div>
       </div>
     </details>
     <details class="glass">
-      <summary>ไม่มีคอม หรือยังไม่อยากตั้งเครื่อง</summary>
+      <summary>ยังไม่อยากตั้งเครื่องตัดคลิป</summary>
       <div class="inner">
-        <p>ใช้แชตบนมือถือได้เลย คู่หูทำลำดับตัดให้พี่กดตามในแอปตัดต่อ</p>
-        <a class="btn btn--line btn--small" href="/xvisor/learn/">ไปบทเรียนบนมือถือ</a>
+        <p>ใช้แชตในแอป Claude บนคอมได้เลย คู่หูทำลำดับตัดให้พี่กดตามในแอปตัดต่อ</p>
+        <a class="btn btn--line btn--small" href="/xvisor/learn/">ไปบทเรียน 3 บท</a>
       </div>
     </details>
     <p class="sub" style="margin-top:24px">ติดตรงไหน ถามคู่หูก่อนเสมอ คู่หูเห็นเครื่องของพี่และตอบได้ตรงกว่า</p>

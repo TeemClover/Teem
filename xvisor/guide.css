@@ -1,0 +1,24 @@
+/* X-VISOR folder guide: four illustrated steps (phone → computer, one folder, Claude Code → choose folder, one message).
+   Self-contained colours so it reads on the dark course pages and on the light lesson pages. */
+.fg{--fg-bg:#0b1730;--fg-card:#12234a;--fg-ink:#eef5ff;--fg-mute:#a9bbd0;--fg-cyan:#4be8ff;--fg-green:#3cf0a0;--fg-gold:#ffd166;--fg-line:rgba(160,200,255,.18);
+  font-family:Plex,"Leelawadee UI","Noto Sans Thai",Tahoma,system-ui,sans-serif;margin:22px 0}
+.fg-pre{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:14px 18px;margin-bottom:14px;border-radius:18px;background:#fff6dc;color:#4a3405;border:1px solid #f1d58a;font-size:16px;line-height:1.5}
+.fg-pre b{color:#2a1d02}
+.fg-pre a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:12px;background:#2a1d02;color:#fff6dc;text-decoration:none;font-weight:700;font-size:15px}
+.fg-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;counter-reset:fg}
+.fg-steps>li{counter-increment:fg;position:relative;display:grid;grid-template-rows:auto 1fr;border-radius:22px;overflow:hidden;background:var(--fg-bg);border:1px solid var(--fg-line);color:var(--fg-ink);box-shadow:0 20px 50px -30px rgba(0,0,0,.6)}
+.fg-steps>li::before{content:counter(fg);position:absolute;left:12px;top:12px;z-index:2;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:700 20px/1 inherit;color:#04121a;background:linear-gradient(135deg,var(--fg-cyan),var(--fg-green));box-shadow:0 4px 14px rgba(0,0,0,.45)}
+.fg-art{position:relative;aspect-ratio:16/10;background:radial-gradient(120% 90% at 70% 0%,#1d3a78 0%,#0b1730 70%);display:grid;place-items:center;overflow:hidden}
+.fg-art svg{width:100%;height:100%;display:block}
+.fg-body{padding:14px 18px 18px}
+.fg-body b{display:block;font-size:19px;line-height:1.35;color:#fff}
+.fg-body p{margin:6px 0 0;color:var(--fg-mute);font-size:15.5px;line-height:1.55}
+.fg-body code{font-family:"SFMono-Regular",Consolas,monospace;font-size:.92em;color:var(--fg-gold);background:rgba(255,209,102,.1);padding:1px 6px;border-radius:6px}
+.fg-body .fg-tip{display:block;margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(60,240,160,.1);color:#c9f7e2;font-size:14.5px;line-height:1.5}
+.fg-note{margin:10px 2px 0;font-size:14px;color:#7d8fa4}
+@media (max-width:640px){.fg-steps{grid-template-columns:1fr}}
+/* four in a row on the wide slide */
+.fg--row .fg-steps{grid-template-columns:repeat(4,minmax(0,1fr))}
+.fg--row .fg-body p{font-size:clamp(13px,1.05vw,16px)}
+.fg--row .fg-body b{font-size:clamp(15px,1.3vw,20px)}
+@media (max-aspect-ratio:1/1){.fg--row .fg-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.fg--row .fg-body p,.fg--row .fg-tip{display:none}.fg--row .fg-body b{font-size:15px}}

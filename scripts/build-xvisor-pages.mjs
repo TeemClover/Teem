@@ -52,7 +52,11 @@ ${[['/xvisor/#course', 'ห้องเรียน', 'course'], ['/xvisor/slide
   </div>
 </header>`;
 
+// Illustrated four steps: files from the phone into one folder, then Claude Code opens that folder.
+const folderSteps = (await readFile(join(X, '_src', 'partials', 'folder-steps.html'), 'utf8')).replace(/\n$/, '');
+
 const base = {
+  FOLDER_STEPS: folderSteps,
   START: esc(manifest.prompts.start),
   VERSION: esc(manifest.version),
   UPDATED: esc(manifest.updated),

@@ -17,8 +17,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&text=XVISOR%C2%B7AICMPN&display=swap">
 <link rel="stylesheet" href="/xvisor/launch.css?v=20261124p">
-<link rel="stylesheet" href="/xvisor/course.css?v=20261130a">
-<script defer src="/xvisor/site.js?v=20261130a"></script>
+<link rel="stylesheet" href="/xvisor/course.css?v=20261130b">
+<link rel="stylesheet" href="/xvisor/guide.css?v=20261130a">
+<script defer src="/xvisor/site.js?v=20261130b"></script>
 </head>
 <body class="lx">
 <a class="skip" href="#main">ข้ามไปที่เนื้อหา</a>
@@ -50,47 +51,130 @@
       </div>
     </section>
 
-    <h2 style="font-size:clamp(26px,4.6vw,38px)">มือถือ หรือ คอม ต่างกันตรงไหน</h2>
+    <h2 style="font-size:clamp(26px,4.6vw,38px)">แชต หรือ ตัดเป็นไฟล์ ต่างกันตรงไหน</h2>
     <div class="pick2">
       <div class="glass">
-        <h3>📱 มือถือ · แชต Claude</h3>
+        <h3>💬 แชต · แอป Claude หรือ ChatGPT</h3>
         <p>ได้บท ช็อต ข้อความบนจอ แคปชัน และลำดับตัดให้พี่กดตามในแอปตัดต่อ</p>
         <p class="ok">ทุกคนใช้ได้ เริ่มได้เลย</p>
       </div>
       <div class="glass">
-        <h3>🖥️ คอม · Cowork หรือ Claude Code</h3>
+        <h3>🖥️ ตัดเป็นไฟล์ · Cowork หรือ Claude Code</h3>
         <p>Claude ตัดให้เป็นไฟล์คลิปแนวตั้ง ซับไล่คำ ป้ายชื่อ การ์ดสินค้า ฉากปิด และหน้าตรวจงาน ตามสูตร DK-05</p>
         <p class="ok">ต้องใช้ Claude แบบเสียเงิน (Pro ขึ้นไป)</p>
       </div>
     </div>
 
-    <h2 style="font-size:clamp(26px,4.6vw,38px)">ตั้งเครื่องทีละขั้น</h2>
-    <p class="sub" style="margin-bottom:18px">ทำครั้งแรกประมาณ 20–30 นาที (รวมเวลาที่คู่หูติดตั้งของให้) ครั้งต่อไปเริ่มที่ขั้นที่ 3</p>
+    <h2 id="folder" style="font-size:clamp(26px,4.6vw,38px)">ตั้งโฟลเดอร์ แล้วเริ่มใน Claude Code</h2>
+    <p class="sub" style="margin-bottom:6px">ทำครั้งแรกประมาณ 20–30 นาที (รวมเวลาที่คู่หูติดตั้งของให้) ขั้นนี้สำคัญที่สุด ไฟล์ต้องอยู่ในโฟลเดอร์ที่ Claude เปิด Claude ถึงจะเห็น</p>
+    <div class="fg">
+      <p class="fg-pre"><span><b>ก่อนเริ่ม:</b> ติดตั้งแอป Claude บนคอม (Mac หรือ Windows) และเข้าสู่ระบบ แล้วโหลดชุดคู่หู</span>
+        <a href="https://claude.ai/download" rel="noopener">โหลดแอป Claude</a>
+        <a href="https://github.com/TeemClover/xvisor/archive/refs/heads/main.zip" rel="noopener">โหลด xvisor-main.zip</a></p>
+        <ol class="fg-steps">
+          <li>
+            <div class="fg-art" aria-hidden="true"><svg viewBox="0 0 320 200">
+              <defs><linearGradient id="fgA" x1="0" x2="1"><stop offset="0" stop-color="#4be8ff"/><stop offset="1" stop-color="#3cf0a0"/></linearGradient></defs>
+              <rect x="34" y="34" width="70" height="132" rx="14" fill="#0d1d3f" stroke="#a9c7ff" stroke-width="3"/>
+              <rect x="62" y="40" width="14" height="4" rx="2" fill="#a9c7ff"/>
+              <rect x="42" y="52" width="26" height="26" rx="5" fill="#ffb3c7"/><rect x="72" y="52" width="26" height="26" rx="5" fill="#9fe7ff"/>
+              <rect x="42" y="82" width="26" height="26" rx="5" fill="#b7f5c9"/><rect x="72" y="82" width="26" height="26" rx="5" fill="#ffe39b"/>
+              <polygon points="52,59 52,71 61,65" fill="#fff"/>
+              <rect x="42" y="112" width="56" height="44" rx="5" fill="#1f3a78"/><polygon points="64,126 64,142 77,134" fill="#fff"/>
+              <path d="M118 100 C150 70 170 70 196 96" fill="none" stroke="url(#fgA)" stroke-width="5" stroke-dasharray="9 7" stroke-linecap="round"/>
+              <polygon points="196,84 206,100 188,104" fill="#3cf0a0"/>
+              <rect x="186" y="60" width="112" height="76" rx="8" fill="#0d1d3f" stroke="#a9c7ff" stroke-width="3"/>
+              <rect x="194" y="68" width="96" height="60" rx="4" fill="#163063"/>
+              <rect x="200" y="74" width="28" height="22" rx="3" fill="#ffb3c7"/><rect x="232" y="74" width="28" height="22" rx="3" fill="#9fe7ff"/><rect x="264" y="74" width="20" height="22" rx="3" fill="#b7f5c9"/>
+              <rect x="200" y="100" width="28" height="22" rx="3" fill="#ffe39b"/><rect x="232" y="100" width="28" height="22" rx="3" fill="#1f3a78"/>
+              <path d="M174 140 H310 L300 150 H184 Z" fill="#a9c7ff"/>
+              <text x="160" y="186" text-anchor="middle" font-size="13" font-weight="700" fill="#ffd166">AirDrop · LINE · สาย USB</text>
+            </svg></div>
+            <div class="fg-body">
+              <b>ส่งรูปและคลิปทั้งหมดจากมือถือเข้าคอม</b>
+              <p>iPhone กับ Mac ใช้ AirDrop · หรือส่ง LINE หาตัวเองแล้วเปิด LINE บนคอมกดบันทึก · หรือต่อสาย USB</p>
+              <span class="fg-tip">ส่งแบบ "ไฟล์ต้นฉบับ" ภาพและคลิปจะไม่ถูกบีบจนแตก</span>
+            </div>
+          </li>
+          <li>
+            <div class="fg-art" aria-hidden="true"><svg viewBox="0 0 320 200">
+              <rect x="16" y="16" width="288" height="168" rx="12" fill="#eef3fb"/>
+              <rect x="16" y="16" width="288" height="26" rx="12" fill="#d8e2f2"/><rect x="16" y="32" width="288" height="10" fill="#d8e2f2"/>
+              <circle cx="32" cy="29" r="5" fill="#ff6b6b"/><circle cx="48" cy="29" r="5" fill="#ffc94d"/><circle cx="64" cy="29" r="5" fill="#4fd17a"/>
+              <text x="84" y="33" font-size="11.5" font-weight="700" fill="#33476a">Desktop › xvisor-main › my-clips</text>
+              <rect x="16" y="42" width="66" height="142" fill="#e1e9f6"/>
+              <text x="26" y="62" font-size="11" fill="#5a6b88">Desktop</text>
+              <rect x="22" y="70" width="56" height="18" rx="5" fill="#3f8cff"/><text x="28" y="83" font-size="10.5" font-weight="700" fill="#fff">my-clips</text>
+              <g font-size="10" fill="#33476a" text-anchor="middle">
+                <rect x="100" y="56" width="44" height="34" rx="5" fill="#1f3a78"/><polygon points="116,64 116,82 131,73" fill="#fff"/><text x="122" y="104">review.mp4</text>
+                <rect x="160" y="56" width="44" height="34" rx="5" fill="#ffb3c7"/><text x="182" y="104">E1.jpg</text>
+                <rect x="220" y="56" width="44" height="34" rx="5" fill="#b7f5c9"/><text x="242" y="104">M1.jpg</text>
+                <rect x="100" y="118" width="44" height="34" rx="5" fill="#9fe7ff"/><text x="122" y="166">app1.jpg</text>
+              </g>
+              <g transform="translate(206 120) rotate(-8)"><rect width="44" height="34" rx="5" fill="#ffe39b" stroke="#3f8cff" stroke-width="3" stroke-dasharray="5 3"/><text x="22" y="48" font-size="10" text-anchor="middle" fill="#33476a">X1.jpg</text></g>
+              <path d="M262 150 l0 22 6-6 5 11 5-2-5-11 8 0 z" fill="#111" stroke="#fff" stroke-width="1.5"/>
+            </svg></div>
+            <div class="fg-body">
+              <b>รวมไว้ในโฟลเดอร์เดียว บนคอม</b>
+              <p>แตกไฟล์ <code>xvisor-main.zip</code> ไว้ที่หน้าจอ (Desktop) ข้างในสร้างโฟลเดอร์ <code>my-clips</code> แล้วลากรูป คลิป และแคปหน้าจอแอปทั้งหมดเข้าไป</p>
+              <span class="fg-tip">ตั้งชื่อโฟลเดอร์และไฟล์เป็นภาษาอังกฤษ ไม่เว้นวรรค จะได้ไม่มีปัญหาบน Windows</span>
+            </div>
+          </li>
+          <li>
+            <div class="fg-art" aria-hidden="true"><svg viewBox="0 0 320 200">
+              <rect x="16" y="16" width="288" height="168" rx="12" fill="#f6f1ea"/>
+              <rect x="16" y="16" width="288" height="26" rx="12" fill="#e9e0d4"/><rect x="16" y="32" width="288" height="10" fill="#e9e0d4"/>
+              <circle cx="32" cy="29" r="5" fill="#ff6b6b"/><circle cx="48" cy="29" r="5" fill="#ffc94d"/><circle cx="64" cy="29" r="5" fill="#4fd17a"/>
+              <g font-size="12" font-weight="700" text-anchor="middle">
+                <rect x="104" y="50" width="56" height="22" rx="11" fill="#e9e0d4"/><text x="132" y="65" fill="#7a6a58">Chat</text>
+                <rect x="164" y="50" width="62" height="22" rx="11" fill="#e9e0d4"/><text x="195" y="65" fill="#7a6a58">Cowork</text>
+                <rect x="230" y="50" width="56" height="22" rx="11" fill="#d97757"/><text x="258" y="65" fill="#fff">Code</text>
+              </g>
+              <rect x="56" y="86" width="208" height="84" rx="10" fill="#fff" stroke="#e2d6c6" stroke-width="2"/>
+              <text x="160" y="106" font-size="12" font-weight="700" text-anchor="middle" fill="#3b2f25">เลือกโฟลเดอร์ที่จะทำงาน</text>
+              <rect x="70" y="116" width="180" height="22" rx="6" fill="#fdeee7" stroke="#d97757" stroke-width="2"/>
+              <path d="M80 122 h8 l3 3 h10 v9 h-21 z" fill="#d97757"/>
+              <text x="108" y="132" font-size="11.5" font-weight="700" fill="#3b2f25">xvisor-main</text>
+              <rect x="70" y="142" width="180" height="20" rx="6" fill="#f6f1ea"/><path d="M80 147 h8 l3 3 h10 v8 h-21 z" fill="#b9a993"/><text x="108" y="156" font-size="11" fill="#8a7a66">Documents</text>
+              <path d="M232 124 l0 22 6-6 5 11 5-2-5-11 8 0 z" fill="#111" stroke="#fff" stroke-width="1.5"/>
+            </svg></div>
+            <div class="fg-body">
+              <b>เปิดแอป Claude แท็บ Code แล้วเลือกโฟลเดอร์ <code>xvisor-main</code></b>
+              <p>เลือกโฟลเดอร์ใหญ่ ไม่ใช่ my-clips · Claude จะอ่านคู่มือในโฟลเดอร์ และเห็นไฟล์ทั้งหมดของพี่</p>
+              <span class="fg-tip">ถ้า Claude ขออนุญาตเข้าถึงโฟลเดอร์ อ่านแล้วกดอนุญาต</span>
+            </div>
+          </li>
+          <li>
+            <div class="fg-art" aria-hidden="true"><svg viewBox="0 0 320 200">
+              <rect x="16" y="16" width="288" height="168" rx="12" fill="#f6f1ea"/>
+              <rect x="120" y="30" width="170" height="40" rx="12" fill="#d97757"/>
+              <text x="205" y="47" font-size="11" font-weight="700" text-anchor="middle" fill="#fff">ดูไฟล์ใน my-clips</text>
+              <text x="205" y="62" font-size="11" font-weight="700" text-anchor="middle" fill="#fff">แล้วช่วยทำคลิปรีวิวให้หน่อย</text>
+              <rect x="30" y="80" width="190" height="34" rx="12" fill="#fff" stroke="#e2d6c6" stroke-width="2"/>
+              <text x="42" y="101" font-size="11" fill="#3b2f25">เห็นไฟล์ 5 ไฟล์ครับ คลิปนี้ให้ใครดู</text>
+              <g font-size="10.5" font-weight="700" fill="#3b2f25">
+                <rect x="30" y="120" width="90" height="22" rx="11" fill="#fdeee7" stroke="#d97757" stroke-width="2"/><text x="42" y="135">ก ลูกค้าใหม่</text>
+                <rect x="126" y="120" width="90" height="22" rx="11" fill="#fff" stroke="#e2d6c6" stroke-width="2"/><text x="138" y="135">ข ลูกค้าเก่า</text>
+              </g>
+              <rect x="30" y="152" width="260" height="22" rx="11" fill="#fff" stroke="#e2d6c6" stroke-width="2"/>
+              <circle cx="278" cy="163" r="8" fill="#d97757"/><path d="M274 163 h8 m-3 -3 l3 3 -3 3" stroke="#fff" stroke-width="2" fill="none"/>
+            </svg></div>
+            <div class="fg-body">
+              <b>พิมพ์บอกสั้น ๆ แล้วกดส่ง</b>
+              <p>เช่น "ดูไฟล์ใน my-clips แล้วช่วยทำคลิปรีวิวให้หน่อย" คู่หูดูไฟล์ให้เอง ถามต่อแบบกดเลือก ก ข ค ง</p>
+            </div>
+          </li>
+        </ol>
+      <p class="fg-note">ภาพจำลองให้เห็นขั้นตอน หน้าจอจริงอาจต่างเล็กน้อย ใช้แท็บ Cowork แทน Code ได้ เลือกโฟลเดอร์เดียวกัน</p>
+    </div>
+
+    <h2 style="font-size:clamp(24px,4vw,32px);margin-top:30px">สั่งตัดตามสูตร DK-05</h2>
     <ol class="howto">
       <li>
-        <b>ติดตั้งแอป Claude บนคอม แล้วเข้าสู่ระบบ</b>
-        <p>ใช้ได้ทั้ง Mac และ Windows</p>
-        <div class="btn-row"><a class="btn btn--line btn--small" href="https://claude.ai/download" rel="noopener">ไปหน้าดาวน์โหลด Claude</a></div>
-      </li>
-      <li>
-        <b>โหลดชุดคู่หูทั้งชุด แล้วแตกไฟล์</b>
-        <p>ดับเบิลคลิกไฟล์ zip จะได้โฟลเดอร์ <code>xvisor-main</code> ลากไปวางไว้ที่หน้าจอ (Desktop) หาง่าย</p>
-        <div class="btn-row"><a class="btn btn--glow btn--small" href="https://github.com/TeemClover/xvisor/archive/refs/heads/main.zip" rel="noopener">ดาวน์โหลด xvisor-main.zip</a></div>
-      </li>
-      <li>
-        <b>ใส่คลิปรีวิวไว้ในโฟลเดอร์เดียว</b>
-        <p>ในโฟลเดอร์ <code>xvisor-main</code> สร้างโฟลเดอร์ใหม่ตั้งชื่อลูกค้า เช่น <code>คุณแดง</code> แล้วลากคลิปรีวิวเข้าไป มีภาพแทรกก็ใส่ด้วย ตั้งชื่อตามรหัสข้างล่าง</p>
-      </li>
-      <li>
-        <b>เปิดแอป Claude เลือกแท็บ Cowork หรือ Code แล้วเลือกโฟลเดอร์ <code>xvisor-main</code></b>
-        <p>Claude จะอ่านคู่มือในโฟลเดอร์เอง ไม่ต้องวางลิงก์</p>
-      </li>
-      <li>
-        <b>คัดลอกข้อความนี้ไปวาง แล้วกดส่ง</b>
-        <div class="cmd" id="cutText">พี่เป็น X-VISOR อยากตัดคลิปรีวิวในโฟลเดอร์ คุณแดง ตามสูตร DK-05 ถ้าเครื่องยังขาดอะไร บอกพี่ทีละขั้น</div>
-        <div class="btn-row"><button class="btn btn--line btn--small" type="button" data-copy="text" data-text="พี่เป็น X-VISOR อยากตัดคลิปรีวิวในโฟลเดอร์ คุณแดง ตามสูตร DK-05 ถ้าเครื่องยังขาดอะไร บอกพี่ทีละขั้น" data-status="#cutStatus">คัดลอกข้อความ</button></div>
+        <b>คัดลอกข้อความนี้ไปวางในแท็บ Code แล้วกดส่ง</b>
+        <div class="cmd" id="cutText">พี่เป็น X-VISOR อยากตัดคลิปรีวิวในโฟลเดอร์ my-clips ตามสูตร DK-05 ถ้าเครื่องยังขาดอะไร บอกพี่ทีละขั้น</div>
+        <div class="btn-row"><button class="btn btn--line btn--small" type="button" data-copy="text" data-text="พี่เป็น X-VISOR อยากตัดคลิปรีวิวในโฟลเดอร์ my-clips ตามสูตร DK-05 ถ้าเครื่องยังขาดอะไร บอกพี่ทีละขั้น" data-status="#cutStatus">คัดลอกข้อความ</button></div>
         <div class="status" id="cutStatus" role="status" aria-live="polite"></div>
-        <p>เปลี่ยนคำว่า คุณแดง เป็นชื่อโฟลเดอร์ของพี่</p>
       </li>
       <li>
         <b>ครั้งแรก คู่หูจะตรวจเครื่องและขออนุญาตติดตั้งของที่ขาด</b>
@@ -100,11 +184,15 @@
         <b>ได้ไฟล์คลิป และหน้าตรวจงาน</b>
         <p>เปิดดูและฟังทุกคลิปก่อนโพสต์ อยากแก้ตรงไหน พิมพ์บอกเป็นคำพูดธรรมดาได้เลย เช่น "ตอนที่ 2 สั้นลงอีกหน่อย"</p>
       </li>
+      <li>
+        <b>ครั้งต่อไป</b>
+        <p>ใส่ไฟล์ของลูกค้าคนใหม่ใน my-clips (หรือสร้างโฟลเดอร์ใหม่ข้าง ๆ แล้วบอกชื่อ) เปิดโฟลเดอร์ xvisor-main ใน Claude Code แล้วสั่งได้เลย</p>
+      </li>
     </ol>
 
     <section class="tool-group" aria-labelledby="codes">
       <h2 id="codes">ตั้งชื่อภาพแทรกตามรหัส</h2>
-      <p class="sub">ชื่อไฟล์ขึ้นต้นด้วยรหัส ตามด้วยเลข เช่น <code>E1.jpg</code> <code>app1.jpg</code> คู่หูจะวางภาพตรงคำที่ลูกค้าพูดถึง</p>
+      <p class="sub">ภาพแทรกใส่ไว้ใน my-clips ด้วย ชื่อไฟล์ขึ้นต้นด้วยรหัส ตามด้วยเลข เช่น <code>E1.jpg</code> <code>app1.jpg</code> คู่หูจะวางภาพตรงคำที่ลูกค้าพูดถึง</p>
       <div class="tools">
         <div class="tool"><span class="tic" aria-hidden="true">🍽️</span><b>E · อาหาร</b><span>มื้ออาหาร การชง การทาน Routine</span></div>
         <div class="tool"><span class="tic" aria-hidden="true">🏃</span><b>M · ขยับร่างกาย</b><span>เดิน วิ่ง ออกกำลัง</span></div>
@@ -121,7 +209,7 @@
         <p>สำหรับคนที่ติดตั้ง Claude Code ไว้แล้ว เปิดโฟลเดอร์ชุดคู่หูแล้วเริ่ม Claude</p>
         <div class="cmd">cd ~/Desktop/xvisor-main
 claude</div>
-        <p style="margin-top:12px">แล้ววางข้อความในขั้นที่ 5 ได้เลย</p>
+        <p style="margin-top:12px">แล้ววางข้อความสั่งตัด DK-05 ข้างบนได้เลย</p>
       </div>
     </details>
     <details class="glass">
@@ -131,10 +219,10 @@ claude</div>
       </div>
     </details>
     <details class="glass">
-      <summary>ไม่มีคอม หรือยังไม่อยากตั้งเครื่อง</summary>
+      <summary>ยังไม่อยากตั้งเครื่องตัดคลิป</summary>
       <div class="inner">
-        <p>ใช้แชตบนมือถือได้เลย คู่หูทำลำดับตัดให้พี่กดตามในแอปตัดต่อ</p>
-        <a class="btn btn--line btn--small" href="/xvisor/learn/">ไปบทเรียนบนมือถือ</a>
+        <p>ใช้แชตในแอป Claude บนคอมได้เลย คู่หูทำลำดับตัดให้พี่กดตามในแอปตัดต่อ</p>
+        <a class="btn btn--line btn--small" href="/xvisor/learn/">ไปบทเรียน 3 บท</a>
       </div>
     </details>
     <p class="sub" style="margin-top:24px">ติดตรงไหน ถามคู่หูก่อนเสมอ คู่หูเห็นเครื่องของพี่และตอบได้ตรงกว่า</p>

@@ -100,10 +100,10 @@
     if (!v) return;
     phone.addEventListener('click', () => {
       const unmute = v.muted;
-      reels.forEach(other => { const ov = $('video', other); if (ov && ov !== v) { ov.muted = true; const b = $('.reel-sound', other); if (b) b.textContent = 'แตะเพื่อฟังเสียง'; } });
+      reels.forEach(other => { const ov = $('video', other); if (ov && ov !== v) { ov.muted = true; const b = $('.reel-sound', other); if (b) b.textContent = 'กดเพื่อฟังเสียง'; } });
       v.muted = !unmute ? true : false;
       if (unmute) { v.currentTime = 0; v.play().catch(() => {}); }
-      if (badge) badge.textContent = v.muted ? 'แตะเพื่อฟังเสียง' : 'กำลังเล่นเสียง · แตะเพื่อปิด';
+      if (badge) badge.textContent = v.muted ? 'กดเพื่อฟังเสียง' : 'กำลังเล่นเสียง · กดเพื่อปิด';
     });
   });
   if ('IntersectionObserver' in window) {
@@ -121,7 +121,7 @@
     const LETTERS = ['ก', 'ข', 'ค', 'ง'];
     const STEPS = [
       { q: 'สวัสดีครับพี่ วันนี้อยากทำอะไรดีครับ', options: ['ทำคลิปรีวิวสินค้า', 'วางแผนช่องของพี่', 'หาข้อมูลสินค้าไปตอบลูกค้า'] },
-      { q: 'พี่มีอะไรอยู่ในมือถือแล้วบ้างครับ', options: ['คลิปที่พี่พูดรีวิว กับแคปหน้าจอแอป', 'มีแต่รูปสินค้า ไม่อยากออกกล้อง', 'ยังไม่มีอะไรเลย'] },
+      { q: 'พี่มีอะไรพร้อมแล้วบ้างครับ', options: ['คลิปที่พี่พูดรีวิว กับแคปหน้าจอแอป', 'มีแต่รูปสินค้า ไม่อยากออกกล้อง', 'ยังไม่มีอะไรเลย'] },
     ];
     const scrollLog = () => { log.scrollTop = log.scrollHeight; };
     const say = (text, who = 'ai') => {
