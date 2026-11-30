@@ -349,37 +349,22 @@ const tubeFS = `#version 300 es
 precision highp float;
 in vec3 vW; in vec3 vN; in float vFade; in vec2 vTZ; in float vRidge; out vec4 o;
 uniform vec3 uCam; uniform vec3 uFog; uniform float uFogD; uniform float uT; uniform vec3 uEnd; uniform float uExit;
-float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
-// value noise that wraps around the tube (x period = per), so there is no seam along the wall
-float vn(vec2 p,float per){
-  vec2 i=floor(p),f=fract(p); f=f*f*f*(f*(f*6.-15.)+10.);
-  float x0=mod(i.x,per), x1=mod(i.x+1.,per);
-  return mix(mix(h(vec2(x0,i.y)),h(vec2(x1,i.y)),f.x),mix(h(vec2(x0,i.y+1.)),h(vec2(x1,i.y+1.)),f.x),f.y);
-}
-// Swelling of the tissue: noise taken in space and turned off-axis, so the wall never shows a grid.
-float h3(vec3 p){ return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453); }
-float vn3(vec3 p){
-  vec3 i=floor(p),f=fract(p); f=f*f*f*(f*(f*6.-15.)+10.);
-  return mix(mix(mix(h3(i),h3(i+vec3(1.,0.,0.)),f.x),mix(h3(i+vec3(0.,1.,0.)),h3(i+vec3(1.,1.,0.)),f.x),f.y),
-             mix(mix(h3(i+vec3(0.,0.,1.)),h3(i+vec3(1.,0.,1.)),f.x),mix(h3(i+vec3(0.,1.,1.)),h3(i+vec3(1.,1.,1.)),f.x),f.y),f.z);
-}
-const mat3 R1 = mat3(.36,.48,-.8, -.8,.6,0., .48,.64,.6);
-float field(vec3 p){ vec3 a = R1*p; return vn3(a*.8)*.66 + vn3(R1*a*2.1+vec3(3.1,7.7,1.3))*.34; }
+uniform mediump sampler3D uN;                     // baked noise: slope in rgb, value in a (see noiseVolume in gl.js)
+const mat3 R1 = mat3(.36,.48,-.8, -.8,.6,0., .48,.64,.6);   // off-axis, so the wall never shows a grid
 void main(){
-  vec2 q = vec2(vTZ.x*5.09295818, vTZ.y);       // 32 cells around, one per unit along
   vec3 toC = uCam - vW; float d = length(toC); vec3 V = toC/d;
   vec3 gn = normalize(vN); if(dot(gn,V)<0.) gn=-gn;
-  // soft, wet tissue: two sizes of gentle swelling, no pattern the eye can lock on to
-  float e = .12, near = 1.-smoothstep(14.,64.,d);
-  vec3 tZ = normalize(vec3(0.,0.,1.) - gn*gn.z), tT = cross(gn,tZ);
-  float f0 = field(vW), fx = field(vW+tT*e)-f0, fy = field(vW+tZ*e)-f0;
-  vec3 n = normalize(gn - (tT*fx + tZ*fy)*(1.4+2.4*near));
+  // soft, wet tissue: one fetch gives the swelling and its slope
+  vec4 t = texture(uN, (R1*vW)*.143);
+  float f0 = t.a, near = 1.-smoothstep(14.,64.,d);
+  vec3 gw = (t.rgb-.5)*R1; gw -= gn*dot(gw,gn);
+  vec3 n = normalize(gn - gw*(.32+.52*near));
   vec3 ns = normalize(mix(gn,n,.3));              // calmer surface for the broad light from the opening
   float ndv = clamp(dot(n,V),0.,1.);
   float att = 1./(1.+.0075*d*d);
 
   vec3 base = mix(vec3(.80,.27,.30), vec3(1.,.62,.52), smoothstep(.2,.8,f0));
-  float vein = smoothstep(.05,0.,abs(vn(q*.45+11.,29.)-.5));
+  float vein = smoothstep(.035,0.,abs(texture(uN, vW.zxy*.047+.31).a-.5));
   base = mix(base, vec3(.52,.09,.18), vein*.42);
   float ao = mix(.42, 1., vRidge)*(.8+.2*smoothstep(.25,.7,f0));   // folds and hollows sit in shade
 
@@ -387,18 +372,21 @@ void main(){
   float ke = uExit/(1.+.011*de*de);               // how much daylight from the way out reaches this spot
   vec3 c = base*(.09 + 1.3*clamp(ndv*.7+.3,0.,1.)*att*(1.-.55*ke))*ao;
   // light scattering inside the tissue, strongest where the wall turns away
-  c += vec3(1.,.34,.30)*pow(1.-ndv,1.6)*(.08+.4*att)*ao;
+  float fr = 1.-ndv;
+  c += vec3(1.,.34,.30)*fr*sqrt(fr)*(.08+.4*att)*ao;
   // wet highlights (the light travels with the camera)
-  c += vec3(1.,.9,.84)*pow(ndv,46.)*att*.85*(1.-.6*ke);
+  float s2 = ndv*ndv, s8 = s2*s2*s2*s2, s46 = s8*s8*s8*s8*s8*s2*s2*s2;
+  c += vec3(1.,.9,.84)*s46*att*.85*(1.-.6*ke);
   // daylight coming in from the way out
   c += base*vec3(1.25,1.02,.8)*clamp(dot(ns,Le)*.6+.4,0.,1.)*ke*1.05*mix(.6,1.,vRidge);
-  c += vec3(1.,.84,.62)*pow(clamp(dot(reflect(-Le,ns),V),0.,1.),14.)*ke*.35;
+  float sl = clamp(dot(reflect(-Le,ns),V),0.,1.); sl *= sl; sl *= sl; sl = sl*sl*sl;
+  c += vec3(1.,.84,.62)*sl*ke*.35;
   // depth: deep red haze, warmed by the opening
   float fog = 1.-exp(-d*uFogD*.8);
   vec3 haze = mix(uFog + vec3(.24,.045,.07), vec3(.95,.6,.43), clamp(uExit*2./(1.+.02*de*de),0.,.6));
   c = mix(c, haze, clamp(fog,0.,1.));
   c = 1.-exp(-c*1.2);
-  c += (h(gl_FragCoord.xy)-.5)/255.;
+  c += (fract(sin(dot(gl_FragCoord.xy,vec2(127.1,311.7)))*43758.5453)-.5)/255.;
   o = vec4(c*vFade, vFade);
 }`;
 
@@ -407,23 +395,17 @@ const glowFS = `#version 300 es
 precision highp float;
 in vec2 vUV; out vec4 o;
 uniform vec3 uMouth; uniform float uAsp; uniform float uK; uniform float uIn; uniform float uFlash; uniform float uT;
-float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
-float vn(vec2 p,float per){
-  vec2 i=floor(p),f=fract(p); f=f*f*f*(f*(f*6.-15.)+10.);
-  float x0=mod(i.x,per), x1=mod(i.x+1.,per);
-  return mix(mix(h(vec2(x0,i.y)),h(vec2(x1,i.y)),f.x),mix(h(vec2(x0,i.y+1.)),h(vec2(x1,i.y+1.)),f.x),f.y);
-}
+uniform mediump sampler3D uN;
 void main(){
   vec2 d = (vUV-uMouth.xy)*vec2(uAsp,1.);
-  float x = length(d)/max(uMouth.z,1e-4);
-  float u = atan(d.y,d.x)/6.28318531 + .5;
+  float len = length(d), x = len/max(uMouth.z,1e-4);
+  vec2 dir = d/max(len,1e-5);                     // rays depend on direction only: no seam, no atan
   float inside = 1.-smoothstep(.72,1.02,x);
   float halo = exp(-max(x-.86,0.)*1.5);
-  float rays = vn(vec2(u*9.,uT*.06),9.)*.65 + vn(vec2(u*23.,4.-uT*.09),23.)*.35;
-  rays = smoothstep(.38,.8,rays)*exp(-max(x-1.,0.)*.42)*(1.-inside);
-  float g = uK*(halo*.3*(1.-inside*uIn) + rays*.3);
+  float rays = texture(uN, vec3(dir*.36, uT*.012)).a*.65 + texture(uN, vec3(dir*.83+.4, .5-uT*.017)).a*.35;
+  rays = smoothstep(.42,.74,rays)*exp(-max(x-1.,0.)*.42)*(1.-inside);
+  float g = uK*(halo*.3*(1.-inside*uIn) + rays*.3)*(1.-smoothstep(6.,8.8,x));   // dies out before the scissor box
   vec3 c = vec3(1.,.84,.62)*g + vec3(1.,.93,.82)*uFlash;
-  c += (h(gl_FragCoord.xy)-.5)/255.*step(.004,g+uFlash);
   o = vec4(max(c,0.), 0.);
 }`;
 

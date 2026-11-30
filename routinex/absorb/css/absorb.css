@@ -207,14 +207,16 @@ ol,ul{list-style:none}
 /* ───────── film ───────── */
 /* The film sits BEHIND the canvas. The canvas turns into a window at the tunnel mouth, so the real
    edge of the tunnel frames the film while it is already playing. JS only moves and scales it. */
-.film{position:fixed;inset:0;height:100lvh;overflow:hidden;z-index:0;pointer-events:none;visibility:var(--fv,hidden);background:linear-gradient(180deg,#c6a17b 0%,#d6b792 55%,#e2c8a6 100%)}
-.film{--fb:94%}
-.film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 50%;display:block;background:transparent;
-  transform-origin:62% 52%;transform:translate3d(var(--film-dx,0px),var(--film-dy,0px),0) scale(var(--fs,1));will-change:transform;
-  filter:saturate(calc(1 - var(--wash,0) * .22)) brightness(calc(1 + var(--wash,0) * .07));
-  -webkit-mask-image:linear-gradient(to bottom,#000 0,#000 var(--fb),transparent 100%);
-  mask-image:linear-gradient(to bottom,#000 0,#000 var(--fb),transparent 100%)}
-@media (max-aspect-ratio:1/1),(max-width:820px){.film{--fb:70%}.film video{height:56%;object-position:60% 50%;transform-origin:60% 0}}
+.film{position:fixed;inset:0;height:100lvh;overflow:hidden;z-index:0;pointer-events:none;visibility:var(--fv,hidden);background:linear-gradient(180deg,#d6b792 0%,#d6b792 60%,#e2c8a6 100%)}
+/* The moving part is a plain box (video + a painted fade at its foot). No CSS mask and no filter on the
+   video: those make the browser redraw an off-screen copy of every video frame. */
+.film{--fb:94%;--fc:226 200 166}
+.film__in{position:absolute;inset:0;transform-origin:62% 52%;transform:translate3d(var(--film-dx,0px),var(--film-dy,0px),0) scale(var(--fs,1));will-change:transform}
+.film__in video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 50%;display:block;background:transparent}
+.film__in::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:calc(100% - var(--fb) + 1px);background:linear-gradient(to bottom,rgb(var(--fc) / 0),rgb(var(--fc)))}
+/* the colour wash is only switched on when the reader picks more water: a filter costs a pass per frame */
+.film.washed video{filter:saturate(calc(1 - var(--wash,0) * .22)) brightness(calc(1 + var(--wash,0) * .07))}
+@media (max-aspect-ratio:1/1),(max-width:820px){.film{--fb:70%;--fc:214 183 146}.film__in{height:56%;transform-origin:60% 0}.film__in video{object-position:60% 50%}}
 .veil{z-index:1}
 
 /* ───────── modes: flow (reduced motion / read toggle / no-js) ───────── */
@@ -414,3 +416,13 @@ html,body{overscroll-behavior-y:none;touch-action:pan-y}
 
 /* The replay button keeps its solid look on touch screens (the touch chip rule above would turn it cream on cream). */
 .chip.film-replay{background:rgb(var(--fg-rgb));color:rgb(var(--bg-rgb))}
+
+/* ── smooth on modest machines ─────────────────────────────────────────────────────────
+   The text veil is painted once and only its opacity changes, so it costs nothing while it is
+   fully clear and nothing to repaint while it fades. */
+.veil{background:linear-gradient(var(--vang),rgb(var(--bg-rgb)) 0%,rgb(var(--bg-rgb) / .9) 30%,rgb(var(--bg-rgb) / .4) 52%,rgb(var(--bg-rgb) / 0) 78%);opacity:var(--va,0)}
+/* Blur-behind and film grain are redone by the browser on every frame the scene moves. On touch
+   screens, and on computers the start-up check finds slow (html.lite), they give way to plain fills. */
+@media(pointer:coarse),(max-width:820px){.rx-more{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgb(var(--bg-rgb) / .88)}}
+:where(.lite) .grain{display:none}
+:where(.lite) .chip,:where(.lite) .rail a span,:where(.lite) .water button,:where(.lite) .def,:where(.lite) .kiwis>div,:where(.lite) .qa__i,:where(.lite) .rx-more{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgb(var(--bg-rgb) / .88)}

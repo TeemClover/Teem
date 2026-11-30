@@ -2,8 +2,8 @@
 // Contract: all copy lives in the DOM. This file only reveals it in sequence and drives the canvas.
 import { createProgress } from './progress.js?v=short1';
 import { createOpening } from './opening.js?v=touch2';
-import { createStage, EXIT } from './stage.js?v=exit4';
-import { clamp, lerp, sstep } from './gl.js?v=exit1';
+import { createStage, EXIT } from './stage.js?v=smooth1';
+import { clamp, lerp, sstep } from './gl.js?v=smooth1';
 
 const root = document.documentElement;
 const $ = (s, r = document) => r.querySelector(s);
@@ -168,9 +168,10 @@ function updateBeats(dt = 0.016) {
 }
 
 // ───────────────────────── tone & veil ─────────────────────────
+const veilEl = $('.veil'), progEl = $('.rail__bar') || root;
 const INK = [27, 23, 20], CREAM = [247, 238, 226], PAPER = [246, 239, 228], PLUM = [26, 15, 20];
 function applyTone(lum, side) {
-  if (st.flow) { const f = INK.join(' '), b = PAPER.join(' '); if (st.fg !== f) { root.style.setProperty('--fg-rgb', f); root.style.setProperty('--bg-rgb', b); st.fg = f; root.classList.remove('dark'); root.style.setProperty('--va', '0'); } return; }
+  if (st.flow) { const f = INK.join(' '), b = PAPER.join(' '); if (st.fg !== f) { root.style.setProperty('--fg-rgb', f); root.style.setProperty('--bg-rgb', b); st.fg = f; root.classList.remove('dark'); st.vaS = '0'; veilEl.style.setProperty('--va', '0'); } return; }
   const k = sstep(0.34, 0.5, lum); // 0 = dark scene, 1 = light
   const mix = (a, b) => a.map((v, i) => Math.round(lerp(v, b[i], k))).join(' ');
   const fg = mix(CREAM, INK), bg = mix(PLUM, PAPER);
@@ -180,8 +181,11 @@ function applyTone(lum, side) {
   const pres = st.flow ? 0.5 : (st.textPresence || 0);
   const dk = k < 0.5;
   const va = stack ? (dk ? 0.78 : 0.62) * pres : ((dk ? 0.86 : 0.55) * Math.abs(side) + 0.04) * pres;
-  root.style.setProperty('--va', va.toFixed(3));
-  root.style.setProperty('--vang', stack ? '0deg' : side < 0 ? '90deg' : '270deg');
+  // set on the veil itself, not on <html>: a variable changed at the root makes the browser
+  // re-style the whole page on every frame
+  const vaS = va.toFixed(3), vang = stack ? '0deg' : side < 0 ? '90deg' : '270deg';
+  if (vaS !== st.vaS) { st.vaS = vaS; veilEl.style.setProperty('--va', vaS); }
+  if (vang !== st.vang) { st.vang = vang; veilEl.style.setProperty('--vang', vang); }
   const meta = $('meta[name=theme-color]');
   if (meta && st.metaK !== Math.round(k)) { st.metaK = Math.round(k); meta.content = k > 0.5 ? '#f5efe6' : '#1a0f14'; }
 }
@@ -215,7 +219,10 @@ function tryPlay() {
 function loadFilm() {
   if (filmS.started || !vid || st.flow || st.reduced) return;
   filmS.started = true; filmS.alt = !vid.canPlayType(HEVC);
-  vid.src = filmS.alt ? 'assets/ritual-h264.mp4' : 'assets/ritual.mp4'; vid.preload = 'auto'; vid.load();
+  // modest phones and data-saver get a 720p copy: a third of the bytes and far less to decode
+  const net = navigator.connection;
+  const lite = compactView() && (navigator.deviceMemory <= 4 || net?.saveData || /2g|3g/.test(net?.effectiveType || ''));
+  vid.src = lite ? 'assets/ritual-720.mp4' : filmS.alt ? 'assets/ritual-h264.mp4' : 'assets/ritual.mp4'; vid.preload = 'auto'; vid.load();
 }
 function rewind() { filmS.done = false; if (vid.currentTime > 0) { try { vid.currentTime = 0; } catch (e) {} } }
 function releaseFilm() {
@@ -228,7 +235,7 @@ function updateFilm(T) {
   const active = !st.flow && !st.reduced;
   // Without WebGL there is no tunnel to look through: the film simply appears where the glass scene starts.
   const show = active && T > (st.stage ? FILM.show : EXIT.out - .1);
-  film.style.setProperty('--fv', show ? 'visible' : 'hidden');
+  if (show !== filmS.shown) { filmS.shown = show; film.style.setProperty('--fv', show ? 'visible' : 'hidden'); }
   if (active && T > FILM.load && !st.hidden) loadFilm();
   if (!active || T < FILM.unload) releaseFilm();
 
@@ -253,9 +260,13 @@ function updateFilm(T) {
   } else if (show) {
     scale = lerp(burst, 1, sstep(EXIT.out, EXIT.settled, T));
   }
-  film.style.setProperty('--film-dx', dx.toFixed(2) + 'px');
-  film.style.setProperty('--film-dy', dy.toFixed(2) + 'px');
-  film.style.setProperty('--fs', scale.toFixed(4));
+  const pose = dx.toFixed(1) + '|' + dy.toFixed(1) + '|' + scale.toFixed(4);
+  if (pose !== filmS.pose) {
+    filmS.pose = pose;
+    film.style.setProperty('--film-dx', dx.toFixed(1) + 'px');
+    film.style.setProperty('--film-dy', dy.toFixed(1) + 'px');
+    film.style.setProperty('--fs', scale.toFixed(4));
+  }
 
   // Playback: one continuous run. Start once the opening is clearly in sight and keep going through
   // the exit; rewind only while the mouth is still out of sight, where nobody sees it.
@@ -308,6 +319,56 @@ function ensureStage() {
   st.stage.S.dprCap = small ? 1 : 2;
   st.stage.S.qMax = small ? 0.66 : 1; st.stage.S.q = small ? 0.55 : 1;
   resizeStage();
+  // Built ahead of time, while the opening film still covers the canvas: every scene gets drawn
+  // once out of sight, so no shader is used for the first time in the middle of a scroll.
+  warm.list = st.Ts < WARM_UNTIL ? [1.95, 2.9, 3.4, 4.35, 5.35, 5.6, 5.95, 6.05] : null;
+}
+function dropStage() { root.classList.add('no-gl'); st.stage = null; }
+
+// ── warm-up and a first speed check, both hidden under the opening film ──
+const WARM_UNTIL = 1.5;
+const warm = { list: null, sync: null, t0: 0, ticks: 0, step: 0, base: 0, done: false };
+const PROBE = 12;
+const warmArgs = (T) => ({ T, time: 3, sideAt, layout: st.layout, lens: st.lensV, pointer: [0, 0] });
+function warmStage() {
+  const stage = st.stage;
+  if (!stage || warm.done) return;
+  if (!stage.status.ready) { if (!stage.poll() && stage.status.failed) dropStage(); return; }
+  const gl = stage.gl;
+  if (!warm.list || st.Ts >= WARM_UNTIL) { if (warm.sync) gl.deleteSync(warm.sync); warm.sync = null; warm.done = true; return; }
+  if (warm.list.length) { stage.frame(warmArgs(warm.list.shift())); return; }
+  // Timing without ever making the page wait: the GPU raises a flag when it has finished what it was
+  // given. step 0 lets it finish the warm-up frames, step 1 times an empty hand-off (the browser's own
+  // delay), step 2 times a few frames of the heaviest scene. The difference is the cost of a frame.
+  const fence = () => { warm.sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); warm.t0 = performance.now(); warm.ticks = 0; };
+  if (!warm.sync) { fence(); return; }
+  const r = gl.clientWaitSync(warm.sync, 0, 0);
+  if (r === gl.TIMEOUT_EXPIRED && ++warm.ticks < 240) return;
+  const took = performance.now() - warm.t0;
+  gl.deleteSync(warm.sync); warm.sync = null;
+  if (r !== gl.ALREADY_SIGNALED && r !== gl.CONDITION_SATISFIED) { warm.done = true; return; }
+  if (warm.step === 0) { warm.step = 1; fence(); return; }
+  if (warm.step === 1) {
+    warm.step = 2; warm.base = took;
+    for (let i = 0; i < PROBE; i++) stage.frame(warmArgs(3.6));
+    fence(); return;
+  }
+  warm.done = true;
+  fitQuality(Math.max(0, took - warm.base) / PROBE);
+}
+// Keep the GPU's work per frame inside what the frame rate allows by drawing fewer pixels.
+// The scene is soft tissue and blur, so a lower drawing size costs little to the eye.
+function fitQuality(ms) {
+  const S = st.stage.S, small = compactView();
+  const budget = small ? 20 : 8;                   // 30 fps on phones, 60 on desktop, with headroom
+  st.gpuMs = ms;
+  // a graphics chip this slow also struggles with blur-behind and grain: swap them for plain fills
+  if (ms > 6) root.classList.add('lite');
+  if (ms <= budget) return;
+  const cur = Math.min(devicePixelRatio || 1, S.dprCap);
+  S.dprCap = Math.max(small ? 0.6 : 1, cur * Math.max(0.5, Math.sqrt(budget / ms)));
+  S.q = Math.max(0.32, S.q - 0.16);
+  resizeStage();
 }
 function resizeStage() {
   if (!st.stage) return;
@@ -333,7 +394,7 @@ function tick(now) {
   // A fast swipe across chapters should not decode every scene skipped on the way.
   st.Ts = inOpening || Math.abs(diff) > 1.25 ? target : moving ? st.Ts + diff * (1 - Math.exp(-dt * rate)) : target;
   // Water selection belongs only to the later mixing scene.
-  const wd = st.water - st.waterV; if (Math.abs(wd) > 0.002) { st.waterV += wd * (1 - Math.exp(-dt * 5)); root.style.setProperty('--wash', st.waterV.toFixed(3)); }
+  const wd = st.water - st.waterV; if (Math.abs(wd) > 0.002) { st.waterV += wd * (1 - Math.exp(-dt * 5)); root.style.setProperty('--wash', st.waterV.toFixed(3)); film?.classList.toggle('washed', st.waterV > 0.004); }
   const pd = [st.pointerT[0] - st.pointer[0], st.pointerT[1] - st.pointer[1]];
   if (Math.abs(pd[0]) + Math.abs(pd[1]) > 0.001) { st.pointer[0] += pd[0] * (1 - Math.exp(-dt * 3)); st.pointer[1] += pd[1] * (1 - Math.exp(-dt * 3)); st.dirty = true; }
 
@@ -351,28 +412,38 @@ function tick(now) {
   if (!st.flow && chapters.some((c) => c.beats.some((b) => b.ae != null && b.ae !== (b.o > 0.45 ? 1 : 0)))) st.dirty = true;
   if (st.flow) { applyTone(1, 0); updateFilm(st.Ts); updateRail(st.Ts); return; }
   // The opaque opening film does not need a second renderer running behind it.
-  if (st.Ts < 1.62) { applyTone(1, sideAt(st.Ts)); updateFilm(st.Ts); updateRail(st.Ts); return; }
+  if (st.Ts < 1.62) { warmStage(); applyTone(1, sideAt(st.Ts)); updateFilm(st.Ts); updateRail(st.Ts); return; }
   ensureStage();
-  if (!st.stage) { updateFilm(st.Ts); updateRail(st.Ts); return; }
+  if (st.stage && !st.stage.status.ready && !st.stage.poll() && st.stage.status.failed) dropStage();
+  if (!st.stage || !st.stage.status.ready) { updateFilm(st.Ts); updateRail(st.Ts); return; }
+  warm.done = true;
   if (!(idle || moving || st.dirty || st.pointer[0] || st.pointer[1])) return;
   st.dirty = false;
 
   const time = st.reduced || st.flow ? st.Ts * 5 : st.time;
+  if (st.resizeNext) { st.resizeNext = false; resizeStage(); }
   const out = st.stage.frame({ T: st.Ts, time, sideAt, layout: st.layout, lens: st.lensV, pointer: st.pointer });
   st.portal = out.portal;
   applyTone(out.tone, sideAt(st.Ts));
   updateFilm(st.Ts);
   updateRail(st.Ts);
 
-  // quality governor
+  // quality governor: a ladder that only goes down, so quality never flickers back and forth.
+  // 1 plain fills instead of blur · 2 fewer particles and fewer pixels (phones may go below screen size)
   if (idle) {
     acc += dt; accN++;
-    if (accN >= 50) {
-      const ms = acc / accN * 1000;
-      const slowLimit = compactView() ? 46 : 26; acc = 0; accN = 0;
+    if (accN >= 30) {
+      const ms = acc / accN * 1000, small = compactView();
+      acc = 0; accN = 0;
       const S = st.stage.S;
-      if (ms > slowLimit && S.q > 0.32) { S.q = Math.max(0.32, S.q - 0.16); if (S.dprCap > 1.1) { S.dprCap = Math.max(1, S.dprCap - 0.25); resizeStage(); } }
-      else if (ms < 13 && S.q < S.qMax) S.q = Math.min(S.qMax, S.q + 0.08);
+      if (ms > (small ? 44 : 21)) {
+        const hadLite = root.classList.contains('lite'); root.classList.add('lite');
+        S.q = Math.max(0.32, S.q - 0.16);
+        const floor = small ? 0.6 : 1, cur = Math.min(devicePixelRatio || 1, S.dprCap);
+        // the new size is applied at the start of the next frame, right before it is drawn:
+        // resizing clears the canvas, and doing it here would show one empty frame
+        if ((hadLite || small) && cur > floor + 0.01) { S.dprCap = Math.max(floor, cur * 0.8); st.resizeNext = true; }
+      } else if (ms < 13 && S.q < S.qMax) S.q = Math.min(S.qMax, S.q + 0.08);
     }
   }
 }
@@ -387,7 +458,8 @@ function updateRail(T) {
     railLinks.forEach((a, j) => a.setAttribute('aria-current', j === i ? 'true' : 'false'));
   }
   const y0 = chapters[0].top, span = st.endY - y0;
-  root.style.setProperty('--prog', (Number.isFinite(span) && span > 0 ? clamp((scrollY - y0) / span) : 0).toFixed(4));
+  const prog = (Number.isFinite(span) && span > 0 ? clamp((scrollY - y0) / span) : 0).toFixed(3);
+  if (prog !== st.prog) { st.prog = prog; progEl.style.setProperty('--prog', prog); }
 }
 function seek(T, smoothScroll = true) {
   const c = chapterAt(T);
@@ -513,7 +585,7 @@ addEventListener('resize', () => {
   if (rzT == null) { rzT = scrollT(); rzOff = sheetOff(); }
   cancelAnimationFrame(rz);
   rz = requestAnimationFrame(() => {
-    measuredWidth = innerWidth; measure(true); resizeStage();
+    measuredWidth = innerWidth; measure(true); st.resizeNext = true; st.dirty = true;
     if (rzOff != null || !st.flow) keepPlace(rzT, rzOff);
     rzT = null; rzOff = null;
   });
@@ -545,6 +617,9 @@ function boot() {
   root.classList.add('ready');
   entered = true;
   requestAnimationFrame(tick);
+  // Get the stage ready in a quiet moment after load, not at the moment the reader scrolls into it.
+  const quiet = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 3000 }) : (f) => setTimeout(f, 1200);
+  quiet(() => { if (st.Ts < WARM_UNTIL) ensureStage(); });
   if (document.fonts?.ready) document.fonts.ready.then(() => { measure(); });
   // late layout shifts (images) – re-measure a couple of times
   setTimeout(measure, 600); setTimeout(measure, 2000);

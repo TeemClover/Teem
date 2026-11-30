@@ -10,22 +10,21 @@ export function getGL(canvas) {
   } catch (e) { return null; }
 }
 
+// Programs are built in two steps so the page never waits on the shader compiler:
+// programStart() hands the sources to the driver and returns at once; programFinish() is called
+// once the driver reports it is done (KHR_parallel_shader_compile) and only then reads the result.
 function shader(gl, type, src) {
   const s = gl.createShader(type);
   gl.shaderSource(s, src);
   gl.compileShader(s);
-  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
-    const log = gl.getShaderInfoLog(s);
-    gl.deleteShader(s);
-    throw new Error('shader: ' + log + '\n' + src.split('\n').map((l, i) => (i + 1) + ': ' + l).join('\n'));
-  }
   return s;
 }
 
-export function program(gl, vs, fs, uniforms) {
+export function programStart(gl, vs, fs) {
   const p = gl.createProgram();
-  gl.attachShader(p, shader(gl, gl.VERTEX_SHADER, vs));
-  gl.attachShader(p, shader(gl, gl.FRAGMENT_SHADER, fs));
+  const sv = shader(gl, gl.VERTEX_SHADER, vs), sf = shader(gl, gl.FRAGMENT_SHADER, fs);
+  gl.attachShader(p, sv);
+  gl.attachShader(p, sf);
   gl.bindAttribLocation(p, 0, 'aQuad');
   gl.bindAttribLocation(p, 1, 'aH0');
   gl.bindAttribLocation(p, 2, 'aH1');
@@ -35,7 +34,13 @@ export function program(gl, vs, fs, uniforms) {
   gl.bindAttribLocation(p, 6, 'aC');
   gl.bindAttribLocation(p, 7, 'aDir');
   gl.linkProgram(p);
-  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('link: ' + gl.getProgramInfoLog(p));
+  return { p, sv, sf };
+}
+
+export function programFinish(gl, { p, sv, sf }) {
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+    throw new Error('link: ' + gl.getProgramInfoLog(p) + '\n' + (gl.getShaderInfoLog(sv) || '') + '\n' + (gl.getShaderInfoLog(sf) || ''));
+  }
   const u = {};
   const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
   for (let i = 0; i < n; i++) {
@@ -44,6 +49,47 @@ export function program(gl, vs, fs, uniforms) {
     u[name] = gl.getUniformLocation(p, info.name);
   }
   return { p, u };
+}
+
+// Smooth noise baked once into a small repeating volume: value in A, slope in RGB.
+// The wall shader reads it with a couple of texture fetches instead of computing noise per pixel,
+// which is what keeps the gut scene light on slow GPUs.
+export function noiseVolume(gl, N = 48) {
+  const r = rng(90210);
+  const lattice = (c) => { const a = new Float32Array(c * c * c); for (let i = 0; i < a.length; i++) a[i] = r(); return a; };
+  const octs = [[6, .66, lattice(6)], [12, .34, lattice(12)]];
+  const v = new Float32Array(N * N * N);
+  for (const [c, amp, L] of octs) {
+    const i0 = new Int32Array(N), i1 = new Int32Array(N), w = new Float32Array(N);
+    for (let i = 0; i < N; i++) { const x = i * c / N, f = x - Math.floor(x); i0[i] = Math.floor(x) % c; i1[i] = (i0[i] + 1) % c; w[i] = f * f * f * (f * (f * 6 - 15) + 10); }
+    for (let z = 0, o = 0; z < N; z++) {
+      const z0 = i0[z] * c * c, z1 = i1[z] * c * c, wz = w[z];
+      for (let y = 0; y < N; y++) {
+        const y0 = i0[y] * c, y1 = i1[y] * c, wy = w[y];
+        for (let x = 0; x < N; x++, o++) {
+          const x0 = i0[x], x1 = i1[x], wx = w[x];
+          const a = L[z0 + y0 + x0] + (L[z0 + y0 + x1] - L[z0 + y0 + x0]) * wx, b = L[z0 + y1 + x0] + (L[z0 + y1 + x1] - L[z0 + y1 + x0]) * wx;
+          const d = L[z1 + y0 + x0] + (L[z1 + y0 + x1] - L[z1 + y0 + x0]) * wx, e = L[z1 + y1 + x0] + (L[z1 + y1 + x1] - L[z1 + y1 + x0]) * wx;
+          const p = a + (b - a) * wy, q = d + (e - d) * wy;
+          v[o] += amp * (p + (q - p) * wz);
+        }
+      }
+    }
+  }
+  const px = new Uint8Array(N * N * N * 4), NN = N * N, G = 2.4; // G: slope scale, undone in the shader
+  for (let z = 0, o = 0; z < N; z++) for (let y = 0; y < N; y++) for (let x = 0; x < N; x++, o++) {
+    const xm = (x + N - 1) % N, xp = (x + 1) % N, ym = (y + N - 1) % N, yp = (y + 1) % N, zm = (z + N - 1) % N, zp = (z + 1) % N;
+    const gx = v[z * NN + y * N + xp] - v[z * NN + y * N + xm], gy = v[z * NN + yp * N + x] - v[z * NN + ym * N + x], gz = v[zp * NN + y * N + x] - v[zm * NN + y * N + x];
+    px[o * 4] = clamp(gx * G + .5) * 255; px[o * 4 + 1] = clamp(gy * G + .5) * 255; px[o * 4 + 2] = clamp(gz * G + .5) * 255; px[o * 4 + 3] = clamp(v[o]) * 255;
+  }
+  const t = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_3D, t);
+  gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGBA8, N, N, N, 0, gl.RGBA, gl.UNSIGNED_BYTE, px);
+  gl.generateMipmap(gl.TEXTURE_3D);
+  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T, gl.TEXTURE_WRAP_R]) gl.texParameteri(gl.TEXTURE_3D, k, gl.REPEAT);
+  return t;
 }
 
 // ---- math -------------------------------------------------------------
