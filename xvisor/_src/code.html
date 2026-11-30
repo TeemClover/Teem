@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ทำบนคอม · ให้ Claude ตัดคลิปรีวิวเป็นไฟล์จริง · X-VISOR</title>
+<meta name="description" content="วิธีตั้งเครื่องให้ Claude ตัดคลิปรีวิวตามสูตร DK-05 ของ CloverX ทีละขั้น ติดตั้งแอป โหลดชุดคู่หู ใส่คลิป แล้วสั่งด้วยข้อความเดียว">
+<meta name="theme-color" content="#050913">
+<link rel="canonical" href="https://www.myclover.com/xvisor/code/">
+<meta property="og:locale" content="th_TH"><meta property="og:type" content="website"><meta property="og:site_name" content="myClover">
+<meta property="og:title" content="ทำบนคอม · ให้ Claude ตัดคลิปรีวิวเป็นไฟล์จริง">
+<meta property="og:description" content="ตั้งเครื่องครั้งเดียว แล้วสั่งตัดคลิปรีวิวด้วยข้อความเดียว">
+<meta property="og:url" content="https://www.myclover.com/xvisor/code/">
+<meta property="og:image" content="https://www.myclover.com/xvisor/img/course/computer.webp?v=1">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/routinex/absorb/fonts/ibm-plex-sans-thai-thai-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&text=XVISOR%C2%B7AICMPN&display=swap">
+<link rel="stylesheet" href="/xvisor/launch.css?v=20261124p">
+<link rel="stylesheet" href="/xvisor/course.css?v=20261130a">
+<script defer src="/xvisor/site.js?v=20261130a"></script>
+</head>
+<body class="lx">
+<a class="skip" href="#main">ข้ามไปที่เนื้อหา</a>
+<div class="sky" aria-hidden="true"><i class="aur a1"></i><i class="aur a2"></i><i class="aur a3"></i></div>
+
+{{BAR}}
+
+<main id="main" class="page">
+  <div class="shell">
+    <a class="crumb" href="/xvisor/#course">← กลับห้องเรียน</a>
+    <section class="page-hero" style="--pos:58% 40%">
+      <img src="/xvisor/img/course/computer.webp?v=1" alt="" width="1536" height="1024">
+      <div>
+        <p class="eyebrow">ขั้นที่ 4 · ทำบนคอม</p>
+        <h1>ให้ Claude ตัดคลิปรีวิว<br><span class="grad">เป็นไฟล์จริง</span></h1>
+        <p class="lead">ตั้งเครื่องครั้งเดียว ครั้งต่อไปใส่คลิปแล้วสั่งด้วยข้อความเดียว</p>
+      </div>
+    </section>
+
+    <h2 style="font-size:clamp(26px,4.6vw,38px)">มือถือ หรือ คอม ต่างกันตรงไหน</h2>
+    <div class="pick2">
+      <div class="glass">
+        <h3>📱 มือถือ · แชต Claude</h3>
+        <p>ได้บท ช็อต ข้อความบนจอ แคปชัน และลำดับตัดให้พี่กดตามในแอปตัดต่อ</p>
+        <p class="ok">ทุกคนใช้ได้ เริ่มได้เลย</p>
+      </div>
+      <div class="glass">
+        <h3>🖥️ คอม · Cowork หรือ Claude Code</h3>
+        <p>Claude ตัดให้เป็นไฟล์คลิปแนวตั้ง ซับไล่คำ ป้ายชื่อ การ์ดสินค้า ฉากปิด และหน้าตรวจงาน ตามสูตร DK-05</p>
+        <p class="ok">ต้องใช้ Claude แบบเสียเงิน (Pro ขึ้นไป)</p>
+      </div>
+    </div>
+
+    <h2 style="font-size:clamp(26px,4.6vw,38px)">ตั้งเครื่องทีละขั้น</h2>
+    <p class="sub" style="margin-bottom:18px">ทำครั้งแรกประมาณ 20–30 นาที (รวมเวลาที่คู่หูติดตั้งของให้) ครั้งต่อไปเริ่มที่ขั้นที่ 3</p>
+    <ol class="howto">
+      <li>
+        <b>ติดตั้งแอป Claude บนคอม แล้วเข้าสู่ระบบ</b>
+        <p>ใช้ได้ทั้ง Mac และ Windows</p>
+        <div class="btn-row"><a class="btn btn--line btn--small" href="https://claude.ai/download" rel="noopener">ไปหน้าดาวน์โหลด Claude</a></div>
+      </li>
+      <li>
+        <b>โหลดชุดคู่หูทั้งชุด แล้วแตกไฟล์</b>
+        <p>ดับเบิลคลิกไฟล์ zip จะได้โฟลเดอร์ <code>xvisor-main</code> ลากไปวางไว้ที่หน้าจอ (Desktop) หาง่าย</p>
+        <div class="btn-row"><a class="btn btn--glow btn--small" href="https://github.com/TeemClover/xvisor/archive/refs/heads/main.zip" rel="noopener">ดาวน์โหลด xvisor-main.zip</a></div>
+      </li>
+      <li>
+        <b>ใส่คลิปรีวิวไว้ในโฟลเดอร์เดียว</b>
+        <p>ในโฟลเดอร์ <code>xvisor-main</code> สร้างโฟลเดอร์ใหม่ตั้งชื่อลูกค้า เช่น <code>คุณแดง</code> แล้วลากคลิปรีวิวเข้าไป มีภาพแทรกก็ใส่ด้วย ตั้งชื่อตามรหัสข้างล่าง</p>
+      </li>
+      <li>
+        <b>เปิดแอป Claude เลือกแท็บ Cowork หรือ Code แล้วเลือกโฟลเดอร์ <code>xvisor-main</code></b>
+        <p>Claude จะอ่านคู่มือในโฟลเดอร์เอง ไม่ต้องวางลิงก์</p>
+      </li>
+      <li>
+        <b>คัดลอกข้อความนี้ไปวาง แล้วกดส่ง</b>
+        <div class="cmd" id="cutText">พี่เป็น X-VISOR อยากตัดคลิปรีวิวในโฟลเดอร์ คุณแดง ตามสูตร DK-05 ถ้าเครื่องยังขาดอะไร บอกพี่ทีละขั้น</div>
+        <div class="btn-row"><button class="btn btn--line btn--small" type="button" data-copy="text" data-text="พี่เป็น X-VISOR อยากตัดคลิปรีวิวในโฟลเดอร์ คุณแดง ตามสูตร DK-05 ถ้าเครื่องยังขาดอะไร บอกพี่ทีละขั้น" data-status="#cutStatus">คัดลอกข้อความ</button></div>
+        <div class="status" id="cutStatus" role="status" aria-live="polite"></div>
+        <p>เปลี่ยนคำว่า คุณแดง เป็นชื่อโฟลเดอร์ของพี่</p>
+      </li>
+      <li>
+        <b>ครั้งแรก คู่หูจะตรวจเครื่องและขออนุญาตติดตั้งของที่ขาด</b>
+        <p>เช่น ตัวตัดวิดีโอ (ffmpeg) และตัวถอดเสียง อ่านแล้วกดอนุญาต ไม่ต้องพิมพ์คำสั่งเอง</p>
+      </li>
+      <li>
+        <b>ได้ไฟล์คลิป และหน้าตรวจงาน</b>
+        <p>เปิดดูและฟังทุกคลิปก่อนโพสต์ อยากแก้ตรงไหน พิมพ์บอกเป็นคำพูดธรรมดาได้เลย เช่น "ตอนที่ 2 สั้นลงอีกหน่อย"</p>
+      </li>
+    </ol>
+
+    <section class="tool-group" aria-labelledby="codes">
+      <h2 id="codes">ตั้งชื่อภาพแทรกตามรหัส</h2>
+      <p class="sub">ชื่อไฟล์ขึ้นต้นด้วยรหัส ตามด้วยเลข เช่น <code>E1.jpg</code> <code>app1.jpg</code> คู่หูจะวางภาพตรงคำที่ลูกค้าพูดถึง</p>
+      <div class="tools">
+        <div class="tool"><span class="tic" aria-hidden="true">🍽️</span><b>E · อาหาร</b><span>มื้ออาหาร การชง การทาน Routine</span></div>
+        <div class="tool"><span class="tic" aria-hidden="true">🏃</span><b>M · ขยับร่างกาย</b><span>เดิน วิ่ง ออกกำลัง</span></div>
+        <div class="tool"><span class="tic" aria-hidden="true">⌚</span><b>X · ใส่สาย Xircle</b><span>ภาพข้อมือกับสายรัด</span></div>
+        <div class="tool"><span class="tic" aria-hidden="true">📱</span><b>app · จอแอป Xircle</b><span>แคปหน้าจอแอปของผู้รีวิว</span></div>
+        <div class="tool"><span class="tic" aria-hidden="true">⚠️</span><b>BF / AF · ก่อน–หลัง</b><span>ระดับเสี่ยงสูง ใช้เมื่อทีมอนุญาตเท่านั้น</span></div>
+      </div>
+      <p class="note warn-note">ภาพและแคปหน้าจอของลูกค้า ต้องได้รับอนุญาตจากลูกค้าก่อน และปิดชื่อกับรูปโปรไฟล์ทุกครั้ง</p>
+    </section>
+
+    <details class="glass" style="margin-top:30px">
+      <summary>ใช้ Claude Code ในหน้าต่างคำสั่ง (Terminal)</summary>
+      <div class="inner">
+        <p>สำหรับคนที่ติดตั้ง Claude Code ไว้แล้ว เปิดโฟลเดอร์ชุดคู่หูแล้วเริ่ม Claude</p>
+        <div class="cmd">cd ~/Desktop/xvisor-main
+claude</div>
+        <p style="margin-top:12px">แล้ววางข้อความในขั้นที่ 5 ได้เลย</p>
+      </div>
+    </details>
+    <details class="glass">
+      <summary>เครื่องแบบไหนใช้ได้</summary>
+      <div class="inner">
+        <p>Mac ชิป Apple ทีมทดสอบแล้ว · Windows และ Mac รุ่น Intel ใช้ตัวถอดเสียงอีกแบบ ชุดตัดเลือกให้เอง แต่ทีมยังไม่ได้ทดสอบบนเครื่อง Windows จริง ถ้าติดตรงไหน คู่หูจะบอกทีละขั้นว่าต้องทำอะไร</p>
+      </div>
+    </details>
+    <details class="glass">
+      <summary>ไม่มีคอม หรือยังไม่อยากตั้งเครื่อง</summary>
+      <div class="inner">
+        <p>ใช้แชตบนมือถือได้เลย คู่หูทำลำดับตัดให้พี่กดตามในแอปตัดต่อ</p>
+        <a class="btn btn--line btn--small" href="/xvisor/learn/">ไปบทเรียนบนมือถือ</a>
+      </div>
+    </details>
+    <p class="sub" style="margin-top:24px">ติดตรงไหน ถามคู่หูก่อนเสมอ คู่หูเห็นเครื่องของพี่และตอบได้ตรงกว่า</p>
+  </div>
+</main>
+
+<footer>
+  <div class="shell">
+    <p>ชุดสกิล X-VISOR เวอร์ชัน {{VERSION}} · สูตรตัด DK-05 โดยทีมผลิตสื่อ CloverX · <a href="https://github.com/TeemClover/xvisor" rel="noopener">github.com/TeemClover/xvisor</a></p>
+    <p>AI อาจผิดพลาดได้ ดูและฟังทุกคลิปก่อนโพสต์ · ภาพประกอบสร้างด้วย AI · Claude เป็นเครื่องหมายการค้าของ Anthropic</p>
+  </div>
+</footer>
+</body>
+</html>

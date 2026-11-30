@@ -95,7 +95,7 @@
       text = startPrompt();
       const context = button.getAttribute('data-context');
       if (context) text += '\n\n' + context;
-    } else if (kind === 'link') {
+    } else if (kind === 'link' || kind === 'text') {
       text = button.getAttribute('data-text') || '';
     } else if (kind === 'file') {
       try { text = await loadFile(button.getAttribute('data-file')); }

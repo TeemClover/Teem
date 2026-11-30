@@ -35,6 +35,23 @@ function render(source, tokens) {
     return tokens[name];
   });
 }
+// The course pages (tools, computer, slides) share the home page's gold emblem, so it is written once in index.html.
+const homeSource = await readFile(join(X, '_src', 'index.html'), 'utf8');
+const emblem = (homeSource.match(/<svg class="emblem"[\s\S]*?<\/svg>/) || [''])[0];
+if (!emblem) throw new Error('emblem svg not found in xvisor/_src/index.html');
+const bar = current => `<header class="bar">
+  <div class="shell">
+    <a class="brand" href="/xvisor/" aria-label="X-VISOR หน้าแรก">
+      ${emblem.replace(/\n\s*/g, '')}
+      <span class="wordmark"><b>X<i>·</i>VISOR</b><small>AI COMPANION</small></span>
+    </a>
+    <nav aria-label="เมนู">
+${[['/xvisor/#course', 'ห้องเรียน', 'course'], ['/xvisor/slides/', 'สไลด์', 'slides'], ['/xvisor/tools/', 'เครื่องมือ', 'tools']]
+    .map(([href, label, id]) => `      <a href="${href}"${id === current ? ' aria-current="page"' : ''}>${label}</a>`).join('\n')}
+    </nav>
+  </div>
+</header>`;
+
 const base = {
   START: esc(manifest.prompts.start),
   VERSION: esc(manifest.version),
@@ -47,6 +64,9 @@ const jobs = [
   ['index.html', 'index.html', base],
   ['how.html', 'how/index.html', base],
   ['learn.html', 'learn/index.html', base],
+  ['tools.html', 'tools/index.html', { ...base, BAR: bar('tools') }],
+  ['code.html', 'code/index.html', { ...base, BAR: bar('code') }],
+  ['slides.html', 'slides/index.html', { ...base, BAR: bar('slides') }],
   ...manifest.lessons.map((lesson, index) => {
     const next = manifest.lessons[index + 1];
     return [`lesson-${lesson.id}.html`, `learn/${lesson.id}/index.html`, {
