@@ -26,6 +26,9 @@
 /* ───────── ตอน 2 ช่วงแรก: 21 มื้อ ยิ่งผ่านไปยิ่งเลือน ───────── */
 .week{position:absolute;inset:8% 4%;display:grid;align-content:center;gap:5%;text-align:center;color:#eaf0ff;--fog:clamp(0,calc((var(--T) - 2.12) / .3),1)}
 .week p{margin:0;font-size:clamp(12px,1.4vw,17px);letter-spacing:.14em;font-weight:600;opacity:.75}
+.week{grid-template-columns:auto 1fr;column-gap:3%}
+.week>p{grid-column:1 / -1}
+.week__rows{display:grid;grid-template-rows:repeat(3,1fr);align-items:center;justify-items:end;font-size:clamp(11px,1.3vw,16px);font-weight:600;opacity:.8}
 .week__grid{display:grid;grid-auto-flow:column;grid-template-rows:repeat(3,1fr);grid-auto-columns:1fr;gap:4.5%}
 .week__grid i{aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f7f4ec,#cfcabb);box-shadow:inset 0 0 0 3px rgb(255 255 255 / .5);
   opacity:calc(1 - var(--fog) * var(--n) * .043);filter:blur(calc(var(--fog) * var(--n) * .24px));transform:scale(calc(1 - var(--fog) * var(--n) * .012))}
@@ -43,7 +46,8 @@
   transform:translate3d(0,calc((1 - var(--pv)) * 18%),0) scale(calc(1 + var(--focus) * .1 + var(--fin) * .13));transform-origin:50% 44%}
 .phone__screen{position:absolute;inset:2.6% 4.8%;border-radius:12% / 6.4%;overflow:hidden;background:#16181e}
 .phone__ui,.phone__scan{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:contain;object-position:50% 0}
-.phone__scan{background:#16181e}
+.phone__scan,.phone__alt{background:#16181e}
+.phone__alt{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 0}
 /* วงเน้นรอบคะแนน HABITS บนหน้าจอจริง (ตำแหน่งตามภาพ home-ui.webp) */
 .phone__ring{position:absolute;left:62.5%;top:6.4%;width:35%;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 3px var(--c-mint),0 0 26px 6px rgb(134 230 161 / .6);opacity:var(--fin);transform:scale(calc(1.5 - var(--fin) * .5))}
 .dev{position:absolute;margin:0;width:26%;aspect-ratio:4/5;border-radius:12%;overflow:hidden;background:#fff;box-shadow:0 30px 50px -22px #000;
