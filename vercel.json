@@ -307,6 +307,21 @@
       "permanent": false
     },
     {
+      "source": "/xvisor/slides",
+      "destination": "/xvisor/slides/",
+      "permanent": false
+    },
+    {
+      "source": "/xvisor/tools",
+      "destination": "/xvisor/tools/",
+      "permanent": false
+    },
+    {
+      "source": "/xvisor/code",
+      "destination": "/xvisor/code/",
+      "permanent": false
+    },
+    {
       "source": "/xircle",
       "destination": "/xircle/",
       "permanent": false
