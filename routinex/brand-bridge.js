@@ -31,7 +31,7 @@ import { readBrandState, visitStation, brandURL } from '/xircle/brand-state.js?v
   // Keep a room-to-room walk inside the same brand experience. Scientific references stay intact.
   for (const link of document.querySelectorAll('a[href]')) {
     const url = new URL(link.getAttribute('href'), location.href);
-    if (url.origin === location.origin && /^\/routinex\/(?:absorb|build)\/$/.test(url.pathname)) {
+    if (url.origin === location.origin && /^\/routinex\/(?:absorb|build|control)\/$/.test(url.pathname)) {
       url.searchParams.set('brand', 'xircle');
       if (returnURL) url.searchParams.set('return', returnURL);
       else url.searchParams.delete('return');

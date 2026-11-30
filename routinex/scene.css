@@ -1,0 +1,225 @@
+/* RoutineX · ห้อง C / D — พื้นฐานที่สองห้องใช้ร่วมกัน (ครอบครัวเดียวกับห้อง A / B)
+   ฉากเลื่อนเป็น HTML/CSS ล้วน ไม่มี WebGL: ทุกชิ้นใน .scene อ่านค่า --T (เวลาของฉาก) ที่ /routinex/scene.js ใส่ให้
+   ส่วนแผ่นสรุป การ์ด หน้าต่างอ่านลึก ใช้ /routinex/room.css ร่วมกับห้อง A / B
+   ตัวอักษร: IBM Plex Sans Thai (ไฟล์เดียวกับห้อง B, OFL) */
+@font-face{font-family:Plex;src:url('/routinex/build/fonts/ibm-plex-sans-thai-thai-400.woff2') format('woff2');font-weight:400;font-display:swap;unicode-range:U+0E00-0E7F}
+@font-face{font-family:Plex;src:url('/routinex/build/fonts/ibm-plex-sans-thai-thai-600.woff2') format('woff2');font-weight:600;font-display:swap;unicode-range:U+0E00-0E7F}
+@font-face{font-family:Plex;src:url('/routinex/build/fonts/ibm-plex-sans-thai-thai-700.woff2') format('woff2');font-weight:700;font-display:swap;unicode-range:U+0E00-0E7F}
+@font-face{font-family:Plex;src:url('/routinex/build/fonts/ibm-plex-sans-thai-latin-400.woff2') format('woff2');font-weight:400;font-display:swap;unicode-range:U+0000-024F,U+2000-206F,U+2190-21FF}
+@font-face{font-family:Plex;src:url('/routinex/build/fonts/ibm-plex-sans-thai-latin-600.woff2') format('woff2');font-weight:600;font-display:swap;unicode-range:U+0000-024F,U+2000-206F,U+2190-21FF}
+@font-face{font-family:Plex;src:url('/routinex/build/fonts/ibm-plex-sans-thai-latin-700.woff2') format('woff2');font-weight:700;font-display:swap;unicode-range:U+0000-024F,U+2000-206F,U+2190-21FF}
+
+:root{
+  --paper:#f6efe4; --ink:#1b1714; --gold:#e9b530;
+  --light-fg:27 23 20; --light-bg:246 239 228; --dark-fg:247 240 230; --dark-bg:16 14 18;
+  --fg-rgb:var(--light-fg); --bg-rgb:var(--light-bg); --accent-rgb:176 92 44;
+  --gut:clamp(20px,7vw,120px);
+  --font:Plex,'Noto Sans Thai','Sarabun','Thonburi','Leelawadee UI',system-ui,-apple-system,sans-serif;
+  --vang:90deg; --va:0;
+  font-family:var(--font);color:rgb(var(--fg-rgb));background:var(--paper);
+  font-synthesis:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;
+}
+.dark{--fg-rgb:var(--dark-fg);--bg-rgb:var(--dark-bg)}
+*{box-sizing:border-box}
+html{scroll-behavior:auto}
+html,body{overscroll-behavior-y:none}
+body{margin:0;background:var(--paper);color:rgb(var(--fg-rgb));font-family:var(--font);line-height:1.7;overflow-x:hidden}
+img,video{display:block;max-width:100%;height:auto}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+h1,h2,h3,h4,p,ol,ul,dl,dd,figure{margin:0;padding:0}
+ol,ul{list-style:none}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid rgb(var(--accent-rgb));outline-offset:4px;border-radius:6px}
+.dark :focus-visible{outline-color:#fff}
+::selection{background:rgb(var(--accent-rgb) / .3)}
+
+.skip{position:fixed;left:16px;top:-80px;z-index:100;background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;text-decoration:none;font-weight:600;transition:top .2s}
+.skip:focus{top:14px}
+.skip--main{left:auto;right:16px}
+
+/* ───────── ชั้นที่ตรึงไว้: ฉาก < ม่านรองตัวหนังสือ ───────── */
+.scene{position:fixed;inset:0;height:100lvh;z-index:0;overflow:hidden;pointer-events:none;background:var(--scene-bg,var(--paper));--T:0;contain:strict}
+.veil{position:fixed;inset:0;z-index:1;pointer-events:none;background:linear-gradient(var(--vang),rgb(var(--bg-rgb) / var(--va)) 0%,rgb(var(--bg-rgb) / calc(var(--va)*.92)) 30%,rgb(var(--bg-rgb) / calc(var(--va)*.45)) 52%,rgb(var(--bg-rgb) / 0) 76%)}
+/* ชิ้นส่วนของฉากที่ผูกกับเวลา: เห็นเต็มในช่วง --a ถึง --b จางเข้าและออกกว้าง --f
+   --k = ความทึบ (0–1)   --u = ความคืบหน้าในช่วงของมัน (0–1)   ใช้ต่อใน transform ได้ */
+.k{--f:.24;
+  --kin:clamp(0,calc((var(--T) - var(--a,0) + var(--f)) / var(--f)),1);
+  --kout:clamp(0,calc((var(--b,99) + var(--f) - var(--T)) / var(--f)),1);
+  --k:min(var(--kin),var(--kout));
+  --u:clamp(0,calc((var(--T) - var(--a,0)) / (var(--b,99) - var(--a,0))),1);
+  opacity:var(--k)}
+.shot{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:var(--ox,50%) var(--oy,50%);transform:scale(calc(1.02 + var(--u) * var(--zoom,.06)));transform-origin:var(--zx,50%) var(--zy,50%);will-change:transform,opacity}
+
+.bar{position:fixed;z-index:20;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:calc(14px + env(safe-area-inset-top)) clamp(16px,3vw,36px) 10px;pointer-events:none}
+.bar>*{pointer-events:auto}
+.bar__brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:600;font-size:14px;letter-spacing:.02em}
+.bar__brand b{font-weight:400;opacity:.65}
+.bar__mark{width:28px;height:30px;object-fit:contain;flex:none}
+.bar__tools{display:flex;gap:8px}
+.chip{border:1px solid rgb(var(--fg-rgb) / .28);background:rgb(var(--bg-rgb) / .42);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600;line-height:1.3;min-height:36px;transition:background .2s,border-color .2s}
+.chip:hover{background:rgb(var(--bg-rgb) / .75)}
+.chip--quiet{background:transparent;text-decoration:none;display:inline-flex;align-items:center}
+.chip[aria-pressed=true]{background:rgb(var(--accent-rgb));color:#fff;border-color:transparent}
+
+.rail{position:fixed;z-index:15;right:clamp(10px,2vw,26px);top:50%;transform:translateY(-50%)}
+.rail ol{display:flex;flex-direction:column;gap:2px;align-items:flex-end}
+.rail a{display:flex;align-items:center;gap:9px;text-decoration:none;height:22px;font-size:11px;font-weight:600;letter-spacing:.03em}
+.rail a span{opacity:0;transform:translateX(6px);transition:opacity .25s,transform .25s;white-space:nowrap;background:rgb(var(--bg-rgb) / .72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:1px 9px;border-radius:99px}
+.rail a::after{content:"";width:7px;height:7px;border-radius:50%;border:1.5px solid rgb(var(--fg-rgb));opacity:.5;transition:all .25s;flex:none}
+.rail a:hover span,.rail a:focus-visible span{opacity:1;transform:none}
+.rail a[aria-current=true]::after{background:rgb(var(--accent-rgb));border-color:rgb(var(--accent-rgb));opacity:1;transform:scale(1.35)}
+.rail__bar{display:none}
+
+/* ───────── เรื่อง / ช่วงข้อความที่ตรึงไว้ ───────── */
+#story{position:relative;z-index:5;outline:none}
+.chapter{position:relative;height:calc(var(--len) * 1svh);height:calc(var(--len) * var(--unit-vh,1svh))}
+.pin{position:sticky;top:0;height:var(--pinh,100svh);overflow:hidden;pointer-events:none}
+.chapter+.chapter{margin-top:calc(-1 * var(--pinh,100svh))}
+.js:not(.ready):not(.flow) #story{visibility:hidden}
+.js:not(.flow) .chapter{pointer-events:none}
+.beat{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:safe center;align-items:flex-start;gap:clamp(12px,2vh,22px);padding:calc(56px + 2vh) var(--gut) 6vh;opacity:var(--o,0);transform:translate3d(0,calc(var(--y,0) * 1px),0);pointer-events:none;visibility:var(--vis,hidden)}
+.beat.on>*{pointer-events:auto}
+.beat>*{max-width:min(34rem,100%)}
+.beat[data-pos=l]{padding-right:52vw}
+.beat[data-pos=c]{align-items:center;text-align:center}
+.beat[data-pos=c]>*{max-width:min(40rem,100%)}
+.beat--hero{justify-content:flex-end;padding-bottom:16vh}
+.js:not(.flow) .chapter.is-dormant .pin{display:none}
+.js:not(.flow) .beat{display:var(--beat-display,none)}
+.flow .beat,html:not(.js) .beat{display:flex}
+
+.kick{font-size:12px;letter-spacing:.2em;font-weight:600;text-transform:uppercase;color:rgb(var(--accent-rgb));line-height:1.6}
+.dark .kick{color:var(--kick-dark,#f0c48a)}
+.mega,.big,.mid{font-weight:700;letter-spacing:-.012em;text-wrap:balance}
+.mega{font-size:clamp(44px,7.4vw,124px);line-height:1.2;letter-spacing:-.03em;max-width:none!important}
+.big{font-size:clamp(38px,6vw,96px);line-height:1.24;max-width:none!important}
+.big.small{font-size:clamp(32px,4.6vw,72px)}
+.mid{font-size:clamp(24px,3.1vw,42px);line-height:1.4}
+.ln{display:block;--t:clamp(0,calc(var(--e,1) * (1 + var(--n,1) * .45) - var(--i,0) * .45),1);opacity:var(--t);transform:translate3d(0,calc((1 - var(--t)) * 26px),0);filter:blur(calc((1 - var(--t)) * 6px))}
+.lede{font-size:clamp(17px,1.55vw,23px);line-height:1.75;color:rgb(var(--fg-rgb) / .88);text-wrap:pretty;max-width:30em!important}
+.fine{font-size:13px;line-height:1.75;color:rgb(var(--fg-rgb) / .68);max-width:34em!important}
+.tag{display:flex;align-items:flex-start;gap:9px;font-size:12.5px;line-height:1.65;color:rgb(var(--fg-rgb) / .74);border-top:1px solid rgb(var(--fg-rgb) / .2);padding-top:12px;max-width:30em!important}
+.tag i{flex:none;width:7px;height:7px;margin-top:.55em;border-radius:50%;background:var(--gold)}
+.hint{display:flex;align-items:center;gap:12px;font-size:13px;letter-spacing:.06em;opacity:.7}
+.hint i{width:1px;height:38px;background:linear-gradient(rgb(var(--fg-rgb)),transparent);animation:hint 2.2s ease-in-out infinite}
+@keyframes hint{0%{transform:scaleY(.2);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(.2);transform-origin:bottom}}
+.dark .beat h1,.dark .beat h2,.dark .lede{text-shadow:0 1px 26px rgb(var(--dark-bg) / .7)}
+
+/* ตัวเลขใหญ่ของฉากสุดท้าย */
+.formula{display:grid;gap:clamp(4px,1.2svh,12px);width:100%}
+.formula div{display:flex;align-items:baseline;gap:6px 18px;flex-wrap:wrap;border-top:1px solid rgb(var(--fg-rgb) / .2);padding-top:6px}
+.formula dt{font-size:clamp(40px,5.6vw,92px);font-weight:700;line-height:1.14;letter-spacing:-.02em;color:rgb(var(--accent-rgb))}
+.dark .formula dt{color:var(--kick-dark,#f0c48a)}
+.formula dd{font-size:clamp(14px,1.3vw,18px);line-height:1.5;color:rgb(var(--fg-rgb) / .84)}
+/* ลำดับสั้น ๆ ในฉาก: ข้อที่ถึงคิวสว่างขึ้นตามการเลื่อน (data-steps บน .beat) */
+.seq{display:grid;gap:10px;width:100%;max-width:26rem!important}
+.seq li{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:14px;opacity:.34;transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1)}
+.seq b{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1.5px solid rgb(var(--fg-rgb) / .5);font-size:18px;font-weight:700;transition:background .35s,color .35s,border-color .35s}
+.seq span{font-size:clamp(20px,2.4vw,32px);font-weight:700;line-height:1.3}
+.seq small{display:block;font-size:14px;font-weight:400;line-height:1.5;color:rgb(var(--fg-rgb) / .78)}
+.beat[data-ph="0"] .seq li:nth-child(1),.beat[data-ph="1"] .seq li:nth-child(2),.beat[data-ph="2"] .seq li:nth-child(3),.beat[data-ph="3"] .seq li:nth-child(4){opacity:1;transform:translateX(6px)}
+.beat[data-ph="0"] .seq li:nth-child(1) b,.beat[data-ph="1"] .seq li:nth-child(2) b,.beat[data-ph="2"] .seq li:nth-child(3) b,.beat[data-ph="3"] .seq li:nth-child(4) b{background:rgb(var(--fg-rgb));color:rgb(var(--bg-rgb));border-color:transparent}
+.flow .seq li,html:not(.js) .seq li{opacity:1;transform:none}
+
+.legal{max-width:34em}
+.foot{display:flex;gap:22px;justify-content:center;flex-wrap:wrap}
+.foot a,.again{font-weight:600;text-decoration:none;border-bottom:1.5px solid currentColor}
+
+/* ภาพประกอบของโหมดอ่านต่อเนื่อง (ในฉากเลื่อน ภาพอยู่ใน .scene แล้ว) */
+.flowfig{display:none}
+.flow .flowfig,html:not(.js) .flowfig{display:block;width:100%;max-width:min(34rem,100%);margin-top:6px}
+.flowfig img,.flowfig video{width:100%;height:auto;border-radius:18px;border:1px solid rgb(var(--light-fg) / .12)}
+.flowfig figcaption{font-size:12.5px;line-height:1.6;color:rgb(var(--fg-rgb) / .68);margin-top:6px}
+
+/* ───────── ลิ้นชัก ───────── */
+.scrim{position:fixed;inset:0;z-index:55;background:rgba(20,10,6,.42)}
+.drawer{position:fixed;z-index:60;top:0;right:0;bottom:0;width:min(460px,100vw);--fg-rgb:var(--light-fg);--bg-rgb:var(--light-bg);background:var(--paper);color:var(--ink);box-shadow:-30px 0 80px -30px rgba(20,10,5,.45);overflow-y:auto;overscroll-behavior:contain;padding:calc(18px + env(safe-area-inset-top)) 22px calc(32px + env(safe-area-inset-bottom));animation:drawer .3s cubic-bezier(.2,.8,.2,1);outline:none;text-shadow:none}
+@keyframes drawer{from{transform:translateX(30px);opacity:0}}
+.drawer__head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.drawer h2{font-size:22px;line-height:1.35}
+.drawer h3{font-size:14px;margin:22px 0 6px;letter-spacing:.06em;color:rgb(var(--accent-rgb))}
+.drawer p,.drawer li{font-size:14.5px;line-height:1.8}
+.drawer ul{list-style:disc;padding-left:20px;display:grid;gap:4px}
+.drawer .fine{color:rgba(0,0,0,.66)}
+.drawer .chip{color:var(--ink);border-color:rgba(0,0,0,.25);background:transparent;min-height:44px}
+.ev{display:grid;gap:14px;list-style:none!important;padding:0!important}
+.ev li{display:grid;gap:2px}
+.ev a{font-weight:700}
+.ev span{font-size:14px;line-height:1.7;color:rgba(0,0,0,.72)}
+
+/* ───────── โหมดอ่านต่อเนื่อง (ลดการเคลื่อนไหว / ปุ่มอ่านต่อเนื่อง / ไม่มี JavaScript) ───────── */
+html:not(.js) .chapter,.flow .chapter{height:auto;padding:clamp(56px,10vh,110px) 0;margin-top:0!important}
+html:not(.js) .pin,.flow .pin{position:relative;height:auto;overflow:visible;display:flex;flex-direction:column;gap:clamp(40px,8vh,90px)}
+html:not(.js) .beat,.flow .beat{position:relative;inset:auto;height:auto;opacity:1;transform:none;visibility:visible;pointer-events:auto;padding:0 var(--gut)}
+html:not(.js) .beat>*,.flow .beat>*{pointer-events:auto}
+html:not(.js) .beat[data-pos=l],.flow .beat[data-pos=l]{padding-left:var(--gut);padding-right:max(var(--gut),40vw)}
+html:not(.js) .beat[data-pos=c],.flow .beat[data-pos=c]{align-items:flex-start;text-align:left}
+html:not(.js) .beat--hero,.flow .beat--hero{padding-bottom:0;padding-top:14vh}
+html:not(.js) .ln,.flow .ln{opacity:1;transform:none;filter:none}
+html:not(.js) .hint,.flow .hint,html:not(.js) .rail,.flow .rail{display:none}
+html:not(.js) .scene,html:not(.js) .veil,.flow .scene,.flow .veil{display:none}
+html:not(.js),html:not(.js) body,.flow body,html.flow{background:var(--paper)}
+html:not(.js),html.flow{--fg-rgb:var(--light-fg);--bg-rgb:var(--light-bg)}
+.flow .chapter:nth-child(even){background:rgb(var(--accent-rgb) / .06)}
+html:not(.js) .foot,.flow .foot{justify-content:flex-start}
+html:not(.js) .drawer[hidden]{display:block!important;position:static;width:auto;height:auto;box-shadow:none;animation:none;border-radius:0;padding:clamp(40px,8vh,90px) var(--gut);background:rgb(var(--accent-rgb) / .07);z-index:auto}
+html:not(.js) [data-open],html:not(.js) [data-close],html:not(.js) #readToggle{display:none}
+html:not(.js) .bar{position:absolute}
+
+/* ───────── จอตั้ง / มือถือ: ภาพอยู่บน ข้อความอยู่ล่าง ───────── */
+@media (max-aspect-ratio:1/1),(max-width:820px){
+  :root{--gut:22px}
+  .rail{top:auto;bottom:0;left:0;right:0;transform:none}
+  .rail ol{display:none}
+  .rail__bar{display:block;height:3px;background:rgb(var(--fg-rgb) / .14)}
+  .rail__bar i{display:block;height:100%;width:calc(var(--prog,0) * 100%);background:rgb(var(--accent-rgb))}
+  .beat{justify-content:safe flex-end;padding:calc(64px + 3svh) var(--gut) max(44px,calc(env(safe-area-inset-bottom) + 28px))}
+  .beat[data-pos=l]{padding-left:var(--gut);padding-right:var(--gut)}
+  .beat[data-pos=c]{align-items:flex-start;text-align:left}
+  .beat--hero{padding-bottom:max(56px,calc(env(safe-area-inset-bottom) + 40px))}
+  .beat>*{max-width:100%}
+  .js:not(.flow) .beat{bottom:auto;height:min(100%,var(--read-h,100svh));gap:clamp(8px,1.5svh,16px)}
+  .js:not(.flow) .beat>*{flex-shrink:0}
+  .mega{font-size:clamp(30px,min(9.6vw,6svh),56px)}
+  .big{font-size:clamp(26px,min(9.2vw,5.6svh),46px)}
+  .big.small{font-size:clamp(24px,min(8vw,5svh),40px)}
+  .mid{font-size:clamp(20px,min(5.6vw,3.6svh),28px)}
+  .lede{font-size:clamp(15px,min(4.3vw,2.6svh),17px);line-height:1.65}
+  .formula dt{font-size:clamp(32px,min(10vw,6.4svh),54px)}
+  .seq{gap:7px}
+  .seq b{width:36px;height:36px;font-size:15px}
+  .seq span{font-size:clamp(18px,min(5.4vw,3.4svh),24px)}
+  .seq small{font-size:13px}
+  .drawer{top:auto;left:0;width:100%;height:82svh;border-radius:22px 22px 0 0;animation-name:sheet}
+  @keyframes sheet{from{transform:translateY(30px);opacity:0}}
+  .flow .beat[data-pos=l],html:not(.js) .beat[data-pos=l]{padding-right:var(--gut)}
+  .ln{filter:none;transform:translateY(calc((1 - var(--t)) * 26px))}
+  .chip,.rail a span{-webkit-backdrop-filter:none;backdrop-filter:none}.chip:not([aria-pressed=true]),.rail a span{background:rgb(var(--bg-rgb) / .88)}
+  .bar__tools{gap:6px}
+  .chip{padding:6px 11px;font-size:12.5px;white-space:nowrap;min-height:44px}
+  .bar__brand b{display:none}
+}
+@media (max-height:640px) and (max-aspect-ratio:1/1){
+  .js:not(.flow) .beat{padding-top:64px;gap:8px}
+  .js:not(.flow) .tag,.js:not(.flow) .hint{display:none}
+  .js:not(.flow) .lede{font-size:14.5px;line-height:1.55}
+  .js:not(.flow) .formula div{padding-top:3px}
+}
+@media (max-height:520px) and (min-aspect-ratio:1/1){
+  .js:not(.flow) .beat{padding-top:54px;padding-bottom:14px;gap:6px}
+  .js:not(.flow) .mega,.js:not(.flow) .big{font-size:clamp(24px,7.4svh,38px)}
+  .js:not(.flow) .mid{font-size:clamp(18px,5svh,24px)}
+  .js:not(.flow) .lede{font-size:14px;line-height:1.5}
+  .js:not(.flow) .tag,.js:not(.flow) .hint,.js:not(.flow) .kick{display:none}
+  .js:not(.flow) .formula dt{font-size:clamp(28px,8svh,40px)}
+}
+@media (max-width:430px){.chip--quiet{display:none}.bar{padding-left:14px;padding-right:14px}.bar__tools{gap:5px}.chip{padding:6px 10px;font-size:12px}.bar__brand{font-size:13.5px;gap:7px;white-space:nowrap}}
+@media (max-width:480px){.bar{padding-left:12px;padding-right:12px;gap:8px}.bar__brand{gap:6px;font-size:12px;white-space:nowrap}.bar__tools{gap:4px}.bar .chip{padding:7px 9px;font-size:11px}.bar__mark{width:24px;height:26px}}
+@media (min-width:821px) and (min-aspect-ratio:1/1){.beat--hero .mega{font-size:clamp(44px,min(7.4vw,10svh),110px)}}
+@media (prefers-reduced-motion:reduce){.hint i{animation:none}.drawer{animation:none}}
+@media print{.scene,.veil,.bar,.rail{display:none}.pin{position:relative;height:auto}.beat{position:relative;opacity:1;visibility:visible;display:flex}.js .chapter.is-dormant .pin{display:block}.flowfig{display:block}}
+
+/* ฉากเปิดของห้อง คือปลายทางที่ช่องแอบดูจากหน้ากล่องขยายเข้ามา */
+.scene__hero{view-transition-name:room-hero}
+.flow .scene__hero,.rx-leaving .scene__hero{view-transition-name:none}

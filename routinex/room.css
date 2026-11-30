@@ -262,3 +262,7 @@ html:not(.js) .rx-dd__x,html:not(.js) .rx-tiles,html:not(.js) .rx-swipe,html:not
 /* ประตูไปห้อง C (กรมท่า) และห้อง D (ส้ม) */
 .rx-door--ink{--door-bg:linear-gradient(120deg,#1c2740,#0b0f18)}
 .rx-door--amber{--door-bg:linear-gradient(120deg,#c2500c,#5c1e04)}
+/* ห้องที่ยังไม่เปิด: เห็นว่ามี แต่ยังกดไม่ได้ */
+.rx-door--soon{cursor:default;grid-template-columns:auto minmax(0,1fr)}
+.rx-door--soon:hover{transform:none}
+.rx-door--soon .rx-door__win{filter:saturate(.8) brightness(.85)}
