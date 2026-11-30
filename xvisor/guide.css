@@ -18,7 +18,19 @@
 .fg-note{margin:10px 2px 0;font-size:14px;color:#7d8fa4}
 @media (max-width:640px){.fg-steps{grid-template-columns:1fr}}
 /* four in a row on the wide slide */
-.fg--row .fg-steps{grid-template-columns:repeat(4,minmax(0,1fr))}
+.fg--row .fg-steps{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
 .fg--row .fg-body p{font-size:clamp(13px,1.05vw,16px)}
 .fg--row .fg-body b{font-size:clamp(15px,1.3vw,20px)}
-@media (max-aspect-ratio:1/1){.fg--row .fg-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.fg--row .fg-body p,.fg--row .fg-tip{display:none}.fg--row .fg-body b{font-size:15px}}
+.fg--row .fg-tip{display:none}
+@media (max-aspect-ratio:1/1){.fg--row .fg-steps{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}.fg--row .fg-body p,.fg--row .fg-tip{display:none}.fg--row .fg-body b{font-size:15px}}
+
+/* the copyable prompt that sorts files into the BF AF X E M S App codes */
+.fg-prompt{margin:16px 0 4px;padding:18px 20px;border-radius:20px;background:#0b1730;border:1px solid rgba(160,200,255,.22);color:#eef5ff}
+.fg-prompt h3{margin:0 0 6px;font-size:20px;color:#fff}
+.fg-prompt>p{margin:0 0 10px;color:#a9bbd0;font-size:15.5px}
+.fg-codes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:0 0 12px;padding:0;list-style:none}
+.fg-codes li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.06);font-size:15px;color:#dbe7f5}
+.fg-codes b{display:inline-grid;place-items:center;min-width:44px;height:30px;padding:0 8px;border-radius:9px;font:700 15px/1 "SFMono-Regular",Consolas,monospace;color:#04121a;background:#ffd166}
+.fg-codes .self b{background:#ff9f5a}
+.fg-pre-text{margin:0;white-space:pre-wrap;word-break:break-word;padding:14px 16px;border-radius:14px;background:#020611;border:1px solid rgba(75,232,255,.25);font:500 15px/1.65 "SFMono-Regular",Consolas,monospace;color:#cfe9ff;max-height:280px;overflow:auto}
+.fg-prompt .btn-row{margin-top:12px}
