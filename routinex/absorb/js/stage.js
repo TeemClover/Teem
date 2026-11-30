@@ -1,7 +1,7 @@
 // The stage: one WebGL2 canvas that draws the whole journey, driven only by scroll-time T (chapters, in units).
 // T = chapterIndex + progressInsideChapter. Same T → same frame (idle drift aside), forwards or backwards.
-import { getGL, program, persp, lookAt, rng, hex, clamp, lerp, smooth, sstep } from './gl.js?v=exit1';
-import { SRC, TUN } from './shaders.js?v=exit4';
+import { getGL, programStart, programFinish, noiseVolume, persp, lookAt, rng, hex, clamp, lerp, smooth, sstep } from './gl.js?v=smooth1';
+import { SRC, TUN } from './shaders.js?v=smooth1';
 
 const STRIDE = 23; // H0(3) H1(3) H2(3) P(4) Q(4) C(3) DIR(3)
 const cl = (z) => [TUN.A * Math.sin(z * 0.041), TUN.Y0 + TUN.B * Math.sin(z * 0.027 + 0.7), z];
@@ -255,9 +255,23 @@ const lum = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 export function createStage(canvas) {
   const gl = getGL(canvas);
   if (!gl) return null;
-  const P = {};
-  try { for (const k in SRC) P[k] = program(gl, SRC[k][0], SRC[k][1]); }
-  catch (e) { console.error(e); return null; }
+  // Shaders compile in the background; poll() turns true when every program is ready to draw.
+  const P = {}, pending = {};
+  for (const k in SRC) pending[k] = programStart(gl, SRC[k][0], SRC[k][1]);
+  const par = gl.getExtension('KHR_parallel_shader_compile');
+  const status = { ready: false, failed: false };
+  function poll() {
+    if (status.ready || status.failed) return status.ready;
+    if (par) for (const k in pending) if (!gl.getProgramParameter(pending[k].p, par.COMPLETION_STATUS_KHR)) return false;
+    try { for (const k in pending) P[k] = programFinish(gl, pending[k]); }
+    catch (e) { console.error(e); status.failed = true; return false; }
+    for (const k of ['tube', 'glow']) { gl.useProgram(P[k].p); gl.uniform1i(P[k].u.uN, 0); }
+    status.ready = true;
+    return true;
+  }
+
+  // one texture for the whole stage, left bound on unit 0
+  gl.activeTexture(gl.TEXTURE0); noiseVolume(gl);
 
   const quadBuf = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
@@ -295,7 +309,7 @@ export function createStage(canvas) {
   const V = new Float32Array(16), Pm = new Float32Array(16);
   let W = 1, H = 1;
   const S = { q: 1, dpr: 1 };
-  const state = { tone: 0, bg: [1, 1, 1], portal: null, passed: false };
+  const state = { tone: 0, bg: [1, 1, 1], portal: null, passed: false, blank: false };
 
   function resize(w, h, dpr) {
     const nextW = Math.max(2, Math.floor(w * dpr)), nextH = Math.max(2, Math.floor(h * dpr));
@@ -322,6 +336,14 @@ export function createStage(canvas) {
 
   function frame(s) {
     const { T, time, sideAt, layout, lens, pointer } = s;
+    // Out of the tunnel and settled on the glass: nothing of ours is on screen any more.
+    // Clear once and leave the GPU to the film.
+    if (T > EXIT.settled + .02) {
+      if (!state.blank) { gl.disable(gl.SCISSOR_TEST); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); state.blank = true; }
+      const pl = palAt(T); state.portal = null; state.passed = true; state.tone = lum([(pl.top[0] + pl.bot[0]) / 2, (pl.top[1] + pl.bot[1]) / 2, (pl.top[2] + pl.bot[2]) / 2]);
+      return state;
+    }
+    state.blank = false;
     const q = S.q;
     const cam = camAt(T);
     const pal = palAt(T);
@@ -361,12 +383,18 @@ export function createStage(canvas) {
 
     gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
     gl.disable(gl.BLEND);
-    // background
-    gl.useProgram(P.bg.p);
-    // From here on the background is a window: the film behind the canvas shows through the mouth.
+    // From EXIT.see on the background is a window: the film behind the canvas shows through the mouth.
     const hole = sstep(EXIT.see, EXIT.see + .2, T);
-    u3('bg', 'uTop', pal.top); u3('bg', 'uBot', pal.bot); u3('bg', 'uGlowC', pal.gc); u3('bg', 'uGlowP', pal.gp); u1('bg', 'uAsp', asp); u1('bg', 'uVig', pal.vig); u1('bg', 'uHole', hole);
-    gl.bindVertexArray(emptyVAO); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (T > 3.3) {
+      // Deep inside the tunnel the wall covers everything but the far opening, so a full-screen
+      // background pass would be painted over: a plain clear does the same job for free.
+      const a = 1 - hole;
+      gl.clearColor(pal.fog[0] * a, pal.fog[1] * a, pal.fog[2] * a, a); gl.clear(gl.COLOR_BUFFER_BIT);
+    } else {
+      gl.useProgram(P.bg.p);
+      u3('bg', 'uTop', pal.top); u3('bg', 'uBot', pal.bot); u3('bg', 'uGlowC', pal.gc); u3('bg', 'uGlowP', pal.gp); u1('bg', 'uAsp', asp); u1('bg', 'uVig', pal.vig); u1('bg', 'uHole', hole);
+      gl.bindVertexArray(emptyVAO); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
 
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
@@ -460,8 +488,7 @@ export function createStage(canvas) {
       });
     }
     // dust (bokeh)
-    common('dust', c, T, time, 1); u1('dust', 'uDust', dustVis); u3('dust', 'uDustCol', dustCol);
-    draw(G.dust, q);
+    if (dustVis > .01) { common('dust', c, T, time, 1); u1('dust', 'uDust', dustVis); u3('dust', 'uDustCol', dustCol); draw(G.dust, q); }
     // light pouring in from the mouth, then a breath of over-exposure as the camera comes out
     const pr = state.portal;
     const glowK = hole * (pr ? sstep(.6, 5, pr[3]) : 0);
@@ -471,12 +498,20 @@ export function createStage(canvas) {
       u3('glow', 'uMouth', pr ? [pr[0], 1 - pr[1], pr[2]] : [.5, .5, 9]); u1('glow', 'uAsp', asp);
       u1('glow', 'uK', glowK); u1('glow', 'uIn', pr ? lerp(.45, 1, sstep(.04, .3, pr[2])) : 1);
       u1('glow', 'uFlash', flash); u1('glow', 'uT', time);
+      // while the opening is still far, its light only reaches a small part of the screen
+      const box = pr && flash <= .004 && pr[2] < .12;
+      if (box) {
+        const rad = pr[2] * H * 9;
+        gl.enable(gl.SCISSOR_TEST);
+        gl.scissor(Math.floor(pr[0] * W - rad), Math.floor((1 - pr[1]) * H - rad), Math.ceil(rad * 2), Math.ceil(rad * 2));
+      }
       gl.bindVertexArray(emptyVAO); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (box) gl.disable(gl.SCISSOR_TEST);
     }
 
     gl.bindVertexArray(null);
     return state;
   }
 
-  return { frame, resize, S, gl };
+  return { frame, resize, poll, status, S, gl };
 }

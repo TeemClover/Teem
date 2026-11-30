@@ -27,7 +27,14 @@
 <meta name="theme-color" content="#f5efe6">
 <link rel="preload" href="fonts/ibm-plex-sans-thai-thai-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/ibm-plex-sans-thai-thai-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/absorb.css?v=exit2">
+<link rel="stylesheet" href="css/absorb.css?v=smooth2">
+<!-- โหลดไฟล์สคริปต์ของฉากพร้อมกันตั้งแต่ต้น (ต้องตรงกับ ?v= ที่ import ใน js/main.js และ js/stage.js ทุกตัว) -->
+<link rel="modulepreload" href="js/main.js?v=smooth7">
+<link rel="modulepreload" href="js/stage.js?v=smooth1">
+<link rel="modulepreload" href="js/shaders.js?v=smooth1">
+<link rel="modulepreload" href="js/gl.js?v=smooth1">
+<link rel="modulepreload" href="js/opening.js?v=touch2">
+<link rel="modulepreload" href="js/progress.js?v=short1">
 <link rel="stylesheet" href="/routinex/room.css?v=20261130">
 <link rel="stylesheet" href="/routinex/brand-bridge.css?v=20261109">
 <script type="module" src="/routinex/brand-bridge.js?v=20261130"></script>
@@ -48,7 +55,7 @@
   </div>
 </header>
 
-<div class="film" id="film"><video id="filmVideo" muted playsinline preload="none" poster="assets/ritual-first.jpg" role="img" aria-label="ภาพประกอบ: ผงสีพีชกระจายตัวในแก้วน้ำใส ไม่ใช่การวัดจริงของความเร็วการละลายหรือสีเครื่องดื่ม"></video></div>
+<div class="film" id="film"><div class="film__in"><video id="filmVideo" muted playsinline preload="none" poster="assets/ritual-first.jpg" role="img" aria-label="ภาพประกอบ: ผงสีพีชกระจายตัวในแก้วน้ำใส ไม่ใช่การวัดจริงของความเร็วการละลายหรือสีเครื่องดื่ม"></video></div></div>
 <canvas id="stage" aria-hidden="true"></canvas>
 <div class="veil" aria-hidden="true"></div>
 <div class="grain" aria-hidden="true"></div>
@@ -544,7 +551,7 @@
 
 <noscript><p class="noscript">เนื้อหาทั้งหมดอ่านได้โดยไม่ต้องใช้ JavaScript แต่ฉากภาพเคลื่อนไหวต้องใช้ JavaScript และ WebGL</p></noscript>
 
-<script type="module" src="js/main.js?v=exit7"></script>
+<script type="module" src="js/main.js?v=smooth7"></script>
 <script type="module" src="/routinex/room.js?v=20261129"></script>
 <script defer src="/share/ref.js?v=20261126d"></script>
 <script defer src="/routinex/sell.js?v=20261129"></script>
