@@ -1,6 +1,6 @@
 // RoutineX · ห้อง A — runtime: native-scroll choreography, stage driver, small interactions.
 // Contract: all copy lives in the DOM. This file only reveals it in sequence and drives the canvas.
-import { createProgress } from './progress.js?v=steady1';
+import { createProgress } from './progress.js?v=short1';
 import { createOpening } from './opening.js?v=touch2';
 import { createStage } from './stage.js?v=reveal1';
 import { clamp, lerp, sstep } from './gl.js?v=arrival3';
@@ -14,14 +14,22 @@ const mqTouch = matchMedia('(pointer: coarse)');
 const compactView = () => mqStack.matches || mqTouch.matches || Math.min(innerWidth, innerHeight) < 520;
 
 const canvas = $('#stage');
-const chapters = $$('.chapter').map((el, i) => ({
-  el, i, dormant: false, beats: $$('.beat', el).map((b) => ({ el: b, pos: b.dataset.pos === 'l' ? -1 : b.dataset.pos === 'r' ? 1 : 0, o: -1 })),
-  top: 0, height: 0, travel: 1,
-}));
+// Each chapter plays a span of stage time: data-t="from,to" (defaults to its own index → index + 1).
+// A short chapter may fly through a long span; the stage only ever sees T, never the chapter number.
+const chapters = $$('.chapter').map((el, i) => {
+  const [a, b] = (el.dataset.t || '').split(',').map(Number);
+  const t0 = Number.isFinite(a) ? a : i, t1 = Number.isFinite(b) ? b : t0 + 1;
+  return {
+    el, i, t0, t1, dormant: false, beats: $$('.beat', el).map((b) => ({ el: b, pos: b.dataset.pos === 'l' ? -1 : b.dataset.pos === 'r' ? 1 : 0, o: -1 })),
+    top: 0, height: 0, travel: 1,
+  };
+});
+const tOf = (c, p) => c.t0 + clamp(p) * (c.t1 - c.t0);
+const chapterAt = (T) => { for (let i = chapters.length - 1; i > 0; i--) if (T >= chapters[i].t0) return chapters[i]; return chapters[0]; };
 
 const st = {
   flow: false, reduced: mqReduce.matches, userFlow: false,
-  vh: innerHeight, T: 0, Ts: 0, time: 0, last: 0,
+  vh: innerHeight, T: 0, Ts: 0, time: 0, last: 0, endY: Infinity, covered: false,
   lens: 0, lensV: [0, 0, 0], water: 0, waterV: 0,
   pointer: [0, 0], pointerT: [0, 0],
   stage: null, stageAttempted: false, tone: -1, layout: mqStack.matches ? 'stack' : 'side',
@@ -32,7 +40,7 @@ const progress = createProgress();
 let entered = false;
 let checkpointTimer = 0;
 function checkpoint() {
-  if (entered && rzT === null) progress.save(scrollT(), st.flow);
+  if (entered && rzT === null) progress.save(scrollT(), st.flow, scrollY);
 }
 
 // ───────────────────────── layout / scroll ─────────────────────────
@@ -70,8 +78,11 @@ function measure(resetViewport = false) {
   st.sides = [];
   for (const c of chapters) {
     const n = c.beats.length;
-    c.beats.forEach((b, j) => { st.sides.push([c.i + (j + 0.5) / n, b.pos]); });
+    c.beats.forEach((b, j) => { st.sides.push([tOf(c, (j + 0.5) / n), b.pos]); });
   }
+  // Past this scroll position the summary sheet fully covers the pinned scene.
+  const lastC = chapters[chapters.length - 1];
+  st.endY = lastC.top + lastC.travel;
   st.dirty = true;
 }
 function sideAt(T) {
@@ -94,12 +105,12 @@ function scrollT() {
     const mid = y + st.vh * 0.55;
     for (let i = chapters.length - 1; i >= 0; i--) {
       const c = chapters[i];
-      if (mid >= c.top || i === 0) return i + clamp((mid - c.top) / Math.max(c.height, 1));
+      if (mid >= c.top || i === 0) return tOf(c, (mid - c.top) / Math.max(c.height, 1));
     }
   }
   for (let i = chapters.length - 1; i >= 0; i--) {
     const c = chapters[i];
-    if (y >= c.top - 0.5 || i === 0) return i + clamp((y - c.top) / c.travel);
+    if (y >= c.top - 0.5 || i === 0) return tOf(c, (y - c.top) / c.travel);
   }
   return 0;
 }
@@ -246,7 +257,7 @@ replayBtn?.addEventListener('click', () => playFilm(true));
 function initStage() {
   const stage = createStage(canvas);
   if (!stage) { root.classList.add('no-gl'); return null; }
-  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); const ref = scrollT(); root.classList.add('no-gl'); st.stage = null; setFlow(true, true); requestAnimationFrame(() => seek(ref, false)); });
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); const ref = scrollT(), off = sheetOff(); root.classList.add('no-gl'); st.stage = null; setFlow(true, true); requestAnimationFrame(() => keepPlace(ref, off)); });
   return stage;
 }
 function ensureStage() {
@@ -288,6 +299,13 @@ function tick(now) {
 
   updateBeats(dt);
   opening.update(st.Ts);
+  // The summary sheet now hides the scene: stop drawing and decoding behind it.
+  const covered = !st.flow && scrollY >= st.endY - 1;
+  if (covered !== st.covered) {
+    st.covered = covered; root.classList.toggle('on-sheet', covered); st.dirty = true;
+    if (covered) { root.classList.remove('dark'); vid?.pause(); const meta = $('meta[name=theme-color]'); if (meta) { meta.content = '#f5efe6'; st.metaK = 1; } }
+  }
+  if (covered) { updateRail(st.Ts); return; }
   const idle = !st.reduced && !st.flow;
   if (idle) st.time += dt;
   if (!st.flow && chapters.some((c) => c.beats.some((b) => b.ae != null && b.ae !== (b.o > 0.45 ? 1 : 0)))) st.dirty = true;
@@ -323,24 +341,31 @@ function tick(now) {
 const railLinks = $$('#rail a');
 let railI = -1;
 function updateRail(T) {
-  const i = clamp(Math.floor(T + 0.001), 0, chapters.length - 1);
+  const i = st.covered ? chapters.length : chapterAt(T + 0.001).i;
   if (i !== railI) {
     railI = i;
     railLinks.forEach((a, j) => a.setAttribute('aria-current', j === i ? 'true' : 'false'));
   }
-  root.style.setProperty('--prog', (T / chapters.length).toFixed(4));
+  const y0 = chapters[0].top, span = st.endY - y0;
+  root.style.setProperty('--prog', (Number.isFinite(span) && span > 0 ? clamp((scrollY - y0) / span) : 0).toFixed(4));
 }
 function seek(T, smoothScroll = true) {
-  const i = clamp(Math.floor(T), 0, chapters.length - 1), c = chapters[i];
-  const p = clamp(T - i, 0, 1);
+  const c = chapterAt(T);
+  const p = clamp((T - c.t0) / Math.max(c.t1 - c.t0, 1e-4));
   const y = st.flow ? Math.max(0, c.top + p * c.height - st.vh * 0.55) : c.top + p * c.travel;
   scrollTo({ top: y, behavior: smoothScroll && !st.reduced ? 'smooth' : 'auto' });
 }
+
+// Below the story the reader is on the summary sheet, where T no longer moves: keep their place by offset instead.
+const sheetEl = $('#more');
+const sheetTop = () => sheetEl.getBoundingClientRect().top + scrollY;
+const sheetOff = () => { const o = scrollY - sheetTop(); return o > 0 ? o : null; };
+const keepPlace = (T, off) => { if (off != null) scrollTo({ top: sheetTop() + off, behavior: 'auto' }); else seek(T, false); };
 function goChapter(i) {
   const c = chapters[i]; if (!c) return;
   const fadeP = clamp(0.42 * st.vh / c.travel, 0.03, 0.17);
   const off = i === 0 ? 0 : Math.min(fadeP * 1.25, 0.5 / c.beats.length);
-  seek(i + off);
+  seek(tOf(c, off));
   history.replaceState(history.state, '', '#ch' + i);
 }
 $$('a[href^="#ch"]').forEach((a) => {
@@ -350,6 +375,12 @@ $$('a[href^="#ch"]').forEach((a) => {
     e.preventDefault(); goChapter(+m[1]);
   });
 });
+// "#more" (rail, skip link) scrolls to the sheet without a new history entry, so the saved place still belongs to this entry.
+$$('a[href="#more"]').forEach((a) => a.addEventListener('click', (e) => {
+  e.preventDefault();
+  scrollTo({ top: sheetTop(), behavior: st.reduced ? 'auto' : 'smooth' });
+  if (a.classList.contains('skip')) { sheetEl.tabIndex = -1; sheetEl.focus({ preventScroll: true }); }
+}));
 
 // keep keyboard focus inside a visible beat
 chapters.forEach((c) => c.beats.forEach((b, j) => {
@@ -395,7 +426,7 @@ $$('#qa .qa__i button').forEach((b) => b.addEventListener('click', () => {
 const drawer = $('#sources');
 let lastFocus = null;
 function openDrawer(from) {
-  lastFocus = from || document.activeElement; drawer.hidden = false; st.drawer = true;
+  lastFocus = from || document.activeElement; if (lastFocus?.closest?.('dialog.rx-dd')) lastFocus = window.RoomUI?.opener || lastFocus; drawer.hidden = false; st.drawer = true;
   $('#srcOpen').setAttribute('aria-expanded', 'true');
   requestAnimationFrame(() => $('#srcClose').focus({ preventScroll: true }));
 }
@@ -405,7 +436,7 @@ function closeDrawer() {
 }
 $('#srcOpen').addEventListener('click', (e) => (drawer.hidden ? openDrawer(e.currentTarget) : closeDrawer()));
 $('#srcOpen2')?.addEventListener('click', (e) => openDrawer(e.currentTarget));
-$$('[data-src]').forEach((b) => b.addEventListener('click', (e) => openDrawer(e.currentTarget)));
+$$('button[data-src]').forEach((b) => b.addEventListener('click', (e) => openDrawer(e.currentTarget)));
 $('#srcClose').addEventListener('click', closeDrawer);
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && st.drawer) closeDrawer(); });
 
@@ -418,9 +449,9 @@ function setFlow(on, fromUser) {
   requestAnimationFrame(() => { measure(); st.dirty = true; });
 }
 readBtn.addEventListener('click', () => {
-  const y = scrollY, ref = scrollT();
+  const ref = scrollT(), off = sheetOff();
   setFlow(!st.flow, true);
-  requestAnimationFrame(() => requestAnimationFrame(() => seek(ref, false)));
+  requestAnimationFrame(() => requestAnimationFrame(() => keepPlace(ref, off)));
 });
 
 addEventListener('pointermove', (e) => {
@@ -433,18 +464,18 @@ addEventListener('scroll', () => {
 }, { passive: true });
 addEventListener('pagehide', checkpoint);
 let rz = 0;
-let rzT = null;
+let rzT = null, rzOff = null;
 addEventListener('resize', () => {
   fitReadingViewport();
   // Height-only events on phones are usually browser chrome, not a new layout.
   // Do not realloc the WebGL surface or scrollTo during an active swipe.
   if (compactView() && Math.abs(innerWidth - measuredWidth) < 4) return;
-  if (rzT == null) rzT = scrollT();
+  if (rzT == null) { rzT = scrollT(); rzOff = sheetOff(); }
   cancelAnimationFrame(rz);
   rz = requestAnimationFrame(() => {
     measuredWidth = innerWidth; measure(true); resizeStage();
-    if (!st.flow) seek(rzT, false);
-    rzT = null;
+    if (rzOff != null || !st.flow) keepPlace(rzT, rzOff);
+    rzT = null; rzOff = null;
   });
 });
 mqReduce.addEventListener?.('change', () => { st.reduced = mqReduce.matches; if (st.reduced) setFlow(true); });
@@ -463,7 +494,12 @@ function boot() {
   measure();
   if (saved) {
     entered = true; st.Ts = saved.T;
-    requestAnimationFrame(() => { seek(saved.T, false); updateBeats(); });
+    // A reader who was already down on the summary sheet returns to that spot, not to the last scene.
+    requestAnimationFrame(() => {
+      if (saved.flow === st.flow && Number.isFinite(saved.y) && saved.y > sheetTop()) scrollTo({ top: saved.y, behavior: 'auto' });
+      else seek(saved.T, false);
+      updateBeats();
+    });
   }
   if (!saved && location.hash && /^#ch\d+$/.test(location.hash)) requestAnimationFrame(() => goChapter(+location.hash.slice(3)));
   root.classList.add('ready');

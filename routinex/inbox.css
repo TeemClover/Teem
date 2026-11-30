@@ -196,3 +196,70 @@
 .inbox:not(.pin) .course__art{width:min(100vw,560px)}
 .inbox:not(.pin) .stage--all{padding-block:72px}
 @media (prefers-reduced-motion:reduce){.tick div,.hud::before,.boxsub i,.boxart{animation:none!important}}
+
+/* =====================================================
+   29 พ.ย. 2026 · แอบดูในห้อง, คลิปแนะนำสินค้า, ปุ่มสั่งซื้อ
+   ===================================================== */
+/* เข้าห้อง A/B แล้วภาพในช่องเล็กขยายเป็นฉากเปิดของห้อง (เบราว์เซอร์ที่ยังไม่รองรับ: เปลี่ยนหน้าตามปกติ) */
+@view-transition{navigation:auto}
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+::view-transition-group(room-hero){animation-duration:.55s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.4s}
+
+/* ---------- ช่องแอบดู: ปุ่มเข้าห้องที่เห็นของข้างในขยับอยู่ ---------- */
+@property --peek-a{syntax:"<angle>";inherits:false;initial-value:0deg}
+.peek{position:relative;display:inline-grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;max-width:100%;margin-top:clamp(10px,2svh,18px);padding:7px 14px 7px 7px;border-radius:22px;text-decoration:none;color:var(--fg,#fff);background:var(--glass,#ffffff1f);border:1px solid var(--edge,#ffffff33);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 14px 30px -18px #000a;transition:transform .35s var(--ease),box-shadow .35s;-webkit-tap-highlight-color:transparent;isolation:isolate}
+/* ขอบวิ่งรอบปุ่ม ให้ตาไปหยุดที่นี่ */
+.peek::before{content:"";position:absolute;inset:-2px;z-index:-1;border-radius:24px;padding:2px;background:conic-gradient(from var(--peek-a),#0000 0 62%,var(--ring,#fff) 78%,#0000 94%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:peekring 3.6s linear infinite;opacity:.9;pointer-events:none}
+@keyframes peekring{to{--peek-a:360deg}}
+.peek:hover,.peek:focus-visible{transform:translateY(-3px) scale(1.015);box-shadow:0 22px 38px -18px #000c}
+.peek:active{transform:scale(.97)}
+.peek__win{position:relative;display:block;width:clamp(92px,26vw,128px);aspect-ratio:3/2;border-radius:16px;overflow:hidden;background:#0b1024;box-shadow:0 0 0 1px #ffffff40,0 8px 18px -8px #0009}
+.peek__win video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease)}
+.peek:hover .peek__win video{transform:scale(1.07)}
+.peek__win::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px #ffffff26,inset 0 -18px 22px -14px #0008;pointer-events:none}
+.peek__txt{display:grid;gap:1px;min-width:0;line-height:1.3;text-align:left}
+.peek__txt small{font-size:11.5px;font-weight:700;letter-spacing:.06em;opacity:.78}
+.peek__txt b{font-size:clamp(14.5px,3.9vw,16.5px);font-weight:700;text-wrap:balance}
+.peek__arr{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--fg,#fff);color:var(--bgflat,#111);font-weight:700;font-size:17px;transition:transform .3s var(--ease);animation:peeknudge 2.4s var(--ease) infinite}
+@keyframes peeknudge{0%,60%,100%{transform:none}75%{transform:translateX(5px)}}
+.peek:hover .peek__arr{animation:none;transform:translateX(4px)}
+.course--a .peek{--ring:#2f7d32}
+.course--b .peek{--ring:#9fd08a}
+@media (max-height:640px){.peek__win{width:84px}.peek{padding:5px 12px 5px 5px}}
+@media (min-width:900px) and (min-aspect-ratio:11/10){.peek__win{width:150px}.peek{padding:9px 18px 9px 9px;gap:16px}.peek__txt b{font-size:18px}.peek__txt small{font-size:12.5px}}
+
+/* ---------- คลิปแนะนำสินค้า + สารบัญกดข้ามได้ ---------- */
+.intro{display:grid;gap:26px;align-items:center;margin-top:30px;scroll-margin-top:84px}
+.intro .clip{justify-self:center;max-width:260px}
+.intro__txt .lead{margin-top:0;color:#3d445c}
+.chap{display:grid;gap:10px;margin-top:20px;counter-reset:chap}
+.chap button{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;border:1px solid var(--line);background:var(--white);text-align:left;transition:transform .3s var(--ease),border-color .2s,box-shadow .3s;-webkit-tap-highlight-color:transparent}
+.chap button::after{content:"▶";font-size:11px;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--green-soft);color:var(--green-ink);padding-left:2px;transition:background .2s,color .2s}
+.chap button:hover{transform:translateY(-2px);border-color:var(--green);box-shadow:0 16px 30px -22px #1c254299}
+.chap button:hover::after,.chap button[aria-current="true"]::after{background:var(--green);color:var(--navy-2)}
+.chap button[aria-current="true"]{border-color:var(--green);box-shadow:0 0 0 3px var(--green-glow)}
+.chap b{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;padding:4px 10px;border-radius:999px;background:var(--navy);color:#fff}
+.chap span{font-size:17px;font-weight:700;line-height:1.4}
+.chap small{display:block;margin-top:2px;font-size:13.5px;font-weight:400;color:var(--muted);line-height:1.5}
+.intro__txt .note{margin-top:12px}
+@media(min-width:760px){.intro{grid-template-columns:260px minmax(0,1fr);gap:52px}}
+
+/* ประตูสั่งซื้อ: ทั้งการ์ดกดได้ */
+.door--go .door__link::after{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit}
+.gotbox{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:16px;padding:16px 22px;border-radius:20px;border:1.5px dashed #1c254255;color:var(--ink);text-decoration:none;font-size:15.5px;line-height:1.55;transition:background .2s,border-color .2s}
+.gotbox b{font-weight:700}
+.gotbox .arr{flex:none;font-weight:700;transition:transform .3s var(--ease)}
+.gotbox:hover{background:var(--white);border-color:var(--green-ink)}
+.gotbox:hover .arr{transform:translateX(5px)}
+
+/* ปุ่มสั่งซื้อลอย (จาก /share/carry.js): บนหน้า RoutineX ใช้สีเขียวของแบรนด์ ให้เห็นชัดตลอดทาง */
+#mc-buy::part(button){height:46px;padding:0 20px 0 15px;background:var(--green);color:var(--navy-2);font-size:15.5px;font-weight:700;box-shadow:0 12px 28px -10px #41b755cc,0 0 0 1px #ffffff55}
+#mc-buy::part(button):hover{background:#5ccb6f}
+
+@media (prefers-reduced-motion:reduce){.peek::before,.peek__arr{animation:none!important}.peek::before{background:var(--ring,#fff);opacity:.35}}
+#mc-buy{transition:opacity .3s,visibility .3s}
+.buy-inview #mc-buy{opacity:0;visibility:hidden}
+/* ในโหมดปักหมุด .fade คุมการเคลื่อนไหวของปุ่มอยู่ จึงต้องบอกสถานะ hover / กด ให้ชัดกว่า */
+.inbox .stage.is-on .peek:hover,.inbox .stage.is-on .peek:focus-visible{transform:translateY(-3px) scale(1.015);transition-delay:0s}
+.inbox .stage.is-on .peek:active{transform:scale(.97);transition-delay:0s}

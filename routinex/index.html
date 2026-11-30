@@ -22,10 +22,13 @@
 <link rel="preload" href="/routinex/absorb/fonts/ibm-plex-sans-thai-thai-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/routinex/absorb/fonts/ibm-plex-sans-thai-thai-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/routinex/routine.css?v=20261126">
-<link rel="stylesheet" href="/routinex/inbox.css?v=20261125c">
+<link rel="stylesheet" href="/routinex/inbox.css?v=20261129">
 <script defer src="/routinex/routine.js?v=20261125"></script>
-<script defer src="/routinex/home.js?v=20261125"></script>
+<script defer src="/routinex/home.js?v=20261129"></script>
 <script defer src="/routinex/inbox.js?v=20261125c"></script>
+<script defer src="/routinex/sell.js?v=20261129"></script>
+<!-- แตะปุ่มเข้าห้อง: เบราว์เซอร์เตรียมหน้าไว้ก่อน เปิดแล้วขึ้นทันที -->
+<script type="speculationrules">{"prefetch":[{"where":{"href_matches":["/routinex/absorb/*","/routinex/build/*","/routinex/start/*"]},"eagerness":"moderate"}]}</script>
 </head>
 <body class="has-inbox">
 <a class="skip" href="#coach">ข้ามส่วนเปิดกล่อง</a>
@@ -84,7 +87,11 @@
           <li class="fact fade" style="--i:4"><b data-count="3">3</b><span>ใยอาหาร<small>Gofos™ · Fibruline® · PHGG</small></span></li>
           <li class="fact fade" style="--i:5"><span>Bacillus coagulans<small>No Maltodextrin</small></span></li>
         </ul>
-        <a class="course__go fade" style="--i:6" href="/routinex/absorb/">เข้าห้อง A <span class="arr" aria-hidden="true">→</span></a>
+        <a class="peek fade" style="--i:6" href="/routinex/absorb/" data-peek aria-label="เข้าห้อง A ตามอาหารหนึ่งคำ เข้าไปดูถึงลำไส้">
+          <span class="peek__win"><video muted loop playsinline preload="none" poster="/routinex/assets/peek-a.webp" data-src="/routinex/assets/peek-a.mp4" width="420" height="280" aria-hidden="true" tabindex="-1" disablepictureinpicture></video></span>
+          <span class="peek__txt"><small>แอบดูข้างในห้อง A</small><b>ตามอาหารหนึ่งคำ<br>เข้าไปถึงลำไส้</b></span>
+          <span class="peek__arr" aria-hidden="true">→</span>
+        </a>
       </div>
       <div class="course__art">
         <img class="course__scene" src="/routinex/assets/scene-a.webp" alt="แก้วเครื่องดื่มสีพีช วางคู่กับลูกพีช กีวีทอง และกีวีเขียว" width="1254" height="1254" loading="lazy">
@@ -108,7 +115,11 @@
           <li class="fact fade" style="--i:4"><b data-count="750">750</b><span>มก. myHMB®<small>+ Vitamin D3</small></span></li>
         </ul>
         <p class="bar3 fade" style="--i:5" aria-label="โปรตีนจาก 3 แหล่ง: เวย์ 10 กรัม ถั่วเหลือง 5 กรัม ถั่วลันเตา 5 กรัม"><span style="--i:0">เวย์ 10</span><span style="--i:1">ถั่วเหลือง 5</span><span style="--i:2">ถั่วลันเตา 5</span></p>
-        <a class="course__go fade" style="--i:6" href="/routinex/build/">เข้าห้อง B <span class="arr" aria-hidden="true">→</span></a>
+        <a class="peek fade" style="--i:6" href="/routinex/build/" data-peek aria-label="เข้าห้อง B ตามโปรตีนไปดูงานสร้างข้างในตัวคุณ">
+          <span class="peek__win"><video muted loop playsinline preload="none" poster="/routinex/assets/peek-b.webp" data-src="/routinex/assets/peek-b.mp4" width="420" height="280" aria-hidden="true" tabindex="-1" disablepictureinpicture></video></span>
+          <span class="peek__txt"><small>แอบดูข้างในห้อง B</small><b>ตามโปรตีน<br>ไปดูงานสร้างข้างในคุณ</b></span>
+          <span class="peek__arr" aria-hidden="true">→</span>
+        </a>
       </div>
       <div class="course__art">
         <img class="course__scene" src="/routinex/assets/scene-b.webp" alt="แก้วนมมอลต์เนื้อนุ่ม มีน้ำนมสาดเป็นริบบิ้นรอบแก้ว" width="1254" height="1254" loading="lazy">
@@ -165,7 +176,7 @@
     </article>
 
     <div class="stage stage--all" data-len="1">
-      <p class="eyebrow fade">โค้ชซิงสรุปไว้ในคลิป Day 0</p>
+      <p class="eyebrow fade">โค้ชซิงสรุปไว้ตอนเปิดกล่อง</p>
       <p class="all3"><span>ครบมื้อ</span><span>ครบหมู่</span><span>ครบสัดส่วน</span></p>
       <div class="allrow" aria-hidden="true">
         <img src="/routinex/assets/sachet-protein.webp" alt="" width="513" height="960" loading="lazy">
@@ -174,8 +185,8 @@
       </div>
       <p class="alleq fade" style="--i:2">ทั้งหมดนี้ คือวันละ 1 ซอง<small>วันคี่มี G.U.S.+ วันคู่ไม่มี สลับกันไปตลอดรอบ</small></p>
       <div class="allcta fade" style="--i:3">
-        <a class="btn btn--go" href="/routinex/start/">ได้กล่องแล้ว เริ่ม Day 0 <span class="arr" aria-hidden="true">→</span></a>
-        <a class="btn btn--line" href="#coach">ยังตัดสินใจอยู่ อ่านต่อ</a>
+        <a class="btn btn--go" href="https://buy.xircle.health/?ref=CLOVERX&amp;openExternalBrowser=1" target="_blank" rel="noopener" data-buy>สั่งซื้อ RoutineX <span class="arr" aria-hidden="true">→</span></a>
+        <a class="btn btn--line" href="#clip">ดูโค้ชซิงเปิดกล่อง 3 นาที</a>
       </div>
     </div>
 
@@ -215,37 +226,50 @@
   </div>
 </section>
 
-<!-- ============ สองประตู ============ -->
+<!-- ============ คลิปแนะนำสินค้า + ทางไปต่อ ============ -->
 <section class="band band--cream" id="next">
   <div class="wrap">
-    <p class="eyebrow rv">ไปต่อทางไหนดี</p>
-    <h2 class="h2 rv">ตอนนี้คุณอยู่ตรงไหน</h2>
-    <div class="doors">
-      <div class="door door--go door--clip rv">
-        <div class="clip" data-yt="1-u_aSpZ7Jo" data-title="Day 0 | เปิดกล่อง RoutineX">
-          <button class="clip__btn" type="button" aria-label="เล่นคลิป Day 0 เปิดกล่อง ยาว 3 นาที 23 วินาที">
+    <p class="eyebrow rv">ดูของจริงก่อนตัดสินใจ</p>
+    <h2 class="h2 rv">3 นาที โค้ชซิงเปิดกล่อง<br>ให้ดูทีละชิ้น</h2>
+    <div class="intro" id="clip">
+      <div class="rv">
+        <div class="clip" id="clipIntro" data-yt="1-u_aSpZ7Jo" data-title="โค้ชซิงเปิดกล่อง RoutineX แนะนำของในกล่องทีละชิ้น">
+          <button class="clip__btn" type="button" aria-label="เล่นคลิป โค้ชซิงเปิดกล่อง RoutineX แนะนำของในกล่อง ยาว 3 นาที 23 วินาที">
             <img src="/routinex/assets/poster-day0.webp" alt="" width="540" height="960" loading="lazy">
             <span class="clip__play" aria-hidden="true"></span>
-            <span class="clip__meta"><span>Day 0 · เปิดกล่อง</span><b>3:23</b></span>
+            <span class="clip__meta"><span>โค้ชซิงแนะนำ RoutineX</span><b>3:23</b></span>
           </button>
         </div>
-        <div class="door__txt">
-          <small>ได้รับกล่องแล้ว</small>
-          <h3>เริ่ม Day 0 ที่นี่</h3>
-          <p>ดูคลิปเปิดกล่องกับโค้ชซิง แล้วเข้าหน้า Day 0 ทำตามได้เลย</p>
-          <a class="door__go door__link" href="/routinex/start/">เข้าหน้า Day 0 <span class="arr" aria-hidden="true">→</span></a>
-        </div>
+      </div>
+      <div class="intro__txt">
+        <p class="lead rv">โค้ชซิงหยิบของออกจากกล่องทีละชิ้น บอกว่าแต่ละชิ้นคืออะไร มีไว้ทำไม และกินตอนไหน ดูจบจะเห็นภาพทั้งกล่อง</p>
+        <ol class="chap rv" aria-label="ในคลิปพูดเรื่องอะไรบ้าง กดเพื่อดูช่วงนั้น">
+          <li><button type="button" data-clip-for="clipIntro" data-clip-at="18"><b>0:18</b><span>ทำไมต้องมี 4 เรื่อง<small>A ลำไส้พร้อม · B โปรตีนถึง · C กินให้ถูก · D เติมให้ครบ</small></span></button></li>
+          <li><button type="button" data-clip-for="clipIntro" data-clip-at="115"><b>1:55</b><span>ฉีกซองรายวันให้ดู<small>โปรตีน 20 กรัมจาก 3 แหล่ง · Core Duo · G.U.S.+</small></span></button></li>
+          <li><button type="button" data-clip-for="clipIntro" data-clip-at="172"><b>2:52</b><span>กินอย่างไรในหนึ่งวัน<small>วันละ 1 ซอง · G.U.S.+ วันเว้นวัน · รอบละ 28 วัน</small></span></button></li>
+        </ol>
+        <p class="note rv">กดที่หัวข้อเพื่อข้ามไปดูช่วงนั้นได้เลย</p>
+      </div>
+    </div>
+
+    <div class="doors">
+      <div class="door door--go rv">
+        <small>พร้อมเริ่มแล้ว</small>
+        <h3>สั่งกล่อง RoutineX</h3>
+        <p>กล่องเดียวครบรอบ 28 วัน ราคาและชุดปัจจุบันดูได้ที่หน้าสั่งซื้อทางการ</p>
+        <a class="door__go door__link" href="https://buy.xircle.health/?ref=CLOVERX&amp;openExternalBrowser=1" target="_blank" rel="noopener" data-buy>ไปหน้าสั่งซื้อ <span class="arr" aria-hidden="true">→</span></a>
       </div>
       <div class="door door--ask rv" style="--d:.08s">
-        <small>กำลังตัดสินใจ</small>
+        <small>ยังมีคำถาม</small>
         <h3>คุยกับคนที่ส่งหน้านี้ให้คุณ</h3>
-        <p>X-VISOR ของคุณตอบได้ว่าในกล่องมีอะไร เหมาะกับคุณไหม และเริ่มอย่างไร ระหว่างนี้ลองดูคนที่เริ่มไปแล้ว</p>
+        <p>X-VISOR ของคุณตอบได้ว่าเหมาะกับคุณไหม และเริ่มอย่างไร ระหว่างนี้ลองดูคนที่เริ่มไปแล้ว</p>
         <span class="door__sub">
           <a href="https://www.myclover.com/review/">ดูรีวิวจริง →</a>
           <a href="https://lin.ee/rlSlhzT" target="_blank" rel="noopener">ยังไม่มีคนดูแล ทัก LINE ↗</a>
         </span>
       </div>
     </div>
+    <a class="gotbox rv" href="/routinex/start/"><span><b>ได้รับกล่องแล้ว?</b> เปิดกล่องพร้อมโค้ชซิง แล้วเริ่มวันแรกที่นี่</span><span class="arr" aria-hidden="true">→</span></a>
     <div class="sharebar rv">
       <button class="btn btn--line" type="button" data-share-page data-share-text="RoutineX · รูทีน 28 วันที่มีคนดูแล ลองอ่านหน้านี้ดู">ส่งหน้านี้ต่อให้คนที่กำลังคิดจะเริ่ม</button>
     </div>
@@ -258,7 +282,7 @@
     <div class="foot__row">
       <a href="/routinex/" aria-label="RoutineX"><img src="/routinex/assets/logo-white.webp" alt="RoutineX" width="720" height="100" loading="lazy"></a>
       <nav class="foot__links" aria-label="ลิงก์ท้ายหน้า">
-        <a href="/routinex/start/">หน้าเริ่มต้น Day 0</a>
+        <a href="/routinex/start/">ได้กล่องแล้ว เริ่มที่นี่</a>
         <a href="/routinex/absorb/">ห้อง A · Absorb</a>
         <a href="/routinex/build/">ห้อง B · Build</a>
         <a href="https://www.myclover.com/review/">รีวิว</a>

@@ -2,7 +2,7 @@
 <html lang="th" class="no-js">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>อาหารหนึ่งมื้อ ไปเลี้ยงร่างกายอย่างไร? | Absorb · RoutineX</title>
 <meta name="description" content="ตามอาหารจากจาน ผ่านการย่อยและดูดซึม สู่พลังงานของร่างกาย สำรวจจุลินทรีย์และการสื่อสารระหว่างลำไส้กับสมอง ในห้อง A · Absorb ของ RoutineX">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -28,22 +28,23 @@
 <link rel="preload" href="fonts/ibm-plex-sans-thai-thai-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/ibm-plex-sans-thai-thai-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/absorb.css?v=reveal1">
+<link rel="stylesheet" href="/routinex/room.css?v=20261129">
 <link rel="stylesheet" href="/routinex/brand-bridge.css?v=20261109">
 <script type="module" src="/routinex/brand-bridge.js?v=20261109-landing2"></script>
 <script>(function(d){d.className='js';setTimeout(function(){if(!d.classList.contains('ready')){d.classList.remove('js');d.dataset.wd='1'}},4500)})(document.documentElement)</script>
+<script type="speculationrules">{"prefetch":[{"where":{"href_matches":["/routinex/build/*","/routinex/"]},"eagerness":"moderate"}]}</script>
 </head>
 <body>
 
-
-
-<a class="skip" href="#ch1" data-skip>ข้ามฉากเปิด</a>
+<a class="skip" href="#more" data-skip>ข้ามไปที่สรุปและการสั่งซื้อ</a>
 <a class="skip skip--main" href="#story">ไปที่เนื้อหา</a>
 
 <header class="bar" role="banner">
   <a class="bar__brand" href="#ch0" aria-label="RoutineX ห้อง A กลับต้นเรื่อง"><img class="bar__mark" src="assets/myclover-mark.webp" alt="" width="28" height="30">RoutineX <b>· ห้อง A</b></a>
   <div class="bar__tools">
-    <button class="chip" type="button" id="readToggle" aria-pressed="false">อ่านต่อเนื่อง</button>
-    <button class="chip chip--solid" type="button" id="srcOpen" aria-controls="sources" aria-expanded="false">แหล่งข้อมูล</button>
+    <button class="chip" type="button" id="readToggle" aria-pressed="false" aria-label="อ่านต่อเนื่อง ไม่ใช้ฉากเลื่อน"><span class="chip__full">อ่านต่อเนื่อง</span><span class="chip__short" aria-hidden="true">Aa</span></button>
+    <button class="chip" type="button" id="srcOpen" aria-controls="sources" aria-expanded="false">แหล่งข้อมูล</button>
+    <a class="chip chip--buy" href="https://buy.xircle.health/?ref=CLOVERX&amp;openExternalBrowser=1" target="_blank" rel="noopener" data-buy>สั่งซื้อ</a>
   </div>
 </header>
 
@@ -59,23 +60,22 @@
 <nav class="rail" aria-label="ตอนของเรื่อง" id="rail">
   <ol>
     <li><a href="#ch0" data-i="0"><span>มื้อของคุณ</span></a></li>
-    <li><a href="#ch1" data-i="1"><span>ตามสารอาหาร</span></a></li>
-    <li><a href="#ch2" data-i="2"><span>แยกทางไปทำหน้าที่</span></a></li>
-    <li><a href="#ch3" data-i="3"><span>คนละบทบาท</span></a></li>
-    <li><a href="#ch4" data-i="4"><span>สิ่งที่เกิดขึ้น</span></a></li>
-    <li><a href="#ch5" data-i="5"><span>แนวคิดสูตร</span></a></li>
-    <li><a href="#ch6" data-i="6"><span>ทำซ้ำง่าย</span></a></li>
-    <li><a href="#ch7" data-i="7"><span>เลือกให้ตรง</span></a></li>
-    <li><a href="#ch8" data-i="8"><span>ก้าวแรก</span></a></li>
-    <li><a href="#ch9" data-i="9"><span>ห้อง A</span></a></li>
+    <li><a href="#ch1" data-i="1"><span>ส่วนเล็ก ๆ ข้างใน</span></a></li>
+    <li><a href="#ch2" data-i="2"><span>ดูดซึมไปใช้</span></a></li>
+    <li><a href="#ch3" data-i="3"><span>บ้านของจุลินทรีย์</span></a></li>
+    <li><a href="#ch4" data-i="4"><span>แก้วของคุณ</span></a></li>
+    <li><a href="#more" data-i="5"><span>เลือกดูต่อ</span></a></li>
   </ol>
   <div class="rail__bar" aria-hidden="true"><i id="railFill"></i></div>
 </nav>
 
 <main id="story" tabindex="-1">
 
-<!-- One continuous journey: meal → macro → conceptual nutrients. -->
-<section class="chapter intro-chapter" id="ch0" data-ch="0" style="--len:320" aria-labelledby="h0">
+<!-- ฉากเลื่อน 5 ตอนสั้น: data-t คือช่วงเวลาของฉาก (T) ที่ตอนนั้นเล่น ดู js/stage.js
+     เรื่องที่ลึกกว่านี้อยู่ในหน้าต่าง "อ่านลึก" (dialog.rx-dd ท้ายไฟล์) ผู้อ่านเลือกเปิดเอง -->
+
+<!-- 0 · จากจาน ซูมเข้าไป -->
+<section class="chapter intro-chapter" id="ch0" data-ch="0" data-t="0,1.3" style="--len:260" aria-labelledby="h0">
  <div class="pin">
   <div class="beat beat--hero" data-pos="l">
    <p class="kick">A / ABSORB · จากมื้อหนึ่ง สู่โลกข้างใน</p>
@@ -91,287 +91,402 @@
   </div>
  </div>
 </section>
-<section class="chapter intro-chapter" id="ch1" data-ch="1" style="--len:330" aria-labelledby="h1">
+
+<!-- 1 · เม็ดสารอาหาร และเส้นใยสีทอง -->
+<section class="chapter intro-chapter" id="ch1" data-ch="1" data-t="1.3,2" style="--len:210" aria-labelledby="h1">
  <div class="pin">
-  <div class="beat" data-pos="l">
-   <p class="kick">เปลี่ยนสเกล เพื่อทำความเข้าใจ</p>
-   <h2 class="big" id="h1"><span class="ln" style="--i:0">จากอาหาร</span><span class="ln" style="--i:1">สู่ส่วนเล็ก ๆ</span><span class="ln" style="--i:2">ข้างใน</span></h2>
-   <p class="lede">จากนี้ ใช้เม็ดและเส้นแทนส่วนประกอบของอาหาร เพื่อให้ตามการเดินทางได้ง่ายขึ้น</p>
-   <p class="intro-note">ภาพจำลองเพื่ออธิบาย ย่อขนาดและเวลา</p>
-  </div>
   <div class="beat beat--stay" data-pos="l">
-   <h2 class="big"><span class="ln" style="--i:0">เม็ดสารอาหาร</span><span class="ln" style="--i:1">และเส้นใยสีทอง</span></h2>
+   <h2 class="big" id="h1"><span class="ln" style="--i:0">เม็ดสารอาหาร</span><span class="ln" style="--i:1">และเส้นใยสีทอง</span></h2>
    <div class="intro-key">
     <div><i class="key-beads" aria-hidden="true"></i><p><b>เม็ดต่าง ๆ</b><span>แทนสารอาหารที่ร่างกายนำไปใช้</span></p></div>
     <div><i class="key-fibre" aria-hidden="true"></i><p><b>เส้นสีทอง = ใยอาหาร</b><span>ส่วนที่เราจะตามเดินทางต่อ</span></p></div>
    </div>
    <img class="flowonly meal-static" src="assets/meal-particles-v3.jpg" width="1920" height="1080" loading="lazy" alt="ภาพจำลองเม็ดสารอาหารและเส้นใยสีทอง มีพื้นที่ว่างระหว่างอนุภาค">
-   <p class="intro-note">สีและรูปร่างใช้เล่าเรื่อง ไม่ใช่ภาพจริงจากกล้องจุลทรรศน์</p>
+   <p class="intro-note">ภาพจำลองเพื่ออธิบาย ย่อขนาดและเวลา ไม่ใช่ภาพจริงจากกล้องจุลทรรศน์</p>
   </div>
  </div>
 </section>
 
-<!-- ═════ 2 · CHANGE THE QUESTION ═════ -->
-<section class="chapter" id="ch2" data-ch="2" style="--len:660" aria-labelledby="h2">
+<!-- 2 · ดูดซึมไปใช้ แล้วใยอาหารเดินทางต่อ -->
+<section class="chapter" id="ch2" data-ch="2" data-t="2,3" style="--len:270" aria-labelledby="h2">
   <div class="pin">
     <div class="beat" data-pos="r">
       <h2 class="big" id="h2"><span class="ln" style="--i:0">ย่อยให้เล็ก</span><span class="ln" style="--i:1">แล้วดูดซึม</span><span class="ln" style="--i:2">ไปใช้</span></h2>
       <p class="lede">สารอาหารส่วนใหญ่ถูกดูดซึมผ่านผนังลำไส้เล็ก เพื่อนำไปใช้ในร่างกาย</p>
     </div>
-    <div class="beat body-connection" data-pos="l">
-      <p class="kick">ABSORB · จากอาหาร สู่ตัวเรา</p>
-      <h2 class="big small"><span class="ln" style="--i:0">มื้อที่กิน</span><span class="ln" style="--i:1">ไปเลี้ยงชีวิต</span><span class="ln" style="--i:2">ทั่วร่างกาย</span></h2>
-      <p class="lede">สารอาหารที่ดูดซึมจะถูกส่งต่อผ่านเลือดหรือน้ำเหลือง เซลล์นำไปใช้เป็นพลังงาน สร้าง และซ่อมแซมส่วนต่าง ๆ ของร่างกาย</p>
-      <div class="body-route" aria-label="จากลำไส้เล็ก ผ่านระบบไหลเวียน ไปยังเซลล์ทั่วร่างกาย"><span>ลำไส้เล็ก</span><i aria-hidden="true">→</i><span>ระบบไหลเวียน</span><i aria-hidden="true">→</i><span>เซลล์ทั่วร่างกาย</span></div>
-      <p class="fine">ลำไส้จึงเป็นทางผ่านสำคัญของสารอาหารที่เราใช้ในทุกวัน</p>
-    </div>
-    <div class="beat body-connection" data-pos="r">
-      <p class="kick">GUT–BRAIN AXIS · การสื่อสารสองทาง</p>
-      <h2 class="big small"><span class="ln" style="--i:0">ข้างในท้อง</span><span class="ln" style="--i:1">คุยกับสมอง</span><span class="ln" style="--i:2">อยู่เสมอ</span></h2>
-      <p class="lede">ความหิว ความอิ่ม และการทำงานของทางเดินอาหาร มีสัญญาณส่งไปกลับผ่านเส้นประสาทและฮอร์โมน</p>
-      <div class="brain-route" aria-label="ลำไส้และสมองส่งสัญญาณถึงกันสองทาง"><span>ลำไส้</span><i aria-hidden="true"><b>→</b><b>←</b></i><span>สมอง</span></div>
-      <p class="fine">จุลินทรีย์และสารที่มันสร้างก็เป็นส่วนหนึ่งของเครือข่ายนี้ นักวิจัยยังศึกษาว่าการเปลี่ยนจุลินทรีย์ส่งผลต่อสมองในคนอย่างไร</p>
-    </div>
     <div class="beat" data-pos="l">
       <h2 class="big q"><span class="ln" style="--i:0">แต่ใยอาหาร</span><span class="ln" style="--i:1">ยังเดินทางต่อ</span></h2>
       <p class="lede">ใยอาหารบางส่วนผ่านลำไส้เล็กไป จนถึงบ้านของจุลินทรีย์ในลำไส้ใหญ่</p>
     </div>
-    <div class="beat" data-pos="r">
+  </div>
+</section>
+
+<!-- 3 · บินผ่านบ้านของจุลินทรีย์ (เรื่องลึกกดเปิดอ่านเอง) แล้วมาถึงแนวคิดสูตร -->
+<section class="chapter" id="ch3" data-ch="3" data-t="3,5.9" style="--len:330" aria-labelledby="h3">
+  <div class="pin">
+    <div class="beat" data-pos="l">
       <p class="kick">GUT MICROBIOME</p>
-      <h2 class="big"><span class="ln" style="--i:0">คุณไม่ได้</span><span class="ln" style="--i:1">อยู่ตัวคนเดียว</span></h2>
-      <p class="lede">ลำไส้ใหญ่เป็นบ้านของจุลินทรีย์จำนวนมหาศาล เรียกรวมกันว่า <b>ไมโครไบโอม</b></p>
+      <h2 class="big" id="h3"><span class="ln" style="--i:0">คุณไม่ได้</span><span class="ln" style="--i:1">อยู่ตัวคนเดียว</span></h2>
+      <p class="lede">ลำไส้ใหญ่เป็นบ้านของจุลินทรีย์จำนวนมหาศาล พวกมันใช้ใยอาหารเป็นแหล่งพลังงาน</p>
+      <button type="button" class="rx-more" data-dd="micro"><i aria-hidden="true">+</i>เขาได้อาหาร แล้วเราได้อะไร?</button>
     </div>
-  </div>
-</section>
-
-<!-- ═════ 3 · PRO vs PRE ═════ -->
-<section class="chapter" id="ch3" data-ch="3" style="--len:450" aria-labelledby="h3">
-  <div class="pin">
-    <div class="beat" data-pos="l">
-      <h2 class="big" id="h3"><span class="ln" style="--i:0">คนละคำ</span><span class="ln" style="--i:1">คนละบทบาท</span></h2>
-      <dl class="pair">
-        <div><dt class="k-pro">โพรไบโอติก</dt><dd>จุลินทรีย์มีชีวิตที่ให้ประโยชน์ เมื่อได้รับในปริมาณที่เหมาะสม</dd></div>
-        <div><dt class="k-pre">พรีไบโอติก</dt><dd>อาหารที่จุลินทรีย์บางกลุ่มใช้ แล้วเกิดประโยชน์ต่อร่างกาย</dd></div>
-      </dl>
-      <details class="def">
-        <summary>คำนิยามอย่างเป็นทางการ</summary>
-        <p><b>พรีไบโอติก</b> ต้องถูกจุลินทรีย์ของร่างกายนำไปใช้อย่างเฉพาะเจาะจง และมีประโยชน์ต่อสุขภาพที่แสดงให้เห็นได้ ไม่ใช่แค่ถูกหมักได้ (ISAPP, 2017)</p>
-        <p><b>โพรไบโอติก</b> คือจุลินทรีย์ที่มีชีวิต ผลต่างกันไปตามชนิดและบริบท (NCCIH)</p>
-      </details>
-    </div>
-    <div class="beat" data-pos="l">
-      <h2 class="big"><span class="ln" style="--i:0">ใยอาหาร</span><span class="ln" style="--i:1">ทุกชนิด</span><span class="ln" style="--i:2">ไม่ได้เป็น</span><span class="ln" style="--i:3">พรีไบโอติก</span><span class="ln" style="--i:4">ทั้งหมด</span></h2>
-    </div>
-    <div class="beat beat--stay" data-pos="l">
-      <h2 class="big"><span class="ln" style="--i:0">อาหารหลากหลาย</span><span class="ln" style="--i:1">ยังเป็นจุดเริ่มต้น</span></h2>
-      <ul class="foods" aria-label="ตัวอย่างอาหารที่มีสารกลุ่มพรีไบโอติก">
-        <li>หัวหอม</li><li>กระเทียม</li><li>กล้วย</li><li>ธัญพืช</li><li>ถั่วบางชนิด</li><li>หน่อไม้ฝรั่ง</li>
-      </ul>
-      <p class="lede">อาหารที่หลากหลายให้ประโยชน์หลายด้าน พรีไบโอติกเป็นเพียงหนึ่งส่วนในนั้น</p>
-    </div>
-  </div>
-</section>
-
-<!-- ═════ 4 · SEE THE PROCESS ═════ -->
-<section class="chapter" id="ch4" data-ch="4" style="--len:800" aria-labelledby="h4">
-  <div class="pin">
-    <div class="beat" data-pos="r">
-      <h2 class="big" id="h4"><span class="ln" style="--i:0">เส้นใยบางส่วน</span><span class="ln" style="--i:1">ที่เราไม่ย่อย</span></h2>
-      <figure class="tract" aria-label="แผนผังทางเดินอาหารอย่างย่อ">
-        <svg viewBox="0 0 320 64" role="img" aria-label="กระเพาะ ลำไส้เล็ก ลำไส้ใหญ่">
-          <line x1="20" y1="32" x2="300" y2="32" class="tr-line"/>
-          <line x1="20" y1="32" x2="300" y2="32" class="tr-line tr-line--on" id="trOn" pathLength="1"/>
-          <circle cx="24" cy="32" r="6" class="tr-st"/><circle cx="130" cy="32" r="6" class="tr-st"/><circle cx="252" cy="32" r="6" class="tr-st tr-st--big"/>
-          <circle cx="24" cy="32" r="12" class="tr-dot" id="trDot"/>
-        </svg>
-        <figcaption><span>กระเพาะ</span><span>ลำไส้เล็ก<br><small>ดูดซึมสารอาหารส่วนใหญ่</small></span><span>ลำไส้ใหญ่<br><small>จุลินทรีย์อาศัยอยู่มาก</small></span></figcaption>
-      </figure>
-    </div>
-    <div class="beat" data-pos="l">
-      <h2 class="big"><span class="ln" style="--i:0">จุลินทรีย์</span><span class="ln" style="--i:1">ในลำไส้ใหญ่</span><span class="ln" style="--i:2">ใช้ประโยชน์</span></h2>
-      <p class="lede">พวกมันใช้ใยอาหารเหล่านี้เป็นแหล่งพลังงาน กระบวนการนี้เรียกว่า <b>การหมัก</b></p>
-    </div>
-    <div class="beat" data-pos="r">
-      <h2 class="big"><span class="ln" style="--i:0">เกิดสาร</span><span class="ln" style="--i:1">จากการหมัก</span></h2>
-      <p class="lede">เช่น <b>กรดไขมันสายสั้น (SCFAs)</b> อย่างอะซีเตต โพรพิโอเนต และบิวทิเรต</p>
-      <p class="tag"><i></i>ภาพอธิบายแนวคิด ไม่ใช่ภาพผลลัพธ์ของผลิตภัณฑ์</p>
-    </div>
-    <div class="beat benefit" data-pos="l">
-      <p class="kick">เขาได้อาหาร · เราได้อะไร? &nbsp; 01 / 03</p>
-      <h2 class="big small"><span class="ln" style="--i:0">พลังงานให้</span><span class="ln" style="--i:1">เซลล์ลำไส้</span></h2>
-      <p class="lede"><b>บิวทิเรต</b> ที่จุลินทรีย์สร้าง เป็นแหล่งพลังงานสำคัญของเซลล์เยื่อบุลำไส้ใหญ่ ช่วยให้เซลล์เหล่านี้ทำงานได้</p>
-      <figure class="benefit-map benefit-map--fuel" aria-label="ภาพแนวคิด: บิวทิเรตเป็นพลังงานให้เซลล์เยื่อบุลำไส้ใหญ่">
-        <div class="benefit-map__scene" aria-hidden="true"><i class="benefit-dot"></i><i class="benefit-dot"></i><span class="benefit-cell"></span><span class="benefit-cell"></span><span class="benefit-cell"></span></div>
-        <figcaption>บิวทิเรต <span aria-hidden="true">→</span> พลังงานของเซลล์เยื่อบุ</figcaption>
-      </figure>
-    </div>
-    <div class="beat benefit" data-pos="l">
-      <p class="kick">เขาได้อาหาร · เราได้อะไร? &nbsp; 02 / 03</p>
-      <h2 class="big small"><span class="ln" style="--i:0">ดูแลแนวกั้น</span><span class="ln" style="--i:1">ระหว่างลำไส้</span><span class="ln" style="--i:2">กับร่างกาย</span></h2>
-      <p class="lede">เยื่อบุลำไส้เป็นแนวกั้นที่คัดเลือกสิ่งผ่านเข้าออก สารจากจุลินทรีย์ เช่น บิวทิเรต มีส่วนช่วยให้แนวกั้นนี้ทำหน้าที่ได้ตามปกติ</p>
-      <figure class="benefit-map benefit-map--barrier" aria-label="ภาพแนวคิด: เซลล์เยื่อบุเรียงต่อกันเป็นแนวกั้นลำไส้">
-        <div class="benefit-map__scene" aria-hidden="true"><span class="benefit-cell"></span><span class="benefit-cell"></span><span class="benefit-cell"></span><span class="benefit-cell"></span><span class="benefit-cell"></span></div>
-        <figcaption>ภายในลำไส้ <span aria-hidden="true">·</span> แนวกั้น <span aria-hidden="true">·</span> ภายในร่างกาย</figcaption>
-      </figure>
-    </div>
-    <div class="beat benefit" data-pos="l">
-      <p class="kick">เขาได้อาหาร · เราได้อะไร? &nbsp; 03 / 03</p>
-      <h2 class="big small"><span class="ln" style="--i:0">ส่งสัญญาณถึง</span><span class="ln" style="--i:1">ภูมิคุ้มกัน</span></h2>
-      <p class="lede">กรดไขมันสายสั้นยังมีส่วนสื่อสารกับเซลล์ภูมิคุ้มกัน และเกี่ยวข้องกับการกำกับการตอบสนองในลำไส้</p>
-      <figure class="benefit-map benefit-map--signal" aria-label="ภาพแนวคิด: สารจากจุลินทรีย์ส่งสัญญาณถึงเซลล์ภูมิคุ้มกัน">
-        <div class="benefit-map__scene" aria-hidden="true"><i class="benefit-dot"></i><span class="benefit-signal"></span><span class="benefit-cell"></span></div>
-        <figcaption>สารจากจุลินทรีย์ <span aria-hidden="true">→</span> สัญญาณถึงภูมิคุ้มกัน</figcaption>
-      </figure>
-      <p class="fine">นี่คือบทบาททางชีววิทยา ไม่ได้แปลว่ากินแล้วจะไม่ป่วย</p>
-    </div>
-    <div class="beat benefit benefit--closing" data-pos="c">
-      <p class="kick">เรื่องของลำไส้ จึงกว้างกว่าการขับถ่าย</p>
-      <h2 class="big small"><span class="ln" style="--i:0">อาหารหนึ่งมื้อ</span><span class="ln" style="--i:1">เลี้ยงทั้งเรา</span><span class="ln" style="--i:2">และชีวิตเล็ก ๆ ข้างใน</span></h2>
-      <p class="lede">เริ่มจากใยอาหารหลากหลาย ในผัก ผลไม้ ถั่ว และธัญพืชไม่ขัดสี เพื่อส่งอาหารไปถึงจุลินทรีย์ที่ใช้ประโยชน์จากมัน</p>
-      <p class="tag"><i></i>แต่ละคนมีจุลินทรีย์ต่างกัน ผลจึงไม่เหมือนกันทั้งหมด · บทบาทที่เล่ามาไม่ใช่ผลทดสอบของ G.U.S.+</p>
-    </div>
-  </div>
-</section>
-
-<!-- ═════ 5 · WHY THIS FORMULA ═════ -->
-<section class="chapter" id="ch5" data-ch="5" style="--len:560" aria-labelledby="h5">
-  <div class="pin">
     <div class="beat" data-pos="l">
       <p class="kick">ตัวช่วยที่เราเลือก · แนวคิดสูตรจาก HabiX</p>
       <h2 class="big" id="h5"><span class="ln" style="--i:0">จากความเข้าใจนี้</span><span class="ln" style="--i:1">สู่แนวคิดของ</span><span class="ln accent" style="--i:2">G.U.S.+</span></h2>
-    </div>
-    <div class="beat" data-pos="l">
-      <h2 class="big"><span class="ln" style="--i:0">สามเส้นใย</span><span class="ln" style="--i:1">สามลักษณะ</span></h2>
-      <ol class="lanes">
-        <li style="--c:var(--gold)"><b>GOFOS™ (sc-FOS)</b><span>หมักเร็ว</span><i></i></li>
-        <li style="--c:var(--leaf)"><b>PHGG</b><span>ค่อยเป็นค่อยไป</span><i></i></li>
-        <li style="--c:var(--amber)"><b>Fibruline® (อินูลิน)</b><span>ปานกลางถึงช้า</span><i></i></li>
-      </ol>
-      <p class="tag"><i></i>ลักษณะการหมักตามคำอธิบายสูตรของแบรนด์</p>
-    </div>
-    <div class="beat" data-pos="r">
-      <h2 class="big"><span class="ln" style="--i:0">เป็นกีวีเหมือนกัน</span><span class="ln" style="--i:1">แต่เลือกมา</span><span class="ln" style="--i:2">คนละเหตุผล</span></h2>
-      <dl class="kiwis">
-        <div class="kiwis__g"><dt>กีวีทอง · มุมจุลินทรีย์</dt><dd>Livaux® ส่วนผสมจากผลไม้ทั้งลูก แบรนด์เล่าในมุมของจุลินทรีย์ในลำไส้</dd></div>
-        <div class="kiwis__v"><dt>กีวีเขียว · มุมการย่อย</dt><dd>Actazin® ส่วนผสมจากผลไม้ทั้งลูก แบรนด์เล่าในมุมการย่อยและการเคลื่อนไหวของลำไส้</dd></div>
-      </dl>
-      <p class="tag"><i></i><button type="button" class="linkbtn" data-src>อ่านที่มาของแนวคิดสูตร</button></p>
-    </div>
-    <div class="beat" data-pos="l">
-      <h2 class="big"><span class="ln" style="--i:0">เลือกสิ่งที่จะใส่</span><span class="ln" style="--i:1">คิดถึงสิ่งที่</span><span class="ln" style="--i:2">อยากดื่มต่อ</span></h2>
-      <p class="lede">ความหวานจาก Monk Fruit &amp; Stevia แบรนด์ระบุ No Maltodextrin</p>
-    </div>
-    <div class="beat beat--stay" data-pos="l">
-      <p class="kick">อ่านจากซองเอง</p>
-      <figure class="pack">
-        <img src="assets/gus-pack-reference.jpg" width="625" height="735" alt="ซอง G.U.S.+ รสพีช พร้อมซองเดี่ยว บนฉลากมีชื่อ Livaux, Actazin, Gofos, Fibruline, Bacillus coagulans, Monk Fruit และ Stevia, No Maltodextrin" loading="lazy" decoding="async">
-        <figcaption>
-          <p>ตามที่ปรากฏบนซอง: Livaux® · Actazin® · Gofos™ · Fibruline® · Bacillus coagulans · Monk Fruit &amp; Stevia · No Maltodextrin · Peach flavor</p>
-          <p>ปริมาณและรายละเอียด ให้ดูจากฉลากจริง</p>
-        </figcaption>
-      </figure>
+      <p class="lede">สามเส้นใย สามลักษณะ กับกีวีสองสี</p>
+      <button type="button" class="rx-more" data-dd="formula"><i aria-hidden="true">+</i>ดูว่าในซองมีอะไร</button>
+      <p class="tag"><i></i>ภาพอธิบายแนวคิด ไม่ใช่ภาพผลลัพธ์ของผลิตภัณฑ์</p>
     </div>
   </div>
 </section>
 
-<!-- ═════ 6 · EASY TO REPEAT ═════ -->
-<section class="chapter" id="ch6" data-ch="6" style="--len:470" aria-labelledby="h6">
+<!-- 4 · แก้วที่อยู่ในวันของคุณ (แผ่นสรุปจะเลื่อนขึ้นมาทับฉากนี้) -->
+<section class="chapter" id="ch4" data-ch="4" data-t="5.9,6.9" style="--len:300" aria-labelledby="h6">
   <div class="pin">
-    <div class="beat" data-pos="l">
-      <h2 class="big" id="h6"><span class="ln" style="--i:0">จากเรื่องข้างใน</span><span class="ln" style="--i:1">สู่แก้วที่อยู่ใน</span><span class="ln accent" style="--i:2">วันของคุณ</span></h2>
-      <p class="lede">รสพีช</p>
-      <button type="button" class="chip film-replay" id="filmReplay" hidden>เล่นภาพอีกครั้ง</button>
-      <img class="flowonly" src="assets/ritual-poster.jpg" width="640" height="360" alt="ภาพประกอบ: ผงสีพีชกระจายตัวในแก้วน้ำใส เป็นภาพสไตล์ไลซ์ ไม่ใช่การวัดจริง" loading="lazy">
-    </div>
     <div class="beat beat--stay" data-pos="l" data-film>
-      <ol class="steps">
+      <h2 class="big small" id="h6"><span class="ln" style="--i:0">จากเรื่องข้างใน</span><span class="ln" style="--i:1">สู่แก้วใน<span class="accent">วันของคุณ</span></span></h2>
+      <ol class="steps steps--row">
         <li><b>1</b>ฉีก 1 ซอง</li>
-        <li><b>2</b>ผสมน้ำ คนให้ละลาย</li>
+        <li><b>2</b>ผสมน้ำ</li>
         <li><b>3</b>ดื่ม</li>
       </ol>
       <div class="water" role="radiogroup" aria-label="ปริมาณน้ำ">
         <button type="button" role="radio" aria-checked="true" data-water="0"><b>150 มล.</b><span>1 ซอง + น้ำ</span></button>
         <button type="button" role="radio" aria-checked="false" data-water="1"><b>250–300 มล.</b><span>รสอ่อนลง</span></button>
       </div>
-      <p class="lede water__out" id="waterOut" aria-live="polite">ชงกับน้ำ 150 มล. • ชอบรสอ่อนลง ใช้น้ำ 250–300 มล.</p>
-      <details class="def">
-        <summary>วิธีชงและหมายเหตุ</summary>
-        <p>ตัวเลข 250–300 มล. คือปริมาณน้ำรวมทั้งหมด ไม่ใช่เติมเพิ่มจาก 150 มล.</p>
-        <p>บางคนชอบทำเป็นรูทีนช่วงค่ำ สื่อของแบรนด์ไม่ได้กำหนดเวลา เลือกช่วงที่ทำต่อได้ง่ายที่สุด</p>
-        <p>ภาพแก้วเป็นภาพประกอบ ไม่ใช่การทดลองความเร็วการละลายหรือสีเครื่องดื่มจริง</p>
-      </details>
+      <p class="fine water__out" id="waterOut" aria-live="polite">ชงกับน้ำ 150 มล. • ชอบรสอ่อนลง ใช้น้ำ 250–300 มล.</p>
+      <button type="button" class="chip film-replay" id="filmReplay" hidden>เล่นภาพอีกครั้ง</button>
+      <img class="flowonly" src="assets/ritual-poster.jpg" width="640" height="360" alt="ภาพประกอบ: ผงสีพีชกระจายตัวในแก้วน้ำใส เป็นภาพสไตล์ไลซ์ ไม่ใช่การวัดจริง" loading="lazy">
     </div>
   </div>
 </section>
 
-<!-- ═════ 7 · CHOOSE WITH REASONS ═════ -->
-<section class="chapter" id="ch7" data-ch="7" style="--len:300" aria-labelledby="h7">
-  <div class="pin">
-    <div class="beat beat--stay" data-pos="l">
-      <h2 class="big small" id="h7"><span class="ln" style="--i:0">ก่อนเลือก</span><span class="ln" style="--i:1">ขอให้ตรงกับคุณ</span></h2>
-      <div class="qa" id="qa">
-        <div class="qa__i" data-for="2">
-          <button type="button" aria-expanded="false">กินผักอยู่แล้ว?</button>
-          <p hidden>ดีแล้ว อาหารจริงคือจุดเริ่มต้นที่ดีเสมอ ผักแต่ละชนิดมีใยอาหารไม่เหมือนกัน และไม่ใช่ทุกชนิดเป็นพรีไบโอติก ถ้าจานของคุณมีหอม กระเทียม กล้วย ถั่ว ธัญพืช อยู่เป็นประจำ คุณอาจไม่ต้องรีบหาอะไรเพิ่ม</p>
-        </div>
-        <div class="qa__i" data-for="1">
-          <button type="button" aria-expanded="false">กลัวรสชาติ?</button>
-          <p hidden>เป็นรสพีช และชงกับน้ำ 250–300 มล. ได้ถ้าอยากให้รสอ่อนลง และสอบถามเรื่องการลองชิมได้</p>
-        </div>
-        <div class="qa__i" data-for="3">
-          <button type="button" aria-expanded="false">ต่างจากที่เคยกินอย่างไร?</button>
-          <p hidden>อย่าดูจากชื่อสารเด่นตัวเดียว ลองอ่านรายการส่วนประกอบทั้งหมด ปริมาณ ชนิดของสารให้ความหวาน และความเหมาะกับร่างกายคุณเอง</p>
-        </div>
-        <div class="qa__i" data-for="0">
-          <button type="button" aria-expanded="false">ต้องกินทุกคนไหม?</button>
-          <p hidden>ไม่ต้อง ขึ้นอยู่กับอาหารและความต้องการของแต่ละคน หากมีโรคประจำตัวหรือกำลังรักษาอยู่ ควรปรึกษาแพทย์ก่อน</p>
-        </div>
-        <div class="qa__i" data-for="0">
-          <button type="button" aria-expanded="false">ราคาเท่าไร?</button>
-          <p hidden>ขอราคาปัจจุบัน จำนวนซอง และเงื่อนไขก่อนตัดสินใจ</p>
-        </div>
+<!-- ═════ แผ่นสรุป: เลือกดูเฉพาะเรื่องที่สนใจ ═════ -->
+<section class="rx-sheet" id="more" aria-labelledby="moreT">
+ <div class="rx-in">
+
+  <div class="rx-sec rx-glance">
+    <figure class="rx-pack rx-rise"><img src="assets/gus-pack-reference.jpg" width="625" height="735" alt="ซอง G.U.S.+ รสพีช พร้อมซองเดี่ยว บนฉลากมีชื่อ Livaux, Actazin, Gofos, Fibruline, Bacillus coagulans, Monk Fruit และ Stevia, No Maltodextrin" loading="lazy" decoding="async"></figure>
+    <div>
+      <p class="rx-k rx-rise">ตัวช่วยของห้อง A</p>
+      <h2 class="rx-h rx-rise" id="moreT">G.U.S.+<br><span class="accent">ใยอาหารในแก้วรสพีช</span></h2>
+      <ul class="rx-spec rx-rise" aria-label="ตามที่แบรนด์ระบุ">
+        <li><b>3</b><span>ใยอาหาร<small>Gofos™ · PHGG · Fibruline®</small></span></li>
+        <li><b>2</b><span>กีวี<small>Livaux® · Actazin®</small></span></li>
+        <li><span>Bacillus coagulans<small>Monk Fruit &amp; Stevia · No Maltodextrin</small></span></li>
+      </ul>
+      <p class="rx-fine rx-rise" style="margin-top:14px">ข้อมูลตามที่แบรนด์ระบุ ปริมาณและรายละเอียดให้ดูจากฉลากจริง</p>
+      <div class="rx-cta rx-rise">
+        <a class="rx-btn rx-btn--buy" href="https://buy.xircle.health/?ref=CLOVERX&amp;openExternalBrowser=1" target="_blank" rel="noopener" data-buy>ไปหน้าสั่งซื้อ <span class="arr" aria-hidden="true">→</span></a>
+        <button class="rx-btn rx-btn--line" type="button" data-dd="formula">ดูว่าในซองมีอะไร</button>
       </div>
     </div>
   </div>
-</section>
 
-<!-- ═════ 8 · FIRST STEP ═════ -->
-<section class="chapter" id="ch8" data-ch="8" style="--len:290" aria-labelledby="h8">
-  <div class="pin">
-    <div class="beat" data-pos="c">
-      <h2 class="big" id="h8"><span class="ln" style="--i:0">เริ่มด้วยข้อมูลที่ชัด</span><span class="ln" style="--i:1">และวิธีที่ทำต่อได้</span></h2>
-      <p class="lede" id="stepLine">เริ่มจากสิ่งที่เข้ากับมื้ออาหารและวันของคุณ แล้วค่อยสังเกตว่าทำต่อได้ไหม</p>
+  <div class="rx-sec">
+    <p class="rx-k rx-rise">ไม่ต้องอ่านทั้งหมด</p>
+    <h2 class="rx-h rx-rise">อยากรู้ลึกเรื่องไหน<br>แตะดูเฉพาะเรื่องนั้น</h2>
+    <div class="rx-tiles" role="group" aria-label="หัวข้อให้เลือกอ่าน">
+      <button class="rx-tile" type="button" data-dd="micro" style="--tile-bg:radial-gradient(120% 90% at 62% 18%,#4d2b31,#1c1116 70%)">
+        <span class="rx-tile__art" aria-hidden="true">
+          <i class="rx-strand" style="--y:24%;--c:#e9b530;--r:-10deg"></i>
+          <i class="rx-orb" style="--x:12%;--y:12%;--s:56px;--c:#7fc9b4"></i>
+          <i class="rx-orb" style="--x:64%;--y:7%;--s:38px;--c:#e9b530;--d:6s;--dl:-2s"></i>
+          <i class="rx-rod" style="--x:52%;--y:35%;--s:72px;--c:#9bb7f0;--r:24deg"></i>
+          <i class="rx-rod" style="--x:9%;--y:43%;--s:56px;--c:#dc8f86;--r:-18deg;--dl:-3s"></i>
+          <i class="rx-orb" style="--x:80%;--y:40%;--s:26px;--c:#f0a982;--d:5s"></i>
+        </span>
+        <span class="rx-tile__k">ไมโครไบโอม</span>
+        <span class="rx-tile__h">จุลินทรีย์ได้อาหาร แล้วเราได้อะไร</span>
+        <span class="rx-tile__plus" aria-hidden="true">+</span>
+      </button>
+      <button class="rx-tile" type="button" data-dd="body" style="--tile-bg:radial-gradient(120% 90% at 30% 14%,#2c3a66,#121830 72%);--tile-fade:#121830e6">
+        <span class="rx-tile__art" aria-hidden="true">
+          <i class="rx-wire"></i>
+          <i class="rx-node rx-node--l">ลำไส้</i>
+          <i class="rx-node rx-node--r">สมอง</i>
+          <i class="rx-orb" style="--x:44%;--y:8%;--s:22px;--c:#9bb7f0;--d:5s"></i>
+          <i class="rx-orb" style="--x:30%;--y:50%;--s:16px;--c:#e9b530;--d:6s;--dl:-2s"></i>
+        </span>
+        <span class="rx-tile__k">ลำไส้ · ร่างกาย · สมอง</span>
+        <span class="rx-tile__h">ข้างในท้อง คุยกับสมองอยู่เสมอ</span>
+        <span class="rx-tile__plus" aria-hidden="true">+</span>
+      </button>
+      <button class="rx-tile" type="button" data-dd="pre" style="--tile-bg:radial-gradient(110% 90% at 70% 16%,#5a4212,#20160a 72%);--tile-fade:#20160ae6">
+        <span class="rx-tile__art" aria-hidden="true">
+          <i class="rx-rod" style="--x:12%;--y:14%;--s:78px;--c:#d8837f;--r:-22deg"></i>
+          <i class="rx-rod" style="--x:22%;--y:38%;--s:58px;--c:#e7a5a0;--r:14deg;--dl:-2s"></i>
+          <i class="rx-strand" style="--y:20%;--c:#e9b530;--r:12deg;--h:70px"></i>
+          <i class="rx-orb" style="--x:68%;--y:10%;--s:30px;--c:#e9b530;--d:6s"></i>
+          <i class="rx-orb" style="--x:76%;--y:38%;--s:20px;--c:#f3d27a;--d:5s;--dl:-1s"></i>
+        </span>
+        <span class="rx-tile__k">คำที่ได้ยินบ่อย</span>
+        <span class="rx-tile__h">โพรไบโอติก กับ พรีไบโอติก ต่างกันอย่างไร</span>
+        <span class="rx-tile__plus" aria-hidden="true">+</span>
+      </button>
+      <button class="rx-tile rx-tile--light" type="button" data-dd="formula" style="--tile-bg:linear-gradient(160deg,#ffe7cf,#f2c59c);--tile-fade:#f6d9bcf5">
+        <span class="rx-tile__art" aria-hidden="true">
+          <img class="rx-tile__img" src="assets/gus-pack-reference.jpg" width="625" height="735" alt="" loading="lazy" decoding="async">
+        </span>
+        <span class="rx-tile__k">แนวคิดสูตร G.U.S.+</span>
+        <span class="rx-tile__h">สามเส้นใย กีวีสองสี และวิธีชง</span>
+        <span class="rx-tile__plus" aria-hidden="true">+</span>
+      </button>
     </div>
-    <div class="beat beat--stay" data-pos="c">
-      <div class="cta">
-        <a class="btn" id="ctaLine" href="https://lin.ee/rlSlhzT" target="_blank" rel="noopener noreferrer">ถามข้อมูลและราคา G.U.S.+<span aria-hidden="true">↗</span></a>
-        <button class="btn btn--ghost" type="button" id="srcOpen2" aria-controls="sources">ดูส่วนผสมและที่มาของข้อมูล</button>
-      </div>
-      <p class="fine" data-brand-note>ช่องทางคือ LINE บ้าน myClover ไม่มีการสั่งซื้อบนหน้านี้</p>
+    <p class="rx-swipe" aria-hidden="true"><i></i>ปัดดูหัวข้ออื่น</p>
+  </div>
+
+  <div class="rx-sec">
+    <h2 class="rx-h rx-rise" id="h7">ก่อนเลือก<br>ขอให้ตรงกับคุณ</h2>
+    <div class="rx-faq" id="qa">
+      <details name="rx-faq" class="rx-rise"><summary>กินผักอยู่แล้ว?</summary><p>ดีแล้ว อาหารจริงคือจุดเริ่มต้นที่ดีเสมอ ผักแต่ละชนิดมีใยอาหารไม่เหมือนกัน และไม่ใช่ทุกชนิดเป็นพรีไบโอติก ถ้าจานของคุณมีหอม กระเทียม กล้วย ถั่ว ธัญพืช อยู่เป็นประจำ คุณอาจไม่ต้องรีบหาอะไรเพิ่ม</p></details>
+      <details name="rx-faq" class="rx-rise"><summary>กลัวรสชาติ?</summary><p>เป็นรสพีช และชงกับน้ำ 250–300 มล. ได้ถ้าอยากให้รสอ่อนลง และสอบถามเรื่องการลองชิมได้</p></details>
+      <details name="rx-faq" class="rx-rise"><summary>ต่างจากที่เคยกินอย่างไร?</summary><p>อย่าดูจากชื่อสารเด่นตัวเดียว ลองอ่านรายการส่วนประกอบทั้งหมด ปริมาณ ชนิดของสารให้ความหวาน และความเหมาะกับร่างกายคุณเอง</p></details>
+      <details name="rx-faq" class="rx-rise"><summary>ต้องกินทุกคนไหม?</summary><p>ไม่ต้อง ขึ้นอยู่กับอาหารและความต้องการของแต่ละคน หากมีโรคประจำตัวหรือกำลังรักษาอยู่ ควรปรึกษาแพทย์ก่อน</p></details>
+      <details name="rx-faq" class="rx-rise"><summary>ราคาเท่าไร?</summary><p>ราคา จำนวนซอง และเงื่อนไขปัจจุบัน ดูได้ที่หน้าสั่งซื้อ หรือถามคนที่ส่งหน้านี้ให้คุณก่อนตัดสินใจ</p></details>
     </div>
   </div>
-</section>
 
-<!-- ═════ 9 · ROOM A ═════ -->
-<section class="chapter" id="ch9" data-ch="9" style="--len:250" aria-labelledby="h9">
-  <div class="pin">
-    <div class="beat beat--stay" data-pos="c">
-      <p class="kick">ROUTINEX</p>
-      <h2 class="big" id="h9"><span class="ln" style="--i:0">นี่คือห้อง A</span></h2>
-      <p class="lede">เริ่มจากการเข้าใจว่าอาหารเดินทางไปไหน ห้องต่อไปจะพาไปดูเรื่องอื่นของร่างกายและวันธรรมดา</p>
-      <ol class="rooms" aria-label="ห้องของ RoutineX">
-        <li class="on" aria-current="step"><b>A</b><span>Absorb</span><small>ห้องนี้</small></li>
-        <li style="opacity:1"><a class="roomlink" href="../build/" style="display:grid;justify-items:center;text-decoration:none;color:inherit"><b>B</b><span>Build</span><small>เข้าห้อง B →</small></a></li>
-        <li><b>C</b><span>Control</span><small>เร็ว ๆ นี้</small></li>
-        <li><b>D</b><span>—</span><small>เร็ว ๆ นี้</small></li>
-      </ol>
-      <p class="fine legal">ผลิตภัณฑ์เสริมอาหาร ไม่ใช่ยา • อ่านฉลากก่อนใช้ · “Absorb” เป็นชื่อห้องของโปรเจกต์ ไม่ใช่คำกล่าวอ้างว่าผลิตภัณฑ์ใดเพิ่มการดูดซึม</p>
-      <p class="fine"><a href="#ch0" class="again">กลับไปต้นเรื่อง ↑</a></p>
+  <div class="rx-sec rx-close">
+    <h2 class="rx-h rx-rise" id="h8">เริ่มด้วยข้อมูลที่ชัด<br>และวิธีที่ทำต่อได้</h2>
+    <p class="rx-p rx-rise" id="stepLine">เริ่มจากสิ่งที่เข้ากับมื้ออาหารและวันของคุณ แล้วค่อยสังเกตว่าทำต่อได้ไหม</p>
+    <div class="rx-cta rx-rise">
+      <a class="rx-btn rx-btn--buy" href="https://buy.xircle.health/?ref=CLOVERX&amp;openExternalBrowser=1" target="_blank" rel="noopener" data-buy>ไปหน้าสั่งซื้อ <span class="arr" aria-hidden="true">→</span></a>
+      <a class="rx-btn rx-btn--line" id="ctaLine" href="https://lin.ee/rlSlhzT" target="_blank" rel="noopener noreferrer">ถามข้อมูลและราคา G.U.S.+<span aria-hidden="true">↗</span></a>
     </div>
+    <p class="rx-fine" style="margin-top:14px" data-brand-note>ปุ่มสั่งซื้อเปิดหน้าร้านทางการ ดูสินค้า ราคา และชุดปัจจุบันได้ที่นั่น · ถามก่อนได้ที่ LINE บ้าน myClover</p>
+    <button class="rx-linkbtn" type="button" id="srcOpen2" aria-controls="sources">ดูส่วนผสมและที่มาของข้อมูล</button>
   </div>
+
+  <nav class="rx-sec rx-next" aria-label="ไปต่อ" id="ch9">
+    <a class="rx-door rx-door--warm" href="../build/" data-peek-room>
+      <span class="rx-door__win"><video muted loop playsinline preload="none" poster="/routinex/assets/peek-b.webp" data-src="/routinex/assets/peek-b.mp4" width="420" height="280" aria-hidden="true" tabindex="-1" disablepictureinpicture></video></span>
+      <span class="rx-door__txt"><small>ห้องต่อไป</small><b>B · Build</b><em>ตามโปรตีน ไปดูงานสร้างข้างในคุณ</em></span>
+      <span class="rx-door__arr" aria-hidden="true">→</span>
+    </a>
+    <a class="rx-door" href="/routinex/">
+      <span class="rx-door__win rx-door__win--box"><img src="/routinex/assets/box-closed.webp" width="760" height="783" alt="" loading="lazy"></span>
+      <span class="rx-door__txt"><small>ทั้งกล่อง</small><b>RoutineX</b><em>ดูครบ 4 กลไก ABCD</em></span>
+      <span class="rx-door__arr" aria-hidden="true">→</span>
+    </a>
+  </nav>
+
+  <div class="rx-foot">
+    <p class="rx-fine legal">ผลิตภัณฑ์เสริมอาหาร ไม่มีผลในการป้องกันหรือรักษาโรค ไม่ใช่ยา โปรดอ่านฉลากก่อนบริโภค · “Absorb” เป็นชื่อห้องของโปรเจกต์ ไม่ใช่คำกล่าวอ้างว่าผลิตภัณฑ์ใดเพิ่มการดูดซึม</p>
+    <p class="rx-fine"><a href="#ch0" class="again">กลับไปต้นเรื่อง ↑</a></p>
+  </div>
+ </div>
 </section>
 
 </main>
+
+<!-- ═════ หน้าต่างอ่านลึก: เนื้อหาเดิมของฉากเลื่อน ย้ายมาให้เลือกเปิดเอง ═════ -->
+<dialog class="rx-dd" id="dd-micro" aria-labelledby="ddMicroT">
+  <button class="rx-dd__x" type="button" data-dd-close aria-label="ปิด">×</button>
+  <div class="rx-dd__scroll">
+    <header class="rx-dd__hero" style="--tile-bg:radial-gradient(120% 90% at 62% 18%,#4d2b31,#1c1116 70%)">
+      <span class="rx-tile__art" aria-hidden="true">
+        <i class="rx-strand" style="--y:22%;--c:#e9b530;--r:-8deg"></i>
+        <i class="rx-orb" style="--x:8%;--y:10%;--s:50px;--c:#7fc9b4"></i>
+        <i class="rx-rod" style="--x:58%;--y:16%;--s:74px;--c:#9bb7f0;--r:22deg"></i>
+        <i class="rx-orb" style="--x:84%;--y:8%;--s:30px;--c:#e9b530;--d:6s"></i>
+      </span>
+      <p class="rx-tile__k">GUT MICROBIOME</p>
+      <h2 id="ddMicroT">เขาได้อาหาร เราได้อะไร?</h2>
+      <p>ลำไส้ใหญ่เป็นบ้านของจุลินทรีย์จำนวนมหาศาล เรียกรวมกันว่า <b>ไมโครไบโอม</b></p>
+    </header>
+    <div class="rx-dd__body">
+      <section class="rx-dd__sec">
+        <h3>เส้นใยที่เราไม่ย่อย<br>เดินทางไปถึงลำไส้ใหญ่</h3>
+        <figure class="tract" aria-label="แผนผังทางเดินอาหารอย่างย่อ">
+          <svg viewBox="0 0 320 64" role="img" aria-label="กระเพาะ ลำไส้เล็ก ลำไส้ใหญ่">
+            <line x1="20" y1="32" x2="300" y2="32" class="tr-line"/>
+            <line x1="20" y1="32" x2="300" y2="32" class="tr-line tr-line--on" id="trOn" pathLength="1"/>
+            <circle cx="24" cy="32" r="6" class="tr-st"/><circle cx="130" cy="32" r="6" class="tr-st"/><circle cx="252" cy="32" r="6" class="tr-st tr-st--big"/>
+            <circle cx="24" cy="32" r="12" class="tr-dot" id="trDot"/>
+          </svg>
+          <figcaption><span>กระเพาะ</span><span>ลำไส้เล็ก<br><small>ดูดซึมสารอาหารส่วนใหญ่</small></span><span>ลำไส้ใหญ่<br><small>จุลินทรีย์อาศัยอยู่มาก</small></span></figcaption>
+        </figure>
+      </section>
+      <section class="rx-dd__sec">
+        <h3>จุลินทรีย์ใช้ใยอาหารเป็นพลังงาน แล้วเกิดสารจากการหมัก</h3>
+        <p>พวกมันใช้ใยอาหารเหล่านี้เป็นแหล่งพลังงาน กระบวนการนี้เรียกว่า <b>การหมัก</b> แล้วเกิดสาร เช่น <b>กรดไขมันสายสั้น (SCFAs)</b> อย่างอะซีเตต โพรพิโอเนต และบิวทิเรต</p>
+      </section>
+      <section class="rx-dd__sec benefit">
+        <p class="rx-dd__n">เขาได้อาหาร · เราได้อะไร?</p>
+        <div class="rx-dd__cards">
+          <div class="rx-dd__card">
+            <p class="rx-dd__n">01</p>
+            <h4>พลังงานให้เซลล์ลำไส้</h4>
+            <p><b>บิวทิเรต</b> ที่จุลินทรีย์สร้าง เป็นแหล่งพลังงานสำคัญของเซลล์เยื่อบุลำไส้ใหญ่ ช่วยให้เซลล์เหล่านี้ทำงานได้</p>
+            <figure class="benefit-map benefit-map--fuel" aria-label="ภาพแนวคิด: บิวทิเรตเป็นพลังงานให้เซลล์เยื่อบุลำไส้ใหญ่">
+              <div class="benefit-map__scene" aria-hidden="true"><i class="benefit-dot"></i><i class="benefit-dot"></i><span class="benefit-cell"></span><span class="benefit-cell"></span><span class="benefit-cell"></span></div>
+            </figure>
+          </div>
+          <div class="rx-dd__card">
+            <p class="rx-dd__n">02</p>
+            <h4>ดูแลแนวกั้นระหว่างลำไส้กับร่างกาย</h4>
+            <p>เยื่อบุลำไส้เป็นแนวกั้นที่คัดเลือกสิ่งผ่านเข้าออก สารจากจุลินทรีย์ เช่น บิวทิเรต มีส่วนช่วยให้แนวกั้นนี้ทำหน้าที่ได้ตามปกติ</p>
+            <figure class="benefit-map benefit-map--barrier" aria-label="ภาพแนวคิด: เซลล์เยื่อบุเรียงต่อกันเป็นแนวกั้นลำไส้">
+              <div class="benefit-map__scene" aria-hidden="true"><span class="benefit-cell"></span><span class="benefit-cell"></span><span class="benefit-cell"></span><span class="benefit-cell"></span><span class="benefit-cell"></span></div>
+            </figure>
+          </div>
+          <div class="rx-dd__card">
+            <p class="rx-dd__n">03</p>
+            <h4>ส่งสัญญาณถึงภูมิคุ้มกัน</h4>
+            <p>กรดไขมันสายสั้นยังมีส่วนสื่อสารกับเซลล์ภูมิคุ้มกัน และเกี่ยวข้องกับการกำกับการตอบสนองในลำไส้</p>
+            <figure class="benefit-map benefit-map--signal" aria-label="ภาพแนวคิด: สารจากจุลินทรีย์ส่งสัญญาณถึงเซลล์ภูมิคุ้มกัน">
+              <div class="benefit-map__scene" aria-hidden="true"><i class="benefit-dot"></i><span class="benefit-signal"></span><span class="benefit-cell"></span></div>
+            </figure>
+          </div>
+        </div>
+        <p class="fine">นี่คือบทบาททางชีววิทยา ไม่ได้แปลว่ากินแล้วจะไม่ป่วย</p>
+      </section>
+      <section class="rx-dd__sec">
+        <p class="rx-dd__n">เรื่องของลำไส้ จึงกว้างกว่าการขับถ่าย</p>
+        <h3>อาหารหนึ่งมื้อ เลี้ยงทั้งเรา และชีวิตเล็ก ๆ ข้างใน</h3>
+        <p>เริ่มจากใยอาหารหลากหลาย ในผัก ผลไม้ ถั่ว และธัญพืชไม่ขัดสี เพื่อส่งอาหารไปถึงจุลินทรีย์ที่ใช้ประโยชน์จากมัน</p>
+        <p class="tag"><i></i>แต่ละคนมีจุลินทรีย์ต่างกัน ผลจึงไม่เหมือนกันทั้งหมด · บทบาทที่เล่ามาไม่ใช่ผลทดสอบของ G.U.S.+ · ภาพอธิบายแนวคิด ไม่ใช่ภาพผลลัพธ์ของผลิตภัณฑ์</p>
+        <div class="rx-cta">
+          <button class="rx-btn rx-btn--line" type="button" data-dd-next="pre">อ่านต่อ: โพรไบโอติก กับ พรีไบโอติก <span class="arr" aria-hidden="true">→</span></button>
+          <button class="rx-linkbtn" type="button" data-src>ดูงานวิจัยที่อ้างอิง</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="rx-dd" id="dd-body" aria-labelledby="ddBodyT">
+  <button class="rx-dd__x" type="button" data-dd-close aria-label="ปิด">×</button>
+  <div class="rx-dd__scroll">
+    <header class="rx-dd__hero" style="--tile-bg:radial-gradient(120% 90% at 30% 14%,#2c3a66,#121830 72%);--tile-fade:#121830e6">
+      <span class="rx-tile__art" aria-hidden="true"><i class="rx-wire" style="top:30%"></i><i class="rx-node rx-node--l" style="top:calc(30% - 34px)">ลำไส้</i><i class="rx-node rx-node--r" style="top:calc(30% - 34px)">สมอง</i></span>
+      <p class="rx-tile__k">ABSORB · จากอาหาร สู่ตัวเรา</p>
+      <h2 id="ddBodyT">มื้อที่กิน ไปเลี้ยงชีวิตทั่วร่างกาย</h2>
+    </header>
+    <div class="rx-dd__body">
+      <section class="rx-dd__sec body-connection">
+        <h3>จากลำไส้เล็ก ไปถึงเซลล์ทั่วร่างกาย</h3>
+        <p>สารอาหารที่ดูดซึมจะถูกส่งต่อผ่านเลือดหรือน้ำเหลือง เซลล์นำไปใช้เป็นพลังงาน สร้าง และซ่อมแซมส่วนต่าง ๆ ของร่างกาย</p>
+        <div class="body-route" aria-label="จากลำไส้เล็ก ผ่านระบบไหลเวียน ไปยังเซลล์ทั่วร่างกาย"><span>ลำไส้เล็ก</span><i aria-hidden="true">→</i><span>ระบบไหลเวียน</span><i aria-hidden="true">→</i><span>เซลล์ทั่วร่างกาย</span></div>
+        <p class="fine">ลำไส้จึงเป็นทางผ่านสำคัญของสารอาหารที่เราใช้ในทุกวัน</p>
+      </section>
+      <section class="rx-dd__sec body-connection">
+        <p class="rx-dd__n">GUT–BRAIN AXIS · การสื่อสารสองทาง</p>
+        <h3>ข้างในท้อง คุยกับสมองอยู่เสมอ</h3>
+        <p>ความหิว ความอิ่ม และการทำงานของทางเดินอาหาร มีสัญญาณส่งไปกลับผ่านเส้นประสาทและฮอร์โมน</p>
+        <div class="brain-route" aria-label="ลำไส้และสมองส่งสัญญาณถึงกันสองทาง"><span>ลำไส้</span><i aria-hidden="true"><b>→</b><b>←</b></i><span>สมอง</span></div>
+        <p class="fine">จุลินทรีย์และสารที่มันสร้างก็เป็นส่วนหนึ่งของเครือข่ายนี้ นักวิจัยยังศึกษาว่าการเปลี่ยนจุลินทรีย์ส่งผลต่อสมองในคนอย่างไร</p>
+        <div class="rx-cta">
+          <button class="rx-btn rx-btn--line" type="button" data-dd-next="micro">อ่านต่อ: จุลินทรีย์ได้อาหาร แล้วเราได้อะไร <span class="arr" aria-hidden="true">→</span></button>
+          <button class="rx-linkbtn" type="button" data-src>ดูงานวิจัยที่อ้างอิง</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="rx-dd" id="dd-pre" aria-labelledby="ddPreT">
+  <button class="rx-dd__x" type="button" data-dd-close aria-label="ปิด">×</button>
+  <div class="rx-dd__scroll">
+    <header class="rx-dd__hero" style="--tile-bg:radial-gradient(110% 90% at 70% 16%,#5a4212,#20160a 72%);--tile-fade:#20160ae6">
+      <span class="rx-tile__art" aria-hidden="true">
+        <i class="rx-rod" style="--x:8%;--y:12%;--s:78px;--c:#d8837f;--r:-22deg"></i>
+        <i class="rx-strand" style="--y:18%;--c:#e9b530;--r:10deg;--h:70px"></i>
+        <i class="rx-orb" style="--x:76%;--y:10%;--s:30px;--c:#e9b530;--d:6s"></i>
+      </span>
+      <p class="rx-tile__k">คำที่ได้ยินบ่อย</p>
+      <h2 id="ddPreT">คนละคำ คนละบทบาท</h2>
+    </header>
+    <div class="rx-dd__body">
+      <section class="rx-dd__sec">
+        <dl class="pair">
+          <div><dt class="k-pro">โพรไบโอติก</dt><dd>จุลินทรีย์มีชีวิตที่ให้ประโยชน์ เมื่อได้รับในปริมาณที่เหมาะสม</dd></div>
+          <div><dt class="k-pre">พรีไบโอติก</dt><dd>อาหารที่จุลินทรีย์บางกลุ่มใช้ แล้วเกิดประโยชน์ต่อร่างกาย</dd></div>
+        </dl>
+        <details class="def">
+          <summary>คำนิยามอย่างเป็นทางการ</summary>
+          <p><b>พรีไบโอติก</b> ต้องถูกจุลินทรีย์ของร่างกายนำไปใช้อย่างเฉพาะเจาะจง และมีประโยชน์ต่อสุขภาพที่แสดงให้เห็นได้ ไม่ใช่แค่ถูกหมักได้ (ISAPP, 2017)</p>
+          <p><b>โพรไบโอติก</b> คือจุลินทรีย์ที่มีชีวิต ผลต่างกันไปตามชนิดและบริบท (NCCIH)</p>
+        </details>
+      </section>
+      <section class="rx-dd__sec">
+        <h3>ใยอาหารทุกชนิด ไม่ได้เป็นพรีไบโอติกทั้งหมด</h3>
+        <p>อาหารที่หลากหลายให้ประโยชน์หลายด้าน พรีไบโอติกเป็นเพียงหนึ่งส่วนในนั้น</p>
+      </section>
+      <section class="rx-dd__sec">
+        <h3>อาหารหลากหลาย ยังเป็นจุดเริ่มต้น</h3>
+        <ul class="foods" aria-label="ตัวอย่างอาหารที่มีสารกลุ่มพรีไบโอติก">
+          <li>หัวหอม</li><li>กระเทียม</li><li>กล้วย</li><li>ธัญพืช</li><li>ถั่วบางชนิด</li><li>หน่อไม้ฝรั่ง</li>
+        </ul>
+        <div class="rx-cta">
+          <button class="rx-btn rx-btn--line" type="button" data-dd-next="formula">อ่านต่อ: ในซอง G.U.S.+ มีอะไร <span class="arr" aria-hidden="true">→</span></button>
+        </div>
+      </section>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="rx-dd" id="dd-formula" aria-labelledby="ddFormulaT">
+  <button class="rx-dd__x" type="button" data-dd-close aria-label="ปิด">×</button>
+  <div class="rx-dd__scroll">
+    <header class="rx-dd__hero rx-dd__hero--light" style="--tile-bg:linear-gradient(160deg,#ffe7cf,#f2c59c);--tile-fade:#f6d9bcf5">
+      <p class="rx-tile__k">ตัวช่วยที่เราเลือก · แนวคิดสูตรจาก HabiX</p>
+      <h2 id="ddFormulaT">ในซอง G.U.S.+ มีอะไร</h2>
+      <p>เลือกสิ่งที่จะใส่ และคิดถึงสิ่งที่อยากดื่มต่อ</p>
+    </header>
+    <div class="rx-dd__body">
+      <section class="rx-dd__sec">
+        <h3>สามเส้นใย สามลักษณะ</h3>
+        <ol class="lanes">
+          <li style="--c:var(--gold)"><b>GOFOS™ (sc-FOS)</b><span>หมักเร็ว</span><i></i></li>
+          <li style="--c:var(--leaf)"><b>PHGG</b><span>ค่อยเป็นค่อยไป</span><i></i></li>
+          <li style="--c:var(--amber)"><b>Fibruline® (อินูลิน)</b><span>ปานกลางถึงช้า</span><i></i></li>
+        </ol>
+        <p class="tag"><i></i>ลักษณะการหมักตามคำอธิบายสูตรของแบรนด์</p>
+      </section>
+      <section class="rx-dd__sec">
+        <h3>เป็นกีวีเหมือนกัน แต่เลือกมาคนละเหตุผล</h3>
+        <dl class="kiwis">
+          <div class="kiwis__g"><dt>กีวีทอง · มุมจุลินทรีย์</dt><dd>Livaux® ส่วนผสมจากผลไม้ทั้งลูก แบรนด์เล่าในมุมของจุลินทรีย์ในลำไส้</dd></div>
+          <div class="kiwis__v"><dt>กีวีเขียว · มุมการย่อย</dt><dd>Actazin® ส่วนผสมจากผลไม้ทั้งลูก แบรนด์เล่าในมุมการย่อยและการเคลื่อนไหวของลำไส้</dd></div>
+        </dl>
+        <p class="tag"><i></i><button type="button" class="linkbtn" data-src>อ่านที่มาของแนวคิดสูตร</button></p>
+      </section>
+      <section class="rx-dd__sec">
+        <h3>ความหวานที่เลือกมา</h3>
+        <p>ความหวานจาก Monk Fruit &amp; Stevia แบรนด์ระบุ No Maltodextrin</p>
+      </section>
+      <section class="rx-dd__sec">
+        <p class="rx-dd__n">อ่านจากซองเอง</p>
+        <figure class="pack">
+          <img src="assets/gus-pack-reference.jpg" width="625" height="735" alt="ซอง G.U.S.+ รสพีช พร้อมซองเดี่ยว บนฉลากมีชื่อ Livaux, Actazin, Gofos, Fibruline, Bacillus coagulans, Monk Fruit และ Stevia, No Maltodextrin" loading="lazy" decoding="async">
+          <figcaption>
+            <p>ตามที่ปรากฏบนซอง: Livaux® · Actazin® · Gofos™ · Fibruline® · Bacillus coagulans · Monk Fruit &amp; Stevia · No Maltodextrin · Peach flavor</p>
+            <p>ปริมาณและรายละเอียด ให้ดูจากฉลากจริง</p>
+          </figcaption>
+        </figure>
+      </section>
+      <section class="rx-dd__sec">
+        <h3>วิธีชง</h3>
+        <ol class="steps steps--row">
+          <li><b>1</b>ฉีก 1 ซอง</li>
+          <li><b>2</b>ผสมน้ำ คนให้ละลาย</li>
+          <li><b>3</b>ดื่ม</li>
+        </ol>
+        <ul class="rx-list">
+          <li>ชงกับน้ำ 150 มล. ชอบรสอ่อนลง ใช้น้ำ 250–300 มล.</li>
+          <li>ตัวเลข 250–300 มล. คือปริมาณน้ำรวมทั้งหมด ไม่ใช่เติมเพิ่มจาก 150 มล.</li>
+          <li>บางคนชอบทำเป็นรูทีนช่วงค่ำ สื่อของแบรนด์ไม่ได้กำหนดเวลา เลือกช่วงที่ทำต่อได้ง่ายที่สุด</li>
+          <li>ภาพแก้วเป็นภาพประกอบ ไม่ใช่การทดลองความเร็วการละลายหรือสีเครื่องดื่มจริง</li>
+        </ul>
+        <div class="rx-cta">
+          <a class="rx-btn rx-btn--buy" href="https://buy.xircle.health/?ref=CLOVERX&amp;openExternalBrowser=1" target="_blank" rel="noopener" data-buy>ไปหน้าสั่งซื้อ <span class="arr" aria-hidden="true">→</span></a>
+        </div>
+      </section>
+    </div>
+  </div>
+</dialog>
 
 <aside id="sources" class="drawer" role="dialog" aria-modal="false" aria-labelledby="srcTitle" hidden>
   <div class="drawer__in">
@@ -427,6 +542,9 @@
 
 <noscript><p class="noscript">เนื้อหาทั้งหมดอ่านได้โดยไม่ต้องใช้ JavaScript แต่ฉากภาพเคลื่อนไหวต้องใช้ JavaScript และ WebGL</p></noscript>
 
-<script type="module" src="js/main.js?v=reveal1"></script>
+<script type="module" src="js/main.js?v=short1"></script>
+<script type="module" src="/routinex/room.js?v=20261129"></script>
+<script defer src="/share/ref.js?v=20261126d"></script>
+<script defer src="/routinex/sell.js?v=20261129"></script>
 </body>
 </html>
