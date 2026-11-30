@@ -3,15 +3,39 @@
 
 // Gut centre-line and tube shape, shared with stage.js. The tube is SEG rings of DZ, so it ends at END:
 // the camera really flies out of that opening, and the glass film is seen through it.
-export const TUN = { A: 3.2, B: 2.4, Y0: -30.0, SEG: 310, DZ: 0.52, END: -161.7 };
+export const TUN = { A: 3.2, B: 2.4, Y0: -30.0, SEG: 388, DZ: 0.52, END: -161.7 };
+TUN.ZS = TUN.END + TUN.SEG * TUN.DZ;               // where the tube starts (z ≈ +40): the small intestine
+// The way in, joined to the start of the tube: a straight drop (mouth, gullet, stomach), then a
+// quarter turn into the gut. Measured by distance travelled, s. Keep in step with tract() in stage.js.
+export const TR = (() => {
+  const X0 = TUN.A * Math.sin(TUN.ZS * .041), YB = TUN.Y0 + TUN.B * Math.sin(TUN.ZS * .027 + .7);
+  const RB = 7, YT = 14;
+  return { X0, YB, RB, YT, YC: YB + RB, ZV: TUN.ZS + RB, LA: YT - (YB + RB), LB: RB * Math.PI / 2, LIP: 6 };
+})();
 
 const f = (n) => (Number.isInteger(n) ? n.toFixed(1) : String(n));
+const f4 = (n) => n.toFixed(4);
 // Radius of the wall at (z, angle). Keep in step with tubeR() in stage.js.
 const RAD = `
 float ridge(float z,float th){ return pow(.5+.5*sin(z*.58+.45*sin(th*2.+z*.07)),4.); }
 float tubeR(float z,float th){
   float lip = 1.-smoothstep(${f(TUN.END)}, ${f(TUN.END + 9)}, z);
   return 5.0 + .5*sin(z*.35) + .3*sin(z*.9+th*2.) - .62*ridge(z,th) + 2.2*lip*lip;
+}`;
+
+// Centre of the way in at distance s, and the second cross-section axis (the first is always x).
+const TRACT = `
+const float TLA=${f4(TR.LA)}, TLB=${f4(TR.LB)}, TRB=${f4(TR.RB)}, TX0=${f4(TR.X0)}, TYT=${f4(TR.YT)}, TYC=${f4(TR.YC)}, TZV=${f4(TR.ZV)}, TZS=${f4(TUN.ZS)};
+void tract(float s,out vec3 c,out vec3 e2){
+  if(s<TLA){ c=vec3(TX0,TYT-s,TZV); e2=vec3(0.,0.,1.); }
+  else if(s<TLA+TLB){ float a=(s-TLA)/TRB; c=vec3(TX0,TYC-TRB*sin(a),TZS+TRB*cos(a)); e2=vec3(0.,-sin(a),cos(a)); }
+  else { float z=TZS-(s-TLA-TLB); c=vec3(${f(TUN.A)}*sin(z*.041), ${f(TUN.Y0)}+${f(TUN.B)}*sin(z*.027+.7), z); e2=vec3(0.,-1.,0.); }
+}
+// How wide it is there: flared lips, narrow gullet, the stomach, a tight gate, then the gut.
+float tractR(float s){
+  float lip = 1.-smoothstep(${f(TR.LIP)},11.,s);
+  float sto = sin(clamp((s-19.)/17.,0.,1.)*3.14159265); sto *= sto;
+  return 2.7 + 5.6*lip*lip + 4.3*sto + 2.2*smoothstep(33.,TLA+TLB,s);
 }`;
 
 const HEAD = `#version 300 es
@@ -22,28 +46,49 @@ uniform vec3 uCam; uniform float uVis; uniform float uFogD;
 const float PI = 3.14159265;
 vec3 cl(float z){ return vec3(${f(TUN.A)}*sin(z*.041), ${f(TUN.Y0)}+${f(TUN.B)}*sin(z*.027+.7), z); }
 float h11(float x){ return fract(sin(x*127.1)*43758.5453); }
+${TRACT}
 `;
 
 // ── place() bodies ─────────────────────────────────────────────────────────
 const PLACE = {
 food: `
-uniform vec3 uMixW; uniform float uDis; uniform vec3 uLens;
+uniform float uS; uniform float uDig; uniform float uAbs; uniform float uBorn;
+// a gold fibre: a wavy line that swims ahead along the way in
+vec3 fibreP(float u,float k,float ph){
+  float s = uS + k*2.4 + (u-.5)*10.;
+  vec3 c, e2; tract(s,c,e2);
+  float R = min(tractR(s)*.5, 2.6), open = 1.-smoothstep(3.,9.,s);
+  // a slow corkscrew: seen along the way it reads as a curling strand, not a straight stick
+  float a = u*6.6 + uT*.7 + ph*6.283 + k*2.094;
+  vec2 w = vec2(cos(k*2.094+.6), sin(k*2.094+.6))*.5 + vec2(cos(a), sin(a*.92+.4))*(.42+.25*sin(u*3.1+ph*5.));
+  return c + (vec3(1.,0.,0.)*w.x + e2*w.y)*R*(.6+.7*open);
+}
 void place(out vec3 p,out float sz,out float rad,out float al,out vec3 col,out vec3 dir){
-  float seed=aP.z, ph=aP.w, cls=aQ.x, kind=aQ.y;
-  p = aH0*uMixW.x + aH1*uMixW.y + aH2*uMixW.z;
-  float br = .06 + .5*(uMixW.y+uMixW.z);
-  p += br*vec3(sin(uT*.6+ph*6.283), sin(uT*.8+ph*11.), cos(uT*.5+ph*7.));
-  sz=aP.x; rad=aP.y; col=aC; dir=aDir; al=1.;
-  if(cls==1.0 && seed>.42) col=mix(col,vec3(.66,.47,.26),uLens.x);
-  if(cls==0.0 && seed>.78) col=mix(col,vec3(.52,.72,.26),uLens.y);
-  if(cls==2.0 && seed>.55) col=mix(col,vec3(.94,.56,.17),uLens.y);
-  if(cls==5.0){ al*=smoothstep(0.,.35,uMixW.y+uMixW.z); }
-  if(cls==6.0){ al=uLens.z*uMixW.x; sz*=max(uLens.z,.001); rad*=max(uLens.z,.001); }
-  if(kind>.5 && cls!=5.0){ float keep = mix(1., step(seed,.34), uMixW.z); al*=keep; sz*=mix(1.,.6,uMixW.z); rad*=mix(1.,.6,uMixW.z); }
-  if(kind<.5){
-    float k = clamp(uDis*1.25 - seed*.4, 0., 1.);
-    p.y += k*k*10.*(.5+seed); p.xz += vec2(sin(ph*20.),cos(ph*20.))*k*2.5;
-    sz*=1.-k; rad*=1.-k; al*=1.-k; col=mix(col,vec3(1.,.93,.74),k*.7);
+  float seed=aP.z, ph=aP.w;
+  sz=aP.x; rad=aP.y; col=aC; al=1.; dir=vec3(1.,0.,0.);
+  if(aQ.y>.5){
+    p = fibreP(aH0.x,aH0.y,ph); dir = normalize(fibreP(aH0.x+.012,aH0.y,ph)-p);
+    // each strand draws itself out of the vegetable, tip first
+    al = smoothstep(0.,.07,aH0.x)*(1.-smoothstep(.93,1.,aH0.x))*(1.-smoothstep(uBorn*1.15-.12,uBorn*1.15,aH0.x));
+    col = aC*(.96+.07*sin(aH0.x*22.-uT*1.6));
+  } else {
+    // a nutrient bead: aH0.xy is its place in the cross-section, aH0.z how far ahead or behind it rides
+    // born out of the vegetable: from one green knot, each bead swells, drifts apart and takes its own colour
+    float born = clamp(uBorn*1.4 - seed*.4, 0., 1.); born = born*born*(3.-2.*born);
+    float s = uS + aH0.z*mix(.1,1.,born);
+    vec3 c, e2; tract(s,c,e2);
+    float R = tractR(s), open = 1.-smoothstep(3.,9.,s);
+    vec2 off = aH0.xy*mix(R*.6,3.7,open)*mix(.1,1.,born) + .22*born*vec2(sin(uT*.6+ph*6.283), cos(uT*.5+ph*4.7));
+    // absorbed: it drifts to the wall of the small intestine and melts into it
+    float k = clamp(uAbs*1.5 - seed*.5, 0., 1.); k = k*k*(3.-2.*k);
+    off = mix(off, normalize(aH0.xy+1e-4)*R*.9, k);
+    p = c + vec3(1.,0.,0.)*off.x + e2*off.y;
+    // digested: big beads shrink in the stomach while small ones appear beside them
+    float crumb = aQ.x;
+    sz *= mix(1.-.42*uDig, uDig, crumb)*(1.-.55*k)*mix(.3,1.,born)*step(.001,born);
+    col = mix(vec3(.40,.66,.22), col, smoothstep(.3,1.,born));
+    al = mix(1., smoothstep(0.,.5,uDig), crumb)*(1.-smoothstep(.5,1.,k));
+    col = mix(col, vec3(1.,.9,.7), k*.6);
   }
 }`,
 wall: `
@@ -219,6 +264,7 @@ void main(){
 const rodFS = FS_COMMON + `
 in vec2 vPix; flat in vec2 vPA; flat in vec2 vPB; flat in float vRad; flat in float vSoft;
 in vec3 vCol; in float vCoc; in float vA; in float vFog;
+uniform float uChain;                              // 1: capsules laid end over end read as one smooth strand
 void main(){
   vec2 ba = vPB-vPA;
   float h = clamp(dot(vPix-vPA,ba)/max(dot(ba,ba),1e-4),0.,1.);
@@ -226,7 +272,8 @@ void main(){
   float dl = length(d);
   float edge = 1. - smoothstep(vRad-.6, vRad+vSoft, dl);
   if(edge<=.002) discard;
-  vec2 v = d/max(vRad,.6);
+  vec2 axn = ba/max(length(ba),1e-3);
+  vec2 v = (d - axn*dot(d,axn)*uChain)/max(vRad,.6);   // in a chain, ignore the rounded ends
   float rr = min(dot(v,v),1.);
   vec3 n = vec3(v.x,-v.y, sqrt(1.-rr));
   vec3 c = shade(vCol, n, vCoc, vFog, 1.0);
@@ -337,23 +384,24 @@ void main(){
   // far rings first: nearer folds then paint over what lies behind them
   int ring = ${TUN.SEG - 1} - gl_InstanceID + (gl_VertexID & 1);
   int ti = gl_VertexID >> 1;
-  float z = -0.5 - float(ring)*${f(TUN.DZ)};
+  float z = ${f4(TUN.ZS)} - float(ring)*${f(TUN.DZ)};
   float th = float(ti)/56.*6.28318531;
   vec3 p = surf(th,z);
   vN = cross(surf(th+.03,z)-p, surf(th,z-.08)-p);
   vW = p; vTZ = vec2(th, z); vRidge = ridge(z,th);
-  vFade = uWall * (1.-smoothstep(-9.,-.5,z));
+  vFade = uWall;
   gl_Position = uP*(uV*vec4(p,1.));
 }`;
 const tubeFS = `#version 300 es
 precision highp float;
 in vec3 vW; in vec3 vN; in float vFade; in vec2 vTZ; in float vRidge; out vec4 o;
-uniform vec3 uCam; uniform vec3 uFog; uniform float uFogD; uniform float uT; uniform vec3 uEnd; uniform float uExit;
+uniform vec3 uCam; uniform vec3 uFog; uniform float uFogD; uniform float uT; uniform vec3 uEnd; uniform float uExit; uniform float uAmb;
 uniform mediump sampler3D uN;                     // baked noise: slope in rgb, value in a (see noiseVolume in gl.js)
 const mat3 R1 = mat3(.36,.48,-.8, -.8,.6,0., .48,.64,.6);   // off-axis, so the wall never shows a grid
 void main(){
   vec3 toC = uCam - vW; float d = length(toC); vec3 V = toC/d;
-  vec3 gn = normalize(vN); if(dot(gn,V)<0.) gn=-gn;
+  vec3 gn = normalize(vN);                        // points into the tube
+  if(dot(gn,V)<0.) discard;                       // seen from outside: let the inside show through
   // soft, wet tissue: one fetch gives the swelling and its slope
   vec4 t = texture(uN, (R1*vW)*.143);
   float f0 = t.a, near = 1.-smoothstep(14.,64.,d);
@@ -370,7 +418,7 @@ void main(){
 
   vec3 Le = uEnd - vW; float de = length(Le); Le /= de;
   float ke = uExit/(1.+.011*de*de);               // how much daylight from the way out reaches this spot
-  vec3 c = base*(.09 + 1.3*clamp(ndv*.7+.3,0.,1.)*att*(1.-.55*ke))*ao;
+  vec3 c = base*(.09 + uAmb*.62 + 1.3*clamp(ndv*.7+.3,0.,1.)*att*(1.-.55*ke))*ao;   // uAmb: daylight near the mouth
   // light scattering inside the tissue, strongest where the wall turns away
   float fr = 1.-ndv;
   c += vec3(1.,.34,.30)*fr*sqrt(fr)*(.08+.4*att)*ao;
@@ -388,6 +436,58 @@ void main(){
   c = 1.-exp(-c*1.2);
   c += (fract(sin(dot(gl_FragCoord.xy,vec2(127.1,311.7)))*43758.5453)-.5)/255.;
   o = vec4(c*vFade, vFade);
+}`;
+
+// Mouth, gullet and stomach: the same wall as the tube, wrapped round the way in and welded to the
+// first ring of the tube so there is no seam.
+const GUL = { N: Math.ceil((TR.LA + TR.LB - TR.LIP) / 0.5), DS: 0.5 };
+const gulletVS = `#version 300 es
+precision highp float;
+uniform mat4 uV; uniform mat4 uP; uniform float uWall; uniform float uT;
+out vec3 vW; out vec3 vN; out float vFade; out vec2 vTZ; out float vRidge;
+${RAD}
+${TRACT}
+float squeeze(float s){ return pow(.5+.5*sin(s*1.5-uT*1.3),3.)*smoothstep(${f(TR.LIP + 2)},${f(TR.LIP + 6)},s); }
+vec3 surf(float th,float s){
+  vec3 c, e2; tract(s,c,e2);
+  float w = smoothstep(TLA+TLB-6.,TLA+TLB,s);
+  float R = mix(tractR(s) - .3*squeeze(s), tubeR(TZS,-th), w);
+  return c + (vec3(1.,0.,0.)*cos(th) + e2*sin(th)*mix(1.,.92,w))*R;
+}
+void main(){
+  int ring = ${GUL.N - 1} - gl_InstanceID + (gl_VertexID & 1);
+  int ti = gl_VertexID >> 1;
+  float s = min(${f(TR.LIP)} + float(ring)*${f(GUL.DS)}, TLA+TLB);
+  float th = float(ti)/56.*6.28318531;
+  vec3 p = surf(th,s);
+  vN = cross(surf(th,s+.08)-p, surf(th+.03,s)-p);
+  vW = p; vTZ = vec2(th, s); vRidge = max(squeeze(s), .35);
+  vFade = uWall;
+  gl_Position = uP*(uV*vec4(p,1.));
+}`;
+
+// Nutrient beads: a clear shell over a soft coloured core, like drops of glass.
+const pearlFS = FS_COMMON + `
+in vec2 vUV; in vec3 vCol; in float vCoc; in float vA; in float vFog;
+void main(){
+  float r2 = dot(vUV,vUV);
+  if(r2>1.) discard;
+  float r = sqrt(r2);
+  vec3 n = vec3(vUV, sqrt(1.-r2));
+  vec3 L = normalize(uLight);
+  float ndl = dot(n,L), fres = pow(1.-n.z,2.4);
+  float lit = clamp(ndl*.5+.5,0.,1.);
+  vec3 core = vCol*(.5+.62*lit*lit);
+  core += vCol*.3*pow(clamp(.5-ndl*.5,0.,1.),2.);          // light coming through the far side
+  vec3 c = mix(core, vec3(1.,.985,.95), fres*.72);          // the shell picks up the room
+  float s1 = clamp(dot(reflect(-L,n),vec3(0.,0.,1.)),0.,1.); s1 *= s1; s1 *= s1; s1 *= s1; s1 *= s1; s1 *= s1*s1;
+  float s2 = clamp(dot(reflect(-normalize(vec3(.55,-.45,.6)),n),vec3(0.,0.,1.)),0.,1.); s2 *= s2; s2 *= s2; s2 *= s2;
+  c += vec3(1.,.98,.94)*(s1*.9 + s2*.16);
+  c = mix(c, vCol*1.05+.08, vCoc*.5);                       // out of focus: a soft coloured disc
+  c = mix(c, uFog, vFog*.7);
+  float edge = 1. - smoothstep(1.-.035-vCoc*.96, 1., r);
+  float a = vA*edge*(.74+.26*fres)*(1.-.45*vCoc);
+  o = vec4(c*a, a);
 }`;
 
 // Light from the tunnel mouth: a halo over the rim and soft rays. Added on top, never covers the film.
@@ -409,9 +509,11 @@ void main(){
   o = vec4(max(c,0.), 0.);
 }`;
 
+export const GULLET = GUL;
 export const SRC = {
   tube: [tubeVS, tubeFS],
-  foodRod: [rodVS('food'), rodFS], foodOrb: [orbVS('food'), orbFS],
+  gullet: [gulletVS, tubeFS],
+  foodRod: [rodVS('food'), rodFS], foodOrb: [orbVS('food'), pearlFS],
   wall: [rodVS('wall'), rodFS],
   microRod: [rodVS('micro'), rodFS], microOrb: [orbVS('micro'), orbFS],
   strand: [rodVS('strand'), rodFS],

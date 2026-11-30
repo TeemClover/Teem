@@ -29,11 +29,11 @@
 <link rel="preload" href="fonts/ibm-plex-sans-thai-thai-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/absorb.css?v=smooth2">
 <!-- โหลดไฟล์สคริปต์ของฉากพร้อมกันตั้งแต่ต้น (ต้องตรงกับ ?v= ที่ import ใน js/main.js และ js/stage.js ทุกตัว) -->
-<link rel="modulepreload" href="js/main.js?v=smooth7">
-<link rel="modulepreload" href="js/stage.js?v=smooth1">
-<link rel="modulepreload" href="js/shaders.js?v=smooth1">
+<link rel="modulepreload" href="js/main.js?v=tract4">
+<link rel="modulepreload" href="js/stage.js?v=tract4">
+<link rel="modulepreload" href="js/shaders.js?v=tract4">
 <link rel="modulepreload" href="js/gl.js?v=smooth1">
-<link rel="modulepreload" href="js/opening.js?v=touch2">
+<link rel="modulepreload" href="js/opening.js?v=tract4">
 <link rel="modulepreload" href="js/progress.js?v=short1">
 <link rel="stylesheet" href="/routinex/room.css?v=20261130">
 <link rel="stylesheet" href="/routinex/brand-bridge.css?v=20261109">
@@ -79,6 +79,7 @@
 <main id="story" tabindex="-1">
 
 <!-- ฉากเลื่อน 5 ตอนสั้น: data-t คือช่วงเวลาของฉาก (T) ที่ตอนนั้นเล่น ดู js/stage.js
+     T 1.08 เป็นต้นไป ฉาก 3 มิติรับช่วงต่อจากคลิปเปิด (เม็ดสารอาหารแตกออกจากผัก แล้วตามใยอาหารเข้าปาก ลงกระเพาะ ไปลำไส้) ดู WAY ใน js/stage.js
      ทางออกจากลำไส้ (T ราว 5.86 ถึง 6.13) ปล่อยให้ภาพเล่าเอง: data-until / data-from บอกเวลาที่ตัวหนังสือหายและกลับมา
      data-land คือจุดที่ปุ่มข้ามตอนพาไปลง (หลังกล้องออกจากอุโมงค์แล้ว)
      เรื่องที่ลึกกว่านี้อยู่ในหน้าต่าง "อ่านลึก" (dialog.rx-dd ท้ายไฟล์) ผู้อ่านเลือกเปิดเอง -->
@@ -104,7 +105,7 @@
 <!-- 1 · เม็ดสารอาหาร และเส้นใยสีทอง -->
 <section class="chapter intro-chapter" id="ch1" data-ch="1" data-t="1.3,2" style="--len:210" aria-labelledby="h1">
  <div class="pin">
-  <div class="beat beat--stay" data-pos="l">
+  <div class="beat beat--stay" data-pos="l" data-until="1.97">
    <h2 class="big" id="h1"><span class="ln" style="--i:0">เม็ดสารอาหาร</span><span class="ln" style="--i:1">และเส้นใยสีทอง</span></h2>
    <div class="intro-key">
     <div><i class="key-beads" aria-hidden="true"></i><p><b>เม็ดต่าง ๆ</b><span>แทนสารอาหารที่ร่างกายนำไปใช้</span></p></div>
@@ -123,7 +124,7 @@
       <h2 class="big" id="h2"><span class="ln" style="--i:0">ย่อยให้เล็ก</span><span class="ln" style="--i:1">แล้วดูดซึม</span><span class="ln" style="--i:2">ไปใช้</span></h2>
       <p class="lede">สารอาหารส่วนใหญ่ถูกดูดซึมผ่านผนังลำไส้เล็ก เพื่อนำไปใช้ในร่างกาย</p>
     </div>
-    <div class="beat" data-pos="l">
+    <div class="beat" data-pos="l" data-until="2.97">
       <h2 class="big q"><span class="ln" style="--i:0">แต่ใยอาหาร</span><span class="ln" style="--i:1">ยังเดินทางต่อ</span></h2>
       <p class="lede">ใยอาหารบางส่วนผ่านลำไส้เล็กไป จนถึงบ้านของจุลินทรีย์ในลำไส้ใหญ่</p>
     </div>
@@ -133,7 +134,7 @@
 <!-- 3 · บินผ่านบ้านของจุลินทรีย์ (เรื่องลึกกดเปิดอ่านเอง) แล้วมาถึงแนวคิดสูตร -->
 <section class="chapter" id="ch3" data-ch="3" data-t="3,5.9" style="--len:330" aria-labelledby="h3">
   <div class="pin">
-    <div class="beat" data-pos="l">
+    <div class="beat" data-pos="l" data-from="3.0">
       <p class="kick">GUT MICROBIOME</p>
       <h2 class="big" id="h3"><span class="ln" style="--i:0">คุณไม่ได้</span><span class="ln" style="--i:1">อยู่ตัวคนเดียว</span></h2>
       <p class="lede">ลำไส้ใหญ่เป็นบ้านของจุลินทรีย์จำนวนมหาศาล พวกมันใช้ใยอาหารเป็นแหล่งพลังงาน</p>
@@ -551,7 +552,7 @@
 
 <noscript><p class="noscript">เนื้อหาทั้งหมดอ่านได้โดยไม่ต้องใช้ JavaScript แต่ฉากภาพเคลื่อนไหวต้องใช้ JavaScript และ WebGL</p></noscript>
 
-<script type="module" src="js/main.js?v=smooth7"></script>
+<script type="module" src="js/main.js?v=tract4"></script>
 <script type="module" src="/routinex/room.js?v=20261129"></script>
 <script defer src="/share/ref.js?v=20261126d"></script>
 <script defer src="/routinex/sell.js?v=20261129"></script>

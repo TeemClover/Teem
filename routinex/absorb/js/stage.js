@@ -1,7 +1,7 @@
 // The stage: one WebGL2 canvas that draws the whole journey, driven only by scroll-time T (chapters, in units).
 // T = chapterIndex + progressInsideChapter. Same T → same frame (idle drift aside), forwards or backwards.
 import { getGL, programStart, programFinish, noiseVolume, persp, lookAt, rng, hex, clamp, lerp, smooth, sstep } from './gl.js?v=smooth1';
-import { SRC, TUN } from './shaders.js?v=smooth1';
+import { SRC, TUN, TR, GULLET } from './shaders.js?v=tract4';
 
 const STRIDE = 23; // H0(3) H1(3) H2(3) P(4) Q(4) C(3) DIR(3)
 const cl = (z) => [TUN.A * Math.sin(z * 0.041), TUN.Y0 + TUN.B * Math.sin(z * 0.027 + 0.7), z];
@@ -10,8 +10,50 @@ const norm3 = (v) => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0]
 // Wall radius at (z, angle): the same folds and flared lip as tubeR() in shaders.js.
 const ridge = (z, th) => Math.pow(.5 + .5 * Math.sin(z * .58 + .45 * Math.sin(th * 2 + z * .07)), 4);
 const tubeR = (z, th) => { const lip = 1 - sstep(TUN.END, TUN.END + 9, z); return 5.0 + .5 * Math.sin(z * .35) + .3 * Math.sin(z * .9 + th * 2) - .62 * ridge(z, th) + 2.2 * lip * lip; };
+// The way in, by distance travelled s: centre, direction of travel, and the second cross-section axis.
+// Same curve as tract() in shaders.js.
+function tract(s) {
+  if (s < TR.LA) return { c: [TR.X0, TR.YT - s, TR.ZV], t: [0, -1, 0], e2: [0, 0, 1] };
+  if (s < TR.LA + TR.LB) { const a = (s - TR.LA) / TR.RB, sn = Math.sin(a), cs = Math.cos(a); return { c: [TR.X0, TR.YC - TR.RB * sn, TUN.ZS + TR.RB * cs], t: [0, -cs, -sn], e2: [0, -sn, cs] }; }
+  return { c: cl(TUN.ZS - (s - TR.LA - TR.LB)), t: [0, 0, -1], e2: [0, -1, 0] };
+}
+// Story time → distance for the camera: T 2 starts just above the lips, T 3 is 1 unit inside the old
+// tunnel (z = -1), where the keyed camera takes over. Quick through the gullet, slower in the gut.
+const WAY = { BORN: 1.08, T0: 1.62, T1: 3.0, S0: -3, S1: TR.LA + TR.LB + TUN.ZS + 1 };
+const sTab = (() => {
+  const n = 100, a = [0];
+  for (let i = 1; i <= n; i++) a.push(a[i - 1] + lerp(128, 62, sstep(2.28, 2.46, 2 + (i - .5) / n)));
+  return a.map((v) => WAY.S0 + v * (WAY.S1 - WAY.S0) / a[n]);
+})();
+const sCam = (T) => {
+  if (T >= 3) return WAY.S1 + (T - 3) * 47;
+  const u = clamp(T - 2) * 100, i = Math.min(99, Math.floor(u));
+  return lerp(sTab[i], sTab[i + 1], u - i);
+};
+// The food rides ahead of the camera; before T 2 it hovers above the mouth.
+const sFood = (T) => sCam(T) + lerp(6.5, 10, sstep(2.05, 2.5, T));
+const mix3 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u)];
+function wayCam(T) {
+  // look at the floating food from the side, swing over the mouth, then ride the way in
+  const A = { pos: [TR.X0 - 6.5, TR.YT + 2.5, TR.ZV + 11], tgt: [TR.X0, TR.YT - 2.5, TR.ZV] };
+  // while the beads are being born the camera is still drifting in, carrying on the film's own zoom
+  const back = 0.5 * (1 - sstep(WAY.BORN, WAY.T0, T));
+  A.pos = A.pos.map((v, i) => v + (v - A.tgt[i]) * back);
+  const B = { pos: [TR.X0, TR.YT + 6, TR.ZV + 5.5], tgt: [TR.X0, TR.YT - 9, TR.ZV] };
+  const u = sstep(WAY.T0, 1.97, T), v = sstep(1.95, 2.12, T);
+  let pos = mix3(A.pos, B.pos, u), tgt = mix3(A.tgt, B.tgt, u), up = [0, 1, 0];
+  if (v > 0) {
+    const s = sCam(T), a = tract(s), b = tract(s + 15);
+    pos = mix3(pos, a.c, v); tgt = mix3(tgt, b.c, v);
+    // "up" turns with the path: away from the viewer while dropping, world-up once in the gut
+    up = norm3(mix3([0, 1, 0], [0, a.t[2], -a.t[1]], sstep(1.8, 2.0, T)));
+  }
+  const f = tract(sFood(T)).c;
+  return { pos, tgt, up, fov: lerp(34, 46, sstep(1.9, 2.3, T)), focus: Math.hypot(f[0] - pos[0], f[1] - pos[1], f[2] - pos[2]), aper: lerp(2.1, 0.9, v) };
+}
 // Story time at which the camera passes the tunnel mouth, and when the scene has settled on the glass.
 export const EXIT = { see: 5.3, out: 6.1, settled: 6.3 };
+export const SCENE_FROM = WAY.BORN;                 // the canvas takes over from the opening film here
 
 // ── particle buffers ────────────────────────────────────────────────────────
 class Buf {
@@ -28,71 +70,49 @@ function shuffleBuf(buf, r) {
 }
 
 function buildFood(r) {
-  // Sparse: 12 nutrient beads + 3 gold fibre strands. No plate, no rice mound.
+  // Orbs: h0 = [place in the cross-section (x, y), how far ahead it rides], q.x = 1 for the small
+  // beads that appear in the stomach. Rods: three gold fibres, each a chain of short capsules.
   const rods = new Buf(), orbs = new Buf();
-  const plateR = 9.6; // kept for API compat (disc is never drawn)
-  const beadCols = [
-    [.97,.93,.84],[.62,.84,.34],[.72,.85,.36],[.96,.58,.24],
-    [.66,.50,.28],[.64,.82,.35],[.94,.54,.22],[.98,.88,.60],
-    [.56,.76,.30],[.70,.48,.24],[.95,.72,.42],[.84,.90,.60],
+  const cols = [
+    [.50, .78, .32], [.66, .86, .40], [.80, .90, .56], [.98, .62, .22], [.96, .46, .20],
+    [.99, .82, .36], [.98, .93, .80], [.86, .36, .44], [.58, .80, .62], [.93, .74, .50],
   ];
-  // 12 beads — absorbed nutrients, disperse before gut (cls=0, kind=0)
-  for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * 6.283 + r() * .3;
-    const rr = 1.6 + r() * 1.8;
-    const p = [Math.cos(a) * rr, .18 + r() * .4, Math.sin(a) * rr * .9];
-    const h1 = [p[0] * 1.3 + (r() - .5) * 1.5, p[1] + 2 + r() * 3, p[2] * 1.3];
-    const h2 = [h1[0] * 1.1, h1[1] + 8 + r() * 5, h1[2] * 1.1];
-    orbs.push(p, h1, h2, [.16 + .14 * r(), 0, r(), r()], [0, 0, 0, 0], beadCols[i], [1, 0, 0]);
+  const beads = [];
+  for (let i = 0; i < 26; i++) {
+    const a = r() * 6.283, d = Math.sqrt(.06 + .94 * r());
+    const b = { x: Math.cos(a) * d, y: Math.sin(a) * d, lag: (r() - .5) * 9, size: i < 4 ? .46 + .2 * r() : .17 + .27 * r(), col: cols[i % cols.length] };
+    beads.push(b);
+    orbs.push([b.x, b.y, b.lag], [0, 0, 0], [0, 0, 0], [b.size, 0, r(), r()], [0, 0, 0, 0], b.col, [1, 0, 0]);
   }
-  // 3 gold fibre strands — 20 contiguous curved segments each.
-  // pts[i] are pre-computed so tangent direction is exact per segment.
-  for (let s = 0; s < 3; s++) {
-    const ang = (s / 3) * 6.283;
-    const spin = s % 2 === 0 ? 1 : -1;
-    const N = 20;
-    const pts = Array.from({ length: N + 1 }, (_, i) => {
-      const t = i / N;
-      const radius = 1.8 + t * 0.7;
-      const twist = ang + t * 0.55 * spin;
-      return [
-        Math.cos(twist) * radius + Math.sin(t * Math.PI * 1.8) * 0.22,
-        0.14 + t * 1.35 + Math.sin(t * Math.PI * 1.4) * 0.18,
-        Math.sin(twist) * radius * 0.9 + Math.cos(t * Math.PI * 1.6) * 0.14,
-      ];
-    });
-    // one gut destination per strand for a coherent trajectory
-    const z2 = -10 - r() * 22, a2 = ang + (r() - .5) * 0.5, rd2 = 0.8 + r() * 1.6;
-    const gutDest = at(z2, Math.cos(a2) * rd2, Math.sin(a2) * rd2 * .85);
-    const phase = r(), seed = .1 + s * .07;
-    for (let i = 0; i < N; i++) {
-      const a = pts[i], b = pts[i + 1];
-      const h0 = a.map((v, k) => (v + b[k]) * .5);
-      const delta = b.map((v, k) => v - a[k]);
-      const d = norm3(delta), length = Math.hypot(...delta) * 1.08;
-      // Preserve the same arc and phase in every keyframe: no detached segments.
-      const h1 = [h0[0], h0[1] + 3, h0[2]];
-      const h2 = h0.map((v, k) => gutDest[k] + v);
-      rods.push(h0, h1, h2, [length, .045, seed, phase], [5, 1, 0, 0], [.98, .81, .25], d);
-    }
+  for (let i = 0; i < 44; i++) {
+    const b = beads[i % beads.length], a = r() * 6.283, d = .1 + .16 * r();
+    orbs.push([b.x + Math.cos(a) * d, b.y + Math.sin(a) * d, b.lag + (r() - .5) * 1.6], [0, 0, 0], [0, 0, 0], [.07 + .1 * r(), 0, r(), r()], [1, 0, 0, 0], b.col.map((v) => Math.min(1, v * 1.06)), [1, 0, 0]);
   }
-  return { rods: shuffleBuf(rods, r), orbs: shuffleBuf(orbs, r), nr: rods.n, no: orbs.n, plateR };
+  const N = 72;
+  for (let k = 0; k < 3; k++) {
+    const ph = r(), tint = .94 + .1 * r();
+    for (let i = 0; i < N; i++) rods.push([(i + .5) / N, k, 0], [0, 0, 0], [0, 0, 0], [10 / N * 2.4, .06, r(), ph], [5, 1, 0, 0], [.99 * tint, .82 * tint, .27 * tint], [1, 0, 0]);
+  }
+  return { rods: new Float32Array(rods.a), orbs: new Float32Array(orbs.a), nr: rods.n, no: orbs.n, plateR: 9.6 };
 }
 
 function buildWall(r) {
   const b = new Buf();
   const cols = [[.93, .56, .5], [.87, .46, .43], [.96, .68, .56], [.74, .38, .38], [.9, .6, .52]];
-  for (let i = 0; i < 180; i++) {
-    const z = -3 - r() * (-TUN.END - 6), th = r() * 6.283;
+  // 180 along the old tunnel, then 110 longer ones in the small intestine, where they do the absorbing
+  for (let i = 0; i < 290; i++) {
+    const gut = i >= 180;
+    const z = gut ? 1.5 + r() * (TUN.ZS - 3) : -3 - r() * (-TUN.END - 6), th = r() * 6.283;
     const R = tubeR(z, th);
     const c = cl(z), cx = Math.cos(th), sy = Math.sin(th);
     const base = [c[0] + cx * R, c[1] + sy * R * 0.92, z];
     const d = norm3([-cx + (r() - .5) * .4, -sy + (r() - .5) * .4, -0.35 * r() - .1]);
     const col = cols[Math.floor(r() * cols.length)];
     const k = 0.85 + 0.3 * r();
-    b.push(base, [0, 0, 0], [0, 0, 0], [0.4 + 0.5 * r(), 0.06 + 0.05 * r(), r(), r()], [0, 0, 0, 0], [col[0] * k, col[1] * k, col[2] * k], d);
+    b.push(base, [0, 0, 0], [0, 0, 0], [(0.4 + 0.5 * r()) * (gut ? 1.5 : 1), (0.06 + 0.05 * r()) * (gut ? 1.25 : 1), r(), r()], [0, 0, 0, 0], [col[0] * k, col[1] * k, col[2] * k], d);
   }
-  return { data: shuffleBuf(b, r), n: b.n };
+  const F = STRIDE * 180;
+  return { data: new Float32Array(b.a.slice(0, F)), n: 180, gut: new Float32Array(b.a.slice(F)), ng: b.n - 180 };
 }
 
 function buildMicro(r) {
@@ -186,10 +206,13 @@ function buildDust(r) {
 const PAL = [
   // T, top, bottom, glow colour, glow x, y, strength, fog colour, fogD, vignette
   [0.0, '#faf4ea', '#f0dfc8', '#ffd3a8', .62, .5, .55, '#f6ead9', .004, .12],
+  [1.05, '#faf4ea', '#f0dfc8', '#ffd3a8', .62, .5, .55, '#f6ead9', .004, .12],
+  [1.2, '#f3f3dc', '#e4e6c2', '#cfe6a0', .5, .46, .7, '#eef0d8', .004, .12], // a breath of green as the vegetable opens up
+  [1.55, '#faf3e8', '#efdcc3', '#ffd0a2', .6, .5, .5, '#f4e6d1', .004, .12],
   [1.9, '#faf3e8', '#efdcc3', '#ffd0a2', .6, .5, .5, '#f4e6d1', .004, .12],
   [2.2, '#e8d0ba', '#c19a84', '#ffc79a', .5, .5, .35, '#d9b9a0', .01, .18],
-  [2.45, '#3f262d', '#1f1217', '#ff9a72', .5, .45, .28, '#170c10', .03, .3],
-  [2.65, '#2f1a21', '#150b0f', '#ff9a72', .5, .45, .25, '#150a0e', .03, .3],
+  [2.45, '#3f262d', '#1f1217', '#ff9a72', .5, .45, .28, '#2c1318', .02, .3],
+  [2.65, '#2f1a21', '#150b0f', '#ff9a72', .5, .45, .25, '#26101a', .022, .3],
   [3.05, '#2a161c', '#0e070a', '#ff9d6e', .6, .5, .34, '#0d0709', .042, .35],
   [4.5, '#2b1a17', '#0e0808', '#ffb075', .55, .5, .38, '#0c0707', .04, .35],
   [5.4, '#2d1c12', '#0d0806', '#ffd067', .5, .5, .42, '#0b0705', .034, .35],
@@ -210,9 +233,8 @@ const CAM = [
   [1.00, [2.5, 17, 8], [1, 0, -0.5], 32, 17, 3],
   [1.50, [-3, 14, 9], [0, 0, 0], 32, 14, 3],
   [1.95, [-7, 9.5, 13], [0, 2.5, 0], 34, 16, 3.2],
-  [2.35, [0, 7, 4], [0, -4, -1], 40, 8, 2.2],
-  [2.62, [0, -8, 3.5], [0, -20, 0], 42, 10, 1.5],
-  [2.85, [0, -27, 3.5], [0, -31, -10], 44, 10, 1.5],
+  [2.80, tract(sCam(2.8)).c, tract(sCam(2.8) + 15).c, 46, 12, 1.5], // on the way in (wayCam drives T < 3)
+  [2.90, tract(sCam(2.9)).c, tract(sCam(2.9) + 15).c, 46, 12, 1.5],
   [3.00, [...at(-1, 0, .3)], [...at(-20)], 46, 14, 1.6],
   [3.30, [...at(-15, 0, .4)], [...at(-28, 0, 0)], 42, 12, 3.5], // tight: absorption focus
   [3.95, [...at(-18, .1, .3)], [...at(-28, 0, 0)], 48, 10, 4.0], // wide peek before transition
@@ -265,7 +287,7 @@ export function createStage(canvas) {
     if (par) for (const k in pending) if (!gl.getProgramParameter(pending[k].p, par.COMPLETION_STATUS_KHR)) return false;
     try { for (const k in pending) P[k] = programFinish(gl, pending[k]); }
     catch (e) { console.error(e); status.failed = true; return false; }
-    for (const k of ['tube', 'glow']) { gl.useProgram(P[k].p); gl.uniform1i(P[k].u.uN, 0); }
+    for (const k of ['tube', 'gullet', 'glow']) { gl.useProgram(P[k].p); gl.uniform1i(P[k].u.uN, 0); }
     status.ready = true;
     return true;
   }
@@ -294,7 +316,7 @@ export function createStage(canvas) {
   const food = buildFood(rr), wall = buildWall(rr), micro = buildMicro(rr), strand = buildStrand(rr), scfa = buildScfa(rr), dust = buildDust(rr);
   const G = {
     foodRod: group(food.rods, food.nr), foodOrb: group(food.orbs, food.no),
-    wall: group(wall.data, wall.n), microRod: group(micro.rods, micro.nr), microOrb: group(micro.orbs, micro.no),
+    wall: group(wall.data, wall.n), villi: group(wall.gut, wall.ng), microRod: group(micro.rods, micro.nr), microOrb: group(micro.orbs, micro.no),
     strand: group(strand.data, strand.n), scfa: group(scfa.data, scfa.n), dust: group(dust.data, dust.n),
   };
   const quadVAO = gl.createVertexArray();
@@ -303,7 +325,7 @@ export function createStage(canvas) {
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   gl.bindVertexArray(null);
   const emptyVAO = gl.createVertexArray();
-  const TUBE = { ring: 114, seg: TUN.SEG };
+  const TUBE = { ring: 114, seg: TUN.SEG, gullet: GULLET.N };
   const END = cl(TUN.END);
 
   const V = new Float32Array(16), Pm = new Float32Array(16);
@@ -345,7 +367,8 @@ export function createStage(canvas) {
     }
     state.blank = false;
     const q = S.q;
-    const cam = camAt(T);
+    const way = T < WAY.T1;                          // from the plate to the gut the camera rides the way in
+    const cam = way ? wayCam(T) : camAt(T);
     const pal = palAt(T);
     const asp = W / H;
     // subject placement: text side → shift the subject the other way
@@ -359,10 +382,10 @@ export function createStage(canvas) {
     persp(Pm, cam.fov * Math.PI / 180 * (stack ? (1.18 + .52 * sstep(2.85, 3.05, T) * (1 - sstep(3.95, 4.15, T))) : 1), asp, 0.25, 420, sx + px, sy + py);
     const pos = cam.pos.slice();
     pos[0] += (pointer[0] || 0) * 0.35; pos[1] += (pointer[1] || 0) * 0.2;
-    lookAt(V, pos, cam.tgt, [0, 1, 0]);
+    lookAt(V, pos, cam.tgt, cam.up || [0, 1, 0]);
     // near-vertical look direction: use z-up hint to avoid degenerate basis
     const dl = norm3([cam.tgt[0] - pos[0], cam.tgt[1] - pos[1], cam.tgt[2] - pos[2]]);
-    if (Math.abs(dl[1]) > 0.985) lookAt(V, pos, cam.tgt, [0, 0, -1]);
+    if (!cam.up && Math.abs(dl[1]) > 0.985) lookAt(V, pos, cam.tgt, [0, 0, -1]);
 
     // Project the real tunnel mouth through this frame's camera: [x, y] from the top-left (0..1),
     // radius as a share of the canvas height, and distance. null once it is behind the camera.
@@ -385,8 +408,8 @@ export function createStage(canvas) {
     gl.disable(gl.BLEND);
     // From EXIT.see on the background is a window: the film behind the canvas shows through the mouth.
     const hole = sstep(EXIT.see, EXIT.see + .2, T);
-    if (T > 3.3) {
-      // Deep inside the tunnel the wall covers everything but the far opening, so a full-screen
+    if (T > 2.12) {
+      // Once past the lips the wall covers everything but the far opening, so a full-screen
       // background pass would be painted over: a plain clear does the same job for free.
       const a = 1 - hole;
       gl.clearColor(pal.fog[0] * a, pal.fog[1] * a, pal.fog[2] * a, a); gl.clear(gl.COLOR_BUFFER_BIT);
@@ -401,11 +424,10 @@ export function createStage(canvas) {
     const w = sstep;
     // weights
     // Food appears after video fades out (~T=1.7); mix drives bead→gut trajectory.
-    const m1 = w(1.70, 2.10, T), m2 = w(2.05, 2.42, T);
-    const foodVis = w(1.65, 1.90, T) * (1 - w(2.75, 3.15, T));
+    const foodVis = (1 - w(2.95, 3.15, T));
     const plateVis = 0; // Opening plate is the authored meal illustration.
     // The wall stays solid until the camera is out: its own edge is the frame around the film.
-    const wallVis = state.passed ? 0 : w(2.55, 2.95, T);
+    const wallVis = state.passed ? 0 : w(1.9, 2.04, T);   // the mouth opens under the food
     const exitLight = w(5.2, 5.8, T);
     const microStage = w(2.8, 3.3, T), microVis = w(2.75, 3.05, T) * (1 - w(5.92, 6.08, T));
     const hero = w(3.0, 3.2, T) * (1 - w(3.95, 4.1, T));
@@ -429,17 +451,23 @@ export function createStage(canvas) {
     }
     // tunnel membrane + villi
     if (wallVis > 0.01) {
-      gl.useProgram(P.tube.p);
-      const tu = P.tube.u;
-      gl.uniformMatrix4fv(tu.uV, false, V); gl.uniformMatrix4fv(tu.uP, false, Pm);
-      u1('tube', 'uWall', wallVis); u3('tube', 'uCam', pos); u3('tube', 'uFog', pal.fog); u1('tube', 'uFogD', pal.fogD); u1('tube', 'uT', time);
-      u3('tube', 'uEnd', END); u1('tube', 'uExit', exitLight);
-      gl.bindVertexArray(emptyVAO); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, TUBE.ring, TUBE.seg);
+      // daylight falls in through the mouth; the small intestine keeps a soft glow of its own until the old tunnel
+      const amb = Math.max(L * (1 - w(2.2, 2.6, T)), .2 * (1 - w(2.95, 3.3, T)));
+      // far part first. From the gullet the tube cannot be seen until the stomach; by 2.8 the gullet is behind us.
+      for (const nm of T < 2.16 ? ['gullet'] : T < 2.8 ? ['tube', 'gullet'] : ['tube']) {
+        gl.useProgram(P[nm].p);
+        gl.uniformMatrix4fv(P[nm].u.uV, false, V); gl.uniformMatrix4fv(P[nm].u.uP, false, Pm);
+        u1(nm, 'uWall', wallVis); u3(nm, 'uCam', pos); u3(nm, 'uFog', pal.fog); u1(nm, 'uFogD', pal.fogD); u1(nm, 'uT', time);
+        u3(nm, 'uEnd', END); u1(nm, 'uExit', exitLight); u1(nm, 'uAmb', amb);
+        gl.bindVertexArray(emptyVAO); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, TUBE.ring, nm === 'tube' ? TUBE.seg : TUBE.gullet);
+      }
     }
     if (wallVis > 0.01) {
       common('wall', c, T, time, 1);
-      u1('wall', 'uWall', wallVis);
+      // nothing hides them behind the wall, so each set only shows once the camera is in its stretch
+      u1('wall', 'uWall', wallVis * w(2.6, 2.9, T));
       draw(G.wall, q * 0.7);
+      if (T > 2.3 && T < 3.4) { u1('wall', 'uWall', wallVis * w(2.3, 2.44, T)); draw(G.villi, 1); }
     }
     // microbes
     if (microVis > 0.01) {
@@ -468,8 +496,8 @@ export function createStage(canvas) {
     if (foodVis > 0.01) {
       for (const nm of ['foodOrb', 'foodRod']) {
         common(nm, c, T, time, foodVis);
-        u3(nm, 'uMixW', [1 - m1, m1 * (1 - m2), m1 * m2]); u1(nm, 'uDis', w(2.0, 2.6, T)); u3(nm, 'uLens', lens);
-        draw(G[nm], nm === 'foodRod' ? 1 : 1);
+        u1(nm, 'uS', sFood(T)); u1(nm, 'uDig', w(2.17, 2.31, T)); u1(nm, 'uAbs', w(2.4, 2.72, T)); u1(nm, 'uChain', 1); u1(nm, 'uBorn', w(WAY.BORN + .02, 1.42, T));
+        draw(G[nm], 1);
       }
     }
     // kiwi
