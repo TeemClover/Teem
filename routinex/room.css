@@ -1,0 +1,264 @@
+/* RoutineX · ห้อง A / B — ส่วนที่ใช้ร่วมกันตั้งแต่ 29 พ.ย. 2026
+   ช่วงบนของห้องยังเป็นฉากเลื่อนเล่าเรื่อง (css ของแต่ละห้อง) แต่สั้นลง
+   ไฟล์นี้ดูแลส่วนที่ตามมา: แผ่นสรุปที่เลื่อนขึ้นมาทับฉากสุดท้าย, การ์ด "แตะเพื่ออ่านลึก",
+   หน้าต่างอ่านลึก (<dialog>), คำถามก่อนเลือก, ปุ่มสั่งซื้อ และทางไปห้องถัดไป
+   ทุกอย่างอ่านได้โดยไม่ต้องมี JavaScript: หน้าต่างอ่านลึกจะกางออกเป็นเนื้อหาต่อท้ายหน้า */
+
+/* เข้าห้องจากหน้ากล่อง: ช่องแอบดูขยายเป็นฉากเปิด (เบราว์เซอร์ที่ไม่รองรับ เปลี่ยนหน้าตามปกติ) */
+@view-transition{navigation:auto}
+::view-transition-group(room-hero){animation-duration:.55s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.4s}
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+
+:root{--rx-ink:27 23 20;--rx-paper:246 239 228;--rx-green:#41b755;--rx-navy:#141b33;--rx-ease:cubic-bezier(.2,.8,.2,1);--rx-g:clamp(20px,5vw,56px)}
+
+/* ───────── แถบบน: ปุ่มสั่งซื้อ และป้ายสั้นบนจอแคบ ───────── */
+.chip--buy{display:inline-flex;align-items:center;gap:6px;background:var(--rx-green)!important;color:var(--rx-navy)!important;border-color:transparent!important;text-decoration:none;font-weight:700;box-shadow:0 8px 20px -10px #41b755}
+.chip--buy:hover{background:#5ccb6f!important}
+.chip__short{display:none}
+@media(max-width:560px){.chip__full{display:none}.chip__short{display:inline}}
+/* แผ่นสรุปเป็นพื้นสว่างเสมอ ตัวหนังสือบนแถบจึงเป็นสีเข้ม ไม่ว่าฉากข้างหลังจะมืดหรือสว่าง */
+.on-sheet .bar{--fg-rgb:var(--rx-ink);--bg-rgb:var(--rx-paper);color:rgb(var(--rx-ink))}
+.on-sheet .bar::before{content:"";position:absolute;inset:0;z-index:-1;background:rgb(var(--rx-paper) / .86);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid rgb(var(--rx-ink) / .08)}
+.on-sheet .rail{opacity:0;visibility:hidden;pointer-events:none}
+.rail{transition:opacity .3s,visibility .3s}
+
+/* ───────── ปุ่ม "+" ในฉากเลื่อน: เรื่องยากไม่บังคับอ่าน แตะเมื่ออยากรู้ ───────── */
+.rx-more{display:inline-flex;align-items:center;gap:12px;min-height:50px;padding:7px 20px 7px 7px;border-radius:99px;border:1px solid rgb(var(--fg-rgb) / .34);background:rgb(var(--bg-rgb) / .55);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font-weight:700;font-size:15.5px;line-height:1.3;text-align:left;transition:transform .3s var(--rx-ease),background .2s}
+.rx-more i{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:rgb(var(--fg-rgb));color:rgb(var(--bg-rgb));font-style:normal;font-weight:400;font-size:22px;line-height:1;transition:transform .45s var(--rx-ease);box-shadow:0 0 0 0 rgb(var(--fg-rgb) / .5);animation:rxping 2.4s infinite}
+@keyframes rxping{70%{box-shadow:0 0 0 12px rgb(var(--fg-rgb) / 0)}100%{box-shadow:0 0 0 0 rgb(var(--fg-rgb) / 0)}}
+.rx-more:hover{transform:translateY(-2px);background:rgb(var(--bg-rgb) / .8)}
+.rx-more:hover i{transform:rotate(90deg)}
+.flow .rx-more,html:not(.js) .rx-more{display:none}
+/* ขั้นตอนชงแบบแถวเดียว ประหยัดที่บนมือถือ */
+.steps--row{display:flex!important;flex-wrap:wrap;gap:8px 18px!important}
+.steps--row li{gap:8px;font-size:16px}
+.steps--row b{width:28px;height:28px;font-size:13.5px}
+
+/* ───────── แผ่นสรุป: เลื่อนขึ้นมาทับฉากสุดท้าย แล้วเป็นหน้าธรรมดาที่เลือกดูเองได้ ───────── */
+.rx-sheet{position:relative;z-index:3;--fg-rgb:var(--rx-ink);--bg-rgb:var(--rx-paper);color:rgb(var(--rx-ink));background:rgb(var(--rx-paper));border-radius:30px 30px 0 0;margin-top:calc(-1 * var(--pinh,100svh));box-shadow:0 -26px 70px -22px rgb(20 10 5 / .5);pointer-events:auto;text-shadow:none}
+.rx-sheet::before{content:"";position:absolute;top:10px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:9px;background:rgb(var(--rx-ink) / .16)}
+.flow .rx-sheet,html:not(.js) .rx-sheet{margin-top:0;border-radius:0;box-shadow:none}
+.flow .rx-sheet::before,html:not(.js) .rx-sheet::before{display:none}
+.rx-in{max-width:1120px;margin:0 auto;padding:clamp(30px,5vw,60px) var(--rx-g) calc(34px + env(safe-area-inset-bottom))}
+.rx-sec{padding-block:clamp(34px,6vw,72px)}
+.rx-sec+.rx-sec{border-top:1px solid rgb(var(--rx-ink) / .1)}
+.rx-k{font-size:12px;letter-spacing:.18em;font-weight:700;text-transform:uppercase;color:rgb(var(--accent-rgb,200 92 52));line-height:1.6}
+.rx-h{margin-top:8px;font-size:clamp(30px,5vw,58px);line-height:1.2;font-weight:700;letter-spacing:-.015em;text-wrap:balance}
+.rx-h .accent{color:rgb(var(--accent-rgb,200 92 52))}
+.rx-p{margin-top:14px;font-size:clamp(16.5px,1.5vw,19.5px);line-height:1.75;color:rgb(var(--rx-ink) / .8);max-width:34em;text-wrap:pretty}
+.rx-fine{font-size:13px;line-height:1.7;color:rgb(var(--rx-ink) / .62);max-width:44em}
+
+/* เนื้อหาบนแผ่นค่อย ๆ ลอยขึ้นตามการเลื่อน (CSS scroll-driven animation; ไม่รองรับ = แสดงปกติ) */
+@supports (animation-timeline:view()){
+  @media (prefers-reduced-motion:no-preference){
+    .js:not(.flow) .rx-rise{animation:rxrise linear both;animation-timeline:view();animation-range:entry 0% entry 42%}
+  }
+}
+@keyframes rxrise{from{opacity:0;transform:translate3d(0,38px,0) scale(.975)}to{opacity:1;transform:none}}
+
+/* ───────── สินค้าของห้องนี้ มองทีเดียวรู้ ───────── */
+.rx-glance{display:grid;gap:clamp(22px,4vw,56px);align-items:center}
+.rx-pack{position:relative;justify-self:center;width:min(74vw,360px);aspect-ratio:1;border-radius:36px;display:grid;place-items:center;background:var(--pack-bg,radial-gradient(120% 120% at 30% 20%,#ffe9d2,#f3c9a2));overflow:hidden;isolation:isolate}
+.rx-pack::before{content:"";position:absolute;inset:-30%;z-index:-1;background:conic-gradient(from 0deg,#fff0,#ffffff80,#fff0 30%,#fff0 60%,#ffffff55,#fff0 80%);animation:rxspin 14s linear infinite;opacity:.7}
+@keyframes rxspin{to{transform:rotate(1turn)}}
+.rx-pack img{width:var(--pack-w,78%);height:auto;border-radius:var(--pack-r,18px);box-shadow:0 30px 50px -26px rgb(60 30 10 / .6);transition:transform .8s var(--rx-ease)}
+.rx-pack:hover img{transform:translateY(-6px) rotate(-1.5deg) scale(1.03)}
+.rx-pack--clear img{box-shadow:none;filter:drop-shadow(0 28px 26px rgb(20 20 40 / .45))}
+.rx-spec{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.rx-spec li{display:flex;align-items:baseline;gap:9px;padding:11px 17px;border-radius:18px;background:#fff;border:1px solid rgb(var(--rx-ink) / .1);font-size:15px;font-weight:700;line-height:1.35;box-shadow:0 12px 26px -22px rgb(60 30 10 / .7)}
+.rx-spec b{font-size:30px;line-height:1;color:rgb(var(--accent-rgb,200 92 52));font-variant-numeric:tabular-nums}
+.rx-spec span{display:flex;flex-direction:column}
+.rx-spec small{font-size:12.5px;font-weight:600;color:rgb(var(--rx-ink) / .62)}
+.rx-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px;align-items:center}
+.rx-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:13px 26px;border-radius:99px;border:2px solid transparent;font:inherit;font-weight:700;font-size:16.5px;line-height:1.3;text-decoration:none;color:inherit;transition:transform .25s var(--rx-ease),background .2s,box-shadow .25s;-webkit-tap-highlight-color:transparent}
+.rx-btn:active{transform:scale(.97)}
+.rx-btn--buy{background:var(--rx-green);color:var(--rx-navy);box-shadow:0 14px 34px -14px #41b755}
+.rx-btn--buy:hover{background:#5ccb6f;transform:translateY(-2px)}
+.rx-btn--line{border-color:rgb(var(--rx-ink) / .3);background:transparent}
+.rx-btn--line:hover{background:rgb(var(--rx-ink));color:rgb(var(--rx-paper));border-color:transparent}
+.rx-btn .arr{transition:transform .25s var(--rx-ease)}
+.rx-btn:hover .arr{transform:translateX(4px)}
+@media(min-width:860px){.rx-glance{grid-template-columns:minmax(0,.85fr) minmax(0,1fr)}.rx-pack{width:min(100%,440px)}}
+
+/* ───────── การ์ดเลือกดู: บนมือถือปัดซ้ายขวา บนจอกว้างเรียงเป็นแถว ───────── */
+.rx-tiles{display:grid;grid-auto-flow:column;grid-auto-columns:min(76vw,300px);gap:14px;margin:24px calc(-1 * var(--rx-g)) 0;padding:6px var(--rx-g) 22px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--rx-g);overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.rx-tiles::-webkit-scrollbar{display:none}
+.rx-tile{position:relative;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;aspect-ratio:4/5;padding:22px 22px 24px;border:0;border-radius:28px;overflow:hidden;isolation:isolate;text-align:left;font:inherit;color:#f7eee2;background:var(--tile-bg,#1c1116);box-shadow:0 26px 44px -30px rgb(20 10 5 / .85);transition:transform .45s var(--rx-ease),box-shadow .45s;-webkit-tap-highlight-color:transparent}
+.rx-tile:hover,.rx-tile:focus-visible{transform:translateY(-6px) scale(1.012);box-shadow:0 36px 54px -30px rgb(20 10 5 / .9)}
+.rx-tile:active{transform:scale(.975)}
+.rx-tile--light{color:rgb(var(--rx-ink))}
+.rx-tile__art{position:absolute;inset:0;z-index:-1;overflow:hidden}
+.rx-tile__art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 38%,var(--tile-fade,#1c1116e6) 78%)}
+.rx-tile__k{font-size:11.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;opacity:.78}
+.rx-tile__h{font-size:clamp(21px,2.3vw,26px);line-height:1.28;font-weight:700;letter-spacing:-.01em;text-wrap:balance;padding-right:46px}
+.rx-tile__plus{position:absolute;right:18px;bottom:20px;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#f7eee2;color:#1c1116;font-size:24px;font-weight:400;line-height:1;transition:transform .5s var(--rx-ease),background .2s}
+.rx-tile--light .rx-tile__plus{background:rgb(var(--rx-ink));color:rgb(var(--rx-paper))}
+.rx-tile:hover .rx-tile__plus{transform:rotate(90deg) scale(1.08)}
+.rx-swipe{display:flex;align-items:center;gap:18px;margin-top:2px;font-size:13px;color:rgb(var(--rx-ink) / .6)}
+.rx-swipe i{width:26px;height:2px;border-radius:2px;background:currentColor;position:relative;animation:rxswipe 1.8s var(--rx-ease) infinite}
+.rx-swipe i::after{content:"";position:absolute;right:-1px;top:-3px;width:7px;height:7px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg)}
+@keyframes rxswipe{50%{transform:translateX(8px)}}
+@media(min-width:860px){
+  .rx-tiles{grid-auto-flow:row;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));margin-inline:0;padding-inline:0;overflow:visible}
+  .rx-swipe{display:none}
+}
+
+/* ภาพในการ์ด: เม็ดสีลอยช้า ๆ แบบเดียวกับฉากในห้อง */
+.rx-orb{position:absolute;left:var(--x);top:var(--y);width:var(--s);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff9,var(--c) 42%,color-mix(in srgb,var(--c) 55%,#000) 100%);box-shadow:0 0 calc(var(--s) * .6) color-mix(in srgb,var(--c) 45%,#0000);animation:rxfloat var(--d,7s) ease-in-out var(--dl,0s) infinite alternate}
+.rx-rod{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:calc(var(--s) * .34);border-radius:99px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 70%,#fff),var(--c));transform:rotate(var(--r,0deg));box-shadow:0 0 18px color-mix(in srgb,var(--c) 40%,#0000);animation:rxfloat var(--d,8s) ease-in-out var(--dl,0s) infinite alternate}
+.rx-strand{position:absolute;left:-10%;right:-10%;top:var(--y);height:var(--h,90px);border-top:var(--w,5px) solid var(--c,#e9b530);border-radius:50%;transform:rotate(var(--r,-8deg));filter:drop-shadow(0 0 10px color-mix(in srgb,var(--c,#e9b530) 60%,#0000));animation:rxsway 6s ease-in-out infinite alternate}
+@keyframes rxfloat{from{translate:0 0}to{translate:var(--tx,6px) var(--ty,-14px)}}
+@keyframes rxsway{from{translate:-8px 0}to{translate:8px -6px}}
+.rx-tile__img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--rx-ease)}
+.rx-tile:hover .rx-tile__img{transform:scale(1.06)}
+.rx-tile__pack{position:absolute;left:50%;top:9%;height:58%;width:auto;translate:-50% 0;rotate:-6deg;filter:drop-shadow(0 22px 22px rgb(40 20 10 / .45));transition:rotate .8s var(--rx-ease),translate .8s var(--rx-ease);animation:rxbob 5s ease-in-out infinite alternate}
+@keyframes rxbob{to{translate:-50% -10px}}
+.rx-tile:hover .rx-tile__pack{rotate:2deg}
+/* สัญญาณไปกลับ ลำไส้ ↔ สมอง */
+.rx-wire{position:absolute;left:14%;right:14%;top:34%;height:2px;background:repeating-linear-gradient(90deg,#f7eee255 0 6px,#0000 6px 12px)}
+.rx-wire::before,.rx-wire::after{content:"";position:absolute;top:-5px;width:12px;height:12px;border-radius:50%;background:#e9b530;box-shadow:0 0 16px #e9b530;animation:rxgo 2.6s ease-in-out infinite}
+.rx-wire::after{background:#dc8f86;box-shadow:0 0 16px #dc8f86;top:9px;animation-direction:reverse;animation-delay:-1.3s}
+@keyframes rxgo{from{left:0}to{left:calc(100% - 12px)}}
+.rx-node{position:absolute;top:calc(34% - 34px);width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;background:#f7eee21a;border:1.5px solid #f7eee266;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.rx-node--l{left:6%}.rx-node--r{right:6%}
+/* วงจร สร้าง–สลาย–สร้างใหม่ */
+.rx-ring{position:absolute;left:50%;top:32%;width:46%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:3px dashed #f0c48a88;animation:rxspin 18s linear infinite}
+.rx-ring::before,.rx-ring::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff,#f4d9b0 45%,#c8783a);top:-10px;left:calc(50% - 9px);box-shadow:0 0 18px #f0c48a}
+.rx-ring::after{top:auto;bottom:-10px;background:radial-gradient(circle at 30% 30%,#fff,#d9dde2 45%,#8b949e);box-shadow:0 0 18px #c9d0d8}
+/* สามพื้นฐาน */
+.rx-trio{position:absolute;inset:14% 10% auto;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.rx-trio i{aspect-ratio:1;border-radius:22px;display:grid;place-items:center;font-style:normal;font-size:15px;font-weight:700;color:#3b2414;background:linear-gradient(160deg,#fff7ea,#f1d2a6);box-shadow:0 14px 24px -14px #0008;animation:rxfloat 5s ease-in-out var(--dl,0s) infinite alternate;--tx:0px;--ty:-9px}
+
+/* ───────── คำถามก่อนเลือก: กางได้ทีละข้อ ───────── */
+.rx-faq{display:grid;gap:10px;margin-top:26px;max-width:820px}
+.rx-faq details{border-radius:20px;background:#fff;border:1px solid rgb(var(--rx-ink) / .1);overflow:hidden;transition:border-color .2s,box-shadow .3s}
+.rx-faq details[open]{border-color:rgb(var(--accent-rgb,200 92 52) / .6);box-shadow:0 18px 36px -28px rgb(60 30 10 / .7)}
+.rx-faq summary{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:60px;padding:14px 20px;cursor:pointer;list-style:none;font-size:clamp(17px,1.5vw,19.5px);font-weight:700;line-height:1.4}
+.rx-faq summary::-webkit-details-marker{display:none}
+.rx-faq summary::after{content:"+";flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:rgb(var(--rx-ink) / .07);font-weight:400;font-size:21px;line-height:1;transition:transform .35s var(--rx-ease),background .2s}
+.rx-faq details[open] summary::after{transform:rotate(45deg);background:rgb(var(--accent-rgb,200 92 52));color:#fff}
+.rx-faq p{padding:0 20px 18px;font-size:16px;line-height:1.75;color:rgb(var(--rx-ink) / .84);max-width:40em}
+/* กางและหุบแบบนุ่ม ๆ ด้วย interpolate-size (ไม่รองรับ = กางทันที) */
+@supports (interpolate-size:allow-keywords){
+  .rx-faq{interpolate-size:allow-keywords}
+  .rx-faq details::details-content{block-size:0;overflow:clip;transition:block-size .4s var(--rx-ease),content-visibility .4s allow-discrete}
+  .rx-faq details[open]::details-content{block-size:auto}
+}
+
+/* ───────── ปิดท้าย: ตัดสินใจ ───────── */
+.rx-close{text-align:center;display:grid;justify-items:center}
+.rx-close .rx-p{margin-inline:auto}
+.rx-close .rx-cta{justify-content:center}
+.rx-linkbtn{background:none;border:0;padding:6px 2px;font:inherit;font-size:15px;font-weight:600;color:inherit;text-decoration:underline;text-underline-offset:5px;cursor:pointer}
+
+/* ───────── ไปต่อ: ห้องถัดไป (มีช่องแอบดู) และกลับไปดูทั้งกล่อง ───────── */
+.rx-next{display:grid;gap:14px}
+@media(min-width:760px){.rx-next{grid-template-columns:1.25fr 1fr}}
+.rx-door{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px;padding:12px 20px 12px 12px;border-radius:26px;text-decoration:none;color:#fff;background:var(--door-bg,var(--rx-navy));overflow:hidden;transition:transform .4s var(--rx-ease),box-shadow .4s;box-shadow:0 24px 40px -30px rgb(10 14 30 / .9)}
+.rx-door:hover{transform:translateY(-4px)}
+.rx-door__win{position:relative;display:block;width:clamp(104px,30vw,170px);aspect-ratio:3/2;border-radius:18px;overflow:hidden;background:#0b1024;box-shadow:0 0 0 1px #ffffff33}
+.rx-door__win video,.rx-door__win img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rx-door__win--box{background:radial-gradient(circle at 50% 60%,#2a3559,#141b33)}
+.rx-door__win--box img{object-fit:contain;padding:8%}
+.rx-door__txt{display:grid;gap:2px;min-width:0;line-height:1.35}
+.rx-door__txt small{font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.72}
+.rx-door__txt b{font-size:clamp(20px,2.4vw,26px);font-weight:700}
+.rx-door__txt em{font-style:normal;font-size:14px;opacity:.82;text-wrap:pretty}
+.rx-door__arr{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#fff;color:var(--rx-navy);font-weight:700;font-size:18px;transition:transform .3s var(--rx-ease)}
+.rx-door:hover .rx-door__arr{transform:translateX(5px)}
+.rx-door--warm{--door-bg:linear-gradient(120deg,#3a2418,#1f1310)}
+.rx-door--green{--door-bg:linear-gradient(120deg,#2f5a22,#17301a)}
+.rx-foot{display:grid;gap:10px;justify-items:center;text-align:center;padding-top:26px}
+.rx-foot a{font-weight:600}
+
+/* ───────── หน้าต่างอ่านลึก ───────── */
+@media (pointer:coarse){html:has(.rx-dd[open]){overflow:hidden}}
+.rx-dd{--fg-rgb:var(--rx-ink);--bg-rgb:var(--rx-paper);inset:0;margin:auto;padding:0;border:0;width:min(760px,calc(100vw - 32px));max-width:none;height:fit-content;max-height:min(90svh,880px);border-radius:30px;overflow:hidden;color:rgb(var(--rx-ink));background:rgb(var(--rx-paper));box-shadow:0 50px 120px -30px rgb(20 10 5 / .7);text-shadow:none;
+  opacity:0;transform:translateY(46px) scale(.97);transition:opacity .32s ease,transform .5s var(--rx-ease),overlay .5s allow-discrete,display .5s allow-discrete}
+.rx-dd[open]{display:flex;flex-direction:column;opacity:1;transform:none}
+@starting-style{.rx-dd[open]{opacity:0;transform:translateY(46px) scale(.97)}}
+.rx-dd::backdrop{background:rgb(20 10 6 / .58);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;transition:opacity .35s ease,overlay .35s allow-discrete,display .35s allow-discrete}
+.rx-dd[open]::backdrop{opacity:1}
+@starting-style{.rx-dd[open]::backdrop{opacity:0}}
+.rx-dd__x{position:absolute;z-index:5;right:14px;top:14px;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:0;background:rgb(20 10 6 / .55);color:#fff;font-size:24px;font-weight:400;line-height:1;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:transform .35s var(--rx-ease),background .2s}
+.rx-dd__x:hover{transform:rotate(90deg);background:rgb(20 10 6 / .8)}
+.rx-dd__scroll{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.rx-dd__hero{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;min-height:clamp(210px,32svh,300px);padding:26px clamp(22px,4vw,40px) 26px;color:#f7eee2;background:var(--tile-bg,#1c1116);overflow:hidden}
+.rx-dd__hero--light{color:rgb(var(--rx-ink))}
+.rx-dd__hero .rx-tile__art::after{background:linear-gradient(180deg,#0000 30%,var(--tile-fade,#1c1116e6) 86%)}
+.rx-dd__hero h2{font-size:clamp(28px,4.4vw,44px);line-height:1.22;font-weight:700;letter-spacing:-.012em;text-wrap:balance;max-width:14em}
+.rx-dd__hero p{font-size:16px;line-height:1.65;opacity:.88;max-width:30em}
+.rx-dd__body{display:grid;gap:26px;padding:clamp(24px,4vw,40px) clamp(22px,4vw,40px) calc(34px + env(safe-area-inset-bottom))}
+.rx-dd__body>*{max-width:100%!important}
+.rx-dd h3{font-size:clamp(21px,2.4vw,27px);line-height:1.32;font-weight:700;letter-spacing:-.008em;text-wrap:balance}
+.rx-dd__sec{display:grid;gap:10px}
+.rx-dd__sec+.rx-dd__sec{padding-top:24px;border-top:1px solid rgb(var(--rx-ink) / .1)}
+.rx-dd__sec>p{font-size:16.5px;line-height:1.75;color:rgb(var(--rx-ink) / .84)}
+.rx-dd__n{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.14em;color:rgb(var(--accent-rgb,200 92 52))}
+.rx-dd__cards{display:grid;gap:12px}
+@media(min-width:640px){.rx-dd__cards{grid-template-columns:repeat(3,1fr)}.rx-dd__cards--2{grid-template-columns:repeat(2,1fr)}}
+.rx-dd__card{display:grid;gap:8px;align-content:start;padding:18px;border-radius:20px;background:#fff;border:1px solid rgb(var(--rx-ink) / .1)}
+.rx-dd__card h4{margin:0;font-size:18px;line-height:1.35;font-weight:700}
+.rx-dd__card p{font-size:14.5px;line-height:1.7;color:rgb(var(--rx-ink) / .82)}
+.rx-dd .lede{font-size:16.5px;line-height:1.75}
+.rx-dd .tag,.rx-dd .fine{max-width:none!important}
+.rx-dd .big,.rx-dd .mega{font-size:inherit}
+/* ชิ้นส่วนเดิมของห้อง เมื่ออยู่ในหน้าต่าง: แสดงครบ ไม่ผูกกับการเลื่อน */
+.rx-dd .tract,.rx-dd .lanes,.rx-dd .benefit-map,.rx-dd .body-route,.rx-dd .brain-route{--bp:1;--tp:1}
+.rx-dd .tr-line--on{transition:stroke-dashoffset 1.8s .35s var(--rx-ease)}
+.rx-dd .tr-dot{transition:transform 1.8s .35s var(--rx-ease)}
+.rx-dd:not([open]) .tract{--tp:0}
+.rx-dd .k-pre{color:#b98a10}
+.rx-dd .def,.rx-dd .kiwis>div{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid rgb(var(--rx-ink) / .12)}
+.rx-dd .lanes i{background:rgb(var(--rx-ink) / .1)}
+.rx-dd .pair dd,.rx-dd .kiwis dd{color:rgb(var(--rx-ink) / .84)}
+.rx-dd .foods li{font-size:14.5px}
+.rx-dd .benefit .kick,.rx-dd .kick{color:rgb(var(--accent-rgb,200 92 52))}
+.rx-dd .benefit-map{max-width:none!important}
+.rx-dd .concept,.rx-dd .scale,.rx-dd .phases{max-width:none}
+.rx-dd .ph{opacity:1!important}
+.rx-dd .ph span{display:block!important}
+.rx-dd .scale li{opacity:1!important}
+.rx-dd .flowfig{display:none!important}
+/* ฉากข้างหลังอาจยังเป็นโทนมืด (.dark) แต่แผ่นสรุปและหน้าต่างอ่านลึกเป็นพื้นสว่างเสมอ */
+.rx-dd .ph--break b{color:#6f7780}
+.rx-dd .scale li{border-color:rgb(var(--accent-rgb,200 92 52))}
+.rx-dd :focus-visible,.rx-sheet :focus-visible,.on-sheet .bar :focus-visible{outline-color:rgb(var(--accent-rgb,200 92 52))}
+.rx-dd .pair,.rx-dd .lanes,.rx-dd .kiwis,.rx-dd .lede,.rx-dd h2,.rx-dd h3{text-shadow:none}
+/* คำกำกับภาพในหน้าต่างเลื่อนอ่านได้ ไม่ต้องซ่อนเพื่อประหยัดที่เหมือนในฉาก */
+.rx-dd .tag{display:flex!important}
+.rx-dd .concept figcaption{display:block!important}
+.rx-dd ul.rx-list{list-style:disc;padding-left:20px;display:grid;gap:6px;font-size:15.5px;line-height:1.7}
+.rx-dd .ev{padding:0}
+@media(max-width:700px){
+  .rx-dd{inset:auto 0 0 0;margin:0;width:100vw;max-height:92svh;border-radius:28px 28px 0 0;transform:translateY(100%);transition:opacity .25s ease,transform .5s var(--rx-ease),overlay .5s allow-discrete,display .5s allow-discrete}
+  @starting-style{.rx-dd[open]{opacity:1;transform:translateY(100%)}}
+  .rx-dd__hero::before{content:"";position:absolute;z-index:4;top:9px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:9px;background:#ffffff66}
+}
+
+/* ไม่มี JavaScript หรือสคริปต์ไม่ทำงาน: หน้าต่างอ่านลึกกลายเป็นเนื้อหาต่อท้ายหน้า ปุ่มที่ต้องใช้สคริปต์ซ่อนไว้ */
+html:not(.js) .rx-dd{display:block;position:static;opacity:1;transform:none;width:auto;max-height:none;margin:24px var(--rx-g);box-shadow:none;border:1px solid rgb(var(--rx-ink) / .14)}
+html:not(.js) .rx-dd__x,html:not(.js) .rx-tiles,html:not(.js) .rx-swipe,html:not(.js) .rx-linkbtn{display:none}
+.flow .rx-tile,.flow .rx-pack img{transition:none}
+
+@media (prefers-reduced-motion:reduce){
+  .rx-more i,.rx-pack::before,.rx-orb,.rx-rod,.rx-strand,.rx-tile__pack,.rx-wire::before,.rx-wire::after,.rx-ring,.rx-trio i,.rx-swipe i{animation:none!important}
+  .rx-dd,.rx-dd::backdrop{transition:none}
+}
+@media print{.rx-sheet{margin-top:0;box-shadow:none}.rx-dd{display:block;position:static;opacity:1;transform:none;max-height:none}.rx-tiles,.rx-dd__x{display:none}}
+
+/* ───────── เก็บงาน ───────── */
+.rx-h .accent{display:block;font-size:.84em;line-height:1.25;margin-top:.12em}
+.rx-dd .tr-line:not(.tr-line--on){stroke:rgb(var(--rx-ink) / .22)}
+.rx-dd .tr-st{fill:rgb(var(--rx-paper));stroke:rgb(var(--rx-ink) / .5)}
+.rx-dd .tract figcaption{color:rgb(var(--rx-ink) / .86)}
+
+/* ฉากเปิดของแต่ละห้อง คือปลายทางที่ช่องแอบดูขยายเข้ามา */
+.meal-film,#film1{view-transition-name:room-hero}
+.flow .meal-film,.flow #film1,.rx-leaving .meal-film,.rx-leaving #film1{view-transition-name:none}
+/* โหมดอ่านต่อเนื่อง: ปุ่ม "+" ในฉากเลื่อนซ่อนไว้ เพราะการ์ดบนแผ่นสรุปเปิดเรื่องเดียวกันได้ */
+.flow .rx-sheet{border-top:1px solid rgb(var(--rx-ink) / .1)}
+/* ประตูไปห้อง C (กรมท่า) และห้อง D (ส้ม) */
+.rx-door--ink{--door-bg:linear-gradient(120deg,#1c2740,#0b0f18)}
+.rx-door--amber{--door-bg:linear-gradient(120deg,#c2500c,#5c1e04)}

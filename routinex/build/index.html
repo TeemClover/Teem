@@ -27,12 +27,15 @@
 <meta name="theme-color" content="#f5efe6">
 <link rel="preload" href="fonts/ibm-plex-sans-thai-thai-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/ibm-plex-sans-thai-thai-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/build.css?v=journey2">
+<link rel="stylesheet" href="css/build.css?v=short1">
+<link rel="stylesheet" href="/routinex/room.css?v=20261129">
 <link rel="stylesheet" href="/routinex/brand-bridge.css?v=20261109">
 <script type="module" src="/routinex/brand-bridge.js?v=20261109-landing2"></script>
 <script>(function(d){d.className='js';setTimeout(function(){if(!d.classList.contains('ready')){d.classList.remove('js');d.dataset.wd='1'}},4500)})(document.documentElement)</script>
+<script type="speculationrules">{"prefetch":[{"where":{"href_matches":["/routinex/absorb/*","/routinex/"]},"eagerness":"moderate"}]}</script>
 </head>
 <body>
+<a class="skip" href="#more">ข้ามไปที่สรุปและการสั่งซื้อ</a>
 <a class="skip skip--main" href="#story">ไปที่เนื้อหา</a>
 <noscript><style>.film{display:none}</style></noscript>
 
@@ -40,13 +43,14 @@
   <a class="bar__brand" href="#ch0" aria-label="RoutineX ห้อง B กลับต้นเรื่อง"><img class="bar__mark" src="assets/myclover-mark.webp" alt="" width="28" height="30">RoutineX <b>· ห้อง B</b></a>
   <div class="bar__tools">
     <a class="chip chip--quiet" href="../absorb/" title="กลับห้อง A · Absorb">← ห้อง A</a>
-    <button class="chip" type="button" id="readToggle" aria-pressed="false">อ่านต่อเนื่อง</button>
-    <button class="chip chip--solid" type="button" id="srcOpen" aria-haspopup="dialog" aria-controls="evidence">งานวิจัย</button>
+    <button class="chip" type="button" id="readToggle" aria-pressed="false" aria-label="อ่านต่อเนื่อง ไม่ใช้ฉากเลื่อน"><span class="chip__full">อ่านต่อเนื่อง</span><span class="chip__short" aria-hidden="true">Aa</span></button>
+    <button class="chip" type="button" id="srcOpen" aria-haspopup="dialog" aria-controls="evidence">งานวิจัย</button>
+    <a class="chip chip--buy" href="https://buy.xircle.health/?ref=CLOVERX&amp;openExternalBrowser=1" target="_blank" rel="noopener" data-buy>สั่งซื้อ</a>
   </div>
 </header>
 
 <canvas id="stage" aria-hidden="true"></canvas>
-<div class="film" id="film1" aria-hidden="true"><img class="film__poster" alt="" width="1600" height="900" decoding="async"><video muted playsinline preload="none" disablepictureinpicture disableremoteplayback tabindex="-1"></video></div>
+<div class="film" id="film1" aria-hidden="true" style="--fo:1;--fv:visible"><img class="film__poster" src="assets/build-assembly-poster.jpg" alt="" width="1600" height="900" decoding="async" fetchpriority="high"><video muted playsinline preload="none" disablepictureinpicture disableremoteplayback tabindex="-1"></video></div>
 <div class="film" id="film2" aria-hidden="true"><img class="film__poster" alt="" width="1600" height="900" decoding="async"><video muted playsinline preload="none" disablepictureinpicture disableremoteplayback tabindex="-1"></video></div>
 <div class="veil" aria-hidden="true"></div>
 <div class="grain" aria-hidden="true"></div>
@@ -55,18 +59,20 @@
   <ol>
     <li><a href="#ch0" data-i="0"><span>จากสิ่งที่กิน</span></a></li>
     <li><a href="#ch1" data-i="1"><span>งานสร้างของเซลล์</span></a></li>
-    <li><a href="#ch2" data-i="2"><span>สร้าง–สลาย</span></a></li>
-    <li><a href="#ch3" data-i="3"><span>พื้นฐานรายวัน</span></a></li>
-    <li><a href="#ch4" data-i="4"><span>HMB</span></a></li>
-    <li><a href="#ch5" data-i="5"><span>ชีวิตประจำวัน</span></a></li>
-    <li><a href="#ch6" data-i="6"><span>มื้อต่อไป</span></a></li>
+    <li><a href="#ch2" data-i="2"><span>สร้าง–สลาย · HMB</span></a></li>
+    <li><a href="#ch3" data-i="3"><span>ชีวิตประจำวัน</span></a></li>
+    <li><a href="#ch4" data-i="4"><span>แก้วของคุณ</span></a></li>
+    <li><a href="#more" data-i="5"><span>เลือกดูต่อ</span></a></li>
   </ol>
   <div class="rail__bar" aria-hidden="true"><i></i></div>
 </nav>
 
 <main id="story" tabindex="-1">
 
-<section class="chapter" id="ch0" data-ch="0" style="--len:380" aria-labelledby="h0">
+<!-- ฉากเลื่อน 5 ตอนสั้น: data-t คือช่วงเวลาของฉาก (T) ที่ตอนนั้นเล่น ดู js/stage.js และ js/films.js
+     เรื่องที่ลึกกว่านี้อยู่ในหน้าต่าง "อ่านลึก" (dialog.rx-dd ท้ายไฟล์) ผู้อ่านเลือกเปิดเอง -->
+
+<section class="chapter" id="ch0" data-ch="0" data-t="0,1" style="--len:250" aria-labelledby="h0">
   <div class="pin">
     <div class="beat beat--hero" data-pos="l">
       <p class="kick">B / BUILD</p>
@@ -92,7 +98,7 @@
   </div>
 </section>
 
-<section class="chapter" id="ch1" data-ch="1" style="--len:420" aria-labelledby="h1">
+<section class="chapter" id="ch1" data-ch="1" data-t="1,2" style="--len:210" aria-labelledby="h1">
   <div class="pin">
     <div class="beat" data-pos="l">
       <h2 class="big" id="h1"><span class="ln" style="--i:0">จากกรดอะมิโน</span><span class="ln" style="--i:1">สู่งานสร้างของเซลล์</span></h2>
@@ -103,24 +109,18 @@
 <g stroke="#e9b45f" stroke-width="7" stroke-linecap="round" fill="none" stroke-dasharray="4 12"><path d="M 420 70 C 500 62, 560 76, 620 66"/><path d="M 420 100 C 500 92, 560 106, 620 96"/></g>
 <g fill="url(#ab)"><circle cx="450" cy="30" r="8"/><circle cx="482" cy="30" r="8"/><circle cx="514" cy="30" r="8"/><circle cx="546" cy="30" r="8"/><circle cx="578" cy="30" r="8"/><circle cx="450" cy="76" r="8"/><circle cx="482" cy="76" r="8"/><circle cx="514" cy="76" r="8"/><circle cx="546" cy="76" r="8"/><circle cx="578" cy="76" r="8"/></g>
 </svg></figure>
-    </div>
-    <div class="beat" data-pos="l" data-steps="3">
-      <h2 class="big"><span class="ln" style="--i:0">ไม่ใช่แค่กล้ามที่เห็น</span><span class="ln" style="--i:1">แต่คือแรงที่ใช้ทุกวัน</span></h2>
-      <ol class="scale" aria-label="จากเล็กไปใหญ่ (ภาพแนวคิด)">
-        <li><i class="dotx"></i><b>กรดอะมิโน</b><span>หน่วยย่อยของโปรตีน</span></li>
-        <li><i class="chainx"></i><b>โปรตีน</b><span>ต่อกันเป็นสาย</span></li>
-        <li><i class="fibx"></i><b>เส้นใยกล้ามเนื้อ</b><span>รวมกันเป็นกำลัง</span></li>
-      </ol>
       <p class="tag"><i></i>ภาพอธิบายแบบย่อ ทั้งขนาดและเวลา ไม่ใช่สัดส่วนจริง</p>
     </div>
   </div>
 </section>
 
-<section class="chapter" id="ch2" data-ch="2" style="--len:520" aria-labelledby="h2">
+<!-- บินผ่านวงจรสร้าง–สลาย แล้วมาถึง HMB (เรื่องลึกกดเปิดอ่านเอง) -->
+<section class="chapter" id="ch2" data-ch="2" data-t="2,5" style="--len:330" aria-labelledby="h2">
   <div class="pin">
     <div class="beat" data-pos="l">
       <h2 class="big" id="h2"><span class="ln" style="--i:0">สร้างขึ้น</span><span class="ln" style="--i:1">สลายลง</span><span class="ln" style="--i:2">สร้างใหม่</span></h2>
       <p class="lede">กล้ามเนื้อมีการสร้างและสลายโปรตีนอยู่เสมอ กรดอะมิโนบางส่วนกลับมาใช้ใหม่ได้</p>
+      <button type="button" class="rx-more" data-dd="cycle"><i aria-hidden="true">+</i>วงจรนี้ต้องการอะไรจากเรา?</button>
       <figure class="flowfig" aria-hidden="false"><svg viewBox="0 0 640 220" role="img" aria-label="ภาพประกอบเชิงแนวคิด: วงจรสร้าง สลาย และนำกลับมาสร้างใหม่" focusable="false">
 <defs><marker id="tr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#b0703a"/></marker></defs>
 <circle cx="320" cy="112" r="78" fill="none" stroke="#e5cfae" stroke-width="2"/>
@@ -130,58 +130,10 @@
 <g font-size="15" fill="#5b3f27" text-anchor="middle"><text x="320" y="22">สร้างขึ้น</text><text x="430" y="182">สลายลง</text><text x="210" y="182">สร้างใหม่</text></g>
 </svg></figure>
     </div>
-    <div class="beat" data-pos="r" data-steps="3">
-      <p class="kick">วงจรที่เกิดขึ้นทุกวัน</p>
-      <ol class="phases" aria-label="สามช่วงของการหมุนเวียนโปรตีน (ภาพแนวคิด)">
-        <li class="ph ph--build"><svg viewBox="0 0 96 40" aria-hidden="true" focusable="false"><g fill="#f4d9b0" stroke="#b0703a"><circle cx="12" cy="20" r="5"/><circle cx="30" cy="20" r="5"/><circle cx="48" cy="20" r="5"/><circle cx="66" cy="20" r="5"/><circle cx="84" cy="20" r="5"/></g><path d="M17 20h8M35 20h8M53 20h8M71 20h8" stroke="#e9b45f" stroke-width="3" stroke-linecap="round"/></svg><b>สร้างขึ้น</b><span>กรดอะมิโนต่อกันเป็นโปรตีน</span></li>
-        <li class="ph ph--break"><svg viewBox="0 0 96 40" aria-hidden="true" focusable="false"><g fill="#d9dde2" stroke="#8b949e"><circle cx="10" cy="12" r="5"/><circle cx="34" cy="28" r="5"/><circle cx="50" cy="10" r="5"/><circle cx="70" cy="30" r="5"/><circle cx="86" cy="14" r="5"/></g></svg><b>สลายลง</b><span>โปรตีนบางส่วนถูกย่อยตามปกติ</span></li>
-        <li class="ph ph--again"><svg viewBox="0 0 96 40" aria-hidden="true" focusable="false"><path d="M12 30 C 30 4, 66 4, 84 28" fill="none" stroke="#b0703a" stroke-width="2.5" stroke-dasharray="3 5" stroke-linecap="round"/><g fill="#f4d9b0" stroke="#b0703a"><circle cx="12" cy="30" r="5"/><circle cx="84" cy="28" r="5"/></g></svg><b>สร้างใหม่</b><span>กรดอะมิโนบางส่วนกลับมาใช้ใหม่</span></li>
-      </ol>
-    </div>
-    <div class="beat" data-pos="l">
-      <h2 class="big"><span class="ln" style="--i:0">เติมวัตถุดิบ</span><span class="ln" style="--i:1">แล้วให้กล้ามเนื้อได้ใช้งาน</span></h2>
-      <p class="lede">โปรตีนและพลังงานจากอาหารที่เพียงพอ คู่กับการฝึกแรงต้านที่เหมาะกับคุณ</p>
-    </div>
-  </div>
-</section>
-
-<section class="chapter" id="ch3" data-ch="3" style="--len:420" aria-labelledby="h3">
-  <div class="pin">
-    <div class="beat" data-pos="l">
-      <p class="kick">01 / 03 · อาหาร</p>
-      <h2 class="big" id="h3"><span class="ln" style="--i:0">เติมให้พอ</span></h2>
-      <p class="lede">โปรตีนหาได้จากปลา ไข่ นม เต้าหู้ และถั่ว เลือกให้เหมาะกับมื้อและตัวเรา</p>
-    </div>
-    <div class="beat" data-pos="l">
-      <p class="kick">02 / 03 · แรงต้าน</p>
-      <h2 class="big"><span class="ln" style="--i:0">ใช้ให้เป็น</span></h2>
-      <p class="lede">กล้ามเนื้อตอบสนองต่อการใช้งานที่มีแรงต้าน ค่อย ๆ ฝึกให้เหมาะกับกำลังของตัวเอง</p>
-    </div>
-    <div class="beat" data-pos="l">
-      <p class="kick">03 / 03 · พักฟื้น</p>
-      <h2 class="big"><span class="ln" style="--i:0">พักให้ได้</span></h2>
-      <p class="lede">จัดเวลาให้ร่างกายฟื้นตัว ด้วยรูทีนที่ทำต่อไปได้จริง</p>
-      <figure class="flowfig" aria-hidden="false"><svg viewBox="0 0 640 170" role="img" aria-label="ภาพประกอบ: อาหาร แรงต้าน และการพักฟื้น" focusable="false">
-<g fill="none" stroke="#b0703a" stroke-width="3" stroke-linecap="round"><circle cx="120" cy="80" r="42"/><circle cx="120" cy="80" r="22"/><path d="M 60 80 h -24 M 180 80 h 24"/>
-<path d="M 250 80 h 140 M 266 56 v 48 M 374 56 v 48 M 246 66 v 28 M 394 66 v 28"/>
-<path d="M 500 40 C 470 60, 470 110, 520 122 C 490 110, 500 60, 500 40 Z" fill="#f0d6b0"/></g>
-<g font-size="15" fill="#5b3f27" text-anchor="middle"><text x="120" y="150">อาหาร</text><text x="320" y="150">แรงต้าน</text><text x="510" y="150">พักฟื้น</text></g></svg></figure>
-    </div>
-  </div>
-</section>
-
-<section class="chapter" id="ch4" data-ch="4" style="--len:480" aria-labelledby="h4">
-  <div class="pin">
     <div class="beat" data-pos="l">
       <h2 class="big" id="h4"><span class="ln" style="--i:0">โปรตีนคือวัตถุดิบ</span><span class="ln" style="--i:1">แล้ว HMB ล่ะ?</span></h2>
       <p class="lede">HMB เป็นสารที่เกิดตามเส้นทางการเปลี่ยนแปลงของลิวซีน ซึ่งเป็นกรดอะมิโนชนิดหนึ่ง</p>
-      <figure class="concept"><svg viewBox="0 0 320 84" role="img" aria-label="ภาพแนวคิด: สายกรดอะมิโนที่มีลิวซีน และ HMB เป็นหน่วยแยกต่างหาก" focusable="false">
-<g fill="#f4d9b0" stroke="#b0703a" stroke-width="1.5"><circle cx="24" cy="30" r="9"/><circle cx="50" cy="30" r="9"/><circle cx="76" cy="30" r="9" fill="#e5a86a"/><circle cx="102" cy="30" r="9"/><circle cx="128" cy="30" r="9"/></g>
-<path d="M33 30h8M59 30h8M85 30h8M111 30h8" stroke="#e9b45f" stroke-width="3" stroke-linecap="round"/>
-<path class="cx-arc" pathLength="1" d="M76 42 C 100 72, 190 76, 236 48" fill="none" stroke="#8b949e" stroke-width="2" stroke-dasharray="1" stroke-linecap="round"/>
-<path class="cx-hmb" d="M250 26 l14 -14 l14 14 l-14 14 z" fill="#e9edf1" stroke="#8b949e" stroke-width="1.5"/>
-<text x="76" y="14" text-anchor="middle" font-size="11" fill="currentColor">ลิวซีน</text><text x="264" y="60" text-anchor="middle" font-size="11" fill="currentColor">HMB</text><text x="76" y="80" text-anchor="middle" font-size="10" fill="currentColor" opacity=".7">สายกรดอะมิโน</text>
-</svg><figcaption>ภาพแนวคิด ไม่ใช่โครงสร้างเคมีจริง HMB ไม่ได้ต่อเข้าเป็นส่วนของสายโปรตีน</figcaption></figure>
+      <button type="button" class="rx-more" data-dd="hmb"><i aria-hidden="true">+</i>HMB คืออะไร งานวิจัยว่าอย่างไร</button>
       <figure class="flowfig" aria-hidden="false"><svg viewBox="0 0 640 200" role="img" aria-label="ภาพประกอบเชิงแนวคิด: ลิวซีนและสาร HMB ที่เกิดตามเส้นทางของลิวซีน" focusable="false">
 <defs><radialGradient id="hb"><stop offset="0" stop-color="#ffe9c4"/><stop offset="1" stop-color="#c8783a"/></radialGradient><linearGradient id="hs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#aab3bd"/></linearGradient></defs>
 <circle cx="230" cy="100" r="44" fill="url(#hb)"/><text x="230" y="106" text-anchor="middle" font-size="16" fill="#4a2c14">ลิวซีน</text>
@@ -189,16 +141,10 @@
 <path d="M 400 72 l 16 -16 l 16 16 l -16 16 z" fill="url(#hs)" stroke="#8b949e"/><text x="440" y="120" text-anchor="middle" font-size="15" fill="#4a4f57">HMB</text>
 </svg></figure>
     </div>
-    <div class="beat beat--stay" data-pos="l">
-      <h2 class="big"><span class="ln" style="--i:0">อีกบทบาทในสมดุล</span><span class="ln" style="--i:1">การสร้างและสลาย</span></h2>
-      <p class="lede">งานทดลองบางส่วนพบว่า HMB กระตุ้นการสร้างและลดการสลายโปรตีนในกล้ามเนื้อ</p>
-      <p class="fine">ผลขึ้นกับกลุ่มคน ปริมาณ และบริบทที่ศึกษา เป็นส่วนเสริมของอาหารและการออกกำลัง</p>
-      <button type="button" class="linkbtn" data-open="evidence">งานวิจัยบอกอะไรบ้าง?</button>
-    </div>
   </div>
 </section>
 
-<section class="chapter" id="ch5" data-ch="5" style="--len:640" aria-labelledby="h5">
+<section class="chapter" id="ch3" data-ch="3" data-t="5,6" style="--len:300" aria-labelledby="h5">
   <div class="pin">
     <div class="human" aria-hidden="false"><svg class="arm" id="arm" viewBox="0 0 900 720" role="img" aria-labelledby="armT armD" focusable="false">
 <title id="armT">แขนที่ยกแก้วน้ำขึ้น</title>
@@ -329,46 +275,229 @@
   </div>
 </section>
 
-<section class="chapter" id="ch6" data-ch="6" style="--len:760" aria-labelledby="h6">
+<!-- แก้วของคุณ (แผ่นสรุปจะเลื่อนขึ้นมาทับฉากนี้) -->
+<section class="chapter" id="ch4" data-ch="4" data-t="6,6.7" style="--len:300" aria-labelledby="h6">
   <div class="pin">
-    <div class="beat" data-pos="l">
-      <p class="kick">มื้อต่อไป</p>
-      <h2 class="big" id="h6"><span class="ln" style="--i:0">ให้โปรตีน</span><span class="ln" style="--i:1">มีที่ของมัน</span></h2>
-      <p class="lede">เริ่มจากอาหารที่เหมาะกับคุณ ถ้าอยากมีตัวช่วยที่จัดง่าย นี่คือหนึ่งทางเลือกที่เราใช้</p>
-    </div>
-    <div class="beat" data-pos="l">
-      <p class="kick">Protein HMB+ · หนึ่งทางเลือก</p>
+    <div class="beat beat--stay" data-pos="l">
+      <p class="kick">มื้อต่อไป · Protein HMB+ หนึ่งทางเลือก</p>
+      <h2 class="big small" id="h6"><span class="ln" style="--i:0">ให้โปรตีน</span><span class="ln" style="--i:1">มีที่ของมัน</span></h2>
       <dl class="formula">
         <div><dt>20 g</dt><dd>โปรตีนรวมต่อซอง</dd></div>
         <div><dt>3 แหล่ง</dt><dd>เวย์ · ถั่วเหลือง · ถั่วลันเตา</dd></div>
         <div><dt>750 mg</dt><dd>myHMB®</dd></div>
       </dl>
-      <p class="lede">โปรตีนสามแหล่ง พร้อม myHMB® ในหนึ่งซอง ชงง่าย รส Hokkaido Milk Malt</p>
       <p class="fine">เติมให้รูทีนสะดวกขึ้น ควบคู่กับอาหารและการใช้กล้ามเนื้อ</p>
-    </div>
-    <div class="beat" data-pos="l">
-      <h2 class="mid" id="h6c" data-brand-title="รู้จัก Protein HMB+ แล้วเลือกวิธีที่เหมาะกับวันของคุณ">นี่เป็นตัวที่เราเลือกดื่ม คุณเริ่มจากอาหารหรือวิธีที่เหมาะกับตัวเองได้</h2>
-      <p class="cta"><a class="btn" href="https://lin.ee/rlSlhzT" target="_blank" rel="noopener noreferrer">คุยเรื่องโปรตีนที่เหมาะกับคุณ ↗</a><a class="btn btn--ghost" href="/xircle/doc/habix/protein-hmb/">ดูสูตร Protein HMB+ ↗</a></p>
-      <p class="fine"><button type="button" class="linkbtn" data-open="formula">ข้อมูลสูตร ข้อควรระวัง และแหล่งอ้างอิง</button></p>
-    </div>
-    <div class="beat beat--stay" data-pos="c">
-      <h2 class="big" id="h6b"><span class="ln" style="--i:0">เข้าใจข้างใน</span><span class="ln" style="--i:1">แล้วดูแลในแบบของคุณ</span></h2>
-      <nav class="path" aria-label="เส้นทางห้อง RoutineX">
-        <ol>
-          <li><a href="../absorb/"><b>A</b><span>Absorb</span></a></li>
-          <li aria-current="step"><b>B</b><span>Build</span></li>
-          <li class="soon"><b>C</b><span>Control</span><small>เร็ว ๆ นี้</small></li>
-          <li class="soon"><b>D</b><span>—</span><small>เร็ว ๆ นี้</small></li>
-        </ol>
-        <p class="fine">ห้องต่อไป C · Control — จากความเข้าใจ สู่พฤติกรรมที่ทำต่อได้ <a href="/xircle/doc/routinex/">สำรวจ RoutineX ↗</a></p>
-      </nav>
-      <p class="fine legal">ผลิตภัณฑ์เสริมอาหาร ไม่มีผลในการป้องกันหรือรักษาโรค โปรดอ่านฉลากก่อนบริโภค</p>
-      <p class="fine foot"><a href="#ch0" class="again">กลับต้นเรื่อง ↑</a></p>
     </div>
   </div>
 </section>
 
+<!-- ═════ แผ่นสรุป: เลือกดูเฉพาะเรื่องที่สนใจ ═════ -->
+<section class="rx-sheet" id="more" aria-labelledby="moreT">
+ <div class="rx-in">
+
+  <div class="rx-sec rx-glance">
+    <figure class="rx-pack rx-pack--clear rx-rise" style="--pack-bg:radial-gradient(120% 120% at 30% 20%,#fbf1e2,#e3c9a8);--pack-w:86%;--pack-r:0"><img src="assets/hmb-pack.webp" width="900" height="900" alt="ถุงและซอง HabiX Protein HMB+ รส Hokkaido Milk Malt" loading="lazy" decoding="async"></figure>
+    <div>
+      <p class="rx-k rx-rise">ตัวช่วยของห้อง B</p>
+      <h2 class="rx-h rx-rise" id="moreT">Protein HMB+<br><span class="accent">โปรตีนสามแหล่งในแก้วเดียว</span></h2>
+      <ul class="rx-spec rx-rise" aria-label="ตามที่แบรนด์ระบุ ต่อหนึ่งซอง">
+        <li><b>20</b><span>กรัม<small>โปรตีนรวมต่อซอง</small></span></li>
+        <li><b>3</b><span>แหล่งโปรตีน<small>เวย์ 10 · ถั่วเหลือง 5 · ถั่วลันเตา 5</small></span></li>
+        <li><b>750</b><span>มก. myHMB®<small>มี L-ลิวซีน และวิตามินดี3</small></span></li>
+      </ul>
+      <p class="rx-fine rx-rise" style="margin-top:14px">รส Hokkaido Milk Malt · ชงกับน้ำ 200 มล. อุณหภูมิปกติหรือเย็น · ข้อมูลตามที่แบรนด์ระบุ ตรวจฉลากปัจจุบันก่อนเลือกใช้</p>
+      <div class="rx-cta rx-rise">
+        <a class="rx-btn rx-btn--buy" href="https://buy.xircle.health/?ref=CLOVERX&amp;openExternalBrowser=1" target="_blank" rel="noopener" data-buy>ไปหน้าสั่งซื้อ <span class="arr" aria-hidden="true">→</span></a>
+        <button class="rx-btn rx-btn--line" type="button" data-open="formula">ดูสูตรและข้อควรรู้</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="rx-sec">
+    <p class="rx-k rx-rise">ไม่ต้องอ่านทั้งหมด</p>
+    <h2 class="rx-h rx-rise">อยากรู้ลึกเรื่องไหน<br>แตะดูเฉพาะเรื่องนั้น</h2>
+    <div class="rx-tiles" role="group" aria-label="หัวข้อให้เลือกอ่าน">
+      <button class="rx-tile" type="button" data-dd="cycle" style="--tile-bg:radial-gradient(120% 90% at 60% 18%,#5a3a26,#1b1310 72%);--tile-fade:#1b1310e6">
+        <span class="rx-tile__art" aria-hidden="true">
+          <i class="rx-ring"></i>
+          <i class="rx-orb" style="--x:10%;--y:10%;--s:30px;--c:#f4d9b0;--d:6s"></i>
+          <i class="rx-orb" style="--x:80%;--y:44%;--s:22px;--c:#c9d0d8;--d:5s;--dl:-2s"></i>
+        </span>
+        <span class="rx-tile__k">วงจรของกล้ามเนื้อ</span>
+        <span class="rx-tile__h">สร้างขึ้น สลายลง สร้างใหม่ ทุกวัน</span>
+        <span class="rx-tile__plus" aria-hidden="true">+</span>
+      </button>
+      <button class="rx-tile" type="button" data-dd="basics" style="--tile-bg:radial-gradient(120% 90% at 30% 14%,#6b4a22,#22170c 72%);--tile-fade:#22170ce6">
+        <span class="rx-tile__art" aria-hidden="true">
+          <span class="rx-trio"><i>กิน</i><i style="--dl:-1.6s">ใช้</i><i style="--dl:-3.2s">พัก</i></span>
+        </span>
+        <span class="rx-tile__k">พื้นฐานรายวัน</span>
+        <span class="rx-tile__h">สามเรื่องที่ต้องมีก่อนตัวช่วยใด ๆ</span>
+        <span class="rx-tile__plus" aria-hidden="true">+</span>
+      </button>
+      <button class="rx-tile" type="button" data-dd="hmb" style="--tile-bg:radial-gradient(120% 90% at 66% 20%,#3a3344,#141018 72%);--tile-fade:#141018e6">
+        <span class="rx-tile__art" aria-hidden="true">
+          <i class="rx-orb" style="--x:14%;--y:16%;--s:34px;--c:#f4d9b0"></i>
+          <i class="rx-orb" style="--x:28%;--y:16%;--s:34px;--c:#e5a86a;--dl:-1s"></i>
+          <i class="rx-orb" style="--x:42%;--y:16%;--s:34px;--c:#f4d9b0;--dl:-2s"></i>
+          <i class="rx-rod" style="--x:64%;--y:30%;--s:74px;--c:#d9dde2;--r:45deg;--d:7s"></i>
+        </span>
+        <span class="rx-tile__k">HMB</span>
+        <span class="rx-tile__h">HMB คืออะไร งานวิจัยบอกอะไรบ้าง</span>
+        <span class="rx-tile__plus" aria-hidden="true">+</span>
+      </button>
+      <button class="rx-tile rx-tile--light" type="button" data-open="formula" style="--tile-bg:linear-gradient(160deg,#fbf1e2,#e6cfae);--tile-fade:#eedcc2f5">
+        <span class="rx-tile__art" aria-hidden="true">
+          <img class="rx-tile__pack" src="assets/hmb-pack.webp" width="900" height="900" alt="" loading="lazy" decoding="async">
+        </span>
+        <span class="rx-tile__k">สูตร Protein HMB+</span>
+        <span class="rx-tile__h">ในซองมีอะไร และข้อควรรู้ก่อนดื่ม</span>
+        <span class="rx-tile__plus" aria-hidden="true">+</span>
+      </button>
+    </div>
+    <p class="rx-swipe" aria-hidden="true"><i></i>ปัดดูหัวข้ออื่น</p>
+  </div>
+
+  <div class="rx-sec rx-close">
+    <h2 class="rx-h rx-rise" id="h6b">เข้าใจข้างใน<br>แล้วดูแลในแบบของคุณ</h2>
+    <p class="rx-p rx-rise" id="h6c" data-brand-title="รู้จัก Protein HMB+ แล้วเลือกวิธีที่เหมาะกับวันของคุณ">นี่เป็นตัวที่เราเลือกดื่ม คุณเริ่มจากอาหารหรือวิธีที่เหมาะกับตัวเองได้</p>
+    <div class="rx-cta rx-rise">
+      <a class="rx-btn rx-btn--buy" href="https://buy.xircle.health/?ref=CLOVERX&amp;openExternalBrowser=1" target="_blank" rel="noopener" data-buy>ไปหน้าสั่งซื้อ <span class="arr" aria-hidden="true">→</span></a>
+      <a class="rx-btn rx-btn--line" href="https://lin.ee/rlSlhzT" target="_blank" rel="noopener noreferrer">คุยเรื่องโปรตีนที่เหมาะกับคุณ ↗</a>
+    </div>
+    <p class="rx-fine" style="margin-top:14px" data-brand-note>ปุ่มสั่งซื้อเปิดหน้าร้านทางการ ดูสินค้า ราคา และชุดปัจจุบันได้ที่นั่น · ถามก่อนได้ที่ LINE บ้าน myClover</p>
+    <p class="rx-fine"><button type="button" class="rx-linkbtn" data-open="formula">ข้อมูลสูตร ข้อควรระวัง และแหล่งอ้างอิง</button> · <a class="rx-linkbtn" href="/xircle/doc/habix/protein-hmb/">ดูสูตร Protein HMB+ ↗</a></p>
+  </div>
+
+  <nav class="rx-sec rx-next" aria-label="ไปต่อ">
+    <a class="rx-door rx-door--green" href="../absorb/" data-peek-room>
+      <span class="rx-door__win"><video muted loop playsinline preload="none" poster="/routinex/assets/peek-a.webp" data-src="/routinex/assets/peek-a.mp4" width="420" height="280" aria-hidden="true" tabindex="-1" disablepictureinpicture></video></span>
+      <span class="rx-door__txt"><small>อีกห้องหนึ่ง</small><b>A · Absorb</b><em>ตามอาหารหนึ่งคำ เข้าไปถึงลำไส้</em></span>
+      <span class="rx-door__arr" aria-hidden="true">→</span>
+    </a>
+    <a class="rx-door" href="/routinex/">
+      <span class="rx-door__win rx-door__win--box"><img src="/routinex/assets/box-closed.webp" width="760" height="783" alt="" loading="lazy"></span>
+      <span class="rx-door__txt"><small>ทั้งกล่อง</small><b>RoutineX</b><em>ดูครบ 4 กลไก ABCD</em></span>
+      <span class="rx-door__arr" aria-hidden="true">→</span>
+    </a>
+  </nav>
+
+  <div class="rx-foot">
+    <p class="rx-fine">ห้องต่อไป C · Control — จากความเข้าใจ สู่พฤติกรรมที่ทำต่อได้ (เร็ว ๆ นี้) <a href="/xircle/doc/routinex/">สำรวจ RoutineX ↗</a></p>
+    <p class="rx-fine legal">ผลิตภัณฑ์เสริมอาหาร ไม่มีผลในการป้องกันหรือรักษาโรค โปรดอ่านฉลากก่อนบริโภค</p>
+    <p class="rx-fine foot"><a href="#ch0" class="again">กลับต้นเรื่อง ↑</a></p>
+  </div>
+ </div>
+</section>
+
 </main>
+
+<!-- ═════ หน้าต่างอ่านลึก: เนื้อหาเดิมของฉากเลื่อน ย้ายมาให้เลือกเปิดเอง ═════ -->
+<dialog class="rx-dd" id="dd-cycle" aria-labelledby="ddCycleT">
+  <button class="rx-dd__x" type="button" data-dd-close aria-label="ปิด">×</button>
+  <div class="rx-dd__scroll">
+    <header class="rx-dd__hero" style="--tile-bg:radial-gradient(120% 90% at 60% 18%,#5a3a26,#1b1310 72%);--tile-fade:#1b1310e6">
+      <span class="rx-tile__art" aria-hidden="true"><i class="rx-ring" style="top:30%;width:34%"></i></span>
+      <p class="rx-tile__k">วงจรที่เกิดขึ้นทุกวัน</p>
+      <h2 id="ddCycleT">สร้างขึ้น สลายลง สร้างใหม่</h2>
+      <p>กล้ามเนื้อมีการสร้างและสลายโปรตีนอยู่เสมอ กรดอะมิโนบางส่วนกลับมาใช้ใหม่ได้</p>
+    </header>
+    <div class="rx-dd__body">
+      <section class="rx-dd__sec">
+        <h3>ไม่ใช่แค่กล้ามที่เห็น แต่คือแรงที่ใช้ทุกวัน</h3>
+        <ol class="scale" aria-label="จากเล็กไปใหญ่ (ภาพแนวคิด)">
+          <li><i class="dotx"></i><b>กรดอะมิโน</b><span>หน่วยย่อยของโปรตีน</span></li>
+          <li><i class="chainx"></i><b>โปรตีน</b><span>ต่อกันเป็นสาย</span></li>
+          <li><i class="fibx"></i><b>เส้นใยกล้ามเนื้อ</b><span>รวมกันเป็นกำลัง</span></li>
+        </ol>
+        <p class="tag"><i></i>ภาพอธิบายแบบย่อ ทั้งขนาดและเวลา ไม่ใช่สัดส่วนจริง</p>
+      </section>
+      <section class="rx-dd__sec">
+        <h3>สามช่วงของการหมุนเวียนโปรตีน</h3>
+        <ol class="phases" aria-label="สามช่วงของการหมุนเวียนโปรตีน (ภาพแนวคิด)">
+          <li class="ph ph--build"><svg viewBox="0 0 96 40" aria-hidden="true" focusable="false"><g fill="#f4d9b0" stroke="#b0703a"><circle cx="12" cy="20" r="5"/><circle cx="30" cy="20" r="5"/><circle cx="48" cy="20" r="5"/><circle cx="66" cy="20" r="5"/><circle cx="84" cy="20" r="5"/></g><path d="M17 20h8M35 20h8M53 20h8M71 20h8" stroke="#e9b45f" stroke-width="3" stroke-linecap="round"/></svg><b>สร้างขึ้น</b><span>กรดอะมิโนต่อกันเป็นโปรตีน</span></li>
+          <li class="ph ph--break"><svg viewBox="0 0 96 40" aria-hidden="true" focusable="false"><g fill="#d9dde2" stroke="#8b949e"><circle cx="10" cy="12" r="5"/><circle cx="34" cy="28" r="5"/><circle cx="50" cy="10" r="5"/><circle cx="70" cy="30" r="5"/><circle cx="86" cy="14" r="5"/></g></svg><b>สลายลง</b><span>โปรตีนบางส่วนถูกย่อยตามปกติ</span></li>
+          <li class="ph ph--again"><svg viewBox="0 0 96 40" aria-hidden="true" focusable="false"><path d="M12 30 C 30 4, 66 4, 84 28" fill="none" stroke="#b0703a" stroke-width="2.5" stroke-dasharray="3 5" stroke-linecap="round"/><g fill="#f4d9b0" stroke="#b0703a"><circle cx="12" cy="30" r="5"/><circle cx="84" cy="28" r="5"/></g></svg><b>สร้างใหม่</b><span>กรดอะมิโนบางส่วนกลับมาใช้ใหม่</span></li>
+        </ol>
+      </section>
+      <section class="rx-dd__sec">
+        <h3>เติมวัตถุดิบ แล้วให้กล้ามเนื้อได้ใช้งาน</h3>
+        <p>โปรตีนและพลังงานจากอาหารที่เพียงพอ คู่กับการฝึกแรงต้านที่เหมาะกับคุณ</p>
+        <div class="rx-cta">
+          <button class="rx-btn rx-btn--line" type="button" data-dd-next="basics">อ่านต่อ: สามพื้นฐานรายวัน <span class="arr" aria-hidden="true">→</span></button>
+        </div>
+      </section>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="rx-dd" id="dd-basics" aria-labelledby="ddBasicsT">
+  <button class="rx-dd__x" type="button" data-dd-close aria-label="ปิด">×</button>
+  <div class="rx-dd__scroll">
+    <header class="rx-dd__hero" style="--tile-bg:radial-gradient(120% 90% at 30% 14%,#6b4a22,#22170c 72%);--tile-fade:#22170ce6">
+      <p class="rx-tile__k">พื้นฐานรายวัน</p>
+      <h2 id="ddBasicsT">สามเรื่องที่ต้องมีก่อนตัวช่วยใด ๆ</h2>
+      <p>อาหาร การใช้กล้ามเนื้อ และการพัก คือพื้นฐานที่ต้องมีอยู่แล้ว ผลิตภัณฑ์เป็นเพียงตัวเลือกเสริม</p>
+    </header>
+    <div class="rx-dd__body">
+      <div class="rx-dd__cards">
+        <div class="rx-dd__card">
+          <p class="rx-dd__n">01 · อาหาร</p>
+          <h4>เติมให้พอ</h4>
+          <p>โปรตีนหาได้จากปลา ไข่ นม เต้าหู้ และถั่ว เลือกให้เหมาะกับมื้อและตัวเรา</p>
+        </div>
+        <div class="rx-dd__card">
+          <p class="rx-dd__n">02 · แรงต้าน</p>
+          <h4>ใช้ให้เป็น</h4>
+          <p>กล้ามเนื้อตอบสนองต่อการใช้งานที่มีแรงต้าน ค่อย ๆ ฝึกให้เหมาะกับกำลังของตัวเอง</p>
+        </div>
+        <div class="rx-dd__card">
+          <p class="rx-dd__n">03 · พักฟื้น</p>
+          <h4>พักให้ได้</h4>
+          <p>จัดเวลาให้ร่างกายฟื้นตัว ด้วยรูทีนที่ทำต่อไปได้จริง</p>
+        </div>
+      </div>
+      <div class="rx-cta">
+        <button class="rx-btn rx-btn--line" type="button" data-dd-next="hmb">อ่านต่อ: HMB คืออะไร <span class="arr" aria-hidden="true">→</span></button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="rx-dd" id="dd-hmb" aria-labelledby="ddHmbT">
+  <button class="rx-dd__x" type="button" data-dd-close aria-label="ปิด">×</button>
+  <div class="rx-dd__scroll">
+    <header class="rx-dd__hero" style="--tile-bg:radial-gradient(120% 90% at 66% 20%,#3a3344,#141018 72%);--tile-fade:#141018e6">
+      <p class="rx-tile__k">HMB</p>
+      <h2 id="ddHmbT">โปรตีนคือวัตถุดิบ แล้ว HMB ล่ะ?</h2>
+      <p>HMB เป็นสารที่เกิดตามเส้นทางการเปลี่ยนแปลงของลิวซีน ซึ่งเป็นกรดอะมิโนชนิดหนึ่ง</p>
+    </header>
+    <div class="rx-dd__body">
+      <section class="rx-dd__sec">
+        <figure class="concept"><svg viewBox="0 0 320 84" role="img" aria-label="ภาพแนวคิด: สายกรดอะมิโนที่มีลิวซีน และ HMB เป็นหน่วยแยกต่างหาก" focusable="false">
+<g fill="#f4d9b0" stroke="#b0703a" stroke-width="1.5"><circle cx="24" cy="30" r="9"/><circle cx="50" cy="30" r="9"/><circle cx="76" cy="30" r="9" fill="#e5a86a"/><circle cx="102" cy="30" r="9"/><circle cx="128" cy="30" r="9"/></g>
+<path d="M33 30h8M59 30h8M85 30h8M111 30h8" stroke="#e9b45f" stroke-width="3" stroke-linecap="round"/>
+<path d="M76 42 C 100 72, 190 76, 236 48" fill="none" stroke="#8b949e" stroke-width="2" stroke-dasharray="4 5" stroke-linecap="round"/>
+<path d="M250 26 l14 -14 l14 14 l-14 14 z" fill="#e9edf1" stroke="#8b949e" stroke-width="1.5"/>
+<text x="76" y="14" text-anchor="middle" font-size="11" fill="currentColor">ลิวซีน</text><text x="264" y="60" text-anchor="middle" font-size="11" fill="currentColor">HMB</text><text x="76" y="80" text-anchor="middle" font-size="10" fill="currentColor" opacity=".7">สายกรดอะมิโน</text>
+</svg><figcaption>ภาพแนวคิด ไม่ใช่โครงสร้างเคมีจริง HMB ไม่ได้ต่อเข้าเป็นส่วนของสายโปรตีน</figcaption></figure>
+      </section>
+      <section class="rx-dd__sec">
+        <h3>อีกบทบาทในสมดุลการสร้างและสลาย</h3>
+        <p>งานทดลองบางส่วนพบว่า HMB กระตุ้นการสร้างและลดการสลายโปรตีนในกล้ามเนื้อ</p>
+        <p class="fine">ผลขึ้นกับกลุ่มคน ปริมาณ และบริบทที่ศึกษา เป็นส่วนเสริมของอาหารและการออกกำลัง</p>
+      </section>
+      <section class="rx-dd__sec">
+        <h3>งานวิจัยบอกอะไรบ้าง?</h3>
+        <p>HMB ที่ผ่านการศึกษา ให้ผลต่างกันตามกลุ่มคน ปริมาณ และเงื่อนไข สรุปสั้น ๆ พร้อมลิงก์ไปอ่านต้นฉบับอยู่ในหน้างานวิจัย</p>
+        <div class="rx-cta">
+          <button class="rx-btn rx-btn--line" type="button" data-open="evidence">เปิดหน้างานวิจัย <span class="arr" aria-hidden="true">→</span></button>
+          <button class="rx-linkbtn" type="button" data-open="formula">ดูสูตร Protein HMB+</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</dialog>
 
 <div class="scrim" id="scrim" hidden></div>
 
@@ -414,6 +543,9 @@
   </div>
 </aside>
 
-<script type="module" src="js/main.js?v=journey2"></script>
+<script type="module" src="js/main.js?v=short1"></script>
+<script type="module" src="/routinex/room.js?v=20261129"></script>
+<script defer src="/share/ref.js?v=20261126d"></script>
+<script defer src="/routinex/sell.js?v=20261129"></script>
 </body>
 </html>
