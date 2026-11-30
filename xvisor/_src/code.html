@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&text=XVISOR%C2%B7AICMPN&display=swap">
 <link rel="stylesheet" href="/xvisor/launch.css?v=20261124p">
 <link rel="stylesheet" href="/xvisor/course.css?v=20261130b">
-<link rel="stylesheet" href="/xvisor/guide.css?v=20261130a">
+<link rel="stylesheet" href="/xvisor/guide.css?v=20261130b">
 <script defer src="/xvisor/site.js?v=20261130b"></script>
 </head>
 <body class="lx">
@@ -62,6 +62,9 @@
 {{FOLDER_STEPS}}
       <p class="fg-note">ภาพจำลองให้เห็นขั้นตอน หน้าจอจริงอาจต่างเล็กน้อย ใช้แท็บ Cowork แทน Code ได้ เลือกโฟลเดอร์เดียวกัน</p>
     </div>
+    <div class="fg">
+{{SORT_PROMPT}}
+    </div>
 
     <h2 style="font-size:clamp(24px,4vw,32px);margin-top:30px">สั่งตัดตามสูตร DK-05</h2>
     <ol class="howto">
@@ -85,18 +88,7 @@
       </li>
     </ol>
 
-    <section class="tool-group" aria-labelledby="codes">
-      <h2 id="codes">ตั้งชื่อภาพแทรกตามรหัส</h2>
-      <p class="sub">ภาพแทรกใส่ไว้ใน my-clips ด้วย ชื่อไฟล์ขึ้นต้นด้วยรหัส ตามด้วยเลข เช่น <code>E1.jpg</code> <code>app1.jpg</code> คู่หูจะวางภาพตรงคำที่ลูกค้าพูดถึง</p>
-      <div class="tools">
-        <div class="tool"><span class="tic" aria-hidden="true">🍽️</span><b>E · อาหาร</b><span>มื้ออาหาร การชง การทาน Routine</span></div>
-        <div class="tool"><span class="tic" aria-hidden="true">🏃</span><b>M · ขยับร่างกาย</b><span>เดิน วิ่ง ออกกำลัง</span></div>
-        <div class="tool"><span class="tic" aria-hidden="true">⌚</span><b>X · ใส่สาย Xircle</b><span>ภาพข้อมือกับสายรัด</span></div>
-        <div class="tool"><span class="tic" aria-hidden="true">📱</span><b>app · จอแอป Xircle</b><span>แคปหน้าจอแอปของผู้รีวิว</span></div>
-        <div class="tool"><span class="tic" aria-hidden="true">⚠️</span><b>BF / AF · ก่อน–หลัง</b><span>ระดับเสี่ยงสูง ใช้เมื่อทีมอนุญาตเท่านั้น</span></div>
-      </div>
-      <p class="note warn-note">ภาพและแคปหน้าจอของลูกค้า ต้องได้รับอนุญาตจากลูกค้าก่อน และปิดชื่อกับรูปโปรไฟล์ทุกครั้ง</p>
-    </section>
+    <p class="note warn-note">ภาพและแคปหน้าจอของลูกค้า ต้องได้รับอนุญาตจากลูกค้าก่อน และปิดชื่อกับรูปโปรไฟล์ทุกครั้ง · ภาพก่อน–หลัง (BF / AF) ระดับเสี่ยงสูง ใช้เมื่อทีมอนุญาตเท่านั้น</p>
 
     <details class="glass" style="margin-top:30px">
       <summary>ใช้ Claude Code ในหน้าต่างคำสั่ง (Terminal)</summary>
