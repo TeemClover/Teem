@@ -56,6 +56,7 @@ ${[['/xvisor/#course', 'ห้องเรียน', 'course'], ['/xvisor/slide
 const folderSteps = (await readFile(join(X, '_src', 'partials', 'folder-steps.html'), 'utf8')).replace(/\n$/, '');
 
 const base = {
+  EMBLEM: emblem.replace(/\n\s*/g, ''),
   FOLDER_STEPS: folderSteps,
   START: esc(manifest.prompts.start),
   VERSION: esc(manifest.version),
@@ -71,6 +72,7 @@ const jobs = [
   ['tools.html', 'tools/index.html', { ...base, BAR: bar('tools') }],
   ['code.html', 'code/index.html', { ...base, BAR: bar('code') }],
   ['slides.html', 'slides/index.html', { ...base, BAR: bar('slides') }],
+  ['prep.html', 'prep/index.html', base],
   ...manifest.lessons.map((lesson, index) => {
     const next = manifest.lessons[index + 1];
     return [`lesson-${lesson.id}.html`, `learn/${lesson.id}/index.html`, {
