@@ -2,8 +2,8 @@
 // Contract: all copy lives in the DOM. This file only reveals it in sequence and drives the canvas.
 import { createProgress } from './progress.js?v=short1';
 import { createOpening } from './opening.js?v=touch2';
-import { createStage } from './stage.js?v=reveal1';
-import { clamp, lerp, sstep } from './gl.js?v=arrival3';
+import { createStage, EXIT } from './stage.js?v=exit4';
+import { clamp, lerp, sstep } from './gl.js?v=exit1';
 
 const root = document.documentElement;
 const $ = (s, r = document) => r.querySelector(s);
@@ -20,7 +20,9 @@ const chapters = $$('.chapter').map((el, i) => {
   const [a, b] = (el.dataset.t || '').split(',').map(Number);
   const t0 = Number.isFinite(a) ? a : i, t1 = Number.isFinite(b) ? b : t0 + 1;
   return {
-    el, i, t0, t1, dormant: false, beats: $$('.beat', el).map((b) => ({ el: b, pos: b.dataset.pos === 'l' ? -1 : b.dataset.pos === 'r' ? 1 : 0, o: -1 })),
+    el, i, t0, t1, dormant: false, land: parseFloat(el.dataset.land),
+    // data-until / data-from: story time by which a beat's text is gone, or from which it may appear.
+    beats: $$('.beat', el).map((b) => ({ el: b, pos: b.dataset.pos === 'l' ? -1 : b.dataset.pos === 'r' ? 1 : 0, o: -1, until: parseFloat(b.dataset.until), from: parseFloat(b.dataset.from) })),
     top: 0, height: 0, travel: 1,
   };
 });
@@ -134,6 +136,9 @@ function updateBeats(dt = 0.016) {
         if (c.i === 0 && j === 0) vin = 1;
         const vout = (c.i === chapters.length - 1 && j === n - 1) ? 1 : 1 - sstep(e - fadeP * 0.75, e + fadeP * 0.25, p);
         o = Math.min(vin, vout);
+        // the way out of the gut is left to the picture alone: no text over it
+        if (b.until) o *= 1 - sstep(b.until - .1, b.until, st.Ts);
+        if (b.from) o *= sstep(b.from, b.from + .12, st.Ts);
         ey = (1 - vin) * 34 - (1 - vout) * 34;
         bp = clamp((p - a) / (e - a));
         const es = c.i === 0 && j === 0 ? 1 : clamp((p - a + fadeP * 0.2) / (fadeP * 1.7));
@@ -184,7 +189,8 @@ function applyTone(lum, side) {
 // Begin with the food scene; a poster covers loading without blocking scrolling.
 const opening = createOpening({ video: $('#mealVideo'), layer: $('#mealFilm'), isReading: () => st.flow || st.reduced });
 
-// Ritual film: plays once on entering the glass scene, resets when the reader leaves, replayable by button.
+// Glass film. It lives behind the canvas and is seen through the tunnel mouth, already playing,
+// so coming out of the gut is one continuous move: the opening grows until the film fills the screen.
 const film = $('#film'), vid = $('#filmVideo'), replayBtn = $('#filmReplay');
 // Film and canvas can have different CSS heights on mobile. Observe their display
 // boxes without resizing the GPU or changing the story's stable scroll distances.
@@ -195,63 +201,97 @@ const filmObserver = new ResizeObserver(entries => {
   }
 });
 filmObserver.observe(canvas); if (vid) filmObserver.observe(vid);
-const filmS = { started: false, ok: true, failed: false, blocked: false, playing: false, done: false, armed: true };
+// load: fetch early so the first frame is decoded before the mouth is in sight · show: the film is on
+// screen from here and always moving · far: while the opening is still small the film keeps to its
+// first seconds, so most of it is still to come at the exit · commit: no loop or rewind after this.
+const FILM = { load: 4.5, unload: 4.0, show: EXIT.see - .08, far: 5.9, commit: 5.98, loop: 2.6, depth: 30 };
+const HEVC = 'video/mp4; codecs="hvc1.2.4.L120.B0"';
+const filmS = { started: false, failed: false, blocked: false, playing: false, done: false, live: false, alt: false };
 function tryPlay() {
-  if (filmS.failed || filmS.blocked) return;
+  if (filmS.failed) return;
   const pr = vid.play();
-  if (pr) pr.catch(() => { filmS.blocked = true; });
+  if (pr) pr.then(() => { filmS.blocked = false; }).catch((e) => { if (e?.name === 'NotAllowedError') filmS.blocked = true; });
 }
 function loadFilm() {
   if (filmS.started || !vid || st.flow || st.reduced) return;
-  filmS.started = true; vid.src = 'assets/ritual.mp4'; vid.preload = 'auto'; vid.load();
+  filmS.started = true; filmS.alt = !vid.canPlayType(HEVC);
+  vid.src = filmS.alt ? 'assets/ritual-h264.mp4' : 'assets/ritual.mp4'; vid.preload = 'auto'; vid.load();
 }
-function playFilm(fromStart) {
-  if (!vid || filmS.failed) return;
-  loadFilm();
-  if (fromStart) { try { vid.currentTime = 0; } catch (e) {} }
-  filmS.done = false; filmS.blocked = false;
-  tryPlay();
-}
+function rewind() { filmS.done = false; if (vid.currentTime > 0) { try { vid.currentTime = 0; } catch (e) {} } }
 function releaseFilm() {
   if (!vid || !filmS.started) return;
-  filmS.started = false; filmS.armed = true; filmS.playing = false; filmS.done = false;
+  filmS.started = false; filmS.playing = false; filmS.done = false; filmS.live = false;
   vid.pause(); vid.removeAttribute('src'); vid.load();
 }
 function updateFilm(T) {
   if (!film) return;
-  const fm = sstep(5.8, 6.1, T);
-  const fo = 1 - sstep(7.7, 8.7, T);
-  const lock = 1 - sstep(5.9, 6.01, T);
-  const portal = st.portal;
-  const dx = portal ? (portal[0] * filmGeometry.scene[0] - .62 * filmGeometry.video[0]) * lock : 0;
-  const dy = portal ? (portal[1] * filmGeometry.scene[1] - .52 * filmGeometry.video[1]) * lock : 0;
+  const active = !st.flow && !st.reduced;
+  // Without WebGL there is no tunnel to look through: the film simply appears where the glass scene starts.
+  const show = active && T > (st.stage ? FILM.show : EXIT.out - .1);
+  film.style.setProperty('--fv', show ? 'visible' : 'hidden');
+  if (active && T > FILM.load && !st.hidden) loadFilm();
+  if (!active || T < FILM.unload) releaseFilm();
+
+  // Where the film sits: the glass stays in the mouth while it is ahead, grows as it comes closer,
+  // fills the screen as the camera comes out, then eases back to its resting frame.
+  const [sw, sh] = filmGeometry.scene, [bw, bh] = filmGeometry.video;
+  const stack = st.layout === 'stack';
+  const fx = stack ? .6 : .62, fy = .52, oy = stack ? 0 : fy;       // focal point and scale origin, in film-box units
+  const burst = stack ? Math.max(1.2, sh / Math.max(bh, 1) * 1.02) : 1.24;
+  const portal = show ? st.portal : null;
+  let scale = 1, dx = 0, dy = 0;
+  if (portal && bw > 0 && bh > 0) {
+    const px = portal[0] * sw, py = portal[1] * sh, r = portal[2] * sh, dist = portal[3];
+    // far away the glass is small in the opening; never smaller than the opening itself
+    const cover = Math.max(Math.min(r, px) / (fx * bw), Math.min(r, sw - px) / ((1 - fx) * bw), Math.min(r, py) / (fy * bh));
+    // the last stretch is fast: ease the growth over story time so the film swells instead of popping
+    const swell = burst * lerp(.5, 1, sstep(5.86, 6.07, T));
+    scale = Math.min(burst, Math.max(burst * FILM.depth / (dist + FILM.depth), cover * 1.08, swell));
+    const lock = sstep(2.5, 11, dist);
+    dx = (px - fx * bw) * lock;
+    dy = (py - (oy + (fy - oy) * scale) * bh) * lock;
+  } else if (show) {
+    scale = lerp(burst, 1, sstep(EXIT.out, EXIT.settled, T));
+  }
   film.style.setProperty('--film-dx', dx.toFixed(2) + 'px');
   film.style.setProperty('--film-dy', dy.toFixed(2) + 'px');
-  film.style.setProperty('--fm', fm.toFixed(3));
-  film.style.setProperty('--fo', (fo * Math.min(1, fm * 3)).toFixed(3));
-  film.style.setProperty('--fv', fm > 0.002 && fo > 0.002 ? 'visible' : 'hidden');
-  if (T > 5.2 && T < 8.7 && !st.hidden) loadFilm();
-  if (T < 4.9 || T > 8.9 || st.flow || st.reduced) releaseFilm();
-  const inScene = !st.reduced && !st.flow && !st.hidden && fm > 0.85 && T < 8.2;
-  if (inScene && filmS.armed) { filmS.armed = false; playFilm(true); }
-  if (!inScene && filmS.playing) vid.pause();
-  if (inScene && !filmS.playing && !filmS.done && !filmS.armed && vid.paused && !vid.ended) tryPlay();
-  // leaving the scene re-arms it, so coming back replays from the start
-  if (T < 5.6 || T > 8.6) { if (!filmS.armed) { filmS.armed = true; if (vid && vid.currentTime > 0) { try { vid.currentTime = 0; } catch (e) {} } } }
+  film.style.setProperty('--fs', scale.toFixed(4));
+
+  // Playback: one continuous run. Start once the opening is clearly in sight and keep going through
+  // the exit; rewind only while the mouth is still out of sight, where nobody sees it.
+  const live = show && !st.hidden && !st.covered;
+  if (live && filmS.done && T < FILM.far) rewind();
+  filmS.live = live;
+  if (filmS.started && !filmS.failed) {
+    if (live) { if (vid.paused && !filmS.done && !filmS.blocked) tryPlay(); }
+    else { if (!vid.paused) vid.pause(); if (T < FILM.show) rewind(); }
+  }
   if (replayBtn) {
-    replayBtn.hidden = filmS.failed || !(inScene && (filmS.done || filmS.blocked));
+    replayBtn.hidden = filmS.failed || !(live && T > EXIT.settled - .1 && (filmS.done || filmS.blocked));
     replayBtn.textContent = filmS.blocked && !filmS.done ? 'เล่นภาพ' : 'เล่นภาพอีกครั้ง';
   }
 }
 if (vid) {
   vid.addEventListener('playing', () => { filmS.playing = true; filmS.blocked = false; if (replayBtn) replayBtn.hidden = true; });
   vid.addEventListener('pause', () => { filmS.playing = false; });
-  vid.addEventListener('ended', () => { filmS.playing = false; filmS.done = true; });
-  vid.addEventListener('canplay', () => { if (!filmS.armed && !filmS.done && vid.paused && !st.flow && !st.reduced) tryPlay(); });
-  // on a failed load the poster stays in the scene (video element keeps showing its poster); only playback stops
-vid.addEventListener('error', () => { if (filmS.started) { filmS.failed = true; filmS.playing = false; if (replayBtn) replayBtn.hidden = true; } });
+  vid.addEventListener('ended', () => {
+    filmS.playing = false;
+    // Still inside the tunnel with the film far ahead: let it run again rather than wait on its last frame.
+    if (filmS.live && st.Ts < FILM.commit) { rewind(); tryPlay(); } else filmS.done = true;
+  });
+  vid.addEventListener('timeupdate', () => { if (filmS.live && st.Ts < FILM.far && vid.currentTime > FILM.loop) rewind(); });
+  vid.addEventListener('canplay', () => { if (filmS.live && !filmS.done && vid.paused) tryPlay(); });
+  // If this browser cannot decode the first file, try the H.264 copy once. After that the poster
+  // (the film's own first frame) stays in the scene and only playback stops.
+  vid.addEventListener('error', () => {
+    if (!filmS.started) return;
+    if (!filmS.alt) { filmS.alt = true; vid.src = 'assets/ritual-h264.mp4'; vid.load(); return; }
+    filmS.failed = true; filmS.playing = false; if (replayBtn) replayBtn.hidden = true;
+  });
+  // Autoplay refused (for example Low Power Mode): the next touch anywhere starts the film.
+  for (const type of ['pointerdown', 'touchend', 'click']) addEventListener(type, () => { if (filmS.blocked && filmS.live && !filmS.done) tryPlay(); }, { passive: true });
 }
-replayBtn?.addEventListener('click', () => playFilm(true));
+replayBtn?.addEventListener('click', () => { filmS.blocked = false; rewind(); loadFilm(); tryPlay(); });
 
 // ───────────────────────── stage loop ─────────────────────────
 function initStage() {
@@ -303,7 +343,7 @@ function tick(now) {
   const covered = !st.flow && scrollY >= st.endY - 1;
   if (covered !== st.covered) {
     st.covered = covered; root.classList.toggle('on-sheet', covered); st.dirty = true;
-    if (covered) { root.classList.remove('dark'); vid?.pause(); const meta = $('meta[name=theme-color]'); if (meta) { meta.content = '#f5efe6'; st.metaK = 1; } }
+    if (covered) { root.classList.remove('dark'); filmS.live = false; vid?.pause(); const meta = $('meta[name=theme-color]'); if (meta) { meta.content = '#f5efe6'; st.metaK = 1; } }
   }
   if (covered) { updateRail(st.Ts); return; }
   const idle = !st.reduced && !st.flow;
@@ -365,7 +405,7 @@ function goChapter(i) {
   const c = chapters[i]; if (!c) return;
   const fadeP = clamp(0.42 * st.vh / c.travel, 0.03, 0.17);
   const off = i === 0 ? 0 : Math.min(fadeP * 1.25, 0.5 / c.beats.length);
-  seek(tOf(c, off));
+  seek(Number.isFinite(c.land) ? c.land : tOf(c, off));
   history.replaceState(history.state, '', '#ch' + i);
 }
 $$('a[href^="#ch"]').forEach((a) => {
@@ -481,7 +521,7 @@ addEventListener('resize', () => {
 mqReduce.addEventListener?.('change', () => { st.reduced = mqReduce.matches; if (st.reduced) setFlow(true); });
 document.addEventListener('visibilitychange', () => {
   st.last = 0;
-  if (document.hidden) { checkpoint(); vid?.pause(); }
+  if (document.hidden) { checkpoint(); filmS.live = false; vid?.pause(); }
 });
 
 // ───────────────────────── boot ─────────────────────────
@@ -509,5 +549,5 @@ function boot() {
   // late layout shifts (images) – re-measure a couple of times
   setTimeout(measure, 600); setTimeout(measure, 2000);
 }
-window.absorb = { seek: (T) => seek(T, false), get T() { return st.Ts; }, state: st, opening: opening.state };
+window.absorb = { seek: (T) => seek(T, false), get T() { return st.Ts; }, state: st, opening: opening.state, film: filmS };
 try { boot(); } catch (e) { console.error(e); root.classList.remove('js'); root.classList.add('flow'); }
