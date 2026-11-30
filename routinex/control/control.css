@@ -81,7 +81,7 @@
 .rx-dd__split{align-items:center}
 @media(min-width:640px){.rx-dd__split{grid-template-columns:200px 1fr;column-gap:28px}}
 .rx-dd__phone{margin:0;justify-self:center;width:min(200px,62%)}
-.rx-dd__phone video{width:100%;height:auto;border-radius:20px;background:#16181e;box-shadow:0 0 0 3px #232836,0 24px 40px -22px #000}
+.rx-dd__phone video,.rx-dd__phone img{width:100%;height:auto;border-radius:20px;background:#16181e;box-shadow:0 0 0 3px #232836,0 24px 40px -22px #000}
 .rx-dd__phone figcaption{margin-top:8px;font-size:12px;line-height:1.5;text-align:center;color:rgb(var(--rx-ink) / .62)}
 .rx-dd__split>div{display:grid;gap:10px}
 .rx-dd__split>div>p{font-size:16.5px;line-height:1.75;color:rgb(var(--rx-ink) / .84)}

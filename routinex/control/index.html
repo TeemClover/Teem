@@ -33,7 +33,7 @@
 <link rel="stylesheet" href="/routinex/brand-bridge.css?v=20261109">
 <script type="module" src="/routinex/brand-bridge.js?v=20261130"></script>
 <script>(function(d){d.className='js';setTimeout(function(){if(!d.classList.contains('ready')){d.classList.remove('js');d.dataset.wd='1'}},4500)})(document.documentElement)</script>
-<script type="speculationrules">{"prefetch":[{"where":{"href_matches":["/routinex/daily/*","/routinex/build/*","/routinex/"]},"eagerness":"moderate"}]}</script>
+<script type="speculationrules">{"prefetch":[{"where":{"href_matches":["/routinex/build/*","/routinex/start/*","/routinex/"]},"eagerness":"moderate"}]}</script>
 </head>
 <body>
 <a class="skip" href="#more">ข้ามไปที่สรุปและตัวช่วย</a>
@@ -147,7 +147,7 @@
         <li><b>2</b><span>ตามด้วยผัก<small>หลายสี หลายชนิด เท่าที่มื้อนั้นมี</small></span></li>
         <li><b>3</b><span>แล้วค่อยคาร์โบไฮเดรต<small>ข้าว แป้ง เส้น ไม่ต้องตัดออก แค่มาทีหลัง</small></span></li>
       </ol>
-      <button type="button" class="rx-more" data-dd="order"><i aria-hidden="true">+</i>แล้วขยับกับนอน ทำอย่างไร?</button>
+      <button type="button" class="rx-more" data-dd="order"><i aria-hidden="true">+</i>ทำไมต้องลำดับนี้?</button>
       <figure class="flowfig"><div class="flowplate"><img src="assets/food-protein.webp" alt="อกไก่ย่างหั่นชิ้นกับไข่ต้ม" width="720" height="720" loading="lazy" decoding="async"><img src="assets/food-veg.webp" alt="ผักหลากสี" width="720" height="720" loading="lazy" decoding="async"><img src="assets/food-carb.webp" alt="ข้าวกล้อง" width="720" height="720" loading="lazy" decoding="async"></div><figcaption>ภาพประกอบสร้างด้วย AI ไม่ใช่สัดส่วนอาหารที่แนะนำ</figcaption></figure>
     </div>
   </div>
@@ -157,7 +157,8 @@
   <div class="pin">
     <div class="beat" data-pos="l">
       <h2 class="big" id="h2"><span class="ln" style="--i:0">รู้แล้ว</span><span class="ln" style="--i:1">แต่ทำได้ทุกวันไหม</span></h2>
-      <p class="lede">กิน ขยับ นอน เจ็ดวันคือ 21 ช่อง วันแรก ๆ ยังจำได้ วันหลัง ๆ เริ่มเดา สิ่งที่มองไม่เห็น คุมยาก</p>
+      <p class="lede">โค้ชซิงให้เช็กตัวเองสามเรื่อง กิน เคลื่อนไหว นอน เจ็ดวันคือ 21 ช่อง วันแรก ๆ ยังจำได้ วันหลัง ๆ เริ่มเดา</p>
+      <button type="button" class="rx-more" data-dd="coach"><i aria-hidden="true">+</i>โค้ชซิงให้เช็กอย่างไร</button>
     </div>
     <div class="beat" data-pos="l">
       <h2 class="big"><span class="ln" style="--i:0">ทำเองเหมือนเดิม</span><span class="ln" style="--i:1">แต่ไม่ต้องจำเอง</span></h2>
@@ -230,12 +231,30 @@
 
   <div class="rx-sec">
     <p class="rx-k rx-rise">ไม่ต้องอ่านทั้งหมด</p>
-    <h2 class="rx-h rx-rise">อยากรู้ลึกเรื่องไหน<br>แตะดูเฉพาะเรื่องนั้น</h2>
-    <div class="rx-tiles" role="group" aria-label="หัวข้อให้เลือกอ่าน">
+    <h2 class="rx-h rx-rise">เจ็ดหัวข้อย่อย<br>แตะดูเฉพาะเรื่องที่สนใจ</h2>
+    <div class="rx-tiles" role="group" aria-label="หัวข้อย่อยให้เลือกอ่าน">
       <button class="rx-tile" type="button" data-dd="order" style="--tile-bg:#10141c;--tile-fade:#0b0f18f2">
         <span class="rx-tile__art" aria-hidden="true"><img class="rx-tile__img" src="assets/hero-tall.webp" width="1200" height="2122" alt="" loading="lazy" decoding="async" style="object-position:50% 12%"></span>
-        <span class="rx-tile__k">กิน · ขยับ · นอน</span>
-        <span class="rx-tile__h">สามเรื่องที่ต้องทำเอง เริ่มอย่างไรดี</span>
+        <span class="rx-tile__k">EAT · กิน</span>
+        <span class="rx-tile__h">กินให้ถูก เริ่มที่ลำดับในจาน</span>
+        <span class="rx-tile__plus" aria-hidden="true">+</span>
+      </button>
+      <button class="rx-tile" type="button" data-dd="move" style="--tile-bg:#10141c;--tile-fade:#0b0f18f2">
+        <span class="rx-tile__art" aria-hidden="true"><img class="rx-tile__img" src="/xircle/assets/real-app/move-ui.webp" width="600" height="1041" alt="" loading="lazy" decoding="async" style="object-position:50% 0"></span>
+        <span class="rx-tile__k">MOVE · ขยับ</span>
+        <span class="rx-tile__h">ขยับให้อยู่ในวันปกติ เริ่มจากก้าวเดิน</span>
+        <span class="rx-tile__plus" aria-hidden="true">+</span>
+      </button>
+      <button class="rx-tile" type="button" data-dd="sleep" style="--tile-bg:#10141c;--tile-fade:#0b0f18f2">
+        <span class="rx-tile__art" aria-hidden="true"><img class="rx-tile__img" src="/xircle/assets/real-app/sleep-ui.webp" width="600" height="1087" alt="" loading="lazy" decoding="async" style="object-position:50% 0"></span>
+        <span class="rx-tile__k">SLEEP · นอน</span>
+        <span class="rx-tile__h">นอนเวลาเดิม ตื่นเวลาเดิม</span>
+        <span class="rx-tile__plus" aria-hidden="true">+</span>
+      </button>
+      <button class="rx-tile" type="button" data-dd="coach" style="--tile-bg:#1b2233;--tile-fade:#141b33f2">
+        <span class="rx-tile__art" aria-hidden="true"><img class="rx-tile__img" src="/routinex/assets/poster-coach.webp" width="1280" height="720" alt="" loading="lazy" decoding="async" style="object-position:50% 20%"></span>
+        <span class="rx-tile__k">วิธีของโค้ชซิง</span>
+        <span class="rx-tile__h">ให้คะแนนตัวเอง แล้วแก้ทีละเรื่อง</span>
         <span class="rx-tile__plus" aria-hidden="true">+</span>
       </button>
       <button class="rx-tile" type="button" data-dd="app" style="--tile-bg:#10141c;--tile-fade:#0b0f18f2">
@@ -253,7 +272,7 @@
       <button class="rx-tile rx-tile--light" type="button" data-dd="scale" style="--tile-bg:#c9ccd3;--tile-fade:#d5d8def5">
         <span class="rx-tile__art" aria-hidden="true"><img class="rx-tile__img" src="/xircle/assets/official/scale-lifestyle.webp" width="960" height="1200" alt="" loading="lazy" decoding="async" style="object-position:50% 60%"></span>
         <span class="rx-tile__k">XIRCLE Scale</span>
-        <span class="rx-tile__h">ชั่งสัปดาห์ละครั้ง ดูแนวโน้มของร่างกาย</span>
+        <span class="rx-tile__h">ชั่งสัปดาห์ละครั้ง ดูว่าร่างกายตอบอย่างไร</span>
         <span class="rx-tile__plus" aria-hidden="true">+</span>
       </button>
     </div>
@@ -285,11 +304,10 @@
   </div>
 
   <nav class="rx-sec rx-next" aria-label="ไปต่อ">
-    <a class="rx-door rx-door--amber" href="../daily/" data-peek-room>
-      <span class="rx-door__win"><video muted loop playsinline preload="none" poster="/routinex/assets/peek-d.webp" data-src="/routinex/assets/peek-d.mp4" width="420" height="280" aria-hidden="true" tabindex="-1" disablepictureinpicture></video></span>
-      <span class="rx-door__txt"><small>ห้องต่อไป</small><b>D · Daily Balance</b><em>ฝั่งน้ำมันกับฝั่งน้ำ ในซองเดียว</em></span>
-      <span class="rx-door__arr" aria-hidden="true">→</span>
-    </a>
+    <div class="rx-door rx-door--amber rx-door--soon" aria-label="ห้อง D · Daily Balance เร็ว ๆ นี้">
+      <span class="rx-door__win"><img src="/routinex/assets/peek-d.webp" width="420" height="280" alt="" loading="lazy" decoding="async"></span>
+      <span class="rx-door__txt"><small>ห้องต่อไป · เร็ว ๆ นี้</small><b>D · Daily Balance</b><em>ฝั่งน้ำมันกับฝั่งน้ำ ในซองเดียว</em></span>
+    </div>
     <a class="rx-door" href="/routinex/">
       <span class="rx-door__win rx-door__win--box"><img src="/routinex/assets/box-closed.webp" width="760" height="783" alt="" loading="lazy"></span>
       <span class="rx-door__txt"><small>ทั้งกล่อง</small><b>RoutineX</b><em>ดูครบ 4 กลไก ABCD</em></span>
@@ -313,32 +331,114 @@
   <div class="rx-dd__scroll">
     <header class="rx-dd__hero" style="--tile-bg:#10141c;--tile-fade:#0b0f18f2">
       <span class="rx-tile__art" aria-hidden="true"><img class="rx-tile__img" src="assets/hero-wide.webp" width="2000" height="1131" alt="" loading="lazy" decoding="async" style="object-position:78% 50%"></span>
-      <p class="rx-tile__k">กิน · ขยับ · นอน</p>
-      <h2 id="ddOrderT">สามเรื่องที่ต้องทำเอง</h2>
-      <p>ข้อ C คือพฤติกรรม ไม่ใช่สินค้า ไม่มีขาย และไม่มีซองไหนทำแทนได้</p>
+      <p class="rx-tile__k">EAT · กิน</p>
+      <h2 id="ddOrderT">กินให้ถูก เริ่มที่ลำดับ</h2>
+      <p>โปรตีนก่อน ตามด้วยผัก แล้วค่อยคาร์โบไฮเดรต</p>
     </header>
     <div class="rx-dd__body">
       <section class="rx-dd__sec">
-        <h3>กิน: เริ่มที่ลำดับ</h3>
-        <p>โปรตีนก่อน ตามด้วยผัก แล้วค่อยคาร์โบไฮเดรต เป็นเรื่องที่ทำได้ในจานเดิม ไม่ต้องซื้ออะไรเพิ่ม ไม่ต้องนับอะไร ของที่มักกินไม่ถึงอย่างโปรตีนและผักได้เข้าปากก่อน ส่วนข้าวหรือแป้งยังอยู่ในมื้อเหมือนเดิม</p>
+        <h3>ทำไมเริ่มที่ลำดับ</h3>
+        <p>เพราะทำได้ในจานเดิม ไม่ต้องซื้ออะไรเพิ่ม ไม่ต้องนับอะไร ของที่มักกินไม่ถึงอย่างโปรตีนและผักได้เข้าปากก่อน ส่วนข้าวหรือแป้งยังอยู่ในมื้อเหมือนเดิม</p>
         <p>มีงานวิจัยกลุ่มเล็กที่เปรียบเทียบการกินอาหารชุดเดียวกันแต่สลับลำดับ แล้ววัดน้ำตาลและอินซูลินหลังมื้อ ผลขึ้นกับกลุ่มคนและบริบทที่ศึกษา จึงเป็นความรู้ประกอบ ไม่ใช่คำแนะนำทางการแพทย์</p>
         <div class="rx-cta"><button class="rx-linkbtn" type="button" data-open="sources">ดูงานวิจัยที่อ้างถึง</button></div>
       </section>
       <section class="rx-dd__sec">
-        <h3>ขยับกับนอน ก็เริ่มจากเรื่องเล็ก</h3>
-        <div class="rx-dd__cards">
-          <div class="rx-dd__card"><p class="rx-dd__n">EAT · กิน</p><h4>เลือกและเรียงลำดับ</h4><p>ไม่ต้องตัดทุกอย่าง ลดความถี่ของคาร์โบไฮเดรตขัดสี กินโปรตีนให้ถึงทุกมื้อ แล้วให้ข้าวหรือแป้งมาทีหลัง</p></div>
-          <div class="rx-dd__card"><p class="rx-dd__n">MOVE · ขยับ</p><h4>วางไว้ในวันปกติ</h4><p>เอาการขยับไปไว้ในกิจวัตรที่มีอยู่แล้ว เช่น เดินหลังมื้ออาหาร แล้วค่อยเพิ่มก้าวเดินของวัน</p></div>
-          <div class="rx-dd__card"><p class="rx-dd__n">SLEEP · นอน</p><h4>ให้สม่ำเสมอ</h4><p>เข้านอนและตื่นให้ใกล้เวลาเดิม ดูแนวโน้มของตัวเองหลายคืน ไม่ใช้คืนเดียวตัดสิน</p></div>
-        </div>
-        <p class="fine">ตัวอย่างเป้าหมายจากคลิปของโปรแกรม: กินโปรตีนให้ถึงทุกมื้อ เดินให้ครบวันละ 10,000 ก้าว นอนให้ครบ 8 ชั่วโมง เลือกแก้ทีละเรื่องก็พอ</p>
+        <h3>โค้ชซิงชวนตั้งเป้าเรื่องกิน</h3>
+        <p>ถ้ารู้สึกว่ายังกินโปรตีนไม่พอ ลองตั้งเป้ากินโปรตีนให้มากขึ้นในแต่ละมื้อ ไม่ต้องตัดทุกอย่าง แค่ลดความถี่ของคาร์โบไฮเดรตขัดสี แล้วให้ข้าวหรือแป้งมาทีหลัง</p>
+        <p class="fine">ถ้ามื้อนี้ทำไม่ได้ ไม่ต้องชดใช้ แค่กลับเข้ารูทีนมื้อถัดไป · ภาพจานในหน้านี้สร้างด้วย AI เพื่อประกอบคำอธิบาย ไม่ใช่สัดส่วนอาหารที่แนะนำสำหรับคุณ</p>
       </section>
       <section class="rx-dd__sec">
-        <h3>ถ้าวันนี้ทำไม่ได้</h3>
-        <p>ไม่ต้องชดใช้ แค่กลับเข้ารูทีนมื้อถัดไป หรือวันถัดไป พลาดหนึ่งวันไม่ได้ลบสิ่งที่ทำมาทั้งหมด</p>
-        <p class="fine">ภาพจานในหน้านี้สร้างด้วย AI เพื่อประกอบคำอธิบาย ไม่ใช่สัดส่วนอาหารที่แนะนำสำหรับคุณ</p>
+        <h3>Xircle ช่วยให้เห็น</h3>
+        <p>ถ่ายรูปมื้ออาหารในแอป แล้วดูว่ามื้อนั้นมีอะไร โปรตีนประมาณเท่าไร ลำดับการกินยังเป็นของคุณที่โต๊ะอาหาร</p>
         <div class="rx-cta">
-          <button class="rx-btn rx-btn--line" type="button" data-dd-next="trio">อ่านต่อ: Xircle ช่วยอะไรได้ <span class="arr" aria-hidden="true">→</span></button>
+          <button class="rx-btn rx-btn--line" type="button" data-dd-next="move">อ่านต่อ: ขยับ <span class="arr" aria-hidden="true">→</span></button>
+          <button class="rx-linkbtn" type="button" data-dd-next="app">ดูแอป XIRCLE</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="rx-dd" id="dd-move" aria-labelledby="ddMoveT">
+  <button class="rx-dd__x" type="button" data-dd-close aria-label="ปิด">×</button>
+  <div class="rx-dd__scroll">
+    <header class="rx-dd__hero" style="--tile-bg:radial-gradient(120% 90% at 60% 18%,#1f2c4a,#0b0f18 72%);--tile-fade:#0b0f18e6">
+      <p class="rx-tile__k">MOVE · ขยับ</p>
+      <h2 id="ddMoveT">ขยับให้อยู่ในวันปกติ</h2>
+      <p>ไม่ต้องเริ่มจากคอร์สออกกำลังกาย เริ่มจากเดินให้มากขึ้น</p>
+    </header>
+    <div class="rx-dd__body">
+      <section class="rx-dd__sec rx-dd__split">
+        <figure class="rx-dd__phone"><img src="/xircle/assets/real-app/move-ui.webp" width="600" height="1041" alt="หน้า Move ของแอป XIRCLE แสดงเวลาที่ขยับ ก้าวเดิน และกิจกรรมของเมื่อวาน" loading="lazy" decoding="async"><figcaption>หน้าจอจากแอปจริง · ตัวเลขเป็นตัวอย่าง</figcaption></figure>
+        <div>
+          <h3>โค้ชซิงถามสองข้อ</h3>
+          <p>วันนี้เดินเยอะไหม ได้ออกกำลังกายหรือเปล่า ถ้ายังขยับไม่มาก ลองตั้งเป้าเดินวันละ 10,000 ก้าว ถึงแล้วค่อยขยับเป็น 15,000</p>
+          <p>วิธีที่ทำต่อได้คือเอาการขยับไปวางในกิจวัตรที่มีอยู่แล้ว เช่น เดินหลังมื้ออาหาร</p>
+        </div>
+      </section>
+      <section class="rx-dd__sec">
+        <h3>Xircle ช่วยให้ง่ายขึ้น</h3>
+        <p>Band นับก้าวและกิจกรรมให้เองระหว่างวัน คุณไม่ต้องจด แค่เปิดแอปดูว่าวันนี้ถึงไหนแล้ว</p>
+        <p class="fine">ตัวเลขก้าวเดินเป็นเป้าตัวอย่างจากคลิปของโปรแกรม ปรับให้เหมาะกับร่างกายของคุณ หากมีโรคประจำตัวควรปรึกษาแพทย์ก่อน · ชื่อโซนหัวใจบนหน้าจอเป็นชื่อเรียกของโซน ไม่ใช่คำรับประกันผล</p>
+        <div class="rx-cta">
+          <button class="rx-btn rx-btn--line" type="button" data-dd-next="sleep">อ่านต่อ: นอน <span class="arr" aria-hidden="true">→</span></button>
+          <button class="rx-linkbtn" type="button" data-dd-next="band">ดู Band</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="rx-dd" id="dd-sleep" aria-labelledby="ddSleepT">
+  <button class="rx-dd__x" type="button" data-dd-close aria-label="ปิด">×</button>
+  <div class="rx-dd__scroll">
+    <header class="rx-dd__hero" style="--tile-bg:radial-gradient(120% 90% at 30% 14%,#2a2550,#0b0f18 72%);--tile-fade:#0b0f18e6">
+      <p class="rx-tile__k">SLEEP · นอน</p>
+      <h2 id="ddSleepT">นอนเวลาเดิม ตื่นเวลาเดิม</h2>
+      <p>เรื่องที่มักถูกข้าม ทั้งที่ทำได้ทุกคืน</p>
+    </header>
+    <div class="rx-dd__body">
+      <section class="rx-dd__sec rx-dd__split">
+        <figure class="rx-dd__phone"><img src="/xircle/assets/real-app/sleep-ui.webp" width="600" height="1087" alt="หน้า Sleep ของแอป XIRCLE แสดงช่วงเวลานอนของเมื่อคืนและความสม่ำเสมอ" loading="lazy" decoding="async"><figcaption>หน้าจอจากแอปจริง · ตัวเลขเป็นตัวอย่าง</figcaption></figure>
+        <div>
+          <h3>โค้ชซิงถามสามข้อ</h3>
+          <p>นอนได้ดีไหม นอนเวลาเดิมตื่นเวลาเดิมหรือเปล่า หลับได้ลึกไหม ถ้ายังนอนไม่ครบ 8 ชั่วโมง ลองตั้งเป้าเรื่องการนอนเป็นเรื่องแรกที่จะแก้</p>
+        </div>
+      </section>
+      <section class="rx-dd__sec">
+        <h3>Xircle ช่วยให้เห็น</h3>
+        <p>Band ไม่มีหน้าจอ ใส่นอนได้ เช้ามาข้อมูลการนอนรออยู่ในแอป ดูแนวโน้มของตัวเองหลายคืน ไม่ใช้คืนเดียวตัดสิน</p>
+        <p class="fine">ข้อมูลการนอนเป็นค่าประมาณจากอุปกรณ์ ใช้ดูแนวโน้ม ไม่ใช้วินิจฉัยโรค</p>
+        <div class="rx-cta">
+          <button class="rx-btn rx-btn--line" type="button" data-dd-next="coach">อ่านต่อ: วิธีของโค้ชซิง <span class="arr" aria-hidden="true">→</span></button>
+        </div>
+      </section>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="rx-dd" id="dd-coach" aria-labelledby="ddCoachT">
+  <button class="rx-dd__x" type="button" data-dd-close aria-label="ปิด">×</button>
+  <div class="rx-dd__scroll">
+    <header class="rx-dd__hero" style="--tile-bg:#1b2233;--tile-fade:#141b33f2">
+      <span class="rx-tile__art" aria-hidden="true"><img class="rx-tile__img" src="/routinex/assets/poster-coach.webp" width="1280" height="720" alt="" loading="lazy" decoding="async" style="object-position:50% 20%"></span>
+      <p class="rx-tile__k">วิธีของโค้ชซิง</p>
+      <h2 id="ddCoachT">ให้คะแนนตัวเอง แล้วแก้ทีละเรื่อง</h2>
+      <p>กิน เคลื่อนไหว นอน เช็กทั้งสามเรื่อง แล้วเลือกแก้เรื่องเดียวก่อน</p>
+    </header>
+    <div class="rx-dd__body">
+      <div class="rx-dd__cards">
+        <div class="rx-dd__card"><p class="rx-dd__n">DAY 7 · ให้คะแนน</p><h4>ทำได้ดีแค่ไหน</h4><p>ให้คะแนนการกิน การเคลื่อนไหว และการนอนของตัวเอง ยังติดขัดก็ไม่ต้องกังวล เพิ่งปรับตัวมาแค่ 7 วัน</p></div>
+        <div class="rx-dd__card"><p class="rx-dd__n">DAY 14 · ตั้งเป้า</p><h4>แก้สักหนึ่งเรื่อง</h4><p>อะไรทำดีอยู่ ทำต่อ อะไรยังไม่พอ เลือกมาหนึ่งเรื่อง ตั้งเป้า แล้วบอกคนที่ดูแลคุณ</p></div>
+        <div class="rx-dd__card"><p class="rx-dd__n">DAY 28 · ทบทวน</p><h4>แล้วไปต่อ</h4><p>28 วันที่ผ่านมาได้เรียนรู้อะไร เขียนเป้าของรอบถัดไป อยากกิน ขยับ หรือนอนให้ดีขึ้นเรื่องไหน</p></div>
+      </div>
+      <section class="rx-dd__sec">
+        <h3>ไม่ได้ทำคนเดียว</h3>
+        <p>คนที่ส่งหน้านี้ให้คุณคือคนที่นัดดูข้อมูลกับคุณตามจุดแวะของรอบ 28 วัน ข้อมูลจาก Xircle ทำให้คุยกันด้วยสิ่งที่เกิดขึ้นจริง ไม่ใช่ความรู้สึก</p>
+        <p class="fine">สรุปจากคลิปของโค้ชซิงด้วยถ้อยคำของเราเอง ผลลัพธ์ของแต่ละคนแตกต่างกัน</p>
+        <div class="rx-cta">
+          <a class="rx-btn rx-btn--line" href="/routinex/start/">ดูคลิปโค้ชซิงทีละตอน <span class="arr" aria-hidden="true">→</span></a>
+          <button class="rx-linkbtn" type="button" data-dd-next="trio">Xircle ช่วยอะไรได้</button>
         </div>
       </section>
     </div>
@@ -469,7 +569,7 @@
     <h3>แนวทางของ RoutineX</h3>
     <ul>
       <li>ข้อ C คือพฤติกรรม กิน ขยับ นอน ไม่มีสินค้าเป็นตัวแทน ลำดับการกิน โปรตีนก่อน ตามด้วยผัก แล้วค่อยคาร์โบไฮเดรต เป็นตัวอย่างของเรื่องกินที่ระบุไว้กับกล่อง RoutineX</li>
-      <li>ตัวอย่างเป้าหมายเรื่องโปรตีน ก้าวเดิน และการนอน มาจากคลิปของโปรแกรมใน <a href="/routinex/start/">หน้าเริ่มต้น RoutineX</a></li>
+      <li>วิธีให้คะแนนตัวเองสามเรื่อง และตัวอย่างเป้าหมายเรื่องโปรตีน ก้าวเดิน และการนอน สรุปจากคลิปโค้ชซิง Day 7 · 14 · 28 ใน <a href="/routinex/start/">หน้าเริ่มต้น RoutineX</a> ด้วยถ้อยคำของเราเอง</li>
       <li><a href="/xircle/doc/routinex/abcd/">ABCD ของ RoutineX: ทำไม C คือพฤติกรรม ↗</a></li>
     </ul>
     <h3>ข้อมูลแอปและอุปกรณ์</h3>
