@@ -322,6 +322,11 @@
       "permanent": false
     },
     {
+      "source": "/xvisor/prep",
+      "destination": "/xvisor/prep/",
+      "permanent": false
+    },
+    {
       "source": "/xircle",
       "destination": "/xircle/",
       "permanent": false
