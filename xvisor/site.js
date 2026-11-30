@@ -68,7 +68,7 @@
     let manual = $('.manual', box.parentElement) || $('.manual');
     if (!manual || !box.parentElement.contains(manual)) {
       manual = el('div', { class: 'manual' });
-      const label = el('label', {}, 'แตะที่ช่องนี้ เลือกทั้งหมด แล้วกดคัดลอก');
+      const label = el('label', {}, 'คลิกที่ช่องนี้ เลือกทั้งหมด แล้วกดคัดลอก');
       const area = el('textarea', { readonly: '', rows: '8' });
       area.id = 'manual-' + Math.random().toString(36).slice(2, 8);
       label.setAttribute('for', area.id);
@@ -113,7 +113,7 @@
         ? 'คัดลอกลิงก์แล้ว วางให้เพื่อนหรือในแชต Claude ได้เลย'
         : 'คัดลอกแล้ว เปิด Claude แล้ววางในแชตใหม่ได้เลย', kind !== 'link');
     } else {
-      show(box, 'warn', 'เบราว์เซอร์นี้คัดลอกให้อัตโนมัติไม่ได้ (เจอบ่อยในแอป LINE) ข้อความอยู่ในช่องข้างล่างแล้ว แตะค้างที่ช่อง เลือกทั้งหมด แล้วกดคัดลอก', false);
+      show(box, 'warn', 'เบราว์เซอร์นี้คัดลอกให้อัตโนมัติไม่ได้ (เจอบ่อยในแอป LINE) ข้อความอยู่ในช่องข้างล่างแล้ว คลิกที่ช่อง เลือกทั้งหมด แล้วกดคัดลอก', false);
       showManual(box, text);
     }
   }
