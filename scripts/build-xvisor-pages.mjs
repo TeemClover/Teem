@@ -80,6 +80,7 @@ const jobs = [
   ['code.html', 'code/index.html', { ...base, BAR: bar('code') }],
   ['slides.html', 'slides/index.html', { ...base, BAR: bar('slides') }],
   ['prep.html', 'prep/index.html', base],
+  ['assets.html', 'assets/index.html', { ...base, BAR: bar('assets') }],
   ['feedback.html', 'feedback/index.html', { ...base, BAR: bar('feedback') }],
   ...manifest.lessons.map((lesson, index) => {
     const next = manifest.lessons[index + 1];

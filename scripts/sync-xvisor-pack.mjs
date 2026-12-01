@@ -19,6 +19,11 @@ const FILES = [
   ['manifest.json', 'manifest.json'],
   ['X-VISOR-START.md', 'X-VISOR-START.md'],
   ['downloads/xvisor-skill.zip', 'xvisor-skill.zip'],
+  // Product knowledge served on /xvisor/assets/: the same files the installed X-VISOR skill reads.
+  ['skills/xvisor/references/products.md', 'knowledge/products.md'],
+  ['skills/xvisor/references/claims.md', 'knowledge/claims.md'],
+  ['skills/xvisor/references/assets.md', 'knowledge/assets.md'],
+  ['skills/xvisor/references/links.md', 'knowledge/links.md'],
 ];
 const args = process.argv.slice(2);
 const check = args.includes('--check');
@@ -46,6 +51,7 @@ for (const [from, to] of FILES) {
     if (!current || !current.equals(data)) { console.log(`DIFFERS ${to}`); stale++; }
     continue;
   }
+  await mkdir(dirname(target), { recursive: true });
   await writeFile(target, data);
   console.log(`wrote xvisor/pack/${to} (${data.length} bytes)`);
 }

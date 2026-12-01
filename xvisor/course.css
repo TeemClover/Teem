@@ -174,3 +174,9 @@ a.tool:hover,a.tool:focus-visible{transform:translateY(-4px);border-color:rgba(7
 /* narrow phones: keep the three menu words on one line */
 @media (max-width:480px){.bar nav a{padding:10px 7px;font-size:15px;white-space:nowrap}.bar nav .nav-cta{margin-left:2px}}
 @media (max-width:400px){.bar .wordmark{display:none}}
+
+/* tools: phone remote steps */
+.steps-mini{margin:8px 0 0;padding-left:22px;display:grid;gap:8px;color:#dbe7f5;font-size:16.5px;line-height:1.55}
+.steps-mini b{color:#fff}
+.steps-mini code{font:600 .92em var(--mono);color:var(--gold);background:rgba(255,209,102,.12);padding:1px 6px;border-radius:6px}
+.mini-note{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line);color:var(--muted);font-size:14.5px;line-height:1.55}
