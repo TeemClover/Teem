@@ -332,6 +332,11 @@
       "permanent": false
     },
     {
+      "source": "/xvisor/feedback/admin",
+      "destination": "/xvisor/feedback/admin/",
+      "permanent": false
+    },
+    {
       "source": "/xircle",
       "destination": "/xircle/",
       "permanent": false

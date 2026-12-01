@@ -62,3 +62,22 @@ test('database failure answers 503 without echoing the answer', async () => {
   const res = await invoke(handler, post(answer()));
   assert.equal(res.statusCode, 503); assert.ok(!res.raw.includes('secret'));
 });
+
+test('admin list needs the course admin key and returns every answer', async () => {
+  const db = memory();
+  db.query = (orig => async (sql, params) => sql.startsWith('SELECT reference') ? [...db.rows.values()].map(r => ({ reference: r.reference, display_name: r.name, before_score: r.before, after_score: r.after, takeaways: ['chat'], first_clip: 'c', score: r.score, feedback: '', testimonial: 't', consent_mode: 'named', created_at: new Date(0) })) : orig(sql, params))(db.query.bind(db));
+  const handler = createXvisorFeedbackHandler({ database: async () => db, env: { COURSE_REVIEW_ADMIN_KEY: 'fixture-admin-key' } });
+  await invoke(handler, post(answer()));
+  const denied = await invoke(handler, { method: 'GET', url: '/api/xvisor-feedback?admin=1', headers: { 'x-admin-key': 'wrong' } });
+  assert.equal(denied.statusCode, 401);
+  const none = await invoke(handler, { method: 'GET', url: '/api/xvisor-feedback?admin=1', headers: {} });
+  assert.equal(none.statusCode, 401);
+  const ok = await invoke(handler, { method: 'GET', url: '/api/xvisor-feedback?admin=1', headers: { 'x-admin-key': 'fixture-admin-key' } });
+  assert.equal(ok.statusCode, 200); assert.equal(ok.data.answers.length, 1); assert.equal(ok.data.answers[0].name, 'Fixture'); assert.equal(ok.data.answers[0].consent, 'named');
+});
+
+test('admin list is closed when no admin key is configured', async () => {
+  const handler = createXvisorFeedbackHandler({ database: async () => memory(), env: {} });
+  const res = await invoke(handler, { method: 'GET', url: '/api/xvisor-feedback?admin=1', headers: { 'x-admin-key': '' } });
+  assert.equal(res.statusCode, 401);
+});

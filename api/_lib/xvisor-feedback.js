@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { configuredAdminKeyMatches, sharedCourseAdminDecision } from './course-admin-auth.js';
 
 // Post-class feedback for the X-VISOR classroom (/xvisor/feedback/).
 // Same shape as the TheDent course review, without a course login or a TeamBook reward:
@@ -104,7 +105,15 @@ function send(res, status, body) {
 async function defaultDatabase() { return (await import('./core.js')).database(); }
 const round1 = value => (value == null ? null : Math.round(Number(value) * 10) / 10);
 
-export function createXvisorFeedbackHandler({ database = defaultDatabase, now = Date.now } = {}) {
+// Same key as the course review admin (/course/admin/reviews/): COURSE_REVIEW_ADMIN_KEY, then the legacy fallback.
+function adminAuthorized(req, env) {
+  const supplied = req.headers?.['x-admin-key'];
+  const shared = sharedCourseAdminDecision(supplied, env);
+  return shared === null ? configuredAdminKeyMatches(supplied, env.XTY_ADMIN_PASSWORD) : shared;
+}
+const iso = value => { const date = new Date(value); return Number.isFinite(date.getTime()) ? date.toISOString() : null; };
+
+export function createXvisorFeedbackHandler({ database = defaultDatabase, now = Date.now, env = process.env } = {}) {
   let schemaPromise;
   async function readyDatabase() {
     const sql = await database();
@@ -120,6 +129,19 @@ export function createXvisorFeedbackHandler({ database = defaultDatabase, now = 
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     try {
       const method = String(req.method || '').toUpperCase();
+      if (method === 'GET' && (/(?:^|[?&])admin=1(?:&|$)/.test(String(req.url || '').split('?')[1] || '') || req.query?.admin === '1')) {
+        if (!adminAuthorized(req, env)) fail(401, 'ADMIN_REQUIRED', 'รหัสผู้ดูแลไม่ถูกต้องครับ');
+        const sql = await readyDatabase();
+        const rows = await sql.query(`SELECT reference,display_name,before_score,after_score,takeaways,first_clip,score,feedback,testimonial,consent_mode,created_at
+          FROM xvisor_feedback WHERE cohort_id=$1 ORDER BY created_at DESC, id DESC`, [XVISOR_FEEDBACK_COHORT]);
+        const answers = rows.map(row => ({
+          id: row.reference, name: row.display_name, before: Number(row.before_score), after: Number(row.after_score),
+          takeaways: Array.isArray(row.takeaways) ? row.takeaways : [], firstClip: row.first_clip, score: Number(row.score),
+          feedback: row.feedback || '', testimonial: row.testimonial || '', consent: CONSENTS.has(row.consent_mode) ? row.consent_mode : 'private',
+          createdAt: iso(row.created_at),
+        }));
+        return send(res, 200, { ok: true, cohortId: XVISOR_FEEDBACK_COHORT, answers });
+      }
       if (method === 'GET') {
         const sql = await readyDatabase();
         const wantsSummary = /(?:^|[?&])summary=1(?:&|$)/.test(String(req.url || '').split('?')[1] || '') || req.query?.summary === '1';
