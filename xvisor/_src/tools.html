@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&text=XVISOR%C2%B7AICMPN&display=swap">
 <link rel="stylesheet" href="/xvisor/launch.css?v=20261124p">
-<link rel="stylesheet" href="/xvisor/course.css?v=20261130b">
+<link rel="stylesheet" href="/xvisor/course.css?v=20261201a">
 <script defer src="/xvisor/site.js?v=20261130b"></script>
 </head>
 <body class="lx">
@@ -88,6 +88,38 @@
       </div>
     </section>
 
+    <section class="tool-group" id="remote" aria-labelledby="gr">
+      <h2 id="gr">ใช้มือถือสั่งงานคอมที่บ้าน</h2>
+      <p class="sub">ตั้งครั้งเดียว เปิดคอมทิ้งไว้ที่บ้าน แล้วใช้มือถือสั่งงานต่อได้ทุกที่ งานยังทำบนคอม ไฟล์อยู่ในเครื่องเหมือนเดิม</p>
+      <div class="pick2">
+        <div class="glass">
+          <h3>🟠 Claude · Remote Control</h3>
+          <ol class="steps-mini">
+            <li><b>ที่คอม:</b> เปิดแอป Claude แท็บ Code เปิดงานในโฟลเดอร์ xvisor-main</li>
+            <li>พิมพ์ <code>/remote-control</code> (หรือ <code>/rc</code>) แล้วกดส่ง</li>
+            <li><b>อยากให้ทุกงานต่อมือถือเอง:</b> Settings › Code เปิด "Connect new sessions to Remote Control" ทำครั้งเดียว</li>
+            <li><b>ที่มือถือ:</b> เปิดแอป Claude แตะ <b>Code</b> เลือกงานที่มีรูปคอมจุดเขียว แล้วพิมพ์สั่งต่อ ส่งรูปจากมือถือได้</li>
+          </ol>
+          <p class="mini-note">ใช้ได้กับแผน Pro ขึ้นไป · ปิดแอป Claude บนคอม งานจะออฟไลน์จนกว่าจะเปิดใหม่ · คอมหลับแล้วตื่น ระบบต่อให้เอง</p>
+        </div>
+        <div class="glass">
+          <h3>🟢 ChatGPT · Remote connections</h3>
+          <ol class="steps-mini">
+            <li><b>ที่คอม:</b> เปิดแอป ChatGPT ไปที่ Settings › Connections › <b>Control this Mac or PC</b> กด Set up</li>
+            <li>จะขึ้น QR code · <b>ที่มือถือ:</b> เปิดแอป ChatGPT สแกน QR ยืนยันบัญชีเดียวกัน</li>
+            <li>ในแอปมือถือ แตะแท็บ <b>Codex</b> (บางเครื่องชื่อ Remote) เลือกคอมของพี่</li>
+            <li>เริ่มแชตใหม่หรือทำต่อจากงานเดิม อนุมัติขั้นตอน และดูผลจากมือถือได้</li>
+          </ol>
+          <p class="mini-note">บัญชีต้องใช้ Codex ได้ · แอป ChatGPT บนคอมต้องเปิดค้างและล็อกอินอยู่ · Mac เปิด "Keep this Mac awake" ใน Settings › Connections</p>
+        </div>
+      </div>
+      <div class="glass" style="padding:18px 20px">
+        <h3 style="font-size:19px">ให้คอมไม่หลับ (ทำครั้งเดียว)</h3>
+        <p class="sub" style="margin:4px 0 0;font-size:16.5px"><b style="color:#fff">Windows:</b> Settings › System › Power &amp; battery › Screen and sleep · ตอนเสียบปลั๊ก ตั้ง "When plugged in, put my device to sleep after" เป็น <b style="color:#fff">Never</b><br><b style="color:#fff">Mac:</b> ใช้ "Keep this Mac awake" ในแอป ChatGPT หรือ System Settings › Battery › Options เปิด "Prevent automatic sleeping when the display is off" · Mac แล็ปท็อปให้เปิดฝาและเสียบสายชาร์จไว้</p>
+      </div>
+      <p class="note">ขั้นตอนจากหน้าคู่มือทางการ <a href="https://code.claude.com/docs/en/remote-control" rel="noopener">Claude Remote Control</a> และ <a href="https://learn.chatgpt.com/docs/remote-connections" rel="noopener">ChatGPT Remote connections</a> (ตรวจ 1 ธ.ค. 2569) ชื่อเมนูอาจเปลี่ยนตามเวอร์ชันแอป · ถ้าเป็นบัญชีทีมหรือองค์กร ผู้ดูแลต้องเปิดสิทธิ์ให้ก่อน</p>
+    </section>
+
     <section class="tool-group" aria-labelledby="g2">
       <h2 id="g2">2 · ทำคลิป</h2>
       <p class="sub">ของจริงที่ทีม CloverX เตรียมไว้ ใช้ได้เลย</p>
@@ -100,9 +132,9 @@
         </a>
         <a class="tool" href="/xvisor/assets/">
           <span class="tic" aria-hidden="true">🖼️</span>
-          <b>โลโก้และภาพสินค้า</b>
-          <span>XIRCLE HabiX RoutineX พื้นใส โหลดไปใส่คลิปได้</span>
-          <em>เปิดคลังภาพ →</em>
+          <b>คลัง Asset + ความรู้สินค้า</b>
+          <span>โลโก้ ภาพสินค้าพื้นใส และไฟล์ข้อเท็จจริงสินค้าทุกตัว (.md)</span>
+          <em>เปิดคลัง →</em>
         </a>
         <a class="tool" href="/review/">
           <span class="tic" aria-hidden="true">⭐</span>
