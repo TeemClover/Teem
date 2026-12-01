@@ -322,6 +322,11 @@
       "permanent": false
     },
     {
+      "source": "/xvisor/pocket",
+      "destination": "/xvisor/pocket/",
+      "permanent": false
+    },
+    {
       "source": "/xvisor/prep",
       "destination": "/xvisor/prep/",
       "permanent": false

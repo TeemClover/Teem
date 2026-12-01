@@ -149,6 +149,13 @@
       const label = $('[data-lesson-count]', node);
       if (label) label.textContent = total && done === total ? 'ทำครบแล้ว' : done ? `ตรวจแล้ว ${done} จาก ${total} ข้อ` : '';
     });
+    // เส้นทางฉบับกระเป๋า: how many of its stages are fully ticked
+    const total = $('[data-pocket-total]');
+    if (total) {
+      const stages = $$('[data-lesson-done^="pocket-"]');
+      const done = stages.filter(node => node.classList.contains('done')).length;
+      total.textContent = done === stages.length ? `ครบทั้ง ${done} ด่านแล้ว` : done ? `ผ่านแล้ว ${done} จาก ${stages.length} ด่าน · เก็บไว้ในมือถือเครื่องนี้` : '';
+    }
   }
   $$('[data-lesson-check]').forEach(group => {
     const id = group.getAttribute('data-lesson-check');
@@ -161,11 +168,12 @@
         all[id] = boxes.map(item => item.checked);
         writeProgress(all);
         const count = all[id].filter(Boolean).length;
-        const out = $('[data-check-count]');
+        const out = $('[data-check-count]', group.closest('[data-check-scope]') || document);
         if (out) out.textContent = count === boxes.length ? 'ครบทุกข้อแล้ว เก่งมากค่ะ/ครับ' : `ตรวจแล้ว ${count} จาก ${boxes.length} ข้อ`;
+        paintProgress();
       });
     });
-    const out = $('[data-check-count]');
+    const out = $('[data-check-count]', group.closest('[data-check-scope]') || document);
     if (out) { const count = boxes.filter(item => item.checked).length; out.textContent = count ? `ตรวจแล้ว ${count} จาก ${boxes.length} ข้อ` : ''; }
   });
   paintProgress();
