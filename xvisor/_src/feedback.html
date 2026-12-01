@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>แบบสอบถามหลังเรียน · ห้องเรียน X-VISOR</title>
+<meta name="description" content="แบบสอบถามหลังเรียนห้องเรียน X-VISOR ใช้เวลา 2 นาที ช่วยให้รุ่นต่อไปเรียนง่ายขึ้น">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#050913">
+<link rel="canonical" href="https://www.myclover.com/xvisor/feedback/">
+<meta property="og:locale" content="th_TH"><meta property="og:type" content="website"><meta property="og:site_name" content="myClover">
+<meta property="og:title" content="แบบสอบถามหลังเรียน · ห้องเรียน X-VISOR">
+<meta property="og:description" content="2 นาที ช่วยให้รุ่นต่อไปเรียนง่ายขึ้น">
+<meta property="og:image" content="https://www.myclover.com/xvisor/img/course/celebrate.webp?v=1">
+<link rel="preload" href="/routinex/absorb/fonts/ibm-plex-sans-thai-thai-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&text=XVISOR%C2%B7AICMPN&display=swap">
+<link rel="stylesheet" href="/xvisor/launch.css?v=20261124p">
+<link rel="stylesheet" href="/xvisor/course.css?v=20261130b">
+<style>
+.fb{padding:100px 0 70px}
+.fb .page-hero{min-height:320px}
+.q{margin:0 0 16px;padding:22px 22px 20px;border-radius:24px;background:var(--glass);border:1px solid var(--line)}
+.q legend,.q .ql{display:block;float:left;width:100%;padding:0;margin:0 0 4px;font:700 clamp(19px,2.6vw,23px)/1.35 var(--font);color:#fff}
+.q legend+*{clear:both}
+.q .qh{display:block;color:var(--muted);font-size:15.5px;margin:0 0 12px}
+.q .qn{display:inline-grid;place-items:center;width:30px;height:30px;margin-right:10px;border-radius:50%;font-size:16px;color:#04121a;background:linear-gradient(135deg,var(--cyan),var(--green));vertical-align:2px}
+fieldset.q{border:1px solid var(--line);min-width:0}
+.scale{display:grid;gap:8px}
+.scale.s5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.scale.s10{grid-template-columns:repeat(10,minmax(0,1fr))}
+.scale label,.picks label{position:relative;cursor:pointer}
+.scale input,.picks input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.scale span{display:grid;place-items:center;min-height:54px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(160,220,255,.25);font:700 20px/1 var(--font);color:#fff;transition:background .15s,border-color .15s,transform .15s}
+.scale input:checked+span{background:linear-gradient(135deg,var(--cyan),var(--green));color:#04121a;border-color:transparent;transform:scale(1.04)}
+.scale input:focus-visible+span,.picks input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}
+.scale-ends{display:flex;justify-content:space-between;margin-top:6px;color:var(--muted);font-size:14px}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.picks span{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(160,220,255,.22);font-size:17px;color:#e6eef8}
+.picks span::before{content:"";flex:none;width:24px;height:24px;border-radius:7px;border:2px solid rgba(160,220,255,.5)}
+.picks.radio span::before{border-radius:50%}
+.picks input:checked+span{border-color:rgba(60,240,160,.8);background:rgba(60,240,160,.12);color:#fff}
+.picks input:checked+span::before{background:var(--green);border-color:var(--green);box-shadow:inset 0 0 0 4px #0b1a14}
+.q input[type=text],.q textarea{width:100%;font:400 18px/1.6 var(--font);color:#fff;background:#020611;border:1px solid rgba(160,220,255,.3);border-radius:14px;padding:12px 14px}
+.q textarea{min-height:110px;resize:vertical}
+.q input[type=text]:focus,.q textarea:focus{outline:3px solid var(--gold);outline-offset:2px}
+.req{color:var(--gold);font-size:14px;font-weight:600;margin-left:6px}
+.fb-err{display:none;margin:10px 0 0;padding:10px 14px;border-radius:12px;background:rgba(255,111,111,.12);border:1px solid rgba(255,111,111,.5);color:#ffd0d0}
+.fb-err.on{display:block}
+.fb-send{display:grid;gap:10px;margin-top:20px}
+.fb-done{display:none;text-align:center;padding:40px 22px;border-radius:28px;border:1px solid rgba(60,240,160,.6);background:linear-gradient(160deg,rgba(75,232,255,.12),rgba(60,240,160,.1))}
+.fb-done.on{display:block}
+.fb-done h2{font-size:clamp(28px,5vw,44px)}
+.fb-done p{color:#dbe7f5;font-size:18px}
+.fb-done img{width:min(420px,100%);border-radius:22px;margin:0 auto 18px;display:block}
+@media (max-width:640px){
+  .scale.s10{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .q{padding:18px 16px}
+}
+</style>
+</head>
+<body class="lx">
+<a class="skip" href="#main">ข้ามไปที่แบบสอบถาม</a>
+<div class="sky" aria-hidden="true"><i class="aur a1"></i><i class="aur a2"></i><i class="aur a3"></i></div>
+
+{{BAR}}
+
+<main id="main" class="fb">
+  <div class="shell" style="max-width:860px">
+    <section class="page-hero" style="--pos:50% 35%">
+      <img src="/xvisor/img/course/celebrate.webp?v=1" alt="" width="1536" height="1024">
+      <div>
+        <p class="eyebrow">หลังเรียน · 2 นาที</p>
+        <h1>วันนี้เป็นยังไงบ้าง<br><span class="grad">บอกเราหน่อย</span></h1>
+        <p class="lead">คำตอบของพี่ช่วยให้รุ่นต่อไปเรียนง่ายขึ้น กดเลือกเป็นส่วนใหญ่ พิมพ์แค่ 2 ช่อง</p>
+      </div>
+    </section>
+
+    <form id="fbForm" novalidate>
+      <div class="q">
+        <label class="ql" for="fName"><span class="qn">1</span>ชื่อเล่นของพี่<span class="req">ต้องกรอก</span></label>
+        <span class="qh">ใช้ให้ผู้สอนรู้ว่าใครตอบ ไม่ขึ้นบนเว็บ ถ้าพี่ไม่อนุญาตในข้อ 9</span>
+        <input type="text" id="fName" name="name" maxlength="80" autocomplete="nickname" required>
+      </div>
+
+      <fieldset class="q">
+        <legend><span class="qn">2</span>ก่อนเรียน พี่มั่นใจใช้ AI ทำคลิปแค่ไหน</legend>
+        <span class="qh">1 = ไม่เคยลองเลย · 5 = ใช้คล่องแล้ว</span>
+        <div class="scale s5" data-scale="before"></div>
+      </fieldset>
+
+      <fieldset class="q">
+        <legend><span class="qn">3</span>หลังเรียน พี่มั่นใจแค่ไหน</legend>
+        <span class="qh">1 = ยังไม่มั่นใจ · 5 = กลับบ้านไปทำเองได้เลย</span>
+        <div class="scale s5" data-scale="after"></div>
+      </fieldset>
+
+      <fieldset class="q">
+        <legend><span class="qn">4</span>วันนี้พี่ทำอะไรได้แล้วบ้าง</legend>
+        <span class="qh">เลือกได้หลายข้อ</span>
+        <div class="picks">
+          <label><input type="checkbox" name="takeaways" value="install"><span>ติดตั้งแอปและสกิลได้</span></label>
+          <label><input type="checkbox" name="takeaways" value="chat"><span>เริ่มแชตกับคู่หูได้</span></label>
+          <label><input type="checkbox" name="takeaways" value="folder"><span>ตั้งโฟลเดอร์ใน Claude Code ได้</span></label>
+          <label><input type="checkbox" name="takeaways" value="sort"><span>แยกไฟล์ด้วยพรอมต์ได้</span></label>
+          <label><input type="checkbox" name="takeaways" value="script"><span>ได้บทคลิปแรก</span></label>
+          <label><input type="checkbox" name="takeaways" value="edit"><span>แก้งานด้วยคำของตัวเองได้</span></label>
+          <label><input type="checkbox" name="takeaways" value="cut"><span>ตัดคลิปเป็นไฟล์ได้</span></label>
+        </div>
+      </fieldset>
+
+      <div class="q">
+        <label class="ql" for="fClip"><span class="qn">5</span>คลิปแรกที่พี่จะทำหลังจากนี้คืออะไร<span class="req">ต้องกรอก</span></label>
+        <span class="qh">เช่น "รีวิว XIRCLE Band ของตัวเอง โพสต์วันศุกร์นี้"</span>
+        <input type="text" id="fClip" name="firstClip" maxlength="600" required>
+      </div>
+
+      <fieldset class="q">
+        <legend><span class="qn">6</span>ให้คะแนนห้องเรียนวันนี้</legend>
+        <span class="qh">1 = ไม่พอใจ · 10 = ประทับใจมาก</span>
+        <div class="scale s10" data-scale="score"></div>
+      </fieldset>
+
+      <div class="q">
+        <label class="ql" for="fFeedback"><span class="qn">7</span>ติดตรงไหน หรืออยากให้ปรับอะไร</label>
+        <span class="qh">ไม่บังคับ บอกตรง ๆ ได้เลย</span>
+        <textarea id="fFeedback" name="feedback" maxlength="1500"></textarea>
+      </div>
+
+      <div class="q">
+        <label class="ql" for="fTestimonial"><span class="qn">8</span>อยากบอกอะไรกับเพื่อน X-VISOR ที่ยังไม่ได้เรียน</label>
+        <span class="qh">ไม่บังคับ ประโยคสั้น ๆ ก็พอ</span>
+        <textarea id="fTestimonial" name="testimonial" maxlength="1000"></textarea>
+      </div>
+
+      <fieldset class="q">
+        <legend><span class="qn">9</span>ทีมใช้ข้อความในข้อ 8 ได้แค่ไหน</legend>
+        <span class="qh">คะแนนและคำตอบอื่นใช้ปรับห้องเรียนเท่านั้น ไม่เปิดเผย</span>
+        <div class="picks radio">
+          <label><input type="radio" name="consent" value="private" checked><span>ใช้ภายในทีมเท่านั้น</span></label>
+          <label><input type="radio" name="consent" value="anonymous"><span>นำไปเผยแพร่ได้ แบบไม่ระบุชื่อ</span></label>
+          <label><input type="radio" name="consent" value="named"><span>นำไปเผยแพร่ได้ พร้อมชื่อเล่น</span></label>
+        </div>
+      </fieldset>
+
+      <p class="fb-err" id="fbErr" role="alert"></p>
+      <div class="fb-send">
+        <button class="btn btn--glow btn--xl" type="submit" id="fbSend">ส่งแบบสอบถาม</button>
+        <p class="note center" style="margin:0">คำตอบส่งถึงทีม CloverX เท่านั้น · ห้ามใส่ข้อมูลสุขภาพหรือข้อมูลส่วนตัวของลูกค้า</p>
+      </div>
+    </form>
+
+    <section class="fb-done" id="fbDone" aria-live="polite">
+      <img src="/xvisor/img/course/celebrate.webp?v=1" alt="" width="1536" height="1024">
+      <h2>ขอบคุณมากครับ<br><span class="grad">ยินดีด้วย X-VISOR ยุคใหม่</span></h2>
+      <p>ได้รับคำตอบแล้ว เริ่มคลิปแรกตามที่พี่ตั้งใจไว้ได้เลย</p>
+      <div class="btn-row center"><button class="btn btn--line btn--small" type="button" id="fbNext">ใช้เครื่องนี้ต่อ เริ่มแบบสอบถามสำหรับคนถัดไป</button></div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="shell">
+    <p>ห้องเรียน X-VISOR โดย CloverX · คำตอบเก็บไว้ให้ทีมผู้สอนเท่านั้น ข้อความในข้อ 8 ใช้ตามสิทธิ์ที่พี่เลือกในข้อ 9</p>
+  </div>
+</footer>
+<script>
+(() => {
+  const KEY = 'xvisor.feedback.v1';
+  const form = document.getElementById('fbForm');
+  const err = document.getElementById('fbErr');
+  const send = document.getElementById('fbSend');
+  const done = document.getElementById('fbDone');
+  const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { return {}; } };
+  const write = value => { try { localStorage.setItem(KEY, JSON.stringify(value)); } catch { /* private mode */ } };
+  const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16)));
+
+  // big tap buttons for the 1–5 and 1–10 scales
+  document.querySelectorAll('[data-scale]').forEach(box => {
+    const name = box.dataset.scale, max = box.classList.contains('s10') ? 10 : 5;
+    for (let i = 1; i <= max; i++) {
+      const label = document.createElement('label');
+      label.innerHTML = `<input type="radio" name="${name}" value="${i}" aria-label="${i} จาก ${max}"><span>${i}</span>`;
+      box.appendChild(label);
+    }
+  });
+
+  let state = read();
+  if (!state.participantId) { state = { participantId: uuid() }; write(state); }
+  // restore a draft so a refresh in class loses nothing
+  if (state.draft) for (const [k, v] of Object.entries(state.draft)) {
+    form.querySelectorAll(`[name="${k}"]`).forEach(el => {
+      if (el.type === 'checkbox') el.checked = Array.isArray(v) && v.includes(el.value);
+      else if (el.type === 'radio') el.checked = String(v) === el.value;
+      else el.value = v;
+    });
+  }
+  if (state.sent) { form.hidden = true; done.classList.add('on'); }
+
+  function collect() {
+    const f = new FormData(form), num = k => (f.get(k) ? Number(f.get(k)) : null);
+    return { participantId: state.participantId, name: (f.get('name') || '').trim(), before: num('before'), after: num('after'),
+      takeaways: f.getAll('takeaways'), firstClip: (f.get('firstClip') || '').trim(), score: num('score'),
+      feedback: (f.get('feedback') || '').trim(), testimonial: (f.get('testimonial') || '').trim(), consent: f.get('consent') || 'private' };
+  }
+  form.addEventListener('input', () => { const d = collect(); delete d.participantId; state.draft = d; write(state); });
+
+  const need = [['name', 'กรอกชื่อเล่นในข้อ 1', 'fName'], ['before', 'เลือกคะแนนข้อ 2'], ['after', 'เลือกคะแนนข้อ 3'], ['firstClip', 'กรอกคลิปแรกในข้อ 5', 'fClip'], ['score', 'เลือกคะแนนข้อ 6']];
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const data = collect();
+    const missing = need.find(([k]) => !data[k]);
+    if (missing) {
+      err.textContent = missing[1]; err.classList.add('on');
+      const target = missing[2] ? document.getElementById(missing[2]) : form.querySelector(`[data-scale="${missing[0]}"] input`);
+      if (target) { target.scrollIntoView({ block: 'center', behavior: 'smooth' }); target.focus({ preventScroll: true }); }
+      return;
+    }
+    err.classList.remove('on'); send.disabled = true; send.textContent = 'กำลังส่ง...';
+    try {
+      const res = await fetch('/api/xvisor-feedback', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data), credentials: 'same-origin' });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok || !body.ok) throw new Error(body.message || 'ส่งไม่สำเร็จ ลองกดส่งอีกครั้งครับ');
+      state.sent = body.reference; delete state.draft; write(state);
+      form.hidden = true; done.classList.add('on'); done.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    } catch (error) {
+      err.textContent = error.message || 'ส่งไม่สำเร็จ ลองกดส่งอีกครั้งครับ'; err.classList.add('on');
+    } finally { send.disabled = false; send.textContent = 'ส่งแบบสอบถาม'; }
+  });
+
+  document.getElementById('fbNext').addEventListener('click', () => {
+    state = { participantId: uuid() }; write(state);
+    form.reset(); form.hidden = false; done.classList.remove('on'); err.classList.remove('on');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+})();
+</script>
+</body>
+</html>
