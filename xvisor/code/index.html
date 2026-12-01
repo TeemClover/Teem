@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ทำบนคอม · ให้ Claude ตัดคลิปรีวิวเป็นไฟล์จริง · X-VISOR</title>
-<meta name="description" content="วิธีตั้งเครื่องให้ Claude ตัดคลิปรีวิวตามสูตร DK-05 ของ CloverX ทีละขั้น ติดตั้งแอป โหลดชุดคู่หู ใส่คลิป แล้วสั่งด้วยข้อความเดียว">
+<meta name="description" content="วิธีตั้งเครื่องให้ Claude ตัดคลิปรีวิวตามสูตร DK-103 ของ CloverX ทีละขั้น ติดตั้งแอป โหลดชุดคู่หู ใส่คลิป แล้วสั่งด้วยข้อความเดียว">
 <meta name="theme-color" content="#050913">
 <link rel="canonical" href="https://www.myclover.com/xvisor/code/">
 <meta property="og:locale" content="th_TH"><meta property="og:type" content="website"><meta property="og:site_name" content="myClover">
@@ -60,7 +60,7 @@
       </div>
       <div class="glass">
         <h3>🖥️ ตัดเป็นไฟล์ · Cowork หรือ Claude Code</h3>
-        <p>Claude ตัดให้เป็นไฟล์คลิปแนวตั้ง ซับไล่คำ ป้ายชื่อ การ์ดสินค้า ฉากปิด และหน้าตรวจงาน ตามสูตร DK-05</p>
+        <p>Claude ตัดให้เป็นไฟล์คลิปแนวตั้ง ซับไล่คำ ป้ายชื่อ การ์ดสินค้า ตอนจบวนกลับไปที่ hook และหน้าตรวจงาน ตามสูตร DK-103</p>
         <p class="ok">ต้องใช้ Claude แบบเสียเงิน (Pro ขึ้นไป)</p>
       </div>
     </div>
@@ -237,12 +237,12 @@ App = แคปหน้าจอแอป
       </div>
     </div>
 
-    <h2 style="font-size:clamp(24px,4vw,32px);margin-top:30px">สั่งตัดตามสูตร DK-05</h2>
+    <h2 style="font-size:clamp(24px,4vw,32px);margin-top:30px">สั่งตัดตามสูตร DK-103</h2>
     <ol class="howto">
       <li>
         <b>คัดลอกข้อความนี้ไปวางในแท็บ Code แล้วกดส่ง</b>
-        <div class="cmd" id="cutText">พี่เป็น X-VISOR อยากตัดคลิปรีวิวในโฟลเดอร์ my-clips ตามสูตร DK-05 ถ้าเครื่องยังขาดอะไร บอกพี่ทีละขั้น</div>
-        <div class="btn-row"><button class="btn btn--line btn--small" type="button" data-copy="text" data-text="พี่เป็น X-VISOR อยากตัดคลิปรีวิวในโฟลเดอร์ my-clips ตามสูตร DK-05 ถ้าเครื่องยังขาดอะไร บอกพี่ทีละขั้น" data-status="#cutStatus">คัดลอกข้อความ</button></div>
+        <div class="cmd" id="cutText">พี่เป็น X-VISOR อยากตัดคลิปรีวิวในโฟลเดอร์ my-clips ตามสูตร DK-103 ถ้าเครื่องยังขาดอะไร บอกพี่ทีละขั้น</div>
+        <div class="btn-row"><button class="btn btn--line btn--small" type="button" data-copy="text" data-text="พี่เป็น X-VISOR อยากตัดคลิปรีวิวในโฟลเดอร์ my-clips ตามสูตร DK-103 ถ้าเครื่องยังขาดอะไร บอกพี่ทีละขั้น" data-status="#cutStatus">คัดลอกข้อความ</button></div>
         <div class="status" id="cutStatus" role="status" aria-live="polite"></div>
       </li>
       <li>
@@ -267,7 +267,7 @@ App = แคปหน้าจอแอป
         <p>สำหรับคนที่ติดตั้ง Claude Code ไว้แล้ว เปิดโฟลเดอร์ชุดคู่หูแล้วเริ่ม Claude</p>
         <div class="cmd">cd ~/Desktop/xvisor-main
 claude</div>
-        <p style="margin-top:12px">แล้ววางข้อความสั่งตัด DK-05 ข้างบนได้เลย</p>
+        <p style="margin-top:12px">แล้ววางข้อความสั่งตัด DK-103 ข้างบนได้เลย</p>
       </div>
     </details>
     <details class="glass">
@@ -289,7 +289,7 @@ claude</div>
 
 <footer>
   <div class="shell">
-    <p>ชุดสกิล X-VISOR เวอร์ชัน 1.8.0 · สูตรตัด DK-05 โดยทีมผลิตสื่อ CloverX · <a href="https://github.com/TeemClover/xvisor" rel="noopener">github.com/TeemClover/xvisor</a></p>
+    <p>ชุดสกิล X-VISOR เวอร์ชัน 1.11.0 · สูตรตัด DK-103 โดย พิณ · ทีมผลิตสื่อ CloverX · <a href="https://github.com/TeemClover/xvisor" rel="noopener">github.com/TeemClover/xvisor</a></p>
     <p>AI อาจผิดพลาดได้ ดูและฟังทุกคลิปก่อนโพสต์ · ภาพประกอบสร้างด้วย AI · Claude เป็นเครื่องหมายการค้าของ Anthropic</p>
   </div>
 </footer>
