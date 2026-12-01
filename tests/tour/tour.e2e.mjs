@@ -124,17 +124,6 @@ try {
     const blockedSpot=await settled('office-xircle');await page.locator('[data-open-workbench]').first().click();await page.mouse.click(blockedSpot.x,blockedSpot.y);assert.equal(await page.evaluate(()=>window.__tour.inspecting()),null);await page.keyboard.press('Escape');await tap('office-xircle',()=>window.__tour.inspecting()==='office-xircle');await page.click('.inspect-close');await page.waitForFunction(()=>document.querySelector('#inspect').hidden);
     pass('native portfolio blocks house picking while open and restores picking after Escape');
 
-    await tap('mediral', () => window.__tour.inspecting() === 'mediral');
-    assert.equal(await page.getAttribute('#inspect-go', 'href'), '/mediral/');
-    assert.match(await page.textContent('#inspect-title'), /Mediral/);
-    await page.waitForTimeout(800);
-    await page.screenshot({path: `${out}/desktop-mediral.png`});
-    const [mediralTab] = await Promise.all([page.waitForEvent('popup'), page.click('#inspect-go')]);
-    await mediralTab.waitForLoadState('domcontentloaded');
-    assert.equal(new URL(mediralTab.url()).pathname, '/mediral/');
-    await mediralTab.close();
-    await page.click('.inspect-close'); await page.waitForFunction(() => document.querySelector('#inspect').hidden);
-    pass('the skincare cabinet opens the Mediral brand project in a new tab');
 
     assert.equal(await page.evaluate(() => window.__tour.itemState('teambook').badge), 'gold');
     await tap('teambook', () => window.__tour.inspecting() === 'teambook');
@@ -245,7 +234,7 @@ try {
     await page.waitForFunction(() => !document.body.classList.contains('is-loading'));
     assert.equal(await page.textContent('#clover-count .count-text'), '4/4');
     pass('collected clovers persist for this viewer');
-    for (const id of ['teambook', 'airova', 'resume', 'teem-photo', 'ako-photo', 'mediral']) assert.equal(await page.evaluate(id => window.__tour.itemState(id).badge, id), 'silver');
+    for (const id of ['teambook', 'airova', 'resume', 'teem-photo', 'ako-photo']) assert.equal(await page.evaluate(id => window.__tour.itemState(id).badge, id), 'silver');
 
     assert.equal(await page.locator('[data-quality]').count(),0);
     // Warm every room and await the actual lazy-image GPU-upload promises, rather than treating cold assets as leaks.

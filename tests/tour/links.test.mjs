@@ -12,7 +12,7 @@ const approvedExternalItems = new Map([
   ['company-cloverx', 'https://www.cloverx.co.th/th'],
   ['depa-news', 'https://www.depa.or.th/th/article-view/20260918_01'],
 ]);
-const publishedItems = ['compass','aisauce-book','core7','hall','forge-book','walkthrough-book','teem-photo','ako-photo','ako-kitchen','homechew','hamburg','xircle','absorb','ako','courses','lesson-1','lesson-4','lesson-5','dungeon','classroom','xvisor','teambook','resume','airova','house3d','mediral','meet'];
+const publishedItems = ['compass','aisauce-book','core7','hall','forge-book','walkthrough-book','teem-photo','ako-photo','ako-kitchen','homechew','hamburg','xircle','absorb','ako','courses','lesson-1','lesson-4','lesson-5','dungeon','classroom','xvisor','teambook','resume','airova','house3d','meet'];
 const attribute = (tag, name) => tag.match(new RegExp(`\\b${name}="([^"]*)"`))?.[1];
 
 
@@ -86,10 +86,21 @@ test('the new professional office destinations have unique 3D objects inside the
   }
 });
 
+test('Mediral is portfolio work only: no cabinet in the 3D office, still a card in the work folder', t => {
+  t.mock.method(THREE.TextureLoader.prototype, 'load', () => new THREE.Texture());
+  const tex = new Proxy({canvasTex: () => new THREE.Texture()}, {get: (target, key) => target[key] ?? (target[key] = new THREE.Texture())});
+  const house = buildHouse({renderer: {}, hd: false, tex, found: new Set(), mobile: false});
+  assert.equal(house.hotspots.filter(item => item.id === 'mediral').length, 0, 'the Mediral display cabinet is gone from the house model');
+  assert.doesNotMatch(html, /data-item="mediral"/, 'no room-list entry points at a missing 3D object');
+  const workbench = html.split('<dialog id="workbench"')[1].split('</dialog>')[0];
+  assert.match(workbench, /<h3>Mediral<\/h3>/, 'the portfolio keeps the Mediral card');
+  assert.match(workbench, /href="\/mediral\/"/, 'the portfolio still opens /mediral/');
+});
+
 test('classroom computers open lessons and the Dungeon; the project room includes the Airova studio', () => {
   const cls = html.split('data-scene="classroom"')[1].split('</section>')[0], office = html.split('data-scene="office"')[1].split('</section>')[0];
   for (const href of ['/classroom/free-ai.html', '/classroom/notebooklm.html', '/classroom/prompts.html', '/classroom/dungeon/']) assert.ok(cls.includes(`href="${href}"`), href);
-  for (const href of ['/xvisor/', '/teambook/', '/resume/', '/airova/', '/showcase/house/', '/mediral/']) assert.ok(office.includes(`href="${href}"`), href);
+  for (const href of ['/xvisor/', '/teambook/', '/resume/', '/airova/', '/showcase/house/']) assert.ok(office.includes(`href="${href}"`), href);
   assert.doesNotMatch(html, /ไม่มีอะไรขาย/);
 });
 
