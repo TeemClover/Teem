@@ -822,43 +822,6 @@ export function buildHouse({renderer, hd, tex, found, mobile, opened = new Set()
     plane(nb, [0.77, 0.56], [0, 0.31, 0.043], art.has('teambook-cover') ? artMat('teambook-cover') : canvasMat(440, 320, c => { c.fillStyle = '#fbf6ec'; c.fillRect(0, 0, 440, 320); c.fillStyle = 'rgba(29,107,61,.12)'; for (let y = 60; y < 320; y += 28) c.fillRect(20, y, 400, 2); c.fillStyle = '#1d6b3d'; c.font = `800 44px ${FONT}`; c.fillText('TeamBook', 24, 50); }));
     cy(nb, [0.012, 0.012, 0.58], [0, 0.02, 0.05], '#e9b949');
     hot(nb, 'teambook');
-    // Boutique vitrine: reuse Mediral's transparent product assets, with no extra lights/video.
-    const cabinet = group(g, 3.05, 0, -0.35); cabinet.scale.setScalar(0.9);
-    const forest = M('#173f34', {roughness: 0.35});
-    const stone = M('#eee8db', {roughness: 0.32});
-    const trim = M('#bfc7be', {metalness: 0.75, roughness: 0.3});
-    rb(cabinet, [1.72, 0.1, 0.82], [0, 0.04, 0], M('#182b25'), null, 0.025);
-    rb(cabinet, [1.64, 0.33, 0.76], [0, 0.14, 0], forest, null, 0.025);
-    rb(cabinet, [1.74, 0.045, 0.84], [0, 0.47, 0], stone, null, 0.015);
-    rb(cabinet, [1.66, 0.035, 0.76], [0, 1.36, 0], trim, null, 0.008);
-    for (const x of [-0.81, 0.81]) for (const z of [-0.36, 0.36]) rb(cabinet, [0.024, 0.85, 0.024], [x, 0.515, z], trim, null, 0.005);
-    const glass = M('#dbece5', {transparent: true, opacity: 0.08, depthWrite: false, roughness: 0.08, side: THREE.DoubleSide});
-    plane(cabinet, [1.6, 0.83], [0, 0.935, 0.37], glass);
-    for (const x of [-0.815, 0.815]) plane(cabinet, [0.72, 0.83], [x, 0.935, 0], glass, [0, Math.PI / 2, 0]);
-    plane(cabinet, [1.6, 0.72], [0, 1.375, 0], glass, [-Math.PI / 2, 0, 0]);
-    rb(cabinet, [1.48, 0.035, 0.04], [0, 1.32, -0.3], M('#fff0d2', {emissive: '#fff0d2', emissiveIntensity: 0.45}), null, 0.005);
-    rb(cabinet, [1.52, 0.055, 0.42], [0, 0.515, -0.09], stone, null, 0.014);
-    // Cropped to the product aspect ratios documented in /mediral/data/routine.json.
-    const packs = [
-      ['cl-clover-front-v2.webp', 0.2667, 0.73, -0.56, -0.1, 0.57],
-      ['ac-front.webp', 0.4107, 0.58, -0.22, -0.1, 0.57],
-      ['br-front.webp', 0.3184, 0.6, 0.15, -0.1, 0.57],
-      ['su-front-web.webp', 0.2455, 0.7, 0.51, -0.1, 0.57],
-      ['po-closed.webp', 1.0681, 0.3, 0.07, 0.23, 0.52],
-    ];
-    for (const [file, aspect, height, x, z, bottom] of packs) {
-      const mat = new THREE.MeshStandardMaterial({map: blank, transparent: true, opacity: 0, alphaTest: 0.025, roughness: 0.35, side: THREE.DoubleSide});
-      if (!out.lazy.has(area)) out.lazy.set(area, []);
-      out.lazy.get(area).push(() => imageTex(`/mediral/assets/pack/${file}`, mat, renderer, aspect).then(() => { if (mat.map !== blank) mat.opacity = 1; }));
-      plane(cabinet, [height * aspect, height], [x, bottom + height / 2, z], mat);
-    }
-    plane(cabinet, [1.3, 0.24], [0, 0.335, 0.385], M('#f4efe5'));
-    // Original brand paths with explicit SVG dimensions for WebGL texture upload.
-    const wordmark = photo('/tour/art/mediral-wordmark.svg', 62.312 / 14.690);
-    wordmark.transparent = true; wordmark.alphaTest = 0.03;
-    plane(cabinet, [0.76, 0.76 * 14.690 / 62.312], [0, 0.335, 0.39], wordmark);
-    plane(cabinet, [1.32, 0.11], [0, 0.18, 0.39], new THREE.MeshStandardMaterial({map: label('PARTNER PROJECT', 768, 64, '#173f34', '#eee8db', 40)}));
-    hot(cabinet, 'mediral');
     // House model on a built-in sideboard at the left wall, leaving the centre open.
     const table = group(g, -3.22, 0, 0.3);
     rb(table, [1.2, 0.72, 1.8], [0, 0.06, 0], M('#dfd7c8'), null, 0.025);
