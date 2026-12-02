@@ -226,6 +226,7 @@
 .peek:hover .peek__arr{animation:none;transform:translateX(4px)}
 .course--a .peek{--ring:#2f7d32}
 .course--c .peek{--ring:#1c2542;--glass:#ffffffd9}
+.course--d .peek{--ring:#b83f00;--glass:#ffffffd9}
 .course__soon{display:inline-flex;margin-top:clamp(8px,1.6svh,14px);padding:6px 14px;border-radius:999px;border:1.5px dashed currentColor;font-size:13px;font-weight:700;opacity:.85}
 .course--b .peek{--ring:#9fd08a}
 @media (max-height:640px){.peek__win{width:84px}.peek{padding:5px 12px 5px 5px}}
