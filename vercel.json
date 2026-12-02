@@ -332,6 +332,11 @@
       "permanent": false
     },
     {
+      "source": "/xvisor/changelog",
+      "destination": "/xvisor/changelog/",
+      "permanent": false
+    },
+    {
       "source": "/xvisor/feedback",
       "destination": "/xvisor/feedback/",
       "permanent": false

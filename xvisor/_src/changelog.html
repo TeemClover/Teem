@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>X-VISOR Patch Notes</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#050913">
+<link rel="stylesheet" href="/xvisor/launch.css?v=20261124p">
+<style>
+.log{padding:96px 0 70px;max-width:760px}
+.log h1{font-size:clamp(28px,5vw,40px);margin:0 0 6px}
+.log .lead{color:var(--muted);margin:0 0 28px;font-size:16px}
+.round{margin:0 0 18px;padding:20px 22px;border-radius:22px;background:var(--glass);border:1px solid var(--line)}
+.round>h2{font-size:20px;margin:0 0 2px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.round>small{color:var(--muted);font-size:14px}
+.tag{font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:rgba(60,240,160,.15);color:#7ff5c3}
+.tag.prev{background:rgba(255,209,102,.15);color:#ffe09a}
+.rel{margin:14px 0 0;padding:12px 0 0;border-top:1px solid var(--line)}
+.rel b{font-size:16px}.rel time{color:var(--muted);font-size:14px;margin-left:6px}
+.rel ul{margin:6px 0 0;padding-left:20px;color:#dbe7ee;font-size:15.5px}
+</style>
+</head>
+<body class="lx">
+<div class="sky" aria-hidden="true"><i class="aur a1"></i><i class="aur a2"></i><i class="aur a3"></i></div>
+<header class="bar">
+  <div class="shell">
+    <a class="brand" href="/xvisor/" aria-label="X-VISOR หน้าแรก">
+      {{EMBLEM}}
+      <span class="wordmark"><b>X<i>·</i>VISOR</b><small>AI COMPANION</small></span>
+    </a>
+  </div>
+</header>
+<main class="shell log">
+  <h1>Patch Notes</h1>
+  <p class="lead">ชุดสกิล X-VISOR ทุกเวอร์ชัน · ที่ออกห่างกันไม่ถึง 48 ชม. รวมเป็นรอบเดียว</p>
+{{CHANGELOG}}
+</main>
+<footer>
+  <div class="shell">
+    <p>{{VERSION_LINE}}</p>
+    {{PREV_LINE}}
+  </div>
+</footer>
+</body>
+</html>

@@ -3,7 +3,8 @@
  * Renders the static X-VISOR pages from xvisor/_src/*.html and xvisor/pack/manifest.json.
  * The manifest (vendored from TeemClover/xvisor) is the only place the start message,
  * the entry buttons, the lesson list and the version are written. xvisor/pack/history.json
- * (kept by sync-xvisor-pack.mjs) adds the previous release to every footer.
+ * (kept by sync-xvisor-pack.mjs) holds every release with its notes: it feeds the "previous
+ * update" line in every footer and the patch notes page /xvisor/changelog/.
  *
  *   node scripts/build-xvisor-pages.mjs          write the pages
  *   node scripts/build-xvisor-pages.mjs --check  exit 1 if a page is out of date
@@ -40,11 +41,35 @@ const thaiDate = iso => {
   const [y, m, d] = String(iso).split('-').map(Number);
   return `${d} ${MONTHS[m - 1]} ${y + 543}`;
 };
-const prev = history.find(item => item.version !== manifest.version);
+// Releases less than 48 hours apart count as one round, so the footer's "previous update" is
+// always at least two days older than the current one and shows a real change.
+const DAY = 86400000;
+const rounds = [];
+for (const item of history) {
+  const round = rounds.at(-1);
+  if (round && Date.parse(round[0].updated) - Date.parse(item.updated) < 2 * DAY) round.push(item);
+  else rounds.push([item]);
+}
+const prev = rounds[1]?.[0];
 const versionLine = `ชุดสกิล X-VISOR เวอร์ชัน <b>${esc(manifest.version)}</b> · อัปเดต ${thaiDate(manifest.updated)}`;
 const prevLine = prev
   ? `<p class="ver-prev" style="font-size:12px;opacity:.7">ครั้งก่อน เวอร์ชัน ${esc(prev.version)} · ${thaiDate(prev.updated)}</p>`
   : '';
+const changelog = rounds.map((round, index) => {
+  const first = round.at(-1);
+  const last = round[0];
+  const span = round.length > 1 ? `${esc(first.version)} → ${esc(last.version)}` : esc(last.version);
+  const days = first.updated === last.updated ? thaiDate(last.updated) : `${thaiDate(first.updated)} – ${thaiDate(last.updated)}`;
+  const tag = index === 0 ? ' <span class="tag">ตอนนี้</span>' : index === 1 ? ' <span class="tag prev">ครั้งก่อน</span>' : '';
+  const releases = round.map(item => `    <div class="rel"><b>${esc(item.version)}</b><time datetime="${esc(item.updated)}">${thaiDate(item.updated)}</time>
+      <ul>${(item.notes || []).map(note => `<li>${esc(note)}</li>`).join('')}</ul>
+    </div>`).join('\n');
+  return `  <section class="round">
+    <h2>${span}${tag}</h2>
+    <small>${days} · ${round.length} เวอร์ชัน</small>
+${releases}
+  </section>`;
+}).join('\n');
 
 function render(source, tokens) {
   return source.replace(/\{\{([A-Z_]+)\}\}/g, (match, name) => {
@@ -87,6 +112,7 @@ const base = {
   UPDATED: esc(manifest.updated),
   VERSION_LINE: versionLine,
   PREV_LINE: prevLine,
+  CHANGELOG: changelog,
   ENTRIES: entries,
   LESSONS: lessons,
 };
@@ -102,6 +128,7 @@ const jobs = [
   ['prep.html', 'prep/index.html', base],
   ['assets.html', 'assets/index.html', { ...base, BAR: bar('assets') }],
   ['feedback.html', 'feedback/index.html', { ...base, BAR: bar('feedback') }],
+  ['changelog.html', 'changelog/index.html', base],
   ...manifest.lessons.map((lesson, index) => {
     const next = manifest.lessons[index + 1];
     return [`lesson-${lesson.id}.html`, `learn/${lesson.id}/index.html`, {

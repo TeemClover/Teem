@@ -8,8 +8,8 @@
  *   node scripts/sync-xvisor-pack.mjs --from-github         copy from raw.githubusercontent.com (main)
  *   node scripts/sync-xvisor-pack.mjs --check [--from-github]  exit 1 if /xvisor/pack differs
  *
- * A new version is also added to the top of xvisor/pack/history.json, so the page footers can
- * show the previous release next to the current one.
+ * A new version is also added to the top of xvisor/pack/history.json with the "มีอะไรใหม่"
+ * bullets of LATEST.md as its notes: the page footers and /xvisor/changelog/ read that file.
  */
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
@@ -64,8 +64,12 @@ const incoming = JSON.parse((await source('manifest.json')).toString('utf8'));
 if (history[0]?.version !== incoming.version) {
   if (check) { console.log('DIFFERS history.json'); stale++; }
   else {
-    history.unshift({ version: incoming.version, updated: incoming.updated });
-    await writeFile(HISTORY, `[\n${history.map(item => `  { "version": ${JSON.stringify(item.version)}, "updated": ${JSON.stringify(item.updated)} }`).join(',\n')}\n]\n`);
+    const latest = (await source('LATEST.md').catch(() => Buffer.from(''))).toString('utf8');
+    const news = (latest.split(/^## /m).find(part => part.startsWith('มีอะไรใหม่')) || '')
+      .split('\n').filter(line => line.startsWith('- ')).map(line => line.slice(2).trim());
+    history.unshift({ version: incoming.version, updated: incoming.updated, notes: news });
+    await writeFile(HISTORY, `[\n${history.map(item => `  { "version": ${JSON.stringify(item.version)}, "updated": ${JSON.stringify(item.updated)}, "notes": ${JSON.stringify(item.notes || [])} }`).join(',\n')}\n]\n`);
+    if (!news.length) console.log(`note: LATEST.md had no "มีอะไรใหม่" bullets, add notes for ${incoming.version} to history.json by hand`);
     console.log(`wrote xvisor/pack/history.json (${incoming.version} on top)`);
   }
 }
