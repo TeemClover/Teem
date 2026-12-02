@@ -74,7 +74,7 @@
   const poses = $$('.bot-body .pose');
   const say = $('.bot-say span');
   if (poses.length && say) {
-    const LINES = ['สวัสดีครับพี่!', 'ให้ผมช่วยคิดบทไหม', 'ตอบแค่ ก ข ค ง', 'ไปทำคลิปกัน!'];
+    const LINES = ['สวัสดีครับพี่!', 'ให้ผมช่วยคิดบทไหม', 'ตอบแค่ A หรือ B', 'ไปทำคลิปกัน!'];
     let i = 0;
     const tick = () => {
       i = (i + 1) % poses.length;
@@ -118,10 +118,10 @@
   /* ---------- demo chat ---------- */
   const log = $('#demoLog'), pick = $('#demoPick');
   if (log && pick) {
-    const LETTERS = ['ก', 'ข', 'ค', 'ง'];
+    const LETTERS = ['A', 'B'];
     const STEPS = [
-      { q: 'สวัสดีครับพี่ วันนี้อยากทำอะไรดีครับ', options: ['ทำคลิปรีวิวสินค้า', 'วางแผนช่องของพี่', 'หาข้อมูลสินค้าไปตอบลูกค้า'] },
-      { q: 'พี่มีอะไรพร้อมแล้วบ้างครับ', options: ['คลิปที่พี่พูดรีวิว กับแคปหน้าจอแอป', 'มีแต่รูปสินค้า ไม่อยากออกกล้อง', 'ยังไม่มีอะไรเลย'] },
+      { q: 'สวัสดีครับพี่ วันนี้อยากทำอะไรดีครับ', options: ['ทำคลิปรีวิวสินค้า', 'เรื่องอื่น เช่น วางแผนช่อง'] },
+      { q: 'พี่มีอะไรพร้อมแล้วบ้างครับ', options: ['มีคลิปหรือรูปแล้ว', 'ยังไม่มี อยากได้บทไปถ่าย'] },
     ];
     const scrollLog = () => { log.scrollTop = log.scrollHeight; };
     const say = (text, who = 'ai') => {
@@ -147,7 +147,7 @@
           pick.append(b);
         });
         const own = el('button'); own.type = 'button';
-        own.append(el('b', '', 'ง'), document.createTextNode('พิมพ์เอง'));
+        own.append(el('b', '', '✎'), document.createTextNode('พิมพ์เอง'));
         own.addEventListener('click', () => typeOwn(i));
         pick.append(own);
       }, 700);
