@@ -1,0 +1,89 @@
+/* RoutineX · ห้อง D — Daily Balance
+   โทนห้องปฏิบัติการสีเข้ม สีเน้นส้มตามซอง Core Duo ฉากทั้งหมดเป็น HTML/CSS ที่อ่านค่า --T (ดู /routinex/scene.css)
+   ภาพและคลิปห้องเพาะเลี้ยงสาหร่าย ภาพใต้กล้อง ภาพทรงกลมในน้ำ ภาพน้ำมันและน้ำ สร้างด้วย AI · ซอง Core Duo เป็นภาพสินค้าจริง */
+:root{--dark-bg:7 16 15;--accent-rgb:233 84 10;--kick-dark:#ffb37a;--gold:#ffb37a;--scene-bg:#07100f;--d-orange:#ff7a1a}
+.scene{background:radial-gradient(90% 70% at 72% 44%,#12302b 0%,#07100f 62%)}
+.scene__hero{position:absolute;inset:0;display:block}
+.hero{--ox:72%;--zoom:.07;--zx:72%;--zy:50%}
+.lab{--ox:66%;--zoom:.09;--zx:70%;--zy:46%}
+.lab--tall{display:none}
+.aqua{--ox:58%;--zoom:.1;--zx:62%;--zy:44%;filter:saturate(1.05)}
+
+/* กล่องภาพ: จอกว้างอยู่ครึ่งขวา จอตั้งอยู่ครึ่งบน */
+.artbox{position:absolute;right:max(3vw,24px);top:50%;width:min(46vw,80svh);aspect-ratio:1;transform:translateY(-50%)}
+.cap{position:absolute;right:0;top:100%;margin-top:8px;font-size:10.5px;letter-spacing:.02em;line-height:1.5;padding:2px 10px;border-radius:999px;background:rgb(0 0 0 / .5);color:#fff;white-space:nowrap}
+
+/* ───────── ตอน 1 ช่วงแรก: หนึ่งสัปดาห์ มีวันที่ไม่ครบ ───────── */
+.week{position:absolute;inset:10% 4%;display:grid;grid-template-columns:auto 1fr;column-gap:4%;align-content:center;row-gap:6%;text-align:center;color:#fff3e6}
+.week>p{grid-column:1 / -1;margin:0;font-size:clamp(12px,1.4vw,17px);letter-spacing:.12em;font-weight:600;opacity:.8}
+.week__rows{display:grid;grid-template-rows:repeat(3,1fr);align-items:center;justify-items:end;font-size:clamp(11px,1.3vw,16px);font-weight:600;opacity:.85}
+.week__grid{display:grid;grid-auto-flow:column;grid-template-rows:repeat(3,1fr);grid-auto-columns:1fr;gap:5%}
+.week__grid i{aspect-ratio:1;border-radius:50%;border:2px dashed rgb(255 243 230 / .34);
+  --v:clamp(0,calc((var(--T) - 1.05 - var(--n) * .009) / .07),1);opacity:calc(.25 + var(--v) * .75);transform:scale(calc(.7 + var(--v) * .3))}
+.week__grid i.on{border:0;background:radial-gradient(circle at 35% 30%,#ffd9a8,var(--d-orange));box-shadow:0 0 22px -4px rgb(255 122 26 / .7)}
+.week .week__q{font-size:clamp(17px,2.2vw,28px);letter-spacing:0;font-weight:700;opacity:clamp(0,calc((var(--T) - 1.26) / .1),1)}
+
+/* ───────── ตอน 1 ช่วงหลัง: ฝั่งน้ำมันกับฝั่งน้ำ แล้วซองจริงเข้ามาตรงกลาง ───────── */
+.duo{position:absolute;inset:0;--pv:clamp(0,calc((var(--T) - 1.7) / .14),1)}
+.duo__half{position:absolute;top:22%;width:54%;aspect-ratio:1;margin:0;border-radius:50%;overflow:hidden;box-shadow:0 30px 60px -24px #000,inset 0 0 0 2px rgb(255 255 255 / .25)}
+.duo__half img{width:100%;height:100%;max-width:none;object-fit:cover}
+.duo__half figcaption{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);font-size:clamp(11px,1.3vw,16px);font-weight:700;line-height:1.4;padding:.25em 1em;border-radius:99px;background:rgb(0 0 0 / .55);color:#fff;white-space:nowrap}
+.duo__half--oil{left:0;transform:translate3d(calc(var(--pv) * -7%),0,0)}
+.duo__half--water{right:0;transform:translate3d(calc(var(--pv) * 7%),0,0)}
+.duo__pack{position:absolute;left:50%;top:49%;width:34%;height:auto;border-radius:6%;opacity:var(--pv);
+  transform:translate(-50%,-50%) rotate(calc(-12deg + var(--pv) * 6deg)) scale(calc(.7 + var(--pv) * .3));box-shadow:0 30px 50px -18px #000}
+
+/* ───────── ตอน 2: มองผ่านกล้อง เขียว → แดง → เม็ดสีแดง ───────── */
+.lens{position:absolute;left:19%;top:14%;width:62%;aspect-ratio:1;border-radius:50%;overflow:hidden;
+  --r:clamp(0,calc((var(--T) - 2.96) / .2),1);--g:clamp(0,calc((var(--T) - 3.3) / .14),1);
+  box-shadow:0 0 0 3px rgb(255 255 255 / .55),0 0 0 12px rgb(255 255 255 / .1),0 40px 80px -30px #000,0 0 90px -10px rgb(calc(60 + var(--r) * 195) calc(220 - var(--r) * 170) calc(110 - var(--r) * 80) / .55);
+  transform:scale(calc(.9 + var(--u) * .1))}
+.lens img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;transform:scale(calc(1.04 + var(--u) * .14))}
+.lens__red{opacity:var(--r)}
+/* ซอฟต์เจลวาดด้วย CSS เป็นภาพจำลอง ไม่ใช่ภาพสินค้า */
+.lens__gel{position:absolute;left:21%;top:36%;width:58%;height:28%;border-radius:50%;opacity:var(--g);
+  transform:rotate(-16deg) scale(calc(.6 + var(--g) * .4));
+  background:radial-gradient(60% 46% at 34% 28%,rgb(255 214 200 / .9) 0%,rgb(255 120 96 / .55) 22%,transparent 46%),radial-gradient(100% 100% at 50% 50%,#d2101c 0%,#9b0611 58%,#5a0208 100%);
+  box-shadow:inset -10px -14px 26px rgb(40 0 4 / .7),inset 8px 10px 20px rgb(255 120 110 / .35),0 22px 40px -12px rgb(0 0 0 / .8),0 0 60px 6px rgb(255 40 40 / .45)}
+.lens__gel::after{content:"";position:absolute;left:14%;top:14%;width:34%;height:16%;border-radius:50%;background:rgb(255 255 255 / .7);filter:blur(3px);transform:rotate(-4deg)}
+.note{position:absolute;font-size:clamp(10.5px,1.15vw,15px);font-weight:600;line-height:1.3;padding:.45em 1em;border-radius:99px;background:rgb(6 16 15 / .86);border:1px solid rgb(255 179 122 / .55);color:#fff3e6;white-space:nowrap;box-shadow:0 10px 24px -12px #000}
+.note--a{left:50%;top:80%;transform:translateX(-50%)}
+
+/* ───────── ตอน 3 ช่วงหลัง: วิตามินบีและแร่ธาตุ ───────── */
+.chips{position:absolute;inset:16% 6%;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:3.2%}
+.chips span{--v:clamp(0,calc((var(--T) - 4.14 - var(--n) * .028) / .08),1);opacity:var(--v);transform:translate3d(0,calc((1 - var(--v)) * 18px),0);
+  display:grid;place-items:center;min-width:19%;padding:.55em 1em;border-radius:99px;font-size:clamp(13px,1.7vw,21px);font-weight:700;line-height:1.3;color:#062028;background:linear-gradient(160deg,#fff,#d6f3f6);box-shadow:0 16px 30px -16px #000}
+.chips span.m{color:#fff;background:linear-gradient(160deg,#ff9a3d,#e25200);min-width:30%}
+
+/* ───────── ตอน 4: ซองจริง ───────── */
+.pack{position:absolute;inset:0}
+.pack::before{content:"";position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle,rgb(255 122 26 / .55) 0%,rgb(255 122 26 / .14) 46%,transparent 70%)}
+.pack img{position:absolute;left:50%;top:50%;width:56%;height:auto;border-radius:5%;transform:translate(-50%,-50%) rotate(calc(-8deg + var(--k) * 4deg)) scale(calc(.9 + var(--k) * .1));box-shadow:0 40px 70px -24px #000}
+.pack__n{position:absolute;display:grid;font-size:clamp(12px,1.5vw,19px);font-weight:700;line-height:1.25;padding:.5em 1.1em;border-radius:18px;background:rgb(6 16 15 / .88);border:1px solid rgb(255 179 122 / .55);color:#fff3e6;box-shadow:0 14px 28px -14px #000}
+.pack__n small{font-size:.74em;font-weight:500;opacity:.8}
+.pack__n--1{left:2%;top:14%}
+.pack__n--2{right:2%;bottom:14%}
+
+/* ───────── แผ่นสรุปและหน้าต่างอ่านลึก ───────── */
+.rx-dd__phone.d-micro{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(260px,84%)}
+.rx-dd__phone.d-micro img{border-radius:50%;box-shadow:0 0 0 3px #e9e2d6,0 18px 30px -18px #000;background:#07100f}
+.rx-dd__phone.d-micro figcaption{grid-column:1 / -1}
+.rx-dd__phone.d-pack img{border-radius:12px;background:none;box-shadow:0 22px 36px -20px #000}
+.rx-dd__split{align-items:center}
+@media(min-width:640px){.rx-dd__split{grid-template-columns:200px 1fr;column-gap:28px}}
+.rx-dd__phone{margin:0;justify-self:center;width:min(200px,62%)}
+.rx-dd__phone img{width:100%;height:auto}
+.rx-dd__phone figcaption{margin-top:8px;font-size:12px;line-height:1.5;text-align:center;color:rgb(var(--rx-ink) / .62)}
+.rx-dd__split>div{display:grid;gap:10px}
+.rx-dd__split>div>p{font-size:16.5px;line-height:1.75;color:rgb(var(--rx-ink) / .84)}
+
+@media (max-aspect-ratio:1/1),(max-width:820px){
+  .hero{--ox:50%;--oy:0%;--zx:50%;--zy:22%;--zoom:.05}
+  .lab{--ox:50%;--oy:0%;--zx:50%;--zy:24%;--zoom:.06}
+  .lab--wide{display:none}.lab--tall{display:block}
+  .aqua{--ox:50%;--oy:20%;--zx:50%;--zy:30%}
+  .scene{background:radial-gradient(120% 60% at 50% 26%,#12302b 0%,#07100f 66%)}
+  .artbox{right:auto;left:50%;top:calc(58px + 1.5svh);width:min(84vw,42svh);transform:translateX(-50%)}
+  .cap{right:50%;transform:translateX(50%);margin-top:5px;font-size:9.5px}
+  .note--a{top:84%}
+}
