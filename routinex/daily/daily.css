@@ -4,9 +4,11 @@
 :root{--dark-bg:7 16 15;--accent-rgb:233 84 10;--kick-dark:#ffb37a;--gold:#ffb37a;--scene-bg:#07100f;--d-orange:#ff7a1a}
 .scene{background:radial-gradient(90% 70% at 72% 44%,#12302b 0%,#07100f 62%)}
 .scene__hero{position:absolute;inset:0;display:block}
-.hero{--ox:72%;--zoom:.07;--zx:72%;--zy:50%}
+.hero{--ox:72%;--zoom:.12;--zx:72%;--zy:46%}
+/* ตอน 1 ฉากสาหร่ายยังเคลื่อนไหวอยู่ข้างหลัง แค่หรี่ลงให้ตารางและซองอ่านง่าย */
+.dim{position:absolute;inset:0;background:radial-gradient(90% 70% at 70% 44%,rgb(7 16 15 / .6),rgb(7 16 15 / .86))}
+.v-tall{display:none}
 .lab{--ox:66%;--zoom:.09;--zx:70%;--zy:46%}
-.lab--tall{display:none}
 .aqua{--ox:58%;--zoom:.1;--zx:62%;--zy:44%;filter:saturate(1.05)}
 
 /* กล่องภาพ: จอกว้างอยู่ครึ่งขวา จอตั้งอยู่ครึ่งบน */
@@ -26,10 +28,16 @@
 /* ───────── ตอน 1 ช่วงหลัง: ฝั่งน้ำมันกับฝั่งน้ำ แล้วซองจริงเข้ามาตรงกลาง ───────── */
 .duo{position:absolute;inset:0;--pv:clamp(0,calc((var(--T) - 1.7) / .14),1)}
 .duo__half{position:absolute;top:22%;width:54%;aspect-ratio:1;margin:0;border-radius:50%;overflow:hidden;box-shadow:0 30px 60px -24px #000,inset 0 0 0 2px rgb(255 255 255 / .25)}
-.duo__half img{width:100%;height:100%;max-width:none;object-fit:cover}
+.duo__half img{width:142%;height:142%;margin:-21%;max-width:none;object-fit:cover}
 .duo__half figcaption{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);font-size:clamp(11px,1.3vw,16px);font-weight:700;line-height:1.4;padding:.25em 1em;border-radius:99px;background:rgb(0 0 0 / .55);color:#fff;white-space:nowrap}
-.duo__half--oil{left:0;transform:translate3d(calc(var(--pv) * -7%),0,0)}
-.duo__half--water{right:0;transform:translate3d(calc(var(--pv) * 7%),0,0)}
+.duo__half--oil{left:0;transform:translate3d(calc(var(--pv) * -7%),0,0);animation:dbob 5.5s ease-in-out infinite}
+.duo__half--water{right:0;transform:translate3d(calc(var(--pv) * 7%),0,0);animation:dbob 6.5s ease-in-out -2s infinite}
+.duo__half img{animation:dspin 46s linear infinite}
+.duo__half--water img{animation-direction:reverse;animation-duration:60s}
+@keyframes dbob{50%{translate:0 -3.5%}}
+@keyframes dspin{to{rotate:360deg}}
+.week__grid i.on{animation:dpulse 2.6s ease-in-out calc(var(--n) * -.19s) infinite}
+@keyframes dpulse{50%{filter:brightness(1.25)}}
 .duo__pack{position:absolute;left:50%;top:49%;width:34%;height:auto;border-radius:6%;opacity:var(--pv);
   transform:translate(-50%,-50%) rotate(calc(-12deg + var(--pv) * 6deg)) scale(calc(.7 + var(--pv) * .3));box-shadow:0 30px 50px -18px #000}
 
@@ -48,6 +56,11 @@
 .lens__gel::after{content:"";position:absolute;left:14%;top:14%;width:34%;height:16%;border-radius:50%;background:rgb(255 255 255 / .7);filter:blur(3px);transform:rotate(-4deg)}
 .note{position:absolute;font-size:clamp(10.5px,1.15vw,15px);font-weight:600;line-height:1.3;padding:.45em 1em;border-radius:99px;background:rgb(6 16 15 / .86);border:1px solid rgb(255 179 122 / .55);color:#fff3e6;white-space:nowrap;box-shadow:0 10px 24px -12px #000}
 .note--a{left:50%;top:80%;transform:translateX(-50%)}
+.note small{display:block;font-size:.76em;font-weight:500;opacity:.82}
+.note--t1,.note--t2,.note--t3{text-align:center;border-color:rgb(134 230 161 / .6);transform:translateY(calc((1 - var(--k)) * 10px))}
+.note--t1{left:0;top:16%}
+.note--t2{right:0;top:30%}
+.note--t3{left:50%;top:80%;transform:translateX(-50%) translateY(calc((1 - var(--k)) * 10px));border-color:#86e6a1;box-shadow:0 0 0 4px rgb(134 230 161 / .18),0 10px 24px -12px #000}
 
 /* ───────── ตอน 3 ช่วงหลัง: วิตามินบีและแร่ธาตุ ───────── */
 .chips{position:absolute;inset:16% 6%;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:3.2%}
@@ -80,10 +93,15 @@
 @media (max-aspect-ratio:1/1),(max-width:820px){
   .hero{--ox:50%;--oy:0%;--zx:50%;--zy:22%;--zoom:.05}
   .lab{--ox:50%;--oy:0%;--zx:50%;--zy:24%;--zoom:.06}
-  .lab--wide{display:none}.lab--tall{display:block}
+  .v-wide{display:none}.v-tall{display:block}
+  .dim{background:radial-gradient(120% 60% at 50% 26%,rgb(7 16 15 / .58),rgb(7 16 15 / .88))}
   .aqua{--ox:50%;--oy:20%;--zx:50%;--zy:30%}
   .scene{background:radial-gradient(120% 60% at 50% 26%,#12302b 0%,#07100f 66%)}
   .artbox{right:auto;left:50%;top:calc(58px + 1.5svh);width:min(84vw,42svh);transform:translateX(-50%)}
   .cap{right:50%;transform:translateX(50%);margin-top:5px;font-size:9.5px}
-  .note--a{top:84%}
+  .note--a,.note--t3{top:84%}
+  .note--t1{top:10%}.note--t2{top:22%}
 }
+@media (prefers-reduced-motion:reduce){.duo__half,.duo__half img,.week__grid i.on{animation:none}}
+/* แผ่นสรุปปิดท้าย: ช่องกลางพื้นส้ม ตัวหนังสือขาว */
+.rx-bento .bx--hero{color:#fff}
