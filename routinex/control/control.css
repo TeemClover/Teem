@@ -104,3 +104,7 @@
 }
 @media (max-height:740px) and (max-aspect-ratio:1/1){.js:not(.flow) .seq small{display:none}}
 @media (prefers-reduced-motion:reduce){.links path{animation:none}}
+
+/* แผ่นสรุปปิดท้าย: ช่องกลางพื้นเข้ม ตัวหนังสือสว่าง */
+.rx-bento .bx--hero{color:#eaf0ff}
+.rx-bento .bx--hero>img{max-width:46%;border-radius:18px;filter:drop-shadow(0 24px 30px rgb(0 0 0 / .6))}
