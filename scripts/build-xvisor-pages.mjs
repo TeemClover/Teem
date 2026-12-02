@@ -22,7 +22,7 @@ if (history[0]?.version !== manifest.version) {
 }
 const esc = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-const entryIcon = { clip: 'film', channel: 'cal', product: 'app', assets: 'pic', learn: 'hi' };
+const entryIcon = { clip: 'film', channel: 'cal', product: 'app', assets: 'pic', learn: 'hi', review: 'up', teach: 'mic' };
 const entries = manifest.entries.map(entry => `        <div class="entry">
           <i class="ico i-${entryIcon[entry.id] || 'hi'}" aria-hidden="true"></i>
           <b>${esc(entry.label)}</b>

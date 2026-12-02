@@ -95,7 +95,7 @@
       text = startPrompt();
       const context = button.getAttribute('data-context');
       if (context) text += '\n\n' + context;
-    } else if (kind === 'link' || kind === 'text') {
+    } else if (kind === 'link' || kind === 'text' || kind === 'friend') {
       text = button.getAttribute('data-text') || '';
     } else if (kind === 'file') {
       try { text = await loadFile(button.getAttribute('data-file')); }
@@ -111,7 +111,9 @@
       if (manual) manual.classList.remove('on');
       show(box, 'ok', kind === 'link'
         ? 'คัดลอกลิงก์แล้ว วางให้เพื่อนหรือในแชต Claude ได้เลย'
-        : 'คัดลอกแล้ว เปิด Claude แล้ววางในแชตใหม่ได้เลย', kind !== 'link');
+        : kind === 'friend'
+          ? 'คัดลอกแล้ว วางในไลน์ของเพื่อนได้เลย'
+          : 'คัดลอกแล้ว เปิด Claude แล้ววางในแชตใหม่ได้เลย', kind !== 'link' && kind !== 'friend');
     } else {
       show(box, 'warn', 'เบราว์เซอร์นี้คัดลอกให้อัตโนมัติไม่ได้ (เจอบ่อยในแอป LINE) ข้อความอยู่ในช่องข้างล่างแล้ว คลิกที่ช่อง เลือกทั้งหมด แล้วกดคัดลอก', false);
       showManual(box, text);

@@ -309,6 +309,11 @@ details .inner p{color:var(--muted)}
 .entry{display:grid;gap:4px;padding:18px;border-radius:18px;background:var(--glass);border:1px solid var(--line)}
 .entry b{font-size:19px;color:#fff}.entry span{color:var(--muted);font-size:16px}
 .entry .btn{margin-top:8px;color:#fff;background:rgba(75,232,255,.12);border:1px solid rgba(75,232,255,.4);min-height:50px;font-size:17px;padding:10px 16px}
+.cmds{list-style:none;margin:16px 0 14px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (min-width:1000px){.cmds{grid-template-columns:repeat(4,1fr)}}
+.cmds li{display:grid;gap:4px;align-content:start;padding:14px;border-radius:16px;background:var(--glass);border:1px solid var(--line)}
+.cmds b{font-size:19px;color:var(--cyan)}
+.cmds span{color:var(--muted);font-size:15px;line-height:1.4}
 
 .dock{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:35;display:grid;justify-items:center;transform:translateY(140%);transition:transform .35s}
 .dock.on{transform:none}
