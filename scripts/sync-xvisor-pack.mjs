@@ -7,6 +7,9 @@
  *   node scripts/sync-xvisor-pack.mjs --from ../xvisor      copy from a local checkout
  *   node scripts/sync-xvisor-pack.mjs --from-github         copy from raw.githubusercontent.com (main)
  *   node scripts/sync-xvisor-pack.mjs --check [--from-github]  exit 1 if /xvisor/pack differs
+ *
+ * A new version is also added to the top of xvisor/pack/history.json, so the page footers can
+ * show the previous release next to the current one.
  */
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
@@ -43,6 +46,8 @@ async function source(path) {
 
 let stale = 0;
 await mkdir(OUT, { recursive: true });
+const HISTORY = join(OUT, 'history.json');
+const history = JSON.parse(await readFile(HISTORY, 'utf8').catch(() => '[]'));
 for (const [from, to] of FILES) {
   const data = await source(from);
   const target = join(OUT, to);
@@ -54,6 +59,15 @@ for (const [from, to] of FILES) {
   await mkdir(dirname(target), { recursive: true });
   await writeFile(target, data);
   console.log(`wrote xvisor/pack/${to} (${data.length} bytes)`);
+}
+const incoming = JSON.parse((await source('manifest.json')).toString('utf8'));
+if (history[0]?.version !== incoming.version) {
+  if (check) { console.log('DIFFERS history.json'); stale++; }
+  else {
+    history.unshift({ version: incoming.version, updated: incoming.updated });
+    await writeFile(HISTORY, `[\n${history.map(item => `  { "version": ${JSON.stringify(item.version)}, "updated": ${JSON.stringify(item.updated)} }`).join(',\n')}\n]\n`);
+    console.log(`wrote xvisor/pack/history.json (${incoming.version} on top)`);
+  }
 }
 if (stale) process.exit(1);
 if (check) console.log('xvisor/pack matches the source');

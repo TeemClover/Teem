@@ -2,7 +2,8 @@
 /**
  * Renders the static X-VISOR pages from xvisor/_src/*.html and xvisor/pack/manifest.json.
  * The manifest (vendored from TeemClover/xvisor) is the only place the start message,
- * the entry buttons, the lesson list and the version are written.
+ * the entry buttons, the lesson list and the version are written. xvisor/pack/history.json
+ * (kept by sync-xvisor-pack.mjs) adds the previous release to every footer.
  *
  *   node scripts/build-xvisor-pages.mjs          write the pages
  *   node scripts/build-xvisor-pages.mjs --check  exit 1 if a page is out of date
@@ -14,6 +15,10 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const X = join(ROOT, 'xvisor');
 const manifest = JSON.parse(await readFile(join(X, 'pack', 'manifest.json'), 'utf8'));
+const history = JSON.parse(await readFile(join(X, 'pack', 'history.json'), 'utf8'));
+if (history[0]?.version !== manifest.version) {
+  throw new Error(`xvisor/pack/history.json must start with ${manifest.version}: run scripts/sync-xvisor-pack.mjs`);
+}
 const esc = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 const entryIcon = { clip: 'film', channel: 'cal', product: 'app', assets: 'pic', learn: 'hi' };
@@ -28,6 +33,18 @@ const lessons = manifest.lessons.map(lesson => `        <li><a href="/xvisor/lea
           <span class="no" aria-hidden="true">${lesson.no}</span>
           <span><b>บทที่ ${lesson.no} · ${esc(lesson.title)}</b><small>ประมาณ ${lesson.minutes} นาที <span data-lesson-count></span></small></span>
         </a></li>`).join('\n');
+
+// 2026-12-02 → 2 ธ.ค. 2569, the way the learners read dates.
+const MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+const thaiDate = iso => {
+  const [y, m, d] = String(iso).split('-').map(Number);
+  return `${d} ${MONTHS[m - 1]} ${y + 543}`;
+};
+const prev = history.find(item => item.version !== manifest.version);
+const versionLine = `ชุดสกิล X-VISOR เวอร์ชัน <b>${esc(manifest.version)}</b> · อัปเดต ${thaiDate(manifest.updated)}`;
+const prevLine = prev
+  ? `<p class="ver-prev" style="font-size:12px;opacity:.7">ครั้งก่อน เวอร์ชัน ${esc(prev.version)} · ${thaiDate(prev.updated)}</p>`
+  : '';
 
 function render(source, tokens) {
   return source.replace(/\{\{([A-Z_]+)\}\}/g, (match, name) => {
@@ -68,6 +85,8 @@ const base = {
   START: esc(manifest.prompts.start),
   VERSION: esc(manifest.version),
   UPDATED: esc(manifest.updated),
+  VERSION_LINE: versionLine,
+  PREV_LINE: prevLine,
   ENTRIES: entries,
   LESSONS: lessons,
 };
