@@ -23,10 +23,13 @@
 <link rel="preload" href="/routinex/absorb/fonts/ibm-plex-sans-thai-thai-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/routinex/routine.css?v=20261126">
 <link rel="stylesheet" href="/routinex/inbox.css?v=20261202">
+<link rel="stylesheet" href="/routinex/bento.css?v=20261205">
+<link rel="stylesheet" href="/routinex/recap.css?v=20261205">
 <script defer src="/routinex/routine.js?v=20261125"></script>
 <script defer src="/routinex/home.js?v=20261129"></script>
 <script defer src="/routinex/inbox.js?v=20261125c"></script>
 <script defer src="/routinex/sell.js?v=20261129"></script>
+<script defer src="/routinex/recap.js?v=20261205"></script>
 <!-- แตะปุ่มเข้าห้อง: เบราว์เซอร์เตรียมหน้าไว้ก่อน เปิดแล้วขึ้นทันที -->
 <script type="speculationrules">{"prefetch":[{"where":{"href_matches":["/routinex/absorb/*","/routinex/build/*","/routinex/control/*","/routinex/daily/*","/routinex/start/*"]},"eagerness":"moderate"}]}</script>
 </head>
@@ -262,20 +265,109 @@
       </div>
     </div>
 
+    <!-- สรุป 4 ห้องในภาพเดียว: ตารางชุดเดียวกับท้ายห้อง A B C D (คัดลอกมาจากหน้าห้อง แก้ที่ห้องแล้วต้องแก้ที่นี่ด้วย) ปัดวน A → B → C → D → A -->
+    <div class="recap rv" data-recap>
+      <div class="recap__top">
+        <div>
+          <p class="eyebrow">สรุปทั้งกล่อง</p>
+          <h3 class="recap__h3">A B C D แต่ละข้อมีอะไร<br>ปัดดูทีละห้อง</h3>
+        </div>
+        <div class="recap__nav">
+          <button class="recap__arrow" type="button" data-step="-1" aria-label="ห้องก่อนหน้า">←</button>
+          <div class="recap__tabs" role="tablist" aria-label="เลือกห้อง"><button class="recap__tab" type="button" role="tab" aria-selected="true" data-go="0">A</button><button class="recap__tab" type="button" role="tab" aria-selected="false" data-go="1">B</button><button class="recap__tab" type="button" role="tab" aria-selected="false" data-go="2">C</button><button class="recap__tab" type="button" role="tab" aria-selected="false" data-go="3">D</button></div>
+          <button class="recap__arrow" type="button" data-step="1" aria-label="ห้องถัดไป">→</button>
+        </div>
+      </div>
+      <div class="recap__track" tabindex="0" aria-label="สรุปห้อง A B C D ปัดซ้ายขวาเพื่อเปลี่ยนห้อง">
+      <article class="recap__s recap__s--a" data-k="A" aria-label="สรุปห้อง A · Absorb">
+        <header class="recap__sh"><span class="recap__l" aria-hidden="true">A</span><p><b>Absorb · G.U.S.+</b><small>เริ่มที่ลำไส้</small></p><a class="recap__go" href="/routinex/absorb/">เข้าห้อง A <span class="arr" aria-hidden="true">→</span></a></header>
+        <div class="rx-bento" role="group" aria-label="สรุปห้อง A" style="--bx-hero:linear-gradient(160deg,#f3f8e6,#dfeec2)">
+          <div class="bx bx--img bx--num"><img src="/routinex/assets/bento/fiber.webp" alt="" loading="lazy" decoding="async"><b>3</b><span>ใยอาหาร</span><small>Gofos™ · PHGG · Fibruline®</small></div>
+          <div class="bx bx--img bx--num"><img src="/routinex/assets/bento/kiwi.webp" alt="" loading="lazy" decoding="async"><b>2</b><span>กีวีสองสี</span><small>Livaux® · Actazin®</small></div>
+          <div class="bx bx--img"><img src="/routinex/assets/bento/probiotic.webp" alt="" loading="lazy" decoding="async"><b>Bacillus coagulans</b><small>อยู่ในสูตรเดียวกัน</small></div>
+          <div class="bx bx--img" style="--op:40% 50%"><img src="/routinex/absorb/assets/meal-particles-v3.jpg" alt="" loading="lazy" decoding="async"><span>ตามใยอาหารถึงลำไส้ใหญ่</span><small>บ้านของจุลินทรีย์</small></div>
+          <div class="bx bx--tint" style="--tint:linear-gradient(150deg,#c9ee80,#72c043);--tc:#17330a"><b>No Maltodextrin</b></div>
+          <div class="bx bx--hero"><img src="/routinex/assets/sachet-gus.webp" alt="ซอง HabiX G.U.S.+" loading="lazy" decoding="async"><b>G.U.S.+</b><span>ใยอาหารในแก้วรสพีช</span></div>
+          <div class="bx bx--img"><img src="/routinex/assets/bento/monkfruit.webp" alt="" loading="lazy" decoding="async"><b>Monk Fruit &amp; Stevia</b><span>ให้ความหวาน</span></div>
+          <div class="bx bx--img" style="--op:62% 50%"><img src="/routinex/absorb/assets/ritual-poster.jpg" alt="" loading="lazy" decoding="async"><span>รสพีช</span><small>Light &amp; Refreshing</small></div>
+          <div class="bx bx--img"><img src="/routinex/assets/bento/microbiome.webp" alt="" loading="lazy" decoding="async"><b>ใยอาหาร</b><span>คืออาหารของจุลินทรีย์ในลำไส้</span></div>
+          <div class="bx bx--img" style="--w:4"><img src="/routinex/assets/bento/peach-stir.webp" alt="" loading="lazy" decoding="async"><b>ฉีก · ผสมน้ำ · ดื่ม</b><span>สามขั้นทุกครั้ง</span></div>
+          <div class="bx bx--img bx--num" style="--w:4"><img src="/routinex/assets/bento/water-glass.webp" alt="" loading="lazy" decoding="async"><b>150</b><span>มล.</span><small>ชอบรสอ่อนลง ใช้น้ำ 250–300 มล.</small></div>
+          <div class="bx bx--tint" style="--tint:linear-gradient(150deg,#ffb07c,#ee6a45);--tc:#fff;--w:4;--mw:2"><b>A · Absorb</b><span>ข้อแรกของ RoutineX</span><small>เริ่มที่ลำไส้</small></div>
+        </div>
+      </article>
+      <article class="recap__s recap__s--b" data-k="B" aria-label="สรุปห้อง B · Build">
+        <header class="recap__sh"><span class="recap__l" aria-hidden="true">B</span><p><b>Build · Protein HMB+</b><small>โปรตีนถึง</small></p><a class="recap__go" href="/routinex/build/">เข้าห้อง B <span class="arr" aria-hidden="true">→</span></a></header>
+        <div class="rx-bento" role="group" aria-label="สรุปห้อง B" style="--bx-hero:linear-gradient(160deg,#fff7e8,#f3dcae)">
+          <div class="bx bx--tint bx--num" style="--tint:linear-gradient(150deg,#ffe08a,#f6ac2c);--tc:#3b2500"><b>20</b><span>กรัม</span><small>โปรตีนรวมต่อซอง</small></div>
+          <div class="bx bx--img bx--num"><img src="/routinex/assets/bento/protein-sources.webp" alt="" loading="lazy" decoding="async"><b>3</b><span>แหล่งโปรตีน</span><small>เวย์ 10 · ถั่วเหลือง 5 · ถั่วลันเตา 5</small></div>
+          <div class="bx bx--tint bx--num" style="--tint:linear-gradient(150deg,#ff9f7a,#e2573c);--tc:#fff"><b>750</b><span>มก.</span><small>myHMB®</small></div>
+          <div class="bx bx--img"><img src="/routinex/assets/bento/muscle.webp" alt="" loading="lazy" decoding="async"><span>สร้างขึ้น สลายลง สร้างใหม่</span><small>วงจรของกล้ามเนื้อทุกวัน</small></div>
+          <div class="bx"><b>L-ลิวซีน</b><span>อยู่ในสูตร</span></div>
+          <div class="bx bx--hero"><img src="/routinex/assets/sachet-protein.webp" alt="ซอง HabiX Protein HMB+" loading="lazy" decoding="async"><b>Protein HMB+</b><span>โปรตีนสามแหล่งในแก้วเดียว</span></div>
+          <div class="bx bx--img"><img src="/routinex/assets/bento/sun.webp" alt="" loading="lazy" decoding="async"><b>วิตามินดี3</b><span>อยู่ในสูตร</span></div>
+          <div class="bx bx--img"><img src="/routinex/build/assets/build-life-poster.jpg" alt="" loading="lazy" decoding="async"><span>กิน · ใช้ · พัก</span><small>พื้นฐานที่ต้องมีก่อนตัวช่วยใด ๆ</small></div>
+          <div class="bx bx--img"><img src="/routinex/assets/bento/malt.webp" alt="" loading="lazy" decoding="async"><b>Hokkaido Milk Malt</b><span>รสของซองนี้</span></div>
+          <div class="bx bx--img bx--num" style="--w:4"><img src="/routinex/assets/bento/water-glass.webp" alt="" loading="lazy" decoding="async"><b>200</b><span>มล.</span><small>ชงกับน้ำอุณหภูมิปกติหรือเย็น</small></div>
+          <div class="bx bx--img" style="--op:32% 50%;--w:4"><img src="/routinex/assets/bento/shaker.webp" alt="" loading="lazy" decoding="async"><b>ฉีก · ชง · ดื่ม</b><span>แก้วเดียวจบ</span></div>
+          <div class="bx bx--tint" style="--tint:linear-gradient(150deg,#d08445,#8f4c22);--tc:#fff;--w:4;--mw:2"><b>B · Build</b><span>ข้อที่สองของ RoutineX</span><small>โปรตีนถึง</small></div>
+        </div>
+      </article>
+      <article class="recap__s recap__s--c" data-k="C" aria-label="สรุปห้อง C · Control">
+        <header class="recap__sh"><span class="recap__l" aria-hidden="true">C</span><p><b>Control · Xircle</b><small>กิน · ขยับ · นอน</small></p><a class="recap__go" href="/routinex/control/">เข้าห้อง C <span class="arr" aria-hidden="true">→</span></a></header>
+        <div class="rx-bento" role="group" aria-label="สรุปห้อง C" style="--bx-hero:linear-gradient(160deg,#1c2740,#0b0f18)">
+          <div class="bx bx--tint" style="--tint:linear-gradient(150deg,#4f8dff,#6a4df0);--tc:#fff"><b>กิน · ขยับ · นอน</b><span>ซื้อไม่ได้ ต้องทำเอง</span></div>
+          <div class="bx bx--img" style="--op:50% 30%"><img src="/routinex/control/assets/snap.webp" alt="" loading="lazy" decoding="async"><span>AI Food Scan</span><small>ถ่ายรูปมื้ออาหาร</small></div>
+          <div class="bx bx--img bx--num" style="--op:70% 50%"><img src="/routinex/assets/bento/plate.webp" alt="" loading="lazy" decoding="async"><b>3</b><span>วิธีบันทึกมื้ออาหาร</span><small>ถ่ายรูป · เมนูโปรด · กรอกเอง</small></div>
+          <div class="bx bx--pic"><b>Band</b><span>ไม่มีหน้าจอ</span><img src="/xircle/assets/official/band-onyx.webp" alt="XIRCLE Band สีดำ" loading="lazy" decoding="async"></div>
+          <div class="bx bx--img bx--num"><img src="/routinex/assets/bento/sleep.webp" alt="" loading="lazy" decoding="async"><b>19</b><span>กรัม</span><small>ใส่ได้ทั้งวันทั้งคืน</small></div>
+          <div class="bx bx--hero"><img src="/xircle/assets/real-app/home-ui.webp" alt="หน้าแรกของแอป XIRCLE" loading="lazy" decoding="async"><b>แอป XIRCLE</b><span>ทำเองเหมือนเดิม แต่มองเห็นได้จริง</span></div>
+          <div class="bx bx--img" style="--op:30% 60%"><img src="/routinex/assets/bento/walk.webp" alt="" loading="lazy" decoding="async"><b>ก้าวเดิน · หัวใจ · การนอน</b><span>Band เก็บให้เอง</span></div>
+          <div class="bx bx--img" style="--op:50% 60%"><img src="/xircle/assets/official/scale-lifestyle.webp" alt="" loading="lazy" decoding="async"><span>Scale</span><small>ชั่งสัปดาห์ละครั้ง ดูแนวโน้ม</small></div>
+          <div class="bx bx--accent"><b>Habit Score</b><span>กิน ขยับ นอน รวมเป็นคะแนนเดียว</span></div>
+          <div class="bx bx--img" style="--w:4"><img src="/routinex/assets/bento/morning-note.webp" alt="" loading="lazy" decoding="async"><b>เห็นเมื่อวานให้ชัด</b><span>แล้วปรับหนึ่งอย่างวันนี้</span></div>
+          <div class="bx bx--tint" style="--tint:linear-gradient(150deg,#35d6a4,#16907c);--tc:#fff;--w:4"><b>ไม่มีอุปกรณ์</b><span>ก็เริ่มข้อ C ได้วันนี้</span></div>
+          <div class="bx bx--dark" style="--w:4;--mw:2"><b>C · Control</b><span>ข้อเดียวที่ไม่มีขาย</span><small>Xircle ช่วยให้ง่ายและมองเห็นได้</small></div>
+        </div>
+      </article>
+      <article class="recap__s recap__s--d" data-k="D" aria-label="สรุปห้อง D · Daily Balance">
+        <header class="recap__sh"><span class="recap__l" aria-hidden="true">D</span><p><b>Daily Balance · Core Duo</b><small>เติมให้ครบ</small></p><a class="recap__go" href="/routinex/daily/">เข้าห้อง D <span class="arr" aria-hidden="true">→</span></a></header>
+        <div class="rx-bento" role="group" aria-label="สรุปห้อง D" style="--bx-hero:linear-gradient(160deg,#ff8a3a,#d94b00)">
+          <div class="bx bx--img" style="--op:72% 50%"><img src="/routinex/daily/assets/lab-green-wide.webp" alt="" loading="lazy" decoding="async"><span>Omega-3</span><small>จากสาหร่าย ไม่ต้องผ่านปลา</small></div>
+          <div class="bx bx--img" style="--op:72% 50%"><img src="/routinex/daily/assets/lab-red-wide.webp" alt="" loading="lazy" decoding="async"><span>Astaxanthin</span><small>สีแดงที่สาหร่ายสร้างเอง</small></div>
+          <div class="bx bx--img"><img src="/routinex/daily/assets/micro-green.webp" alt="" loading="lazy" decoding="async"><span>วิตามิน D3</span><small>ก็มาจากสาหร่าย</small></div>
+          <div class="bx bx--tint" style="--tint:linear-gradient(150deg,#22c08f,#0c7468);--tc:#fff"><b>เพาะเลี้ยงระบบปิด</b><span>ควบคุมแสง น้ำ และอากาศ</span></div>
+          <div class="bx bx--tint bx--num" style="--tint:linear-gradient(150deg,#ff6a4d,#b3121e);--tc:#fff"><b>1</b><span>ซอฟต์เจล</span><small>AstaMega+ · ฝั่งน้ำมัน</small></div>
+          <div class="bx bx--hero"><img src="/routinex/assets/sachet-coreduo.webp" alt="ซอง HabiX Core Duo" loading="lazy" decoding="async"><b>Core Duo</b><span>ฝั่งน้ำมันกับฝั่งน้ำ ในซองเดียว</span></div>
+          <div class="bx bx--img bx--num"><img src="/routinex/daily/assets/water.webp" alt="" loading="lazy" decoding="async"><b>2</b><span>แคปซูล</span><small>Vita Matrix · ฝั่งน้ำ</small></div>
+          <div class="bx bx--img"><img src="/routinex/assets/bento/oil-drop.webp" alt="" loading="lazy" decoding="async"><b>E · K2 MK-7</b><span>วิตามินฝั่งน้ำมัน</span></div>
+          <div class="bx bx--img"><img src="/routinex/daily/assets/lipo.webp" alt="" loading="lazy" decoding="async"><span>วิตามินซี</span><small>ห่อด้วยชั้นไขมันจิ๋ว อยู่ในเลือดนานขึ้น</small></div>
+          <div class="bx bx--img" style="--w:4"><img src="/routinex/assets/bento/b-foods.webp" alt="" loading="lazy" decoding="async"><b>B1 · B6 · B9 · B12 · Biotin</b><span>วิตามินบีห้าตัว</span></div>
+          <div class="bx bx--img" style="--w:4"><img src="/routinex/assets/bento/mineral-foods.webp" alt="" loading="lazy" decoding="async"><b>แร่ธาตุสี่ตัว</b><span>แมกนีเซียม · สังกะสี · โครเมียม · ซีลีเนียม</span><small>ในรูปคีเลต</small></div>
+          <div class="bx bx--accent" style="--w:4;--mw:2"><b>D · Daily Balance</b><span>ข้อที่สี่ของ RoutineX</span><small>เติมให้ครบ</small></div>
+        </div>
+      </article>
+      </div>
+      <p class="recap__hint" aria-hidden="true"><span>ปัดเพื่อดูห้องถัดไป</span><i>A</i><i>B</i><i>C</i><i>D</i><i>A</i></p>
+      <p class="note recap__fine">ชื่อส่วนประกอบและตัวเลขตามที่แบรนด์ระบุ ปริมาณให้ดูจากฉลากจริง · ซอง Band Scale และหน้าจอแอปคือภาพจริง ตัวเลขในแอปเป็นตัวอย่าง ภาพอื่นเป็นภาพประกอบ บางภาพสร้างด้วย AI ไม่ใช่ภาพส่วนประกอบจริงในซอง · ผลิตภัณฑ์เสริมอาหาร ไม่มีผลในการป้องกันหรือรักษาโรค · อุปกรณ์เพื่อสุขภาพทั่วไป ไม่ใช่เครื่องมือแพทย์</p>
+    </div>
+
     <div class="doors">
       <div class="door door--go rv">
+        <img class="door__box" src="/routinex/assets/box-closed.webp" alt="" width="760" height="783" loading="lazy" decoding="async">
         <small>พร้อมเริ่มแล้ว</small>
         <h3>สั่งกล่อง RoutineX</h3>
         <p>กล่องเดียวครบรอบ 28 วัน ราคาและชุดปัจจุบันดูได้ที่หน้าสั่งซื้อทางการ</p>
-        <a class="door__go door__link" href="https://buy.xircle.health/?ref=CLOVERX&amp;openExternalBrowser=1" target="_blank" rel="noopener" data-buy>ไปหน้าสั่งซื้อ <span class="arr" aria-hidden="true">→</span></a>
+        <a class="door__cta door__link" href="https://buy.xircle.health/?ref=CLOVERX&amp;openExternalBrowser=1" target="_blank" rel="noopener" data-buy>ไปหน้าสั่งซื้อ <span class="arr" aria-hidden="true">→</span></a>
       </div>
       <div class="door door--ask rv" style="--d:.08s">
+        <span class="door__chat" aria-hidden="true"><i></i><i><b></b><b></b><b></b></i></span>
         <small>ยังมีคำถาม</small>
         <h3>คุยกับคนที่ส่งหน้านี้ให้คุณ</h3>
         <p>X-VISOR ของคุณตอบได้ว่าเหมาะกับคุณไหม และเริ่มอย่างไร ระหว่างนี้ลองดูคนที่เริ่มไปแล้ว</p>
         <span class="door__sub">
-          <a href="https://www.myclover.com/review/">ดูรีวิวจริง →</a>
-          <a href="https://lin.ee/rlSlhzT" target="_blank" rel="noopener">ยังไม่มีคนดูแล ทัก LINE ↗</a>
+          <a class="door__pill" href="https://www.myclover.com/review/">ดูรีวิวจริง <span class="arr" aria-hidden="true">→</span></a>
+          <a class="door__pill door__pill--line" href="https://lin.ee/rlSlhzT" target="_blank" rel="noopener">ยังไม่มีคนดูแล ทัก LINE <span class="arr" aria-hidden="true">↗</span></a>
         </span>
       </div>
     </div>
