@@ -16,6 +16,7 @@
  *   action=start    ขอที่อัปโหลด 1 ไฟล์: job, name, mime, size → ได้ upload (ลิงก์ให้ PUT ไฟล์ตรงเข้าไดรฟ์)
  *   action=report   ข้อมูลของพี่: channels followers works style learning stage version note
  *   action=whoami   ชื่อที่ระบบรู้จัก และพี่ยินยอมแล้วหรือยัง
+ *   action=post     ลิงก์โพสต์ที่พี่ลงแล้ว: url platform title → แท็บ โพสต์ (ทีมใช้คัดคลิปขึ้นหน้า /review)
  * ใส่ format=text กับ start ได้ลิงก์อัปโหลดเป็นข้อความล้วน (ใช้ใน bash ง่าย)
  *
  * ชื่อพี่ถามจาก https://www.myclover.com/api/xvisor-who (ชื่อในหน้า /share/stat ก่อน ไม่มีค่อยถาม buy.xircle.health)
@@ -30,8 +31,9 @@ const TABS = {
   people: ['รหัสแนะนำ', 'ชื่อ', 'แฟ้ม', 'ยินยอมแชร์คอนเทนต์', 'ลิงก์ของพี่', 'ช่องทาง', 'ผู้ติดตาม', 'ผลงาน', 'แนวตัดต่อ', 'การเรียนรู้', 'ด่าน', 'เวอร์ชันคู่หู', 'ไฟล์ทั้งหมด', 'อัปเดตล่าสุด'],
   files: ['เวลา', 'รหัสแนะนำ', 'ชื่อ', 'งาน', 'ไฟล์', 'ขนาด (MB)', 'ชนิด'],
   log: ['เวลา', 'รหัสแนะนำ', 'ชื่อ', 'เรื่อง', 'รายละเอียด'],
+  posts: ['เวลา', 'รหัสแนะนำ', 'ชื่อ', 'ช่อง', 'ลิงก์โพสต์', 'คลิป', 'ขึ้นหน้ารีวิวแล้ว'],
 };
-const TAB_NAMES = { people: 'คน', files: 'ไฟล์', log: 'บันทึก' };
+const TAB_NAMES = { people: 'คน', files: 'ไฟล์', log: 'บันทึก', posts: 'โพสต์' };
 
 function doGet() {
   return json_({ ok: true, service: 'x-visor-content', version: 1 });
@@ -49,6 +51,7 @@ function doPost(e) {
     if (action === 'whoami') return json_({ ok: true, ref, name: who.name, consent: !!personRow_(ref).consent });
     if (action === 'consent') return json_(consent_(ref, who, p));
     if (action === 'report') return json_(report_(ref, who, p));
+    if (action === 'post') return json_(post_(ref, who, p));
     if (action === 'start') {
       const out = start_(ref, who, p);
       if (p.format === 'text') return ContentService.createTextOutput(out.ok ? (out.skip ? 'SKIP' : out.upload) : 'ERROR ' + out.error);
@@ -117,6 +120,23 @@ function start_(ref, who, p) {
     upsertPerson_(ref, who, { 'ไฟล์ทั้งหมด': (Number(row.values && row.values[TABS.people.indexOf('ไฟล์ทั้งหมด')]) || 0) + 1 });
   });
   return { ok: true, upload, job, name };
+}
+
+function post_(ref, who, p) {
+  const url = text_(p.url, 500);
+  if (!/^https:\/\/[^\s]+$/i.test(url)) return { ok: false, error: 'BAD_URL' };
+  const platform = text_(p.platform, 20).toLowerCase().replace(/[^a-z]/g, '');
+  const title = text_(p.title, 200);
+  return withLock_(() => {
+    const sh = sheet_('posts');
+    const last = sh.getLastRow();
+    if (last >= 2) {
+      const urls = sh.getRange(2, 5, last - 1, 1).getValues();
+      for (let i = 0; i < urls.length; i++) if (String(urls[i][0]) === url) return { ok: true, ref, skip: true };
+    }
+    sh.appendRow([new Date(), ref, who.name, platform, url, title, '']);
+    return { ok: true, ref, name: who.name, saved: url };
+  });
 }
 
 function report_(ref, who, p) {
@@ -274,7 +294,7 @@ function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).se
 /** กด Run ฟังก์ชันนี้ครั้งแรกในหน้า Apps Script เพื่อให้สิทธิ์ และสร้างแฟ้ม + Sheet ทันที */
 function setup() {
   const root = root_();
-  ['people', 'files', 'log'].forEach(sheet_);
+  ['people', 'files', 'log', 'posts'].forEach(sheet_);
   console.log('แฟ้ม: ' + root.getUrl());
   console.log('Sheet: ' + spreadsheet_().getUrl());
 }

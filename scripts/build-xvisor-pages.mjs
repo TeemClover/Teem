@@ -108,6 +108,7 @@ const base = {
   EDIT_STEPS: editSteps,
   SORT_PROMPT: sortPrompt,
   START: esc(manifest.prompts.start),
+  UPDATE: esc(manifest.prompts.update || manifest.prompts.start),
   VERSION: esc(manifest.version),
   UPDATED: esc(manifest.updated),
   VERSION_LINE: versionLine,
