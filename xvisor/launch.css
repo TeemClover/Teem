@@ -81,6 +81,8 @@ p{margin:0 0 12px}
 .btn--xl{font-size:clamp(20px,3vw,24px);min-height:72px;padding:18px 36px;border-radius:22px}
 .btn--line{color:#fff;background:rgba(255,255,255,.07);border:1px solid rgba(160,220,255,.38)}
 .btn--line:hover{background:rgba(255,255,255,.13)}
+.btn--update{flex-direction:column;gap:2px;line-height:1.15}
+.btn--update small{display:block;font-weight:400;font-size:13px;opacity:.75}
 .btn--small{min-height:50px;font-size:17px;padding:10px 18px;border-radius:14px}
 .btn--open{color:#03131b;background:var(--gold);min-height:50px;font-size:17px;padding:10px 20px}
 .status{margin-top:12px}
