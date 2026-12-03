@@ -51,7 +51,7 @@ for (const item of history) {
   else rounds.push([item]);
 }
 const prev = rounds[1]?.[0];
-const versionLine = `ชุดสกิล X-VISOR เวอร์ชัน <b>${esc(manifest.version)}</b> · อัปเดต ${thaiDate(manifest.updated)}`;
+const versionLine = `${manifest.release ? `🍀 ${esc(manifest.release)} · ` : ''}ชุดสกิล X-VISOR เวอร์ชัน <b>${esc(manifest.version)}</b> · อัปเดต ${thaiDate(manifest.updated)}`;
 const prevLine = prev
   ? `<p class="ver-prev" style="font-size:12px;opacity:.7">ครั้งก่อน เวอร์ชัน ${esc(prev.version)} · ${thaiDate(prev.updated)}</p>`
   : '';

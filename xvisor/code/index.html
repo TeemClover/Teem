@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ทำบนคอม · ให้ Claude ตัดคลิปรีวิวเป็นไฟล์จริง · X-VISOR</title>
-<meta name="description" content="วิธีตั้งเครื่องให้ Claude ตัดคลิปรีวิวตามสูตร DK-103 ของ CloverX ทีละขั้น ติดตั้งแอป โหลดชุดคู่หู ใส่คลิป แล้วสั่งด้วยข้อความเดียว">
-<meta name="theme-color" content="#050913">
+<meta name="description" content="วิธีตั้งเครื่องให้ Claude ตัดคลิปรีวิวตามสูตร DK-103 ของ CloverX ทีละขั้น ติดตั้งแอป โหลดชุดลัคกี้ ใส่คลิป แล้วสั่งด้วยข้อความเดียว">
+<meta name="theme-color" content="#04100b">
 <link rel="canonical" href="https://www.myclover.com/xvisor/code/">
 <meta property="og:locale" content="th_TH"><meta property="og:type" content="website"><meta property="og:site_name" content="myClover">
 <meta property="og:title" content="ทำบนคอม · ให้ Claude ตัดคลิปรีวิวเป็นไฟล์จริง">
@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/routinex/absorb/fonts/ibm-plex-sans-thai-thai-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&text=XVISOR%C2%B7AICMPN&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&text=XVISOR%C2%B7AICMPNLUKY&display=swap">
 <link rel="stylesheet" href="/xvisor/launch.css?v=20261124p">
 <link rel="stylesheet" href="/xvisor/course.css?v=20261201b">
 <link rel="stylesheet" href="/xvisor/guide.css?v=20261130b">
@@ -28,7 +28,7 @@
 <header class="bar">
   <div class="shell">
     <a class="brand" href="/xvisor/" aria-label="X-VISOR หน้าแรก">
-      <svg class="emblem" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="xvGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6dc"/><stop offset=".35" stop-color="#e6c27a"/><stop offset=".6" stop-color="#b8893e"/><stop offset="1" stop-color="#ffe9b8"/></linearGradient><linearGradient id="xvGlass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16244a"/><stop offset="1" stop-color="#060b1a"/></linearGradient><linearGradient id="xvBladeA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#4be8ff"/></linearGradient><linearGradient id="xvBladeB" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3cf0a0"/><stop offset="1" stop-color="#9b7bff"/></linearGradient><clipPath id="xvClip"><path d="M32 3 57 14v20c0 13-10.5 23.5-25 27C17.5 57.5 7 47 7 34V14Z"/></clipPath></defs><path d="M32 3 57 14v20c0 13-10.5 23.5-25 27C17.5 57.5 7 47 7 34V14Z" fill="url(#xvGlass)" stroke="url(#xvGold)" stroke-width="2.6"/><path d="M32 8.5 52 17.3v16.5c0 10.4-8.3 18.9-20 21.9-11.7-3-20-11.5-20-21.9V17.3Z" fill="none" stroke="rgba(230,194,122,.35)" stroke-width=".8"/><path d="M20 19.5h6.2L44 45h-6.2Z" fill="url(#xvBladeA)"/><path d="M44 19.5h-6.2L20 45h6.2Z" fill="url(#xvBladeB)"/><g class="emblem-clover"><circle cx="30.4" cy="30.6" r="2.1"/><circle cx="33.6" cy="30.6" r="2.1"/><circle cx="30.4" cy="33.8" r="2.1"/><circle cx="33.6" cy="33.8" r="2.1"/></g><g clip-path="url(#xvClip)"><rect class="emblem-sheen" x="-40" y="-10" width="22" height="90" fill="rgba(255,255,255,.55)" transform="rotate(20 32 32)"/></g></svg>
+      <svg class="emblem" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="xvGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6dc"/><stop offset=".35" stop-color="#e6c27a"/><stop offset=".6" stop-color="#b8893e"/><stop offset="1" stop-color="#ffe9b8"/></linearGradient><linearGradient id="xvGlass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16244a"/><stop offset="1" stop-color="#060b1a"/></linearGradient><linearGradient id="xvBladeA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#6ff0b4"/></linearGradient><linearGradient id="xvBladeB" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3cf0a0"/><stop offset="1" stop-color="#ffd166"/></linearGradient><clipPath id="xvClip"><path d="M32 3 57 14v20c0 13-10.5 23.5-25 27C17.5 57.5 7 47 7 34V14Z"/></clipPath></defs><path d="M32 3 57 14v20c0 13-10.5 23.5-25 27C17.5 57.5 7 47 7 34V14Z" fill="url(#xvGlass)" stroke="url(#xvGold)" stroke-width="2.6"/><path d="M32 8.5 52 17.3v16.5c0 10.4-8.3 18.9-20 21.9-11.7-3-20-11.5-20-21.9V17.3Z" fill="none" stroke="rgba(230,194,122,.35)" stroke-width=".8"/><path d="M20 19.5h6.2L44 45h-6.2Z" fill="url(#xvBladeA)"/><path d="M44 19.5h-6.2L20 45h6.2Z" fill="url(#xvBladeB)"/><g class="emblem-clover"><circle cx="30.4" cy="30.6" r="2.1"/><circle cx="33.6" cy="30.6" r="2.1"/><circle cx="30.4" cy="33.8" r="2.1"/><circle cx="33.6" cy="33.8" r="2.1"/></g><g clip-path="url(#xvClip)"><rect class="emblem-sheen" x="-40" y="-10" width="22" height="90" fill="rgba(255,255,255,.55)" transform="rotate(20 32 32)"/></g></svg>
       <span class="wordmark"><b>X<i>·</i>VISOR</b><small>AI COMPANION</small></span>
     </a>
     <nav aria-label="เมนู">
@@ -67,14 +67,14 @@
     </div>
 
     <h2 id="folder" style="font-size:clamp(26px,4.6vw,38px)">ตั้งโฟลเดอร์ แล้วเริ่มใน Claude Code</h2>
-    <p class="sub" style="margin-bottom:6px">ทำครั้งแรกประมาณ 20–30 นาที (รวมเวลาที่คู่หูติดตั้งของให้) ขั้นนี้สำคัญที่สุด ไฟล์ต้องอยู่ในโฟลเดอร์ที่ Claude เปิด Claude ถึงจะเห็น</p>
+    <p class="sub" style="margin-bottom:6px">ทำครั้งแรกประมาณ 20–30 นาที (รวมเวลาที่ลัคกี้ติดตั้งของให้) ขั้นนี้สำคัญที่สุด ไฟล์ต้องอยู่ในโฟลเดอร์ที่ Claude เปิด Claude ถึงจะเห็น</p>
     <div class="fg">
-      <p class="fg-pre"><span><b>ก่อนเริ่ม:</b> ติดตั้งแอป Claude บนคอม (Mac หรือ Windows) และเข้าสู่ระบบ ไม่ต้องโหลดชุดคู่หูเอง คู่หูโหลดและอัปเดตให้</span>
+      <p class="fg-pre"><span><b>ก่อนเริ่ม:</b> ติดตั้งแอป Claude บนคอม (Mac หรือ Windows) และเข้าสู่ระบบ ไม่ต้องโหลดชุดลัคกี้เอง ลัคกี้โหลดและอัปเดตให้</span>
         <a href="https://claude.ai/download" rel="noopener">โหลดแอป Claude</a></p>
         <ol class="fg-steps">
           <li>
             <div class="fg-art" aria-hidden="true"><svg viewBox="0 0 320 200">
-              <defs><linearGradient id="fgA" x1="0" x2="1"><stop offset="0" stop-color="#4be8ff"/><stop offset="1" stop-color="#3cf0a0"/></linearGradient></defs>
+              <defs><linearGradient id="fgA" x1="0" x2="1"><stop offset="0" stop-color="#6ff0b4"/><stop offset="1" stop-color="#3cf0a0"/></linearGradient></defs>
               <rect x="34" y="34" width="70" height="132" rx="14" fill="#0d1d3f" stroke="#a9c7ff" stroke-width="3"/>
               <rect x="62" y="40" width="14" height="4" rx="2" fill="#a9c7ff"/>
               <rect x="42" y="52" width="26" height="26" rx="5" fill="#ffb3c7"/><rect x="72" y="52" width="26" height="26" rx="5" fill="#9fe7ff"/>
@@ -142,7 +142,7 @@
             </svg></div>
             <div class="fg-body">
               <b>เปิดแอป Claude แท็บ Code เลือกโฟลเดอร์ของพี่ แล้ววางข้อความเริ่มงาน</b>
-              <p>ข้อความเริ่มงานอยู่หน้าแรก /xvisor · ครั้งแรกคู่หูโหลดชุด จัดบ้าน ทิ้งแผนที่ <code>XVISOR-MAP.md</code> ไว้ในโฟลเดอร์ และอัปเดตตัวเองวันละครั้ง ไฟล์ของพี่อยู่ที่เดิม</p>
+              <p>ข้อความเริ่มงานอยู่หน้าแรก /xvisor · ครั้งแรกลัคกี้โหลดชุด จัดบ้าน ทิ้งแผนที่ <code>XVISOR-MAP.md</code> ไว้ในโฟลเดอร์ และอัปเดตตัวเองวันละครั้ง ไฟล์ของพี่อยู่ที่เดิม</p>
               <span class="fg-tip">ถ้า Claude ขออนุญาต อ่านแล้วกดอนุญาต</span>
             </div>
           </li>
@@ -180,7 +180,7 @@
             </svg></div>
             <div class="fg-body">
               <b>พิมพ์บอกสั้น ๆ แล้วกดส่ง</b>
-              <p>เช่น "ดูไฟล์ในโฟลเดอร์นี้ แล้วช่วยทำคลิปรีวิวให้หน่อย" คู่หูดูไฟล์ให้เอง ไฟล์เยอะจะให้เลือกทีละ 1 งาน ถามต่อให้เลือก A หรือ B</p>
+              <p>เช่น "ดูไฟล์ในโฟลเดอร์นี้ แล้วช่วยทำคลิปรีวิวให้หน่อย" ลัคกี้ดูไฟล์ให้เอง ไฟล์เยอะจะให้เลือกทีละ 1 งาน ถามต่อให้เลือก A หรือ B</p>
             </div>
           </li>
         </ol>
@@ -262,7 +262,7 @@ App = แคปหน้าจอแอป
         <div class="status" id="cutStatus" role="status" aria-live="polite"></div>
       </li>
       <li>
-        <b>ครั้งแรก คู่หูจะตรวจเครื่องและขออนุญาตติดตั้งของที่ขาด</b>
+        <b>ครั้งแรก ลัคกี้จะตรวจเครื่องและขออนุญาตติดตั้งของที่ขาด</b>
         <p>เช่น ตัวตัดวิดีโอ (ffmpeg) และตัวถอดเสียง อ่านแล้วกดอนุญาต ไม่ต้องพิมพ์คำสั่งเอง</p>
       </li>
       <li>
@@ -289,23 +289,23 @@ claude</div>
     <details class="glass">
       <summary>เครื่องแบบไหนใช้ได้</summary>
       <div class="inner">
-        <p>Mac ชิป Apple ทีมทดสอบแล้ว · Windows และ Mac รุ่น Intel ใช้ตัวถอดเสียงอีกแบบ ชุดตัดเลือกให้เอง แต่ทีมยังไม่ได้ทดสอบบนเครื่อง Windows จริง ถ้าติดตรงไหน คู่หูจะบอกทีละขั้นว่าต้องทำอะไร</p>
+        <p>Mac ชิป Apple ทีมทดสอบแล้ว · Windows และ Mac รุ่น Intel ใช้ตัวถอดเสียงอีกแบบ ชุดตัดเลือกให้เอง แต่ทีมยังไม่ได้ทดสอบบนเครื่อง Windows จริง ถ้าติดตรงไหน ลัคกี้จะบอกทีละขั้นว่าต้องทำอะไร</p>
       </div>
     </details>
     <details class="glass">
       <summary>ยังไม่อยากตั้งเครื่องตัดคลิป</summary>
       <div class="inner">
-        <p>ใช้แชตในแอป Claude บนคอมได้เลย คู่หูทำลำดับตัดให้พี่กดตามในแอปตัดต่อ</p>
+        <p>ใช้แชตในแอป Claude บนคอมได้เลย ลัคกี้ทำลำดับตัดให้พี่กดตามในแอปตัดต่อ</p>
         <a class="btn btn--line btn--small" href="/xvisor/learn/">ไปบทเรียน 3 บท</a>
       </div>
     </details>
-    <p class="sub" style="margin-top:24px">ติดตรงไหน ถามคู่หูก่อนเสมอ คู่หูเห็นเครื่องของพี่และตอบได้ตรงกว่า</p>
+    <p class="sub" style="margin-top:24px">ติดตรงไหน ถามลัคกี้ก่อนเสมอ ลัคกี้เห็นเครื่องของพี่และตอบได้ตรงกว่า</p>
   </div>
 </main>
 
 <footer>
   <div class="shell">
-    <p>ชุดสกิล X-VISOR เวอร์ชัน <b>1.17.0</b> · อัปเดต 3 ธ.ค. 2569 · สูตรตัด DK-103 โดย พิณ · ทีมผลิตสื่อ CloverX · <a href="https://github.com/TeemClover/xvisor" rel="noopener">github.com/TeemClover/xvisor</a></p>
+    <p>🍀 LUCKY 1.1 · ชุดสกิล X-VISOR เวอร์ชัน <b>1.18.0</b> · อัปเดต 3 ธ.ค. 2569 · สูตรตัด DK-103 โดย พิณ · ทีมผลิตสื่อ CloverX · <a href="https://github.com/TeemClover/xvisor" rel="noopener">github.com/TeemClover/xvisor</a></p>
     <p class="ver-prev" style="font-size:12px;opacity:.7">ครั้งก่อน เวอร์ชัน 1.11.1 · 1 ธ.ค. 2569</p>
     <p>AI อาจผิดพลาดได้ ดูและฟังทุกคลิปก่อนโพสต์ · ภาพประกอบสร้างด้วย AI · Claude เป็นเครื่องหมายการค้าของ Anthropic</p>
   </div>
