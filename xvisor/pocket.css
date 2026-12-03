@@ -1,5 +1,5 @@
 /* เส้นทางฉบับกระเป๋า (/xvisor/pocket/): six phone exercises people walk on their own while the class runs. */
-.pk-listen{display:flex;gap:16px;align-items:center;margin:0 0 30px;padding:18px 20px;border-radius:22px;background:linear-gradient(135deg,rgba(75,232,255,.12),rgba(124,255,178,.08));border:1px solid rgba(75,232,255,.3)}
+.pk-listen{display:flex;gap:16px;align-items:center;margin:0 0 30px;padding:18px 20px;border-radius:22px;background:linear-gradient(135deg,rgba(111,240,180,.12),rgba(124,255,178,.08));border:1px solid rgba(111,240,180,.3)}
 .pk-listen .pk-ear{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:30px;background:rgba(255,255,255,.08)}
 .pk-listen b{display:block;color:#fff;font-size:19px;line-height:1.35}
 .pk-listen p{margin:4px 0 0;color:var(--muted);font-size:16px}
@@ -21,7 +21,7 @@
 .pk-total{color:var(--muted);font-size:15px;margin:-22px 0 30px}
 
 .pk-ex{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;align-items:start;padding:24px;margin:0 0 18px;border-radius:28px;background:var(--glass);border:1px solid var(--line);scroll-margin-top:90px}
-.pk-art{border-radius:22px;background:linear-gradient(160deg,rgba(75,232,255,.16),rgba(167,139,250,.14));padding:14px;display:grid;place-items:center}
+.pk-art{border-radius:22px;background:linear-gradient(160deg,rgba(111,240,180,.16),rgba(167,139,250,.14));padding:14px;display:grid;place-items:center}
 .pk-art svg{width:100%;max-width:170px;height:auto;display:block}
 .pk-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
 .pk-no{font:700 14px/1 var(--font);color:#04121a;background:linear-gradient(135deg,var(--cyan),var(--green));padding:6px 12px;border-radius:999px}
