@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ส่งรีวิวให้ทีม CloverX · LUCKY</title>
+<meta name="description" content="ลงทะเบียน X-VISOR ส่งลิงก์คลิปที่โพสต์แล้ว และอนุญาตให้ทีม CloverX ช่วยโปรโมต ในหน้าเดียว">
+<meta name="robots" content="noindex,nofollow">
+<style>
+@font-face{font-family:Plex;src:url('/routinex/absorb/fonts/ibm-plex-sans-thai-thai-400.woff2') format('woff2');font-weight:400;font-display:swap;unicode-range:U+0E00-0E7F}
+@font-face{font-family:Plex;src:url('/routinex/absorb/fonts/ibm-plex-sans-thai-thai-700.woff2') format('woff2');font-weight:700;font-display:swap;unicode-range:U+0E00-0E7F}
+@font-face{font-family:Plex;src:url('/routinex/absorb/fonts/ibm-plex-sans-thai-latin-400.woff2') format('woff2');font-weight:400;font-display:swap;unicode-range:U+0000-024F,U+2000-206F}
+@font-face{font-family:Plex;src:url('/routinex/absorb/fonts/ibm-plex-sans-thai-latin-700.woff2') format('woff2');font-weight:700;font-display:swap;unicode-range:U+0000-024F,U+2000-206F}
+:root{--bg:#04100b;--card:#0b1d14;--line:rgba(160,255,200,.18);--ink:#effff5;--muted:#a9c8b6;--clover:#3fd37a;--gold:#ffd166;--bad:#ff8a7a}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
+body{margin:0;color:var(--ink);font:400 18px/1.6 Plex,"Leelawadee UI","Noto Sans Thai",system-ui,sans-serif;background:radial-gradient(800px 400px at 80% -10%,#0f3a26,transparent 60%),var(--bg);min-height:100vh}
+main{max-width:620px;margin:0 auto;padding:24px 16px 60px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px;letter-spacing:.06em}
+.brand b{color:var(--gold);letter-spacing:.2em}
+h1{font-size:clamp(28px,7vw,40px);line-height:1.15;margin:14px 0 6px}
+h1 span{color:var(--clover)}
+.sub{color:var(--muted);margin:0 0 20px}
+form{display:grid;gap:16px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+label.t{display:block;font-weight:700;margin-bottom:6px}
+.hint{color:var(--muted);font-size:15px;margin:4px 0 0}
+input[type=text],textarea{width:100%;font:inherit;font-size:19px;color:var(--ink);background:#07160f;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+textarea{min-height:96px;resize:vertical;font-size:16px}
+input#ref{text-transform:uppercase;letter-spacing:.12em;font-weight:700;font-size:22px}
+.who{margin-top:8px;font-size:16px;min-height:1.5em}
+.who.ok{color:var(--clover)}.who.bad{color:var(--bad)}
+.consent{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;cursor:pointer}
+.consent input{width:26px;height:26px;margin-top:3px;accent-color:var(--clover)}
+button{font:inherit;font-weight:700;font-size:20px;min-height:60px;border:0;border-radius:18px;background:linear-gradient(90deg,var(--clover),#7ff0b0);color:#04210f;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}
+.msg{border-radius:16px;padding:14px 16px;font-size:17px}
+.msg.bad{background:rgba(255,138,122,.12);border:1px solid rgba(255,138,122,.45)}
+.done{text-align:center;display:grid;gap:10px;justify-items:center}
+.done .big{font-size:56px;line-height:1}
+.done h2{margin:0;font-size:28px}
+.done p{margin:0;color:var(--muted)}
+.done a{color:var(--clover)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <p class="brand"><b>LUCKY</b> · X-VISOR · CloverX</p>
+  <section id="formView">
+    <h1>ส่งรีวิว<br><span>ให้ทีม CloverX ช่วยโปรโมต</span></h1>
+    <p class="sub">ลงทะเบียน ส่งลิงก์คลิปที่โพสต์แล้ว และอนุญาตให้ทีมแชร์ ในหน้าเดียว กรอกครั้งเดียวจบ</p>
+    <form id="form" novalidate>
+      <div class="box">
+        <label class="t" for="ref">รหัสแนะนำของพี่</label>
+        <input id="ref" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="ABC123" required>
+        <p class="who" id="who" aria-live="polite"></p>
+      </div>
+      <div class="box">
+        <label class="t" for="nick">ชื่อเล่น</label>
+        <input id="nick" type="text" maxlength="60" placeholder="เช่น เฟิร์น">
+      </div>
+      <div class="box">
+        <label class="t" for="posts">ลิงก์คลิปที่โพสต์แล้ว</label>
+        <textarea id="posts" placeholder="วางลิงก์ TikTok IG Facebook YouTube บรรทัดละลิงก์"></textarea>
+        <p class="hint">ในแอป กดปุ่มแชร์ของคลิป › คัดลอกลิงก์ แล้ววางที่นี่ · ยังไม่ได้โพสต์ เว้นว่างได้</p>
+      </div>
+      <div class="box">
+        <label class="t" for="channels">ลิงก์หน้าช่องของพี่ (ไม่บังคับ)</label>
+        <textarea id="channels" placeholder="เช่น https://www.tiktok.com/@ชื่อช่อง"></textarea>
+      </div>
+      <label class="box consent" for="consent">
+        <input id="consent" type="checkbox">
+        <span>อนุญาตให้ CloverX นำคลิปของฉันไปแชร์และโปรโมตบนช่องทางของบริษัท โดยให้เครดิตชื่อและช่องของฉัน</span>
+      </label>
+      <div class="msg bad" id="err" role="alert" hidden></div>
+      <button id="go" type="submit">ส่งให้ทีม CloverX</button>
+      <p class="hint">ส่งไฟล์คลิปต้นฉบับและภาพแทรก: ใช้ลัคกี้บนคอม (แอป Claude แท็บ Code) แล้วพิมพ์ "ส่งรีวิว" ไฟล์เข้าแฟ้มของพี่เอง</p>
+    </form>
+  </section>
+  <section id="doneView" class="done" hidden aria-live="polite">
+    <div class="big">🍀</div>
+    <h2>ส่งถึงทีมแล้วครับ</h2>
+    <p id="doneText"></p>
+    <p>ลิงก์ของพี่สำหรับส่งลูกค้า<br><a id="shareLink" href="/share/"></a></p>
+    <p><a href="/xvisor/">กลับหน้า X-VISOR</a></p>
+  </section>
+</main>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var q = new URLSearchParams(location.search);
+  var clean = function (v) { return String(v || '').trim().replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32).toUpperCase(); };
+  var refFrom = function (v) { var m = String(v || '').match(/[?&]ref=([A-Za-z0-9_-]+)/); return clean(m ? m[1] : v); };
+  $('ref').value = refFrom(q.get('ref') || '');
+  $('nick').value = (q.get('nick') || '').slice(0, 60);
+  $('posts').value = q.getAll('post').join('\n');
+  $('channels').value = q.getAll('ch').join('\n');
+  var app = (q.get('app') || '').slice(0, 40);
+  var name = '';
+
+  var timer = null, last = '';
+  function lookup() {
+    var ref = refFrom($('ref').value);
+    var who = $('who');
+    if (ref === last) return;
+    last = ref; name = '';
+    who.className = 'who'; who.textContent = '';
+    if (!ref) return;
+    if (ref === 'CLOVERX') { who.className = 'who bad'; who.textContent = 'CLOVERX เป็นรหัสกลางของบริษัท ใส่รหัสของพี่เองนะครับ'; return; }
+    who.textContent = 'กำลังหาชื่อ…';
+    fetch('/api/xvisor-who?ref=' + encodeURIComponent(ref)).then(function (r) { return r.json(); }).then(function (d) {
+      if (refFrom($('ref').value) !== ref) return;
+      if (d.status === 'valid') { name = d.name; who.className = 'who ok'; who.textContent = 'รหัสนี้เป็นของ คุณ' + d.name; }
+      else if (d.status === 'not_found') { who.className = 'who bad'; who.textContent = 'ระบบยังไม่เจอรหัสนี้ ตรวจอีกครั้งนะครับ'; }
+      else { who.textContent = ''; }
+    }).catch(function () { who.textContent = ''; });
+  }
+  $('ref').addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(lookup, 400); });
+  lookup();
+
+  $('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var err = $('err'); err.hidden = true;
+    var ref = refFrom($('ref').value);
+    if (!ref || ref === 'CLOVERX') { err.textContent = 'ใส่รหัสแนะนำของพี่ก่อนนะครับ'; err.hidden = false; $('ref').focus(); return; }
+    var posts = $('posts').value.split(/\s+/).map(function (s) { return s.trim(); }).filter(function (s) { return /^https:\/\//i.test(s); });
+    var go = $('go'); go.disabled = true; go.textContent = 'กำลังส่ง…';
+    fetch('/api/xvisor-send', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ref: ref, nickname: $('nick').value, name: name, posts: posts, channels: $('channels').value, consent: $('consent').checked, app: app })
+    }).then(function (r) { return r.json().then(function (d) { return { s: r.status, d: d }; }); }).then(function (x) {
+      if (!x.d.ok) {
+        err.textContent = x.d.error === 'REF_NOT_FOUND' ? 'ระบบไม่เจอรหัสนี้ ตรวจรหัสอีกครั้งนะครับ'
+          : x.d.error === 'TOO_MANY' ? 'ส่งบ่อยเกินไป รอสักครู่แล้วลองใหม่นะครับ'
+          : 'ส่งไม่สำเร็จ ลองกดใหม่อีกครั้ง ถ้ายังไม่ได้ ทักไลน์ @cloverx ได้เลยครับ';
+        err.hidden = false; go.disabled = false; go.textContent = 'ส่งให้ทีม CloverX'; return;
+      }
+      var who = x.d.name ? 'คุณ' + x.d.name : 'พี่';
+      $('doneText').textContent = 'ลงทะเบียน' + who + 'แล้ว' + (x.d.posts ? ' · ลิงก์คลิป ' + x.d.posts + ' ลิงก์' : '') + (x.d.consent ? ' · บันทึกการอนุญาตแล้ว' : '') + ' ทีมจะเลือกคลิปไปช่วยโปรโมต';
+      var link = 'https://www.myclover.com/share/?ref=' + ref;
+      $('shareLink').href = link; $('shareLink').textContent = link;
+      $('formView').hidden = true; $('doneView').hidden = false; window.scrollTo(0, 0);
+    }).catch(function () {
+      err.textContent = 'เน็ตหลุด ลองกดใหม่อีกครั้งนะครับ'; err.hidden = false; go.disabled = false; go.textContent = 'ส่งให้ทีม CloverX';
+    });
+  });
+})();
+</script>
+</body>
+</html>

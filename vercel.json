@@ -287,6 +287,11 @@
       "permanent": false
     },
     {
+      "source": "/xvisor/send",
+      "destination": "/xvisor/send/",
+      "permanent": false
+    },
+    {
       "source": "/xvisor/learn",
       "destination": "/xvisor/learn/",
       "permanent": false
