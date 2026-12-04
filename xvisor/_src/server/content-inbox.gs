@@ -16,6 +16,7 @@
  *   action=start    ขอที่อัปโหลด 1 ไฟล์: job, name, mime, size → ได้ upload (ลิงก์ให้ PUT ไฟล์ตรงเข้าไดรฟ์)
  *   action=report   ข้อมูลของพี่: channels followers works style learning stage version note
  *   action=whoami   ชื่อที่ระบบรู้จัก และพี่ยินยอมแล้วหรือยัง
+ *   GET ?action=board  ตารางอันดับใบโคลเวอร์ (เฉพาะคนที่ยินยอม ชื่อเล่นเท่านั้น) + เขียนแต้มกลับลงแท็บ คน
  *   action=post     ลิงก์โพสต์ที่พี่ลงแล้ว: url platform title → แท็บ โพสต์ (ทีมใช้คัดคลิปขึ้นหน้า /review)
  * ใส่ format=text กับ start ได้ลิงก์อัปโหลดเป็นข้อความล้วน (ใช้ใน bash ง่าย)
  *
@@ -28,15 +29,22 @@ const WHO_URL = 'https://www.myclover.com/api/xvisor-who?ref=';
 const MAX_BYTES = 5 * 1024 * 1024 * 1024; // 5 GB ต่อไฟล์
 const STARTS_PER_HOUR = 400; // ต่อรหัส
 const TABS = {
-  people: ['รหัสแนะนำ', 'ชื่อ', 'แฟ้ม', 'ยินยอมแชร์คอนเทนต์', 'ลิงก์ของพี่', 'ช่องทาง', 'ผู้ติดตาม', 'ผลงาน', 'แนวตัดต่อ', 'การเรียนรู้', 'ด่าน', 'เวอร์ชันคู่หู', 'ไฟล์ทั้งหมด', 'อัปเดตล่าสุด'],
+  people: ['รหัสแนะนำ', 'ชื่อ', 'แฟ้ม', 'ยินยอมแชร์คอนเทนต์', 'ลิงก์ของพี่', 'ช่องทาง', 'ผู้ติดตาม', 'ผลงาน', 'แนวตัดต่อ', 'การเรียนรู้', 'ด่าน', 'เวอร์ชันคู่หู', 'ไฟล์ทั้งหมด', 'อัปเดตล่าสุด', 'ชื่อเล่น', 'ขึ้นตารางอันดับ', 'ใบโคลเวอร์', 'ระดับ'],
   files: ['เวลา', 'รหัสแนะนำ', 'ชื่อ', 'งาน', 'ไฟล์', 'ขนาด (MB)', 'ชนิด'],
   log: ['เวลา', 'รหัสแนะนำ', 'ชื่อ', 'เรื่อง', 'รายละเอียด'],
   posts: ['เวลา', 'รหัสแนะนำ', 'ชื่อ', 'ช่อง', 'ลิงก์โพสต์', 'คลิป', 'ขึ้นหน้ารีวิวแล้ว'],
 };
 const TAB_NAMES = { people: 'คน', files: 'ไฟล์', log: 'บันทึก', posts: 'โพสต์' };
 
-function doGet() {
-  return json_({ ok: true, service: 'x-visor-content', version: 1 });
+function doGet(e) {
+  const p = (e && e.parameter) || {};
+  try {
+    if (p.action === 'board') return json_(board_());
+  } catch (err) {
+    console.error(err && err.stack || err);
+    return json_({ ok: false, error: String(err && err.message || err).slice(0, 200) });
+  }
+  return json_({ ok: true, service: 'x-visor-content', version: 3 });
 }
 
 function doPost(e) {
@@ -149,6 +157,8 @@ function report_(ref, who, p) {
     'การเรียนรู้': text_(p.learning, 2000),
     'ด่าน': text_(p.stage, 200),
     'เวอร์ชันคู่หู': text_(p.version, 40),
+    'ชื่อเล่น': text_(p.nickname, 60),
+    'ขึ้นตารางอันดับ': p.board === 'yes' ? 'ขึ้น' : p.board === 'no' ? 'ไม่ขึ้น' : '',
   };
   const changed = {};
   Object.keys(fields).forEach(k => { if (fields[k]) changed[k] = fields[k]; });
@@ -156,6 +166,56 @@ function report_(ref, who, p) {
   const detail = Object.keys(changed).map(k => k + ': ' + changed[k]).concat(p.note ? ['หมายเหตุ: ' + text_(p.note, 1000)] : []).join('\n');
   log_(ref, who, 'รายงาน', detail || '(ไม่มีข้อมูลใหม่)');
   return { ok: true, ref, name: who.name, saved: Object.keys(changed) };
+}
+
+/* ---------- ใบโคลเวอร์ และตารางอันดับ ---------- */
+// แต้มนับจากสิ่งที่เข้าระบบจริงเท่านั้น (ตรงกับ lucky-points.md ของชุดสกิล):
+// ลงทะเบียน 2 · ยินยอมแชร์ 1 · ลิงก์โพสต์ละ 3 · ส่งรีวิวงานละ 3 · สัปดาห์ที่มีโพสต์ 5
+const LEVELS = [[0, 'เมล็ด'], [10, 'ต้นอ่อน'], [30, 'ใบสาม'], [60, 'ใบสี่'], [120, 'ทุ่งโคลเวอร์']];
+function levelOf_(pts) { let l = LEVELS[0][1]; LEVELS.forEach(x => { if (pts >= x[0]) l = x[1]; }); return l; }
+function weekKey_(d) {
+  const day = Number(Utilities.formatDate(d, 'Asia/Bangkok', 'u')); // 1 = จันทร์
+  return Utilities.formatDate(new Date(d.getTime() - (day - 1) * 86400000), 'Asia/Bangkok', 'yyyy-MM-dd');
+}
+function rows_(kind) {
+  const sh = sheet_(kind); const last = sh.getLastRow();
+  return last >= 2 ? sh.getRange(2, 1, last - 1, TABS[kind].length).getValues() : [];
+}
+
+function board_() {
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get('board:v1');
+  if (hit) return JSON.parse(hit);
+  const P = TABS.people; const col = k => P.indexOf(k);
+  const by = {};
+  const get = ref => by[ref] || (by[ref] = { posts: 0, weeks: {}, jobs: {} });
+  rows_('posts').forEach(r => {
+    const ref = String(r[1] || ''); if (!ref) return;
+    const b = get(ref); b.posts += 1;
+    const d = r[0] instanceof Date ? r[0] : new Date(r[0]);
+    if (!isNaN(d)) b.weeks[weekKey_(d)] = 1;
+  });
+  rows_('files').forEach(r => { const ref = String(r[1] || ''); if (ref) get(ref).jobs[String(r[3])] = 1; });
+  const people = rows_('people');
+  const list = []; const scores = []; let registered = 0, agents = 0;
+  people.forEach(v => {
+    const ref = String(v[0] || '');
+    const b = by[ref] || { posts: 0, weeks: {}, jobs: {} };
+    const pts = 2 + (v[col('ยินยอมแชร์คอนเทนต์')] ? 1 : 0) + b.posts * 3 + Object.keys(b.jobs).length * 3 + Object.keys(b.weeks).length * 5;
+    const level = levelOf_(pts);
+    scores.push(ref ? [pts, level] : ['', '']);
+    if (!ref || ref === 'CLOVERX') return;
+    registered += 1; agents += b.posts;
+    if (String(v[col('ขึ้นตารางอันดับ')]) === 'ขึ้น') {
+      const nick = String(v[col('ชื่อเล่น')] || '').trim() || String(v[col('ชื่อ')] || '').trim().split(/\s+/)[0] || 'X-VISOR';
+      list.push({ nickname: nick.slice(0, 30), points: pts, level, agents: b.posts });
+    }
+  });
+  if (scores.length) withLock_(() => sheet_('people').getRange(2, col('ใบโคลเวอร์') + 1, scores.length, 2).setValues(scores));
+  list.sort((a, b) => b.points - a.points || b.agents - a.agents);
+  const out = { ok: true, updated: new Date().toISOString(), registered, agents, board: list.slice(0, 100) };
+  cache.put('board:v1', JSON.stringify(out), 300);
+  return out;
 }
 
 /* ---------- Drive and Sheet ---------- */
@@ -224,6 +284,9 @@ function sheet_(kind) {
     sh.appendRow(TABS[kind]);
     sh.setFrozenRows(1);
     sh.getRange(1, 1, 1, TABS[kind].length).setFontWeight('bold');
+  } else if (sh.getLastColumn() < TABS[kind].length) {
+    // เวอร์ชันใหม่เพิ่มคอลัมน์ท้ายตาราง: เติมหัวคอลัมน์ให้ครบ
+    sh.getRange(1, 1, 1, TABS[kind].length).setValues([TABS[kind]]).setFontWeight('bold');
   }
   return sh;
 }

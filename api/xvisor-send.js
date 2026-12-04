@@ -39,6 +39,7 @@ export function validate(raw) {
     channels: lines(raw.channels, 1000),
     posts,
     consent: raw.consent === true,
+    board: raw.board === true,
     app: text(raw.app, 40),
   };
 }
@@ -90,7 +91,7 @@ export function createHandler({ connect = database, ensure = ensureShareStatSche
     try {
       const note = ['ลงทะเบียนผ่านหน้า /xvisor/send', data.nickname && `ชื่อเล่น: ${data.nickname}`, data.name && `ชื่อที่พี่บอก: ${data.name}`, data.app && `แอป: ${data.app}`]
         .filter(Boolean).join(' · ');
-      const reg = await inbox({ action: 'report', ref: data.ref, link: `https://www.myclover.com/share/?ref=${data.ref}`, channels: data.channels, note });
+      const reg = await inbox({ action: 'report', ref: data.ref, link: `https://www.myclover.com/share/?ref=${data.ref}`, channels: data.channels, nickname: data.nickname, ...(data.board ? { board: 'yes' } : {}), note });
       if (!reg.ok) return reply(reg.error === 'REF_NOT_FOUND' ? 404 : 502, { ok: false, error: reg.error || 'INBOX_ERROR' });
       let consent = false;
       if (data.consent) {
@@ -102,7 +103,7 @@ export function createHandler({ connect = database, ensure = ensureShareStatSche
         const p = await inbox({ action: 'post', ref: data.ref, url, platform: platformOf(url) });
         if (p.ok) saved += 1;
       }
-      return reply(200, { ok: true, ref: data.ref, name: reg.name || '', consent, posts: saved });
+      return reply(200, { ok: true, ref: data.ref, name: reg.name || '', consent, board: data.board, posts: saved });
     } catch (error) {
       console.error(JSON.stringify({ route: 'xvisor-send', event: 'error', message: String(error?.message || error).slice(0, 120) }));
       return reply(502, { ok: false, error: 'INBOX_UNAVAILABLE' });
