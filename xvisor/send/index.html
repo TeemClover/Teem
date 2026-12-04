@@ -73,6 +73,10 @@ button:disabled{opacity:.55;cursor:wait}
         <input id="consent" type="checkbox">
         <span>อนุญาตให้ CloverX นำคลิปของฉันไปแชร์และโปรโมตบนช่องทางของบริษัท โดยให้เครดิตชื่อและช่องของฉัน</span>
       </label>
+      <label class="box consent" for="board">
+        <input id="board" type="checkbox">
+        <span>ขึ้นชื่อเล่นของฉันใน<a href="/xvisor/board/" style="color:var(--clover)">ตารางอันดับใบโคลเวอร์ 🍀</a> (แสดงแค่ชื่อเล่น)</span>
+      </label>
       <div class="msg bad" id="err" role="alert" hidden></div>
       <button id="go" type="submit">ส่งให้ทีม CloverX</button>
       <p class="hint">ส่งไฟล์คลิปต้นฉบับและภาพแทรก: ใช้ลัคกี้บนคอม (แอป Claude แท็บ Code) แล้วพิมพ์ "ส่งรีวิว" ไฟล์เข้าแฟ้มของพี่เอง</p>
@@ -83,7 +87,7 @@ button:disabled{opacity:.55;cursor:wait}
     <h2>ส่งถึงทีมแล้วครับ</h2>
     <p id="doneText"></p>
     <p>ลิงก์ของพี่สำหรับส่งลูกค้า<br><a id="shareLink" href="/share/"></a></p>
-    <p><a href="/xvisor/">กลับหน้า X-VISOR</a></p>
+    <p><a href="/xvisor/board/">ดูตารางอันดับใบโคลเวอร์ 🍀</a> · <a href="/xvisor/">กลับหน้า X-VISOR</a></p>
   </section>
 </main>
 <script>
@@ -97,6 +101,7 @@ button:disabled{opacity:.55;cursor:wait}
   $('posts').value = q.getAll('post').join('\n');
   $('channels').value = q.getAll('ch').join('\n');
   var app = (q.get('app') || '').slice(0, 40);
+  if (q.get('board') === 'yes') $('board').checked = true;
   var name = '';
 
   var timer = null, last = '';
@@ -128,7 +133,7 @@ button:disabled{opacity:.55;cursor:wait}
     var go = $('go'); go.disabled = true; go.textContent = 'กำลังส่ง…';
     fetch('/api/xvisor-send', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ref: ref, nickname: $('nick').value, name: name, posts: posts, channels: $('channels').value, consent: $('consent').checked, app: app })
+      body: JSON.stringify({ ref: ref, nickname: $('nick').value, name: name, posts: posts, channels: $('channels').value, consent: $('consent').checked, board: $('board').checked, app: app })
     }).then(function (r) { return r.json().then(function (d) { return { s: r.status, d: d }; }); }).then(function (x) {
       if (!x.d.ok) {
         err.textContent = x.d.error === 'REF_NOT_FOUND' ? 'ระบบไม่เจอรหัสนี้ ตรวจรหัสอีกครั้งนะครับ'

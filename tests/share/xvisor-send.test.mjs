@@ -43,9 +43,11 @@ test('กรองข้อมูล: รหัสตัวใหญ่ ลิ�
 test('ส่งครบ: ลงทะเบียน → ยินยอม → โพสต์ทีละลิงก์', async () => {
   const inbox = fakeInbox();
   const h = createHandler({ connect: () => sql, ensure: async () => {}, fetchImpl: inbox.fetchImpl });
-  const r = await call(h, { ref: '4B3KWH', nickname: 'เฟิร์น', posts: ['https://www.tiktok.com/@a/video/1', 'https://www.instagram.com/b/reel/C/'], consent: true });
+  const r = await call(h, { ref: '4B3KWH', nickname: 'เฟิร์น', posts: ['https://www.tiktok.com/@a/video/1', 'https://www.instagram.com/b/reel/C/'], consent: true, board: true });
   assert.equal(r.status, 200);
-  assert.deepEqual(r.json, { ok: true, ref: '4B3KWH', name: 'ศรินธร ภคพงศ์พันธุ์', consent: true, posts: 2 });
+  assert.deepEqual(r.json, { ok: true, ref: '4B3KWH', name: 'ศรินธร ภคพงศ์พันธุ์', consent: true, board: true, posts: 2 });
+  assert.equal(inbox.calls[0].board, 'yes');
+  assert.equal(inbox.calls[0].nickname, 'เฟิร์น');
   assert.deepEqual(inbox.calls.map(c => c.action), ['report', 'consent', 'post', 'post']);
   assert.match(inbox.calls[0].note, /ลงทะเบียนผ่านหน้า \/xvisor\/send · ชื่อเล่น: เฟิร์น/);
   assert.equal(inbox.calls[0].link, 'https://www.myclover.com/share/?ref=4B3KWH');
@@ -57,6 +59,7 @@ test('ไม่ติ๊กยินยอม ไม่ส่ง consent · ร�
   const h = createHandler({ connect: () => sql, ensure: async () => {}, fetchImpl: inbox.fetchImpl });
   await call(h, { ref: 'A1B2C3' });
   assert.deepEqual(inbox.calls.map(c => c.action), ['report']);
+  assert.equal(inbox.calls[0].board, undefined);
   const bad = createHandler({ connect: () => sql, ensure: async () => {}, fetchImpl: fakeInbox({ report: { ok: false, error: 'REF_NOT_FOUND' } }).fetchImpl });
   assert.equal((await call(bad, { ref: 'ZZZZ99' })).status, 404);
   assert.equal((await call(h, { ref: 'A1B2C3' }, { origin: 'https://evil.example' })).status, 403);

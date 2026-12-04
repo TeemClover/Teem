@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ตารางอันดับ X-VISOR · LUCKY</title>
+<meta name="description" content="ใบโคลเวอร์ของ X-VISOR ทุกคลิปที่โพสต์คือตัวแทนที่ทำงานแทนเราทุกวัน">
+<meta name="robots" content="noindex,nofollow">
+<style>
+@font-face{font-family:Plex;src:url('/routinex/absorb/fonts/ibm-plex-sans-thai-thai-400.woff2') format('woff2');font-weight:400;font-display:swap;unicode-range:U+0E00-0E7F}
+@font-face{font-family:Plex;src:url('/routinex/absorb/fonts/ibm-plex-sans-thai-thai-700.woff2') format('woff2');font-weight:700;font-display:swap;unicode-range:U+0E00-0E7F}
+@font-face{font-family:Plex;src:url('/routinex/absorb/fonts/ibm-plex-sans-thai-latin-400.woff2') format('woff2');font-weight:400;font-display:swap;unicode-range:U+0000-024F,U+2000-206F}
+@font-face{font-family:Plex;src:url('/routinex/absorb/fonts/ibm-plex-sans-thai-latin-700.woff2') format('woff2');font-weight:700;font-display:swap;unicode-range:U+0000-024F,U+2000-206F}
+:root{--bg:#04100b;--card:#0b1d14;--line:rgba(160,255,200,.18);--ink:#effff5;--muted:#a9c8b6;--clover:#3fd37a;--gold:#ffd166}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
+body{margin:0;color:var(--ink);font:400 17px/1.55 Plex,"Leelawadee UI","Noto Sans Thai",system-ui,sans-serif;background:radial-gradient(800px 400px at 80% -10%,#0f3a26,transparent 60%),var(--bg);min-height:100vh}
+main{max-width:720px;margin:0 auto;padding:24px 16px 60px}
+.brand{color:var(--muted);font-size:14px;letter-spacing:.06em;margin:0}
+.brand b{color:var(--gold);letter-spacing:.2em}
+h1{font-size:clamp(30px,7vw,46px);line-height:1.12;margin:12px 0 6px}
+h1 span{color:var(--clover)}
+.sub{color:var(--muted);margin:0 0 18px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.stat b{display:block;font-size:34px;line-height:1.1;color:#fff}
+.stat span{color:var(--muted);font-size:14px}
+#list{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:8px}
+#list li{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+#list li .n{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.07);font-weight:700}
+#list li:nth-child(1) .n{background:var(--gold);color:#2a2000}
+#list li:nth-child(2) .n{background:#d9e2dc;color:#1b2a21}
+#list li:nth-child(3) .n{background:#c98b4c;color:#2a1600}
+#list li b{font-size:18px;color:#fff}
+#list li small{display:block;color:var(--muted);font-size:14px}
+#list li .p{text-align:right;font-weight:700;font-size:20px;color:var(--clover)}
+#list li .p small{font-weight:400}
+.empty{margin-top:18px;background:var(--card);border:1px dashed var(--line);border-radius:18px;padding:20px;text-align:center;color:var(--muted)}
+.rules{margin-top:26px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;font-size:15px;color:var(--muted)}
+.rules h2{margin:0 0 8px;font-size:18px;color:#fff}
+.rules ul{margin:0;padding-left:20px}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.cta a{display:inline-flex;align-items:center;min-height:50px;padding:10px 18px;border-radius:14px;text-decoration:none;font-weight:700}
+.cta .main{background:var(--clover);color:#04210f}
+.cta .line{border:1px solid var(--line);color:var(--ink)}
+.upd{color:var(--muted);font-size:13px;text-align:center;margin-top:14px}
+</style>
+</head>
+<body>
+<main>
+  <p class="brand"><b>LUCKY</b> · X-VISOR · CloverX</p>
+  <h1>ตารางอันดับ<br><span>ใบโคลเวอร์ 🍀</span></h1>
+  <p class="sub">ทุกคลิปที่โพสต์คือตัวแทนที่ทำงานแทนพี่ทุกวัน เล่าเรื่องของพี่ คุยกับคนใหม่ และแชร์ลิงก์ของพี่</p>
+  <div class="stats">
+    <div class="stat"><b id="reg">–</b><span>X-VISOR ที่ลงทะเบียนกับลัคกี้</span></div>
+    <div class="stat"><b id="agents">–</b><span>ตัวแทนที่ทำงานอยู่ (คลิปที่โพสต์)</span></div>
+  </div>
+  <ol id="list" aria-live="polite"></ol>
+  <div class="empty" id="empty" hidden>ยังไม่มีใครขึ้นตาราง เป็นคนแรกได้เลย<br>บอกลัคกี้ว่า "ขึ้นตารางอันดับ" หรือติ๊กช่องในหน้าส่งรีวิว</div>
+  <p class="upd" id="upd"></p>
+  <div class="cta"><a class="main" href="/xvisor/send/">ส่งรีวิว · ขึ้นตาราง</a><a class="line" href="/xvisor/">หน้า X-VISOR</a></div>
+  <section class="rules">
+    <h2>ได้ใบโคลเวอร์จากอะไร</h2>
+    <ul>
+      <li>ลงทะเบียนกับลัคกี้ 2 · อนุญาตแชร์คอนเทนต์ 1</li>
+      <li>โพสต์คลิปและส่งลิงก์โพสต์ คลิปละ 3 (ตัวแทนตัวใหม่)</li>
+      <li>ส่งรีวิวให้ทีม งานละ 3 · สัปดาห์ที่โพสต์อย่างน้อย 1 คลิป สัปดาห์ละ 5</li>
+    </ul>
+    <p style="margin:8px 0 0">ระดับ 🌱 เมล็ด · 🌿 ต้นอ่อน 10 · ☘️ ใบสาม 30 · 🍀 ใบสี่ 60 · 🌾 ทุ่งโคลเวอร์ 120 · แต้มบนหน้านี้นับจากที่ส่งเข้าระบบจริง แต้มไม่ใช่เงินหรือค่าคอม · ขึ้นตารางเฉพาะคนที่ยินยอม แสดงแค่ชื่อเล่น</p>
+  </section>
+</main>
+<script>
+(function () {
+  var EMO = { 'เมล็ด': '🌱', 'ต้นอ่อน': '🌿', 'ใบสาม': '☘️', 'ใบสี่': '🍀', 'ทุ่งโคลเวอร์': '🌾' };
+  var num = function (n) { return Number(n || 0).toLocaleString('th-TH'); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  fetch('/api/xvisor-board').then(function (r) { return r.json(); }).then(function (d) {
+    if (!d.ok) throw new Error(d.error);
+    document.getElementById('reg').textContent = num(d.registered);
+    document.getElementById('agents').textContent = num(d.agents);
+    var list = document.getElementById('list');
+    if (!d.board.length) { document.getElementById('empty').hidden = false; }
+    list.innerHTML = d.board.map(function (r, i) {
+      return '<li><span class="n">' + (i + 1) + '</span><span><b>' + esc(r.nickname) + '</b><small>' + (EMO[r.level] || '🍀') + ' ' + esc(r.level) + ' · ตัวแทน ' + num(r.agents) + ' ตัว</small></span><span class="p">🍀 ' + num(r.points) + '</span></li>';
+    }).join('');
+    if (d.updated) document.getElementById('upd').textContent = 'อัปเดต ' + new Date(d.updated).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' }) + ' · รีเฟรชทุก 5 นาที';
+  }).catch(function () {
+    document.getElementById('empty').hidden = false;
+    document.getElementById('empty').textContent = 'โหลดตารางไม่สำเร็จ ลองรีเฟรชอีกครั้งนะครับ';
+  });
+})();
+</script>
+</body>
+</html>

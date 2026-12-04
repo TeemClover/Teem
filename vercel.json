@@ -292,6 +292,11 @@
       "permanent": false
     },
     {
+      "source": "/xvisor/board",
+      "destination": "/xvisor/board/",
+      "permanent": false
+    },
+    {
       "source": "/xvisor/learn",
       "destination": "/xvisor/learn/",
       "permanent": false
