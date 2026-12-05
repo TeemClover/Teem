@@ -38,3 +38,22 @@
 /calling/*
   X-Robots-Tag: noindex, nofollow, noarchive
   Cache-Control: no-store
+
+# X-VISOR: ภาพและฟอนต์ไม่ต้องโหลดใหม่ทุกครั้งที่เปิดหน้า (เปลี่ยนภาพเมื่อไรให้เปลี่ยนชื่อไฟล์หรือ ?v=)
+/xvisor/img/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/xvisor/learn/voice/lucky-1.webp
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/xvisor/learn/voice/lucky-2.webp
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/xvisor/learn/voice/lucky-3.webp
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/airova/assets/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/routinex/absorb/fonts/*
+  Cache-Control: public, max-age=2592000
