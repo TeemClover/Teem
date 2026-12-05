@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ติดตั้งระบบพากย์เสียงให้ลัคกี้ · บทความพิเศษ X-VISOR</title>
+<meta name="description" content="คู่มือเชื่อม ElevenLabs กับ Claude และ ChatGPT เพื่อให้ลัคกี้ช่วยทำเสียงพากย์ภาษาไทย พร้อมวิธีตั้ง API Key อย่างปลอดภัย">
+<meta name="theme-color" content="#04100b">
+<link rel="canonical" href="https://www.myclover.com/xvisor/learn/voice/">
+<link rel="stylesheet" href="/xvisor/launch.css?v=20261203u">
+<link rel="stylesheet" href="/xvisor/course.css?v=20261201b">
+<style>
+.voice-guide{max-width:840px;margin:auto}.voice-guide .glass{padding:clamp(18px,4vw,32px);margin:18px 0}.voice-guide h2{font-size:clamp(24px,4vw,32px);margin:0 0 12px}.voice-guide h3{font-size:21px;margin:20px 0 8px}.voice-guide p,.voice-guide li{line-height:1.8}.voice-guide ol{padding-left:1.6em}.voice-guide li{margin:8px 0}.voice-guide a:not(.btn){overflow-wrap:anywhere}.voice-guide pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#071710;border:1px solid #355c45;border-radius:12px;padding:16px;color:#e6f7ed;font:inherit}.voice-guide .btn{white-space:normal;min-height:48px}.voice-guide .warning{border-left:3px solid #e6c27a;padding-left:14px}.voice-guide .copy-status{min-height:1.5em}.voice-guide .hero-copy{padding:0}.voice-guide .lead{max-width:100%}
+</style>
+</head>
+<body class="lx">
+<a class="skip" href="#main">ข้ามไปที่เนื้อหา</a>
+<div class="sky" aria-hidden="true"><i class="aur a1"></i><i class="aur a2"></i><i class="aur a3"></i></div>
+<header class="bar"><div class="shell"><a class="brand" href="/xvisor/"><span class="wordmark"><b>LUCKY 🍀</b><small>X-VISOR · AI COMPANION</small></span></a><nav aria-label="เมนู"><a href="/xvisor/">ห้องเรียน</a><a href="/xvisor/tools/">เครื่องมือ</a></nav></div></header>
+<main id="main" class="page"><div class="shell voice-guide">
+<a class="crumb" href="/xvisor/tools/">← กลับกล่องเครื่องมือ</a>
+<section class="glass" aria-labelledby="title">
+<p class="eyebrow">บทความพิเศษ · LUCKY VOICE</p>
+<h1 id="title" style="font-size:clamp(34px,7vw,60px);line-height:1.2">ติดตั้งระบบพากย์เสียง<br><span class="grad">ให้ลัคกี้</span></h1>
+<p class="lead">มีบทแล้ว แต่ไม่อยากอัดเสียงใหม่ทุกครั้ง? ให้ลัคกี้ช่วยเปลี่ยนข้อความเป็นเสียงพากย์ภาษาไทยด้วย ElevenLabs แล้วนำเสียงไปใส่ในคลิปของพี่</p>
+<p>ตั้งครั้งเดียว แล้วเรียกใช้จาก Claude หรือ ChatGPT ได้เมื่อเชื่อมสำเร็จ · ไม่ต้องเขียนโค้ดสำหรับวิธีแรก</p>
+<a class="btn btn--glow" href="https://try.elevenlabs.io/uq0axjj5o0gr" target="_blank" rel="noopener sponsored">สมัคร / เปิดบัญชี ElevenLabs ↗</a>
+<p class="mini-note">ลิงก์แนะนำ (Affiliate) ผู้แนะนำอาจได้รับค่าตอบแทน · โปรดตรวจราคา เครดิต และสิทธิ์ใช้งานเชิงพาณิชย์ของแผนก่อนสมัครหรือซื้อ</p>
+</section>
+<section class="glass" aria-labelledby="step1"><h2 id="step1">1 · เตรียมบัญชีและทดลองเสียง</h2>
+<ol><li>กดปุ่มสมัครด้านบน แล้วเข้าสู่ระบบ ElevenLabs ด้วยบัญชีของพี่</li><li>เปิด Text to Speech เลือกเสียงที่รองรับภาษาไทย หรือเสียงที่พี่มีสิทธิ์ใช้</li><li>ลองพิมพ์ข้อความสั้น ๆ แล้วฟังเสียงที่สร้างได้ก่อน</li></ol>
+<p class="warning">ถ้าต้องการโคลนเสียง ให้ใช้เสียงของตัวเองหรือเสียงที่ได้รับอนุญาตตามเงื่อนไขของ ElevenLabs เท่านั้น ตรวจสิทธิ์ของแผนก่อนนำเสียงไปใช้ขายสินค้า</p>
+</section>
+<section class="glass" aria-labelledby="step2"><h2 id="step2">2 · เชื่อมกับ AI ที่พี่ใช้</h2>
+<p>วิธีง่ายที่สุดคือเชื่อมบัญชีผ่าน Plugin / Connector (MCP) เป็นการให้ AI เรียกเครื่องมือของ ElevenLabs โดยไม่ต้องคัดลอก API Key</p>
+<h3>🟠 ถ้าพี่ใช้ Claude</h3>
+<ol><li>เปิด Claude แล้วเข้า Settings → Connectors ค้นหา ElevenLabs</li><li>กด Connect แล้วลงชื่อเข้าใช้บัญชี ElevenLabs ของพี่ ตรวจสิทธิ์ก่อนอนุญาต</li><li>ถ้าต้องเพิ่มเอง ให้เลือก Add custom connector ตั้งชื่อ ElevenLabs แล้วใส่ URL ด้านล่าง จากนั้นลงชื่อเข้าใช้</li></ol>
+<pre id="mcp-url">https://api.elevenlabs.io/v1/mcp</pre><button class="btn btn--line" type="button" data-copy-target="mcp-url">คัดลอก URL เชื่อมต่อ</button>
+<h3>🟢 ถ้าพี่ใช้ ChatGPT</h3>
+<ol><li>เปิดเมนู Plugins หรือ Apps ใน ChatGPT แล้วค้นหา ElevenLabs</li><li>เลือก Install / Connect แล้วลงชื่อเข้าใช้ ElevenLabs และอนุญาตการเชื่อมต่อ</li><li>กลับมาที่แชตลัคกี้ เลือก ElevenLabs จากเครื่องมือที่เชื่อมไว้ หรือเรียกชื่อ ElevenLabs ในคำสั่ง</li></ol>
+<p class="mini-note">ชื่อเมนูและสิทธิ์อาจต่างกันตามแผน บัญชีและเวอร์ชันแอป ถ้าไม่พบเครื่องมือ ให้ใช้ ElevenLabs บนเว็บ หรือวิธีบนคอมด้านล่าง ไม่จำเป็นต้องส่ง API Key ในแชต</p>
+<p><a href="https://elevenlabs.io/mcp" rel="noopener">หน้าคู่มือเชื่อมต่อทางการ ElevenLabs →</a></p></section>
+<section class="glass" aria-labelledby="step3"><h2 id="step3">3 · เชื่อม API สำหรับงานบนคอม (ทางเลือก)</h2>
+<p>เหมาะกับพี่ที่ใช้ Claude Code หรือ Codex ใน ChatGPT เพื่อให้ลัคกี้สร้างไฟล์เสียงในโฟลเดอร์งานและนำไปตัดคลิปต่อได้ หากใช้ Plugin ด้านบนได้แล้ว ไม่จำเป็นต้องสร้าง Key เพิ่มเพื่อพากย์เสียงทั่วไป</p>
+<h3>ติดตั้งเครื่องมือบนคอมด้วยพรอมต์</h3>
+<p>เปิดงานลัคกี้ใน Claude Code หรือ Codex ที่มีสิทธิ์ใช้งานโฟลเดอร์ แล้วคัดลอกคำสั่งนี้</p>
+<pre id="install-prompt">ลัคกี้ ช่วยติดตั้ง ElevenLabs plugin ตามคู่มือ https://github.com/elevenlabs/plugin/blob/main/INSTALL.md ให้ตรงกับเครื่องมือที่พี่ใช้อยู่ (Claude Code หรือ Codex) แล้วเปิดขั้นตอนเข้าสู่ระบบ ElevenLabs ให้พี่อนุญาตผ่านเบราว์เซอร์ ตรวจว่าเครื่องมือสร้างเสียงพร้อมใช้งานก่อน ยังไม่ต้องสร้างเสียงหรือใช้เครดิต</pre>
+<button class="btn btn--glow" type="button" data-copy-target="install-prompt">คัดลอกพรอมต์ติดตั้ง</button>
+<h3>ถ้าต้องใช้ API Key โดยตรง</h3>
+<ol><li>เข้า ElevenLabs แล้วเปิดหน้า <a href="https://elevenlabs.io/app/settings/api-keys" target="_blank" rel="noopener">API Keys</a> (ถ้าไม่พบ ให้ค้นเมนู Developers / API Keys ในบัญชี)</li><li>กดสร้าง Key ตั้งชื่อ Lucky เปิดเฉพาะสิทธิ์ที่จำเป็น เช่น Text to Speech และสิทธิ์อ่านเสียงหากต้องเลือกเสียง ตั้งเพดานเครดิตตามที่พี่รับได้</li><li>ให้ลัคกี้เตรียมไฟล์ <code>.env</code> ในโฟลเดอร์งานบนคอม และตั้งให้ Git ไม่ติดตามไฟล์นี้ แล้วพี่เปิดไฟล์ในเครื่องเอง ใส่รหัสหลังเครื่องหมาย = และบันทึก</li></ol>
+<pre>ELEVENLABS_API_KEY=ใส่รหัสของพี่ที่นี่</pre>
+<pre id="api-prompt">ลัคกี้ ช่วยเตรียมระบบ ElevenLabs Text to Speech ตาม https://elevenlabs.io/docs/eleven-api/quickstart/ ให้ใช้ ELEVENLABS_API_KEY จากไฟล์ .env ในเครื่องเท่านั้น ตั้ง .gitignore กันไฟล์รหัสรั่ว ห้ามพิมพ์หรือส่งรหัสออกมา ขอให้พี่เลือกเสียงภาษาไทยและยืนยันก่อนสร้างไฟล์ MP3 ในโฟลเดอร์งาน ถ้าขาดอะไรบอกพี่ทีละขั้นสั้น ๆ</pre><button class="btn btn--line" type="button" data-copy-target="api-prompt">คัดลอกพรอมต์ตั้ง API</button>
+<p class="warning"><b>API Key เหมือนกุญแจบ้าน:</b> ห้ามส่งในแชต LINE ภาพหน้าจอ เว็บสาธารณะ หรือ GitHub หากหลุดให้ยกเลิก Key และสร้างใหม่ทันที วิธีนี้ต้องใช้ AI ที่รันโค้ดและเชื่อมเครือข่ายได้ในสภาพแวดล้อมงานของพี่ แชตธรรมดาอาจทำไม่ได้</p>
+</section>
+<section class="glass" aria-labelledby="step4"><h2 id="step4">4 · ทดลองให้ลัคกี้พากย์เสียง</h2>
+<p>เมื่อเชื่อมสำเร็จ เปิดแชตลัคกี้แล้ววางคำสั่งนี้</p>
+<pre id="test-prompt">ลัคกี้ ช่วยใช้ ElevenLabs สร้างเสียงพากย์ภาษาไทย โทนอบอุ่น เป็นธรรมชาติ อ่านว่า “สวัสดีค่ะ วันนี้เรามาเริ่มดูแลตัวเองไปด้วยกันนะคะ” ให้พี่เลือกเสียงและยืนยันก่อนสร้าง ขอไฟล์ MP3 หรือลิงก์เสียงที่เปิดฟังและดาวน์โหลดได้ ถ้าเชื่อมไม่สำเร็จ บอกพี่ว่าต้องกดอะไรต่อทีละขั้น อย่าแกล้งบอกว่าสร้างเสียงแล้ว</pre>
+<button class="btn btn--glow" type="button" data-copy-target="test-prompt">คัดลอกพรอมต์ทดลองเสียง</button><p class="copy-status mini-note" id="copy-status" role="status" aria-live="polite"></p>
+<p>ฟังให้จบก่อนนำไปใช้ ตรวจการออกเสียงชื่อสินค้าและความถูกต้องของบท หากจะนำไปตัดคลิป ให้ดาวน์โหลด MP3 มาไว้ในโฟลเดอร์เดียวกับคลิปก่อน หรือให้เครื่องมือบนคอมบันทึกให้เมื่อรองรับ</p>
+</section>
+<section class="glass"><h2>ถ้าทำไม่ได้ ให้เช็ก 3 อย่าง</h2><ol><li>เชื่อมบัญชี ElevenLabs ถูกบัญชีหรือยัง</li><li>เครดิตเพียงพอและมีสิทธิ์ใช้เสียงนั้นหรือไม่ (การสร้างซ้ำอาจเสียเครดิตเพิ่ม)</li><li>เครื่องมือของพี่เปิดใช้งานได้หรือไม่ ถ้าไม่แน่ใจส่งภาพหน้าจอที่ปิดข้อมูลลับให้ลัคกี้ช่วยดู</li></ol>
+<a class="btn btn--glow" href="https://try.elevenlabs.io/uq0axjj5o0gr" target="_blank" rel="noopener sponsored">เปิดบัญชี ElevenLabs ↗</a>
+<p class="mini-note">ลิงก์แนะนำ · อาจมีค่าตอบแทนแก่ผู้แนะนำ</p><p><a href="/xvisor/">กลับห้องเรียน X-VISOR</a> · <a href="/xvisor/tools/">กลับกล่องเครื่องมือ</a></p></section>
+<p class="mini-note">คู่มืออ้างอิง (5 ธ.ค. 2569): <a href="https://elevenlabs.io/docs/eleven-api/resources/mcp-server">MCP</a> · <a href="https://elevenlabs.io/docs/eleven-api/resources/agent-tooling">Agent Tooling</a> · <a href="https://elevenlabs.io/docs/overview/administration/workspaces/api-keys">API Keys</a> · <a href="https://help.openai.com/en/articles/20001256-plugins-in-chatgpt">ChatGPT Plugins</a></p>
+</div></main>
+<footer><div class="shell"><p>🍀 LUCKY · X-VISOR · CloverX</p><p>ตรวจบทและเสียงก่อนเผยแพร่เสมอ</p></div></footer>
+<script>
+document.querySelectorAll('[data-copy-target]').forEach(function(btn){btn.addEventListener('click',async function(){var target=document.getElementById(btn.dataset.copyTarget);var original=btn.textContent;try{await navigator.clipboard.writeText(target.textContent);btn.textContent='คัดลอกแล้ว ✓';}catch(e){var range=document.createRange();range.selectNodeContents(target);var selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);btn.textContent='เลือกข้อความแล้ว กดคัดลอก';}setTimeout(function(){btn.textContent=original},2500);});});
+</script>
+</body></html>
