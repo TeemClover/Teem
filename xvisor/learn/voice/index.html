@@ -1,47 +1,511 @@
 <!doctype html>
 <html lang="th">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>อัปเกรดลัคกี้ ให้พูดแทนพี่ได้ · X-VISOR</title>
-<meta name="description" content="ลัคกี้พาพี่อัปเกรดเสียงด้วย ElevenLabs ทีละขั้น">
-<meta name="theme-color" content="#04100b"><link rel="canonical" href="https://www.myclover.com/xvisor/learn/voice/">
-<link rel="stylesheet" href="/xvisor/launch.css?v=20261203u"><link rel="stylesheet" href="/xvisor/course.css?v=20261201b">
-<style>
-.v{max-width:960px;margin:auto;padding-bottom:50px}.v *{box-sizing:border-box}.v h1,.v h2,.v p{margin:0}.v h1{font-size:clamp(36px,6.5vw,64px);line-height:1.13}.v h2{font-size:clamp(26px,4vw,36px);line-height:1.2}.v p{line-height:1.6}.v .btn{display:flex;align-items:center;justify-content:center;min-height:52px;white-space:normal;text-align:center;line-height:1.35}.v .small{font-size:14px;color:#c4dccc;line-height:1.5}.intro{text-align:center;padding:26px 0 32px}.intro .eyebrow{margin-bottom:12px}.intro .lead{margin:14px auto 0;font-size:20px}.layout{display:grid;grid-template-columns:minmax(220px,.8fr) minmax(0,1.25fr);gap:26px;align-items:start}.guide{position:sticky;top:88px;z-index:5;display:grid;justify-items:center;gap:10px;padding:16px;background:linear-gradient(150deg,#153321,#07180f);border:1px solid #37674b;border-radius:24px}.guide img{height:clamp(180px,32vh,320px);width:100%;object-fit:contain;filter:drop-shadow(0 12px 15px #0006)}.talk{position:relative;background:#ecf8e8;color:#102c1c;border-radius:18px;padding:16px;width:100%;font-weight:600;font-size:20px}.talk:before{content:"";position:absolute;top:-9px;left:calc(50% - 9px);border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:10px solid #ecf8e8}.meter{display:flex;width:100%;gap:5px}.meter i{height:5px;flex:1;border-radius:8px;background:#355240}.meter i.on{background:#b8ed8e}.steps{display:grid;min-width:0;gap:16px}.step{scroll-margin-top:100px;border:1px solid #335c45;border-radius:22px;background:#10261a;padding:clamp(18px,4vw,26px);display:grid;gap:13px;min-height:300px;align-content:center}.step .eyebrow{font-size:14px;color:#e8c980}.price{display:grid;grid-template-columns:1fr 1fr;gap:10px}.price>div{border:1px solid #4e7256;border-radius:14px;padding:14px;background:#091c12}.price b{display:block;color:#f3fce8;font-size:clamp(26px,4vw,38px);line-height:1.25}.price .offer{border-color:#c9a95e}.price .offer b{color:#ffd98b}.diagram{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;background:#091d13;border:1px solid #36583f;border-radius:14px;padding:16px;text-align:center}.diagram b{font-size:20px}.diagram span{color:#bfe1af}.v input[type=date]{display:block;font:inherit;min-height:48px;width:100%;color:#eef9e9;background:#081b11;border:1px solid #64836d;border-radius:12px;padding:10px;color-scheme:dark}.v label{font-size:15px;color:#d5ecd9}.v details{border-top:1px solid #385943;padding-top:12px}.v summary{cursor:pointer;color:#d4ecc8;font-weight:600}.v details p{margin:9px 0}.v pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:15px;background:#081910;color:#e1f4e4;border:1px solid #385b43;border-radius:12px;padding:12px}.v .warn{border-left:3px solid #e5bd68;padding-left:12px;color:#f4e5b8}.v .next{text-align:right;color:#c6ebae}.v .choice{display:grid;grid-template-columns:1fr 1fr;gap:8px}.v [hidden]{display:none!important}.v .status{color:#c1efad}.end{text-align:center;margin-top:24px}.v a:not(.btn){overflow-wrap:anywhere}
-@media(max-width:700px){.intro{padding:18px 0 22px}.layout{display:block}.guide{top:64px;grid-template-columns:80px minmax(0,1fr);align-items:center;gap:6px 10px;padding:10px;margin-bottom:14px;border-radius:16px;box-shadow:0 5px 15px #0006}.guide img{height:95px}.talk{font-size:16px;padding:12px;border-radius:12px}.talk:before{left:-8px;top:calc(50% - 8px);border:0;border-top:8px solid transparent;border-bottom:8px solid transparent;border-right:9px solid #ecf8e8}.meter,.guide .small{grid-column:1/-1}.step{scroll-margin-top:230px;min-height:0}.v .choice .btn{padding:10px 6px}}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
-</style></head>
-<body class="lx"><a class="skip" href="#main">ข้ามไปที่เนื้อหา</a><div class="sky" aria-hidden="true"><i class="aur a1"></i><i class="aur a2"></i><i class="aur a3"></i></div>
-<header class="bar"><div class="shell"><a class="brand" href="/xvisor/"><span class="wordmark"><b>LUCKY 🍀</b><small>X-VISOR · AI COMPANION</small></span></a><nav aria-label="เมนู"><a href="/xvisor/">ห้องเรียน</a><a href="/xvisor/tools/">เครื่องมือ</a></nav></div></header>
-<main id="main" class="page"><div class="shell v"><a class="crumb" href="/xvisor/tools/">← กลับกล่องเครื่องมือ</a>
-<section class="intro"><p class="eyebrow">LUCKY UPGRADE · VOICE</p><h1>พี่ครับ!<br><span class="grad">อัปเกรดให้ลัคกี้<br>พูดแทนพี่ได้</span></h1><p class="lead">พี่ส่งบทมา เดี๋ยวลัคกี้ช่วยพากย์ให้เอง 🍀</p></section>
-<div class="layout"><aside class="guide" aria-label="ลัคกี้พาทำทีละขั้น"><img id="pose" src="/xvisor/img/bot-1.webp" width="372" height="520" alt="ลัคกี้ คู่หู AI"><p id="talk" class="talk">พี่ครับ เติมพลังเสียงให้ลัคกี้หน่อย ลัคกี้จะพาพี่ทำเองทีละขั้น!</p><div class="meter" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div><p class="small" id="count">ขั้นที่ 1 จาก 4</p></aside>
-<div class="steps">
-<section id="s1" class="step" data-pose="1" data-talk="พี่สมัคร Starter ให้ลัคกี้ก่อนนะครับ เลือกแบบรายเดือน แล้วดูราคาก่อนจ่าย">
-<p class="eyebrow">01 / 04 · เติมพลังเสียง</p><h2>สมัคร ElevenLabs</h2><div id="offer" class="price"><div class="offer"><span>เดือนแรก</span><b>$1</b><small>ประมาณ 34 บาท</small></div><div><span>เดือนถัดไป</span><b>$6</b><small>ประมาณ 190–205 บาท/เดือน</small></div></div>
-<p id="promo" class="small">โปร Starter รายเดือน ถึง 15 ธ.ค. 2569 · ราคาบาทขึ้นกับอัตราแลกเปลี่ยน ภาษี และค่าธรรมเนียม</p>
-<a class="btn btn--glow" href="https://try.elevenlabs.io/uq0axjj5o0gr" target="_blank" rel="noopener sponsored">สมัครให้ลัคกี้ ↗</a><p class="small">ลิงก์แนะนำ · ผู้แนะนำอาจได้รับค่าตอบแทน · ต่ออายุอัตโนมัติ ตรวจเงื่อนไขก่อนจ่าย</p><a class="next" href="#s2">สมัครแล้ว ไปต่อ →</a></section>
-<section id="s2" class="step" data-pose="2" data-talk="ลัคกี้ไม่อยากให้พี่เสียเงินโดยไม่จำเป็น ตั้งเตือน 28 วันไว้ก่อนนะครับ">
-<p class="eyebrow">02 / 04 · กันลืม</p><h2>ตั้งเตือนอีก 28 วัน</h2><div class="diagram" aria-hidden="true"><b>📅 วันสมัคร</b><span>＋ 28 วัน →</span><b>🔔 เตือนพี่</b></div>
-<label for="start-date">พี่สมัครวันที่เท่าไร?</label><input id="start-date" type="date"><p id="reminder-date" class="small"></p><button id="calendar" class="btn btn--glow" type="button">เพิ่มวันเตือนในปฏิทิน</button><a id="gcal" class="btn btn--line" href="https://calendar.google.com/" target="_blank" rel="noopener">ใช้ Google Calendar</a><p class="small">กดบันทึกในแอปปฏิทินด้วยนะครับ ตรวจวันตัดเงินจริง หากมาก่อนวันเตือนให้เลื่อนเตือนขึ้น ไม่ใช้ต่อให้ยกเลิกก่อนต่ออายุ</p><p class="small"><a href="https://elevenlabs.io/app/subscription" target="_blank" rel="noopener">ดูแผน / ยกเลิกสมาชิก ↗</a></p><a class="next" href="#s3">ตั้งเตือนแล้ว ไปต่อ →</a></section>
-<section id="s3" class="step" data-pose="3" data-talk="ถึงเวลาต่อพลังเสียงให้ลัคกี้แล้ว! พี่ใช้ Claude หรือ ChatGPT อยู่ครับ?">
-<p class="eyebrow">03 / 04 · เชื่อมพลังเสียง</p><h2>เชื่อมกับลัคกี้</h2><div class="diagram" aria-hidden="true"><b>ElevenLabs</b><span>↔</span><img src="/xvisor/img/bot-3.webp" alt="" width="45" height="60" style="object-fit:contain"><b>LUCKY</b></div>
-<div class="choice"><button type="button" class="btn btn--line" data-platform="claude" aria-pressed="false">🟠 Claude</button><button type="button" class="btn btn--line" data-platform="chatgpt" aria-pressed="false">🟢 ChatGPT</button></div>
-<div id="claude-help" hidden><p>เปิด Claude → Settings → Connectors → เลือก ElevenLabs → Connect → ลงชื่อเข้าใช้</p></div><div id="chatgpt-help" hidden><p>เปิด ChatGPT → Plugins / Apps → ค้นหา ElevenLabs → Connect → ลงชื่อเข้าใช้ (ถ้าบัญชีรองรับ)</p></div>
-<a class="btn btn--glow" href="https://elevenlabs.io/mcp" target="_blank" rel="noopener">เปิดหน้าเชื่อมบัญชีทางการ ↗</a><p class="small">เลือกแอปที่พี่ใช้ แล้วกดอนุญาตใน ElevenLabs ไม่ต้องใช้รหัส API หากเชื่อมสำเร็จ</p>
-<details><summary>เชื่อมไม่ได้? ใช้วิธี API Key บนคอม</summary><p>1. เปิดหน้า API Keys แล้วสร้างรหัสชื่อ Lucky</p><a href="https://elevenlabs.io/app/settings/api-keys" class="btn btn--line" target="_blank" rel="noopener">เปิดหน้าสร้าง API Key ↗</a><p>2. จำกัดสิทธิ์ Text to Speech และอ่านเสียงเท่าที่จำเป็น ตั้งวงเงินเครดิตต่ำ ๆ และวันหมดอายุ</p><div class="diagram" aria-label="ภาพจำลองช่องรหัส"><span>🔑 Lucky API Key</span><b>••••••••</b><span>คัดลอก</span></div><p>3. คัดลอกข้อความนี้ไปแชตลัคกี้ของพี่ ใน Claude Code หรือ ChatGPT Codex ที่เปิดโฟลเดอร์งานได้</p><pre id="api-prompt">ลัคกี้ ช่วยติดตั้งระบบเสียง ElevenLabs ให้พี่ในโฟลเดอร์งานตามคู่มือ https://elevenlabs.io/docs/eleven-api/quickstart/ โดยขอ API Key ผ่านช่องกรอกลับบนเครื่องก่อน เก็บเฉพาะในไฟล์ .env ที่ไม่ขึ้น Git ห้ามแสดงรหัสซ้ำ ห้ามส่งรหัสไปเว็บอื่น ให้ตรวจการเชื่อมโดยไม่สร้างเสียงจนกว่าพี่อนุญาต ถ้าเครื่องมือนี้ทำไม่ได้ บอกพี่ตรง ๆ และพาพี่เชื่อมผ่าน https://elevenlabs.io/mcp แทน</pre><button class="btn btn--line" type="button" data-copy="api-prompt">คัดลอกคำสั่งให้ลัคกี้</button><p>หากไม่มีช่องลับและพี่เลือกใช้วิธีง่าย พี่สามารถวาง Key ที่จำกัดสิทธิ์แล้วในแชตส่วนตัวของลัคกี้ที่ใช้คนเดียวได้ แต่แชตอาจเก็บประวัติ ไม่ใช่ที่เก็บรหัสลับ ให้ลัคกี้ใช้เฉพาะกับ ElevenLabs และเปลี่ยน Key หากรั่ว</p><p class="warn"><b>ห้ามส่ง API Key ให้ใครเด็ดขาดนะครับ!</b> คนที่มีรหัสนี้สามารถใช้เครดิตของพี่ได้ ห้ามลง LINE กลุ่ม แชตที่แชร์ หรือแคปหน้าจอให้คนอื่น หากหลุดให้ยกเลิกรหัสทันที</p></details>
-<a class="next" href="#s4">เชื่อมแล้ว ไปต่อ →</a></section>
-<section id="s4" class="step" data-pose="1" data-talk="เย้! ลองให้ลัคกี้พากย์ดูนะครับ ต่อไปพี่มีบท ก็ให้ลัคกี้ช่วยทำเสียงได้เลย">
-<p class="eyebrow">04 / 04 · ลองใช้เสียงใหม่</p><h2>ให้ลัคกี้พูดแทนพี่</h2><div class="diagram" aria-hidden="true"><b>📝 บทของพี่</b><span>→</span><b>🎙️ เสียงพากย์</b><span>→</span><b>🎬 คลิป</b></div>
-<pre id="test-prompt">ลัคกี้ ลองพากย์ให้พี่หน่อย ด้วย ElevenLabs เสียงไทยอบอุ่น อ่านว่า “สวัสดีค่ะ วันนี้เรามาดูแลตัวเองไปด้วยกันนะคะ” ให้พี่เลือกเสียงก่อน แล้วสร้างไฟล์ MP3 หรือลิงก์เสียงให้พี่ฟัง</pre><button class="btn btn--glow" type="button" data-copy="test-prompt">คัดลอกคำสั่งทดลองเสียง</button><p class="small">นำไปวางในแชตลัคกี้ที่เชื่อมแล้ว · ใช้เสียงที่มีสิทธิ์ใช้เท่านั้น การสร้างเสียงใช้เครดิต</p><p class="small status" id="status" role="status" aria-live="polite"></p></section>
-</div></div><div class="end"><p>🍀 ลัคกี้พร้อมช่วยพี่ทำคลิปแล้ว เมื่อเชื่อมสำเร็จ</p><p class="small"><a href="/xvisor/tools/">กลับกล่องเครื่องมือ</a> · <a href="https://elevenlabs.io/pricing" rel="noopener">ราคาและเงื่อนไข</a> · <a href="https://elevenlabs.io/docs/overview/administration/workspaces/api-keys" rel="noopener">ความปลอดภัย API</a></p></div></div></main>
-<footer><div class="shell"><p>LUCKY · X-VISOR · CloverX 🍀</p></div></footer>
-<script>
-(()=>{const $=s=>document.querySelector(s),steps=[...document.querySelectorAll('.step')],dots=[...document.querySelectorAll('.meter i')];function active(i){const s=steps[i];$('#pose').src='/xvisor/img/bot-'+s.dataset.pose+'.webp';$('#talk').textContent=s.dataset.talk;$('#count').textContent='ขั้นที่ '+(i+1)+' จาก 4';dots.forEach((d,j)=>d.classList.toggle('on',j<=i))}let last=-1;function scroll(){const y=$('.guide').getBoundingClientRect();const line=Math.max(window.innerHeight*.38,Math.min(y.bottom+40,window.innerHeight*.8));let i=0;steps.forEach((s,j)=>{if(s.getBoundingClientRect().top<=line)i=j});if(i!==last){last=i;active(i)}}window.addEventListener('scroll',scroll,{passive:true});window.addEventListener('resize',scroll);scroll();
-document.querySelectorAll('[data-platform]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-platform]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));['claude','chatgpt'].forEach(p=>$('#'+p+'-help').hidden=p!==b.dataset.platform)}));
-document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{const t=document.getElementById(b.dataset.copy),old=b.textContent;try{await navigator.clipboard.writeText(t.textContent);b.textContent='คัดลอกแล้ว ✓'}catch(e){const r=document.createRange();r.selectNodeContents(t);const s=window.getSelection();s.removeAllRanges();s.addRange(r);b.textContent='เลือกข้อความแล้ว กดคัดลอก'}setTimeout(()=>b.textContent=old,2600)}));
-const date=$('#start-date'),fmt=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'),thai=d=>d.toLocaleDateString('th-TH',{day:'numeric',month:'long',year:'numeric'});date.value=fmt(new Date());let target,end;function reminder(){const parts=date.value.split('-').map(Number);if(parts.length!==3||!parts[0]){target=null;$('#calendar').disabled=true;$('#gcal').hidden=true;$('#reminder-date').textContent='เลือกวันสมัครก่อนนะครับ';return}target=new Date(parts[0],parts[1]-1,parts[2]);target.setDate(target.getDate()+28);end=new Date(target);end.setDate(end.getDate()+1);$('#calendar').disabled=false;$('#gcal').hidden=false;$('#reminder-date').textContent='ลัคกี้เตือนพี่วันที่ '+thai(target);const compact=d=>fmt(d).replace(/-/g,'');$('#gcal').href='https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:'ลัคกี้เตือน: ตรวจต่ออายุ ElevenLabs',dates:compact(target)+'/'+compact(end),details:'ตรวจวันตัดเงินและยกเลิกก่อนต่ออายุหากไม่ใช้ต่อ https://elevenlabs.io/app/subscription'})}date.addEventListener('change',reminder);reminder();
-$('#calendar').addEventListener('click',()=>{if(!target)return;const d=x=>fmt(x).replace(/-/g,'');const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//CloverX//Lucky Voice//TH','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:lucky-voice-'+Date.now()+'@myclover.com','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+d(target),'DTEND;VALUE=DATE:'+d(end),'SUMMARY:ลัคกี้เตือน - ตรวจต่ออายุ ElevenLabs','DESCRIPTION:ตรวจวันตัดเงินและยกเลิกก่อนต่ออายุหากไม่ใช้ต่อ','URL:https://elevenlabs.io/app/subscription','BEGIN:VALARM','TRIGGER:-PT1H','ACTION:DISPLAY','DESCRIPTION:ตรวจต่ออายุ ElevenLabs','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');const url=URL.createObjectURL(new Blob([ics],{type:'text/calendar;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='lucky-elevenlabs-reminder.ics';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000)});
-if(new Date()>=new Date('2026-12-16T00:00:00+07:00')){$('#offer').hidden=true;$('#promo').textContent='โปรเดือนแรก $1 สิ้นสุดแล้ว ตรวจราคา Starter รายเดือนล่าสุดก่อนสมัคร'}
-})();
-</script></body></html>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>อัปเกรดลัคกี้ ให้พูดแทนพี่ได้ · X-VISOR</title>
+  <meta name="description" content="ลัคกี้พาพี่เชื่อม ElevenLabs กับ Claude หรือ ChatGPT แล้วลองทำเสียงพากย์ภาษาไทย">
+  <meta name="theme-color" content="#04100b">
+  <link rel="canonical" href="https://www.myclover.com/xvisor/learn/voice/">
+  <link rel="stylesheet" href="/xvisor/launch.css?v=20261203u">
+  <style>
+    html { scroll-padding-top: var(--voice-offset, 150px); }
+    .voice { background: radial-gradient(ellipse 80% 440px at 50% 0, #17412d, transparent), var(--bg); }
+    .voice .bar { position: sticky; background: #071a11; border-bottom: 1px solid #2b4936; }
+    .voice .bar .wordmark b { color: #f3d894; animation: none; }
+    .voice .bar nav a { white-space: nowrap; font-weight: 700; }
+    .voice .shell { max-width: 1024px; }
+    .voice .crumb { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; color: #c4dccc; }
+    .voice h1, .voice h2, .voice h3, .voice p { margin: 0; }
+    .voice h2 { font-size: clamp(26px, 4vw, 38px); line-height: 1.22; }
+    .voice h3 { font-size: 21px; }
+    .voice p { line-height: 1.5; }
+    .voice .small { font-size: 15px; color: #c4dccc; }
+    .voice [hidden] { display: none !important; }
+    .voice .skip { position: fixed; }
+    .intro { text-align: center; padding: 6px 0 16px; }
+    .intro h1 { font-size: clamp(34px, 6vw, 58px); line-height: 1.11; }
+    .intro .greeting { display: block; font-size: .55em; color: #f4dfab; margin-bottom: 4px; }
+    .intro .lead { margin: 8px auto 0; font-size: 18px; }
+    .lesson, .voice-steps { display: grid; gap: 14px; }
+    .voice-steps, .step { min-width: 0; }
+    .guide {
+      position: sticky; top: var(--voice-nav, 69px); z-index: 4; align-self: start;
+      display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 5px 8px; align-items: center;
+      padding: 8px 10px; border: 1px solid #42694f; border-radius: 16px;
+      background: #132d20; box-shadow: 0 5px 12px #07180f66;
+    }
+    .guide img { display: block; width: 52px; height: 60px; object-fit: contain; grid-row: span 2; }
+    .guide .talk { font-size: 16px; font-weight: 700; line-height: 1.32; }
+    .guide-progress { display: flex; align-items: center; gap: 10px; color: #cbe2ce; }
+    .guide .count { font-size: 13px; white-space: nowrap; }
+    .meter { display: flex; gap: 4px; width: 100%; }
+    .meter i { flex: 1; height: 4px; border-radius: 4px; background: #466452; }
+    .meter i.on { background: #b8ed8e; }
+    .step {
+      display: grid; gap: 12px; padding: clamp(14px, 4vw, 26px); border-radius: 22px;
+      border: 1px solid #335c45; background: #10261a;
+    }
+    .step .eyebrow { color: #f4d58d; font-size: 14px; font-weight: 700; }
+    .offer-step { border-color: #7c7144; background: linear-gradient(155deg, #243928, #10261a 55%); }
+    .offer-step h2 { font-size: clamp(24px, 4vw, 36px); }
+    .price { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .price > div { padding: 6px 10px; border: 1px solid #4e7256; border-radius: 12px; background: #0a1e14; }
+    .price span, .price small { display: block; font-size: 14px; line-height: 1.35; }
+    .price b { display: block; color: #f3fce8; font-size: clamp(26px, 4vw, 40px); line-height: 1.05; }
+    .price .offer { border-color: #c9a95e; }
+    .price .offer b, .clock b { color: #ffdb8f; }
+    .deadline { display: grid; gap: 5px; }
+    .deadline time { color: #f4e0b4; }
+    .clock { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+    .clock span {
+      display: grid; padding: 4px 0; border: 1px solid #48634c; border-radius: 9px;
+      background: #0a1e14; text-align: center; font-size: 13px; line-height: 1.15;
+    }
+    .clock b { font-size: clamp(21px, 4vw, 30px); font-variant-numeric: tabular-nums; }
+    .voice #expired { color: #ffdb8f; }
+    .voice #expired:empty { display: none; }
+    .action {
+      display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; align-items: center; gap: 10px;
+      width: 100%; min-height: 64px; padding: 6px 11px 6px 6px; border-radius: 14px;
+      border: 1px solid #57816a; background: #173729; color: #f3fff4;
+      text-align: start; font: inherit; line-height: 1.23; text-decoration: none; cursor: pointer;
+      -webkit-tap-highlight-color: #ffd16640;
+    }
+    .action:hover { border-color: #b9f2c5; }
+    .action:active { transform: translateY(1px); }
+    .action[disabled] { opacity: .55; cursor: default; transform: none; }
+    .action-primary { background: linear-gradient(105deg, #b4f4a2, #74efbb); color: #09251a; border-color: #c4ffbb; }
+    .action-primary:hover { border-color: #fff4c9; }
+    .action strong { display: block; font-size: 18px; }
+    .action small { display: block; font-size: 13px; margin-top: 3px; }
+    .action-art {
+      position: relative; isolation: isolate; display: grid; place-items: center; width: 54px; height: 50px;
+      border-radius: 10px; background: radial-gradient(circle at 35% 20%, #347255, #103223 78%);
+    }
+    .action-art img { width: 43px; height: 47px; object-fit: contain; margin-inline-end: 6px; }
+    .action-art svg {
+      position: absolute; bottom: 2px; right: 2px; width: 21px; height: 21px; padding: 3px;
+      border-radius: 6px; color: #fff0c7; background: #10271d; border: 1px solid #a39257;
+    }
+    .action-arrow { width: 17px; height: 17px; }
+    .next { justify-self: end; min-height: 44px; display: inline-flex; align-items: center; }
+    .date-field { display: grid; gap: 4px; }
+    #start-date {
+      display: block; font: inherit; min-height: 48px; width: 100%; min-width: 0; max-width: 100%;
+      color: #eef9e9; background: #081b11; border: 1px solid #64836d; border-radius: 12px;
+      padding: 8px 10px; color-scheme: dark;
+    }
+    .choice { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .choice .action { grid-template-columns: 43px minmax(0, 1fr); gap: 6px; }
+    .choice .action-art { width: 43px; }
+    .choice .action-art img { width: 38px; }
+    .choice [data-platform="claude"] .action-art { background: radial-gradient(circle at 30% 0, #985443, #532c24); }
+    .choice .action[aria-pressed="true"] { box-shadow: inset 0 0 0 2px #b8ed8e; background: #244933; }
+    .platform-help { display: grid; gap: 8px; padding: 12px; border-left: 3px solid #91cf90; background: #0c2116; }
+    .platform-help a, .step .small a { overflow-wrap: anywhere; }
+    .voice details { border-top: 1px solid #385943; padding-top: 9px; }
+    .voice summary { cursor: pointer; color: #e1f3d5; font-weight: 700; min-height: 44px; padding-block: 7px; }
+    .api-content { display: grid; gap: 12px; margin-top: 8px; }
+    .warn { border-left: 3px solid #e5bd68; padding: 9px 10px; background: #322d1b; color: #fff1cf; }
+    .voice pre {
+      margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: 16px;
+      background: #081910; border: 1px solid #385b43; border-radius: 12px; padding: 12px;
+    }
+    .voice .copy-status { color: #c1efad; }
+    .copy-status:not(:empty) { padding-top: 6px; }
+    .voice footer { margin-top: 28px; padding: 20px 0 max(22px, env(safe-area-inset-bottom)); }
+    .voice footer p + p { margin-top: 4px; }
+    @media (max-width: 759px) {
+      .voice .bar { padding: max(5px, env(safe-area-inset-top)) 0 5px; }
+      .offer-step { gap: 8px; }
+    }
+    @media (min-width: 760px) {
+      .intro { padding: 6px 0 24px; }
+      .intro h1 br { display: none; }
+      .intro h1 .grad { display: inline; }
+      .lesson { grid-template-columns: minmax(225px, .6fr) minmax(0, 1.4fr); gap: 22px; }
+      .voice-steps { gap: 20px; }
+      .guide { grid-template-columns: 1fr; gap: 12px; padding: 16px; }
+      .guide img { width: 100%; height: clamp(140px, 29vh, 258px); grid-row: auto; }
+      .guide .talk { border-radius: 12px; padding: 12px; background: #eaf6e6; color: #123721; font-size: 19px; min-height: 75px; }
+      .guide .count { font-size: 15px; }
+      .choice .action { grid-template-columns: 54px minmax(0, 1fr); }
+      .choice .action-art { width: 54px; }
+    }
+    @media (max-height: 420px) and (max-width: 759px) {
+      .guide { position: static; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .action:active { transform: none; }
+    }
+  </style>
+</head>
+<body class="lx voice">
+  <a class="skip" href="#main">ข้ามไปที่เนื้อหา</a>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <defs>
+      <symbol id="voice-external" viewBox="0 0 24 24"><path d="M6 18 18 6m-9 0h9v9"/></symbol>
+      <symbol id="voice-down" viewBox="0 0 24 24"><path d="M12 4v15m-6-6 6 6 6-6"/></symbol>
+      <symbol id="voice-next" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+      <symbol id="voice-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v3m-4 0h8"/></symbol>
+      <symbol id="voice-cal" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="15" rx="2"/><path d="M7 3v6m10-6v6M3 11h18m-12 5 2 2 4-4"/></symbol>
+      <symbol id="voice-key" viewBox="0 0 24 24"><path d="M13.5 14.5a6 6 0 1 0-4-4L3 17v4h4l1.5-1.5V17H11Z"/><circle cx="15.5" cy="8.5" r=".7"/></symbol>
+      <symbol id="voice-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h1"/></symbol>
+      <symbol id="voice-claude" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M5 5l14 14m0-14L5 19M8 2l8 20m6-14L2 16m0-8 20 8M16 2 8 22"/></symbol>
+      <symbol id="voice-chat" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 1-8 8H5l1.3-4A8 8 0 1 1 20 11Z"/><path d="M8 11h0m4 0h0m4 0h0" stroke-width="3"/></symbol>
+    </defs>
+  </svg>
+  <header class="bar">
+    <div class="shell">
+      <a class="brand" href="/xvisor/" aria-label="ลัคกี้ · หน้าแรก X-VISOR"><span class="wordmark"><b>LUCKY 🍀</b><small>X-VISOR</small></span></a>
+      <nav aria-label="เมนู"><a href="/xvisor/#course">ห้องเรียน</a><a href="/xvisor/tools/">เครื่องมือ</a></nav>
+    </div>
+  </header>
+  <main id="main" class="shell" tabindex="-1">
+    <a class="crumb" href="/xvisor/tools/">← กลับกล่องเครื่องมือ</a>
+    <div class="intro">
+      <h1><span class="greeting">พี่ครับ!</span> <span class="grad">อัปเกรดให้ลัคกี้<br>พูดแทนพี่ได้</span></h1>
+      <p class="lead">พี่ส่งบทมา เดี๋ยวลัคกี้ช่วยพากย์ให้เอง 🍀</p>
+    </div>
+
+    <div class="lesson">
+      <aside class="guide" aria-label="ลัคกี้พาพี่ทำทีละขั้น">
+        <img id="pose" src="lucky-1.webp" width="229" height="320" alt="ลัคกี้ คู่หู AI" fetchpriority="high">
+        <p id="talk" class="talk">พี่สมัคร Starter รายเดือนให้ลัคกี้ก่อนนะครับ</p>
+        <div class="guide-progress">
+          <span class="count" id="count">ขั้นที่ 1 จาก 4</span>
+          <div class="meter" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+        </div>
+      </aside>
+
+      <div class="voice-steps">
+        <section id="s1" class="step offer-step" aria-labelledby="signup-title" data-pose="1" data-talk="พี่สมัคร Starter รายเดือนให้ลัคกี้ก่อนนะครับ">
+          <h2 id="signup-title">สมัคร ElevenLabs</h2>
+          <div class="price" id="offer" hidden>
+            <div class="offer"><span>เดือนแรก</span><b>$1</b><small>ประมาณ 34 บาท</small></div>
+            <div><span>เดือนถัดไป</span><b>$6</b><small>ประมาณ 190 บาท</small></div>
+          </div>
+          <div class="deadline" id="deadline" hidden>
+            <p class="small">X-VISOR นับถึง <time datetime="2026-12-15T23:00:00+07:00">15 ธ.ค. 2569 · 23:00 น. (ไทย)</time></p>
+            <div class="clock" role="timer" aria-label="เวลานับถอยหลังของ X-VISOR" aria-live="off">
+              <span><b id="days">00</b>วัน</span>
+              <span><b id="hours">00</b>ชั่วโมง</span>
+              <span><b id="minutes">00</b>นาที</span>
+              <span><b id="seconds">00</b>วินาที</span>
+            </div>
+          </div>
+          <p id="expired" class="small" role="status"></p>
+          <a class="action action-primary" href="https://try.elevenlabs.io/uq0axjj5o0gr" target="_blank" rel="noopener sponsored">
+            <span class="action-art" aria-hidden="true"><img src="lucky-1.webp" alt="" width="229" height="320"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#voice-mic"/></svg></span>
+            <span><strong>สมัครให้ลัคกี้</strong><small>เลือก Starter แบบรายเดือน</small></span><svg class="action-arrow" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#voice-external"/></svg>
+          </a>
+          <p class="small">ลิงก์แนะนำ ผู้แนะนำอาจได้รับค่าตอบแทน · ต่ออายุอัตโนมัติ ตรวจราคาจริงก่อนจ่ายนะครับ<span id="exchange" hidden> ราคาเงินบาทเป็นค่าประมาณ ขึ้นกับอัตราแลกเปลี่ยน ภาษี และค่าธรรมเนียม</span></p>
+          <a class="next" href="#s2">สมัครแล้ว ไปตั้งเตือน →</a>
+        </section>
+
+        <section id="s2" class="step" aria-labelledby="reminder-title" data-pose="2" data-talk="พี่ตั้งเตือน 28 วันไว้ก่อน จะได้ทันเช็กวันต่ออายุครับ">
+          <p class="eyebrow">กันลืมต่ออายุ</p>
+          <h2 id="reminder-title">ตั้งเตือนอีก 28 วัน</h2>
+          <div class="date-field"><label for="start-date">พี่สมัครวันที่เท่าไร?</label><input id="start-date" type="date" aria-describedby="reminder-date"></div>
+          <p id="reminder-date" class="small" role="status"></p>
+          <button id="calendar" class="action action-primary" type="button" disabled>
+            <span class="action-art" aria-hidden="true"><img src="lucky-2.webp" alt="" width="250" height="320" loading="lazy" decoding="async"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#voice-cal"/></svg></span>
+            <span><strong>ตั้งเตือน 28 วัน</strong><small>ดาวน์โหลดไฟล์ปฏิทิน (.ics)</small></span><svg class="action-arrow" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#voice-down"/></svg>
+          </button>
+          <a id="gcal" class="action" href="https://calendar.google.com/" target="_blank" rel="noopener" hidden>
+            <span class="action-art" aria-hidden="true"><img src="lucky-2.webp" alt="" width="250" height="320" loading="lazy" decoding="async"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#voice-cal"/></svg></span>
+            <span><strong>ใช้ Google Calendar</strong><small>เปิดวันเตือนในปฏิทิน Google</small></span><svg class="action-arrow" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#voice-external"/></svg>
+          </a>
+          <p class="small">พี่ต้องกดบันทึกในปฏิทินเองครับ ถ้าวันตัดเงินมาก่อนวันเตือน ให้เลื่อนเตือนขึ้น การตั้งเตือนไม่ยกเลิกสมาชิกให้พี่</p>
+          <p class="small"><a href="https://elevenlabs.io/app/subscription" target="_blank" rel="noopener">ดูวันต่ออายุหรือยกเลิกสมาชิก ↗</a></p>
+          <a class="next" href="#s3">ตั้งเตือนแล้ว ไปเชื่อมบัญชี →</a>
+        </section>
+
+        <section id="s3" class="step" aria-labelledby="connect-title" data-pose="3" data-talk="พี่ใช้ Claude หรือ ChatGPT อยู่ครับ? เลือกแอปที่พี่ใช้ได้เลย">
+          <p class="eyebrow">เชื่อมพลังเสียง</p>
+          <h2 id="connect-title">เชื่อมกับลัคกี้</h2>
+          <div class="choice" role="group" aria-label="เลือกแอปที่พี่ใช้">
+            <button type="button" class="action" data-platform="claude" aria-pressed="false" aria-controls="claude-help">
+              <span class="action-art" aria-hidden="true"><img src="lucky-3.webp" alt="" width="242" height="320" loading="lazy" decoding="async"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><use href="#voice-claude"/></svg></span>
+              <span><small>ใช้กับ</small><strong>Claude</strong></span>
+            </button>
+            <button type="button" class="action" data-platform="chatgpt" aria-pressed="false" aria-controls="chatgpt-help">
+              <span class="action-art" aria-hidden="true"><img src="lucky-3.webp" alt="" width="242" height="320" loading="lazy" decoding="async"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#voice-chat"/></svg></span>
+              <span><small>ใช้กับ</small><strong>ChatGPT</strong></span>
+            </button>
+          </div>
+          <p id="platform-hint" class="small">แนะนำให้เชื่อมบัญชี ElevenLabs ทางการก่อนครับ พี่ไม่ต้องใช้ API Key</p>
+          <div id="claude-help" class="platform-help" hidden>
+            <h3>เปิด ElevenLabs ใน Claude</h3>
+            <p>ใน Claude ไปที่ Customize → Connectors ค้นหา ElevenLabs แล้วกด Connect ลงชื่อเข้าใช้ ElevenLabs และตรวจสิทธิ์ก่อนอนุญาต</p>
+            <a href="https://elevenlabs.io/mcp" target="_blank" rel="noopener">เปิดหน้าทางการ แล้วเลือก Claude ↗</a>
+          </div>
+          <div id="chatgpt-help" class="platform-help" hidden>
+            <h3>เปิด ElevenLabs ใน ChatGPT</h3>
+            <p>เปิดปลั๊กอิน ElevenLabs แล้วกด Connect หากบัญชีพี่รองรับ ลงชื่อเข้าใช้ ElevenLabs และตรวจสิทธิ์ก่อนอนุญาต</p>
+            <a href="https://chatgpt.com/plugins/plugin_asdk_app_6a8d784b60cc81919aeafbfaeda5fbcf" target="_blank" rel="noopener">เปิดปลั๊กอิน ElevenLabs ใน ChatGPT ↗</a>
+          </div>
+          <details>
+            <summary>เชื่อมบัญชีไม่ได้? ดูวิธีใช้ API Key</summary>
+            <div class="api-content">
+              <p class="warn"><b>พี่ครับ API Key เหมือนกุญแจเครดิตของพี่</b> คนที่มีรหัสนี้ใช้เครดิตของพี่ได้ ห้ามส่งให้ใคร ห้ามลงกลุ่ม LINE หรือแคปหน้าจอส่งต่อ หากรั่วให้ยกเลิกรหัสแล้วสร้างใหม่ทันที</p>
+              <p>1. สร้างรหัสชื่อ Lucky จำกัดให้ใช้ Text to Speech และอ่านรายการเสียงเท่าที่จำเป็น ตั้งเพดานเครดิต และตั้งวันหมดอายุถ้ามีตัวเลือกครับ</p>
+              <a class="action" href="https://elevenlabs.io/app/developers/api-keys" target="_blank" rel="noopener">
+                <span class="action-art" aria-hidden="true"><img src="lucky-3.webp" alt="" width="242" height="320" loading="lazy" decoding="async"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#voice-key"/></svg></span>
+                <span><strong>เปิดหน้าสร้าง API Key</strong><small>จัดการรหัสบน ElevenLabs</small></span><svg class="action-arrow" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#voice-external"/></svg>
+              </a>
+              <p>2. ใช้ Claude Code หรือ Codex ที่เปิดโฟลเดอร์งานได้ คัดลอกคำสั่งด้านล่างไปให้ลัคกี้ แล้วกรอกรหัสผ่านช่องลับบนเครื่องเมื่อเครื่องมือรองรับ</p>
+              <div>
+                <button class="action action-primary" type="button" data-copy="api-prompt">
+                  <span class="action-art" aria-hidden="true"><img src="lucky-3.webp" alt="" width="242" height="320" loading="lazy" decoding="async"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#voice-copy"/></svg></span>
+                  <span><strong>คัดลอกคำสั่งติดตั้ง</strong><small>สำหรับ Claude Code หรือ Codex</small></span><svg class="action-arrow" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#voice-next"/></svg>
+                </button>
+                <p class="small copy-status" role="status"></p>
+              </div>
+              <details>
+                <summary>อ่านข้อความที่จะคัดลอก</summary>
+                <pre id="api-prompt" tabindex="0">ลัคกี้ ช่วยตรวจว่าเครื่องมือนี้เชื่อม ElevenLabs เพื่อสร้างเสียงได้จริงไหม ถ้าเชื่อมได้ ให้พาพี่ตั้งค่าตาม https://elevenlabs.io/docs/eleven-api/quickstart/ ขอ API Key ผ่านช่องกรอกลับบนเครื่อง และเก็บในตัวจัดการรหัสลับของเครื่องมือหรือไฟล์ .env ที่อยู่ใน .gitignore ก่อนเขียนไฟล์ ใช้รหัสกับ ElevenLabs เท่านั้น ห้ามแสดงรหัสซ้ำหรือเก็บไว้ในเว็บ Git หรือ log ตรวจการเชื่อมแบบไม่ใช้เครดิต และขออนุญาตก่อนสร้างเสียง ถ้าทำไม่ได้ บอกพี่ตรง ๆ และพาไปเชื่อมบัญชีที่ https://elevenlabs.io/mcp</pre>
+              </details>
+              <p class="small">ถ้าไม่มีช่องลับและพี่เลือกวางรหัสในแชตส่วนตัวที่ใช้คนเดียว ให้ใช้รหัสจำกัดสิทธิ์เท่านั้นครับ แชตอาจเก็บประวัติและผู้ให้บริการอาจประมวลผลข้อมูล แชตทั่วไปอาจเรียก API ไม่ได้แม้พี่ส่งรหัสแล้ว</p>
+            </div>
+          </details>
+          <a class="next" href="#s4">เชื่อมแล้ว ไปลองเสียง →</a>
+        </section>
+
+        <section id="s4" class="step" aria-labelledby="test-title" data-pose="2" data-talk="เย้! พี่เลือกเสียงก่อน แล้วลองให้ลัคกี้พากย์ได้เลยครับ">
+          <p class="eyebrow">ลองใช้เสียงใหม่</p>
+          <h2 id="test-title">ให้ลัคกี้พูดแทนพี่</h2>
+          <pre id="test-prompt" tabindex="0">ลัคกี้ ลองพากย์ให้พี่หน่อย ด้วย ElevenLabs เสียงไทยอบอุ่น อ่านว่า “สวัสดีค่ะ วันนี้เรามาดูแลตัวเองไปด้วยกันนะคะ” ให้พี่เลือกเสียงก่อน แล้วสร้างไฟล์ MP3 หรือลิงก์เสียงให้พี่ฟัง</pre>
+          <div>
+            <button class="action action-primary" type="button" data-copy="test-prompt">
+              <span class="action-art" aria-hidden="true"><img src="lucky-2.webp" alt="" width="250" height="320" loading="lazy" decoding="async"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#voice-mic"/></svg></span>
+              <span><strong>คัดลอกคำสั่งทดลองเสียง</strong><small>วางในแชตลัคกี้ที่เชื่อมแล้ว</small></span><svg class="action-arrow" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#voice-next"/></svg>
+            </button>
+            <p class="small copy-status" role="status"></p>
+          </div>
+          <p class="small">ใช้เสียงตัวเองหรือเสียงที่ได้รับอนุญาตครับ ถ้าพี่ยังไม่ได้เลือกเสียงของพี่ ลัคกี้จะใช้เสียงที่พี่เลือกจากรายการ การสร้างเสียงใช้เครดิต</p>
+        </section>
+      </div>
+    </div>
+    <noscript><p class="warn">เปิด JavaScript เพื่อดูเวลานับถอยหลัง ตั้งเตือน และเลือกแอปที่พี่ใช้ครับ</p></noscript>
+  </main>
+  <footer>
+    <div class="shell">
+      <p>LUCKY · X-VISOR · CloverX 🍀</p>
+      <p><a href="/xvisor/tools/">กลับกล่องเครื่องมือ</a> · <a href="https://elevenlabs.io/pricing">ราคาทางการ</a> · <a href="https://elevenlabs.io/docs/overview/administration/workspaces/api-keys">คู่มือ API Key</a></p>
+    </div>
+  </footer>
+  <script>
+    (() => {
+      const byId = id => document.getElementById(id);
+      const pad = value => String(value).padStart(2, '0');
+
+      const deadline = Date.parse(document.querySelector('#deadline time').dateTime);
+      const units = [
+        [byId('days'), 86400], [byId('hours'), 3600],
+        [byId('minutes'), 60], [byId('seconds'), 1],
+      ];
+      const offer = byId('offer');
+      const exchange = byId('exchange');
+      const expired = byId('expired');
+      let timer;
+
+      function renderCountdown() {
+        const remaining = deadline - Date.now();
+        let seconds = Math.max(0, Math.ceil(remaining / 1000));
+        for (const [node, unit] of units) {
+          const text = pad(Math.floor(seconds / unit));
+          if (node.textContent !== text) node.textContent = text;
+          seconds %= unit;
+        }
+        offer.hidden = exchange.hidden = remaining <= 0;
+        if (remaining <= 0) {
+          if (!expired.textContent) expired.textContent = 'โปรนี้สิ้นสุดแล้วครับ ตรวจราคาล่าสุดก่อนสมัคร';
+          return;
+        }
+        if (expired.textContent) expired.textContent = '';
+        if (!document.hidden) timer = setTimeout(renderCountdown, remaining % 1000 || 1000);
+      }
+
+      function refreshCountdown() {
+        clearTimeout(timer);
+        renderCountdown();
+      }
+
+      byId('deadline').hidden = false;
+      refreshCountdown();
+      document.addEventListener('visibilitychange', refreshCountdown);
+      window.addEventListener('pageshow', refreshCountdown);
+
+      const sections = [...document.querySelectorAll('.step')];
+      const dots = [...document.querySelectorAll('.meter i')];
+      const guide = document.querySelector('.guide');
+      const header = document.querySelector('.bar');
+      const pose = byId('pose');
+      let mobile = false;
+      let offset = 0;
+      let active = -1;
+      let frame = 0;
+
+      function updateGuide() {
+        frame = 0;
+        const line = mobile ? offset + 24 : Math.max(offset + 32, window.innerHeight * .36);
+        let index = 0;
+        for (const [i, section] of sections.entries()) {
+          if (section.getBoundingClientRect().top > line) break;
+          index = i;
+        }
+        if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
+          index = sections.length - 1;
+        }
+        if (index === active) return;
+        active = index;
+        const { pose: nextPose, talk } = sections[index].dataset;
+        const src = 'lucky-' + nextPose + '.webp';
+        if (pose.getAttribute('src') !== src) pose.src = src;
+        byId('talk').textContent = talk;
+        byId('count').textContent = 'ขั้นที่ ' + (index + 1) + ' จาก 4';
+        dots.forEach((dot, i) => dot.classList.toggle('on', i <= index));
+      }
+
+      function scheduleGuide() {
+        if (!frame) frame = requestAnimationFrame(updateGuide);
+      }
+
+      function measureGuide() {
+        mobile = matchMedia('(max-width: 759px)').matches;
+        const navHeight = header.offsetHeight;
+        const guideHeight = mobile && getComputedStyle(guide).position === 'sticky' ? guide.offsetHeight : 0;
+        offset = navHeight + guideHeight + 10;
+        document.documentElement.style.setProperty('--voice-nav', navHeight + 'px');
+        document.documentElement.style.setProperty('--voice-offset', offset + 'px');
+        scheduleGuide();
+      }
+
+      const resize = new ResizeObserver(measureGuide);
+      resize.observe(header);
+      resize.observe(guide);
+      window.addEventListener('resize', measureGuide);
+      window.addEventListener('scroll', scheduleGuide, { passive: true });
+      measureGuide();
+      if (sections.some(section => '#' + section.id === location.hash)) {
+        document.getElementById(location.hash.slice(1)).scrollIntoView();
+      }
+
+      const platforms = [...document.querySelectorAll('[data-platform]')];
+      for (const button of platforms) {
+        button.addEventListener('click', () => {
+          for (const choice of platforms) {
+            const selected = choice === button;
+            choice.setAttribute('aria-pressed', String(selected));
+            byId(choice.getAttribute('aria-controls')).hidden = !selected;
+          }
+        });
+      }
+
+      for (const button of document.querySelectorAll('[data-copy]')) {
+        const prompt = byId(button.dataset.copy);
+        const feedback = button.nextElementSibling;
+        let resetFeedback;
+        button.addEventListener('click', async () => {
+          clearTimeout(resetFeedback);
+          feedback.textContent = '';
+          try {
+            await navigator.clipboard.writeText(prompt.textContent.trim());
+            feedback.textContent = 'คัดลอกแล้วครับ นำไปวางในแชตลัคกี้ได้เลย';
+            resetFeedback = setTimeout(() => { feedback.textContent = ''; }, 5000);
+          } catch {
+            const preview = prompt.closest('details');
+            if (preview) preview.open = true;
+            prompt.focus();
+            const selection = window.getSelection();
+            const range = document.createRange();
+            range.selectNodeContents(prompt);
+            selection.removeAllRanges();
+            selection.addRange(range);
+            feedback.textContent = 'ลัคกี้เลือกข้อความไว้ให้แล้ว กดคัดลอกจากข้อความได้เลยครับ';
+          }
+        });
+      }
+
+      const date = byId('start-date');
+      const calendar = byId('calendar');
+      const google = byId('gcal');
+      const reminderDate = byId('reminder-date');
+      const day = 86400000;
+      const calendarPage = 'https://elevenlabs.io/app/subscription';
+      const eventTitle = 'ลัคกี้เตือน ตรวจต่ออายุ ElevenLabs';
+      const eventDetails = 'ตรวจวันตัดเงินและยกเลิกก่อนต่ออายุหากไม่ใช้ต่อ';
+      const thaiDate = new Intl.DateTimeFormat('th-TH', { dateStyle: 'long', timeZone: 'UTC' });
+      let dates;
+      date.value = new Intl.DateTimeFormat('sv-SE', {
+        timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit',
+      }).format(new Date());
+
+      function compactDate(timestamp) {
+        return new Date(timestamp).toISOString().slice(0, 10).replace(/-/g, '');
+      }
+
+      function updateReminder() {
+        const start = Date.parse(date.value + 'T00:00:00Z');
+        calendar.disabled = google.hidden = !Number.isFinite(start);
+        if (calendar.disabled) {
+          dates = null;
+          reminderDate.textContent = 'เลือกวันสมัครก่อนนะครับ';
+          return;
+        }
+        const target = start + 28 * day;
+        dates = [compactDate(target), compactDate(target + day)];
+        reminderDate.textContent = 'วันเตือน ' + thaiDate.format(target);
+        const url = new URL('https://calendar.google.com/calendar/render');
+        url.search = new URLSearchParams({
+          action: 'TEMPLATE', text: eventTitle, dates: dates.join('/'),
+          details: eventDetails + ' ' + calendarPage,
+        });
+        google.href = url;
+      }
+
+      // iCalendar limits content lines to 75 bytes, including the continuation space.
+      const encoder = new TextEncoder();
+      function foldLine(line) {
+        let result = '';
+        let bytes = 0;
+        for (const character of line) {
+          const length = encoder.encode(character).length;
+          if (bytes + length > 75) {
+            result += '\r\n ';
+            bytes = 1;
+          }
+          result += character;
+          bytes += length;
+        }
+        return result;
+      }
+
+      date.addEventListener('input', updateReminder);
+      date.addEventListener('change', updateReminder);
+      updateReminder();
+      calendar.addEventListener('click', () => {
+        if (!dates) return;
+        const [start, end] = dates;
+        const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+        const contents = [
+          'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//CloverX//Lucky Voice//TH',
+          'CALSCALE:GREGORIAN', 'BEGIN:VEVENT', 'UID:lucky-voice-' + start + '@myclover.com',
+          'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + start, 'DTEND;VALUE=DATE:' + end,
+          'SUMMARY:' + eventTitle, 'DESCRIPTION:' + eventDetails, 'URL:' + calendarPage,
+          'BEGIN:VALARM', 'TRIGGER:PT9H', 'ACTION:DISPLAY', 'DESCRIPTION:' + eventTitle,
+          'END:VALARM', 'END:VEVENT', 'END:VCALENDAR', '',
+        ].map(foldLine).join('\r\n');
+        const url = URL.createObjectURL(new Blob([contents], { type: 'text/calendar;charset=utf-8' }));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'lucky-elevenlabs-reminder.ics';
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+      });
+    })();
+  </script>
+</body>
+</html>

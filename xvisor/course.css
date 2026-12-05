@@ -189,3 +189,5 @@ a.tool:hover,a.tool:focus-visible{transform:translateY(-4px);border-color:rgba(1
 .pocket-entry em{display:block;font-style:normal;color:var(--cyan);font-weight:700;margin-top:8px}
 .pocket-link{display:inline-block;margin-top:10px;color:var(--cyan);font-weight:700}
 @media (max-width:560px){.pocket-entry{grid-template-columns:1fr}}
+.pocket-entry--voice{grid-template-columns:64px minmax(0,1fr)}
+.pocket-entry--voice img{width:64px;height:76px;object-fit:contain}
