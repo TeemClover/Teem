@@ -150,3 +150,146 @@ html { scroll-padding-top: var(--guide-offset, 150px); }
   .benefits { margin-top: 14px; }
   .benefits li { font-size: 16px; }
 }
+
+/* ── Shared Lucky UI (home hub, tools, upgrade modules) · 5 ธ.ค. 2569 ───────────────── */
+.lucky-guide .action-art .emo { font-size: 27px; line-height: 1; }
+.lucky-guide .action-gold { border-color: #c9a95e; background: linear-gradient(105deg, #3a3520, #173729 70%); }
+.lucky-guide .action .tag-free {
+  display: inline-block; margin-inline-start: 6px; padding: 1px 7px; border-radius: 99px;
+  background: #ffdb8f; color: #2d2208; font-size: 12px; font-weight: 800; vertical-align: 2px;
+}
+.lucky-guide .status { min-height: 0; }
+.lucky-guide .status:empty { display: none; }
+.lucky-guide .status .msg { margin: 0; font-size: 15px; color: #c1efad; }
+.lucky-guide .status .msg.warn { color: #ffdb8f; }
+.lucky-guide .status .btn--open { display: none; }
+.lucky-guide .manual { display: none; margin-top: 8px; }
+.lucky-guide .manual.on { display: grid; gap: 6px; }
+.lucky-guide .manual textarea, .lucky-guide .promptbox textarea {
+  width: 100%; font: inherit; font-size: 15px; color: #eef9e9; background: #081b11;
+  border: 1px solid #4b6d55; border-radius: 12px; padding: 10px;
+}
+.rows { display: grid; gap: 8px; }
+.wchips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0; list-style: none; }
+.wchips li {
+  padding: 5px 11px; border-radius: 99px; border: 1px solid #3f6a50; background: #0b2116;
+  font-size: 15px; line-height: 1.35;
+}
+.wchips li b { color: #f4d58d; margin-inline-end: 4px; }
+.film { margin: 0; border-radius: 16px; overflow: hidden; border: 1px solid #3b604a; background: #000; }
+.film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+.film figcaption { padding: 8px 12px; font-size: 14px; color: #c4dccc; background: #0b2116; }
+
+/* Upgrade modules: three slots, waiting or installed */
+.mods { display: grid; gap: 10px; }
+.mod {
+  position: relative; display: grid; gap: 8px; padding: 12px; border-radius: 18px;
+  border: 1px solid #7c7144; background: linear-gradient(160deg, #2a3a22, #10261a 62%);
+}
+.mod::after {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none;
+  box-shadow: 0 0 0 1px #ffdb8f55, 0 0 22px -6px #ffdb8f88; animation: modGlow 2.6s ease-in-out infinite;
+}
+.mod.is-on { border-color: #6fbf86; background: linear-gradient(160deg, #1b4430, #10261a 62%); }
+.mod.is-on::after { animation: none; box-shadow: 0 0 0 1px #b8ed8e44; }
+@keyframes modGlow { 50% { box-shadow: 0 0 0 1px #ffdb8f22, 0 0 8px -6px #ffdb8f44; } }
+.mod-head { display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 10px; align-items: center; }
+.mod-head h3 { font-size: 19px; line-height: 1.25; }
+.mod-head p { font-size: 14px; color: #cfe4d3; }
+.mod .pill {
+  justify-self: start; display: inline-flex; align-items: center; gap: 5px; padding: 2px 10px;
+  border-radius: 99px; font-size: 13px; font-weight: 800; background: #ffdb8f; color: #2d2208;
+}
+.mod.is-on .pill { background: #b8ed8e; color: #0b2a17; }
+.mod .gain { font-size: 15px; }
+.mod .cost { font-size: 13px; color: #f4e0b4; }
+.mod-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: stretch; }
+.mod-actions .action { min-height: 52px; }
+.mark {
+  min-height: 44px; padding: 6px 12px; border-radius: 12px; font: inherit; font-size: 14px; font-weight: 700;
+  color: #e9f7e6; background: #0b2116; border: 1px dashed #6a8b72; cursor: pointer;
+}
+.mark[aria-pressed="true"] { border-style: solid; border-color: #b8ed8e; color: #0b2a17; background: #b8ed8e; }
+
+/* Character sheet on /xvisor/tools/#upgrade */
+.sheet {
+  display: grid; gap: 14px; padding: clamp(14px, 4vw, 26px); border-radius: 24px;
+  border: 1px solid #8e7947; background: radial-gradient(ellipse 60% 70% at 18% 20%, #1d4a33, transparent 70%), #0d2217;
+}
+.sheet .eyebrow { color: #f4d58d; font-size: 14px; font-weight: 700; letter-spacing: .04em; }
+.hero-card {
+  display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 12px; align-items: center;
+  padding: 12px; border-radius: 18px; background: #0a1c12; border: 1px solid #3b604a;
+}
+.hero-card .portrait {
+  position: relative; display: grid; place-items: center; height: 136px; border-radius: 14px;
+  background: radial-gradient(circle at 50% 40%, #3b8a62, #0c2618 72%);
+}
+.hero-card .portrait img { width: 96px; height: 128px; object-fit: contain; filter: drop-shadow(0 6px 10px #0008); }
+.hero-card .lv {
+  position: absolute; top: 6px; left: 6px; padding: 2px 8px; border-radius: 8px;
+  font: 800 14px/1.3 inherit; color: #2d2208; background: linear-gradient(135deg, #fff2c8, #e6c27a);
+}
+.hero-card .name { font-family: Cinzel, serif; font-size: 28px; letter-spacing: .06em; color: #f3d894; line-height: 1.1; }
+.hero-card .title { font-size: 16px; font-weight: 700; }
+.xp { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 6px; }
+.xp i { height: 10px; border-radius: 6px; background: #2f4a39; box-shadow: inset 0 0 0 1px #48684f; }
+.xp i.on { background: linear-gradient(90deg, #b8ed8e, #ffdb8f); box-shadow: 0 0 10px #b8ed8e88; }
+.hero-card .xp-note { font-size: 13px; color: #c4dccc; margin-top: 4px; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.stats div { padding: 8px 6px; border-radius: 12px; background: #0a1c12; border: 1px solid #3b604a; text-align: center; }
+.stats b { display: block; font-size: 26px; line-height: 1.1; color: #f3fce8; font-variant-numeric: tabular-nums; }
+.stats span { font-size: 13px; color: #c4dccc; }
+.abilities { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 0; margin: 0; list-style: none; }
+.abilities li {
+  display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 6px; align-items: start; padding: 7px 9px;
+  border-radius: 11px; background: #10301f; border: 1px solid #3e6a4e; font-size: 15px; line-height: 1.35;
+}
+.abilities li::before { content: "✓"; color: #b8ed8e; font-weight: 900; }
+.abilities li[data-upgrade] { background: #121d16; border-style: dashed; border-color: #59634a; color: #b9c4b5; }
+.abilities li[data-upgrade]::before { content: "🔒"; font-size: 13px; }
+.abilities li[data-upgrade].is-on { background: #10301f; border-style: solid; border-color: #3e6a4e; color: inherit; }
+.abilities li[data-upgrade].is-on::before { content: "✓"; font-size: inherit; }
+.abilities small { display: block; font-size: 12px; color: #f4e0b4; }
+.abilities .is-on small { display: none; }
+.check-box { display: grid; gap: 8px; padding: 12px; border-radius: 14px; border-left: 3px solid #91cf90; background: #0c2116; }
+
+/* Tool box: grouped rows */
+.tbox { display: grid; gap: 14px; margin-top: 18px; }
+.tgroup { display: grid; gap: 10px; padding: clamp(14px, 4vw, 22px); border-radius: 22px; border: 1px solid #335c45; background: #10261a; }
+.tgroup h2 { font-size: clamp(22px, 3.4vw, 28px); }
+.tgroup > .small { margin-top: -6px; }
+.tgroup details > div { display: grid; gap: 10px; margin-top: 8px; }
+.tgroup ol { margin: 0; padding-inline-start: 22px; display: grid; gap: 4px; line-height: 1.5; }
+.tgroup code { background: #081910; border: 1px solid #385b43; border-radius: 6px; padding: 0 5px; font-size: .92em; }
+
+/* End of every upgrade guide: invite the next module */
+.more-ups { display: grid; gap: 10px; margin-top: 20px; padding: clamp(14px, 4vw, 26px); border-radius: 22px; border: 1px solid #8e7947; background: linear-gradient(155deg, #2b3a22, #10261a 60%); }
+.more-ups h2 { font-size: clamp(24px, 4vw, 34px); }
+.done-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+@media (min-width: 760px) {
+  .rows.two, .mods { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mods.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sheet { grid-template-columns: minmax(0, .9fr) minmax(0, 1.3fr); align-items: start; }
+  .sheet > .sheet-wide { grid-column: 1 / -1; }
+  .hero-card { grid-template-columns: 1fr; text-align: center; }
+  .hero-card .portrait { height: 210px; }
+  .hero-card .portrait img { width: 150px; height: 196px; }
+}
+@media (max-width: 420px) {
+  .abilities { grid-template-columns: 1fr; }
+  .mod-actions { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mod::after { animation: none; }
+}
+.lucky-guide .action.slim { grid-template-columns: minmax(0, 1fr) auto; padding: 6px 14px; min-height: 48px; }
+.lucky-guide .action.slim strong { font-size: 17px; }
+.step .mods.three { grid-template-columns: minmax(0, 1fr); }
+.tgroup .pick2 { display: grid; gap: 10px; }
+.tgroup .glass { padding: 12px 14px; border-radius: 14px; background: #0c2116; border: 1px solid #2f513c; }
+.tgroup .glass h3 { font-size: 18px; margin-bottom: 6px; }
+@media (min-width: 760px) { .tgroup .pick2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.more-ups .action.is-on { opacity: .62; }
+.more-ups .action.is-on strong::after { content: " ✓ ติดตั้งแล้ว"; color: #b8ed8e; font-size: 14px; }

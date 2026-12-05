@@ -357,6 +357,26 @@
       "permanent": false
     },
     {
+      "source": "/xvisor/story",
+      "destination": "/xvisor/story/",
+      "permanent": false
+    },
+    {
+      "source": "/xvisor/learn/voice",
+      "destination": "/xvisor/learn/voice/",
+      "permanent": false
+    },
+    {
+      "source": "/xvisor/learn/chrome",
+      "destination": "/xvisor/learn/chrome/",
+      "permanent": false
+    },
+    {
+      "source": "/xvisor/learn/airova",
+      "destination": "/xvisor/learn/airova/",
+      "permanent": false
+    },
+    {
       "source": "/xircle",
       "destination": "/xircle/",
       "permanent": false
@@ -1578,6 +1598,42 @@
         {
           "key": "Content-Security-Policy",
           "value": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'self'; worker-src 'self'; object-src 'none'; frame-ancestors 'self'; base-uri 'none'; form-action 'self'"
+        }
+      ]
+    },
+    {
+      "source": "/xvisor/img/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/xvisor/learn/voice/(.*)\\.webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/airova/assets/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/routinex/absorb/fonts/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000"
         }
       ]
     }

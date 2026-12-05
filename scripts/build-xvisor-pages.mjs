@@ -10,6 +10,7 @@
  *   node scripts/build-xvisor-pages.mjs --check  exit 1 if a page is out of date
  */
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -77,10 +78,23 @@ function render(source, tokens) {
     return tokens[name];
   });
 }
-// The course pages (tools, computer, slides) share the home page's gold emblem, so it is written once in index.html.
-const homeSource = await readFile(join(X, '_src', 'index.html'), 'utf8');
+// The course pages (computer, slides…) share the story page's gold emblem, so it is written once in story.html.
+const homeSource = await readFile(join(X, '_src', 'story.html'), 'utf8');
 const emblem = (homeSource.match(/<svg class="emblem"[\s\S]*?<\/svg>/) || [''])[0];
-if (!emblem) throw new Error('emblem svg not found in xvisor/_src/index.html');
+if (!emblem) throw new Error('emblem svg not found in xvisor/_src/story.html');
+// One cache key for the shared CSS and JS, taken from their content: every built page asks for the
+// same URL, and a change to any of these files changes the key (then --check asks for a rebuild).
+const assetHash = createHash('sha1');
+for (const file of ['launch.css', 'course.css', 'guide.css', 'site.js', 'learn/lucky-guide.css', 'learn/upgrade.js']) {
+  assetHash.update(await readFile(join(X, file)));
+}
+const assetV = assetHash.digest('hex').slice(0, 10);
+// The home hub offers the same entries as small action rows.
+const entryEmoji = { clip: '🎬', channel: '🗓️', product: '📦', assets: '🖼️', learn: '🎓', review: '📤', teach: '🤝' };
+const entryActions = manifest.entries.map(entry => `          <button class="action" type="button" data-copy="start" data-context="${esc(entry.context)}" data-status="#entryStatus">
+            <span class="action-art" aria-hidden="true"><span class="emo">${entryEmoji[entry.id] || '🍀'}</span></span>
+            <span><strong>${esc(entry.label)}</strong><small>${esc(entry.hint)}</small></span><span aria-hidden="true">⧉</span>
+          </button>`).join('\n');
 const bar = current => `<header class="bar">
   <div class="shell">
     <a class="brand" href="/xvisor/" aria-label="X-VISOR หน้าแรก">
@@ -100,6 +114,7 @@ const folderSteps = await partial('folder-steps.html');
 const startSteps = await partial('start-steps.html');
 const editSteps = await partial('edit-steps.html');
 const sortPrompt = await partial('sort-prompt.html');
+const upgradeMods = await partial('upgrade-mods.html');
 
 const base = {
   EMBLEM: emblem.replace(/\n\s*/g, ''),
@@ -107,6 +122,9 @@ const base = {
   START_STEPS: startSteps,
   EDIT_STEPS: editSteps,
   SORT_PROMPT: sortPrompt,
+  UPGRADE_MODS: upgradeMods,
+  ENTRY_ACTIONS: entryActions,
+  ASSET_V: assetV,
   START: esc(manifest.prompts.start),
   UPDATE: esc(manifest.prompts.update || manifest.prompts.start),
   VERSION: esc(manifest.version),
@@ -120,6 +138,7 @@ const base = {
 
 const jobs = [
   ['index.html', 'index.html', base],
+  ['story.html', 'story/index.html', base],
   ['how.html', 'how/index.html', base],
   ['learn.html', 'learn/index.html', base],
   ['tools.html', 'tools/index.html', { ...base, BAR: bar('tools') }],

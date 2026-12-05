@@ -56,8 +56,10 @@
     document.getElementById(location.hash.slice(1)).scrollIntoView();
   }
 
-  for (const button of document.querySelectorAll('[data-copy]')) {
+  // Buttons with data-status belong to /xvisor/site.js (the start and update prompts on the home page).
+  for (const button of document.querySelectorAll('[data-copy]:not([data-status])')) {
     const prompt = byId(button.dataset.copy);
+    if (!prompt) continue;
     const feedback = button.nextElementSibling;
     let resetFeedback;
     button.addEventListener('click', async () => {
