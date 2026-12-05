@@ -189,5 +189,48 @@ a.tool:hover,a.tool:focus-visible{transform:translateY(-4px);border-color:rgba(1
 .pocket-entry em{display:block;font-style:normal;color:var(--cyan);font-weight:700;margin-top:8px}
 .pocket-link{display:inline-block;margin-top:10px;color:var(--cyan);font-weight:700}
 @media (max-width:560px){.pocket-entry{grid-template-columns:1fr}}
-.pocket-entry--voice{grid-template-columns:64px minmax(0,1fr)}
-.pocket-entry--voice img{width:64px;height:76px;object-fit:contain}
+.pocket-entry--lucky{grid-template-columns:64px minmax(0,1fr)}
+.pocket-entry--lucky img{width:64px;height:76px;object-fit:contain}
+
+/* Recent lessons in the X-VISOR home navigation. */
+.xv-updates { position: relative; margin-inline-start: 3px; }
+.xv-updates summary {
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 7px;
+  min-width: 44px; min-height: 44px; padding: 0 9px; border-radius: 12px;
+  color: #fff0c6; background: #243a29; border: 1px solid #7c7448;
+  font-weight: 700; list-style: none; cursor: pointer;
+}
+.xv-updates summary::before { content: none; }
+.xv-updates summary svg { flex: none; }
+.xv-updates summary::-webkit-details-marker { display: none; }
+.xv-updates summary:hover, .xv-updates[open] summary { background: #3a4a2d; }
+.xv-update-dot {
+  position: absolute; top: 7px; right: 6px; width: 8px; height: 8px;
+  border-radius: 50%; background: #ffd166; box-shadow: 0 0 0 2px #243a29;
+}
+.xv-update-panel {
+  display: grid; gap: 4px; position: absolute; right: 0; top: calc(100% + 8px);
+  width: min(345px, calc(100vw - 32px)); padding: 12px; border-radius: 16px;
+  border: 1px solid #8b7a4b; background: #132d20; box-shadow: 0 8px 24px #0008;
+}
+.xv-update-panel p {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+  margin: 0; padding: 4px 8px; color: #f8e5b3;
+}
+.xv-update-panel time { font-size: 13px; color: #c5dbc9; white-space: nowrap; }
+.bar nav .xv-update-panel a {
+  display: grid; gap: 2px; padding: 9px; color: #eefff3; text-align: left;
+  text-decoration: none; line-height: 1.4; white-space: normal;
+}
+.xv-update-panel a span { font-size: 14px; color: #c5dbc9; font-weight: 400; }
+.bar nav .xv-update-panel .xv-update-history { color: #abf2c2; border-top: 1px solid #486052; border-radius: 0; }
+@media (max-width: 620px) {
+  .xv-updates { flex: 0 0 44px; width: 44px; }
+  .xv-updates summary { padding-inline: 0; }
+  .xv-update-label { display: none; }
+}
+@media (max-width: 360px) {
+  .home-bar .shell { gap: 4px; }
+  .home-bar nav > a { padding-inline: 4px; font-size: 14px; }
+  .home-bar .xv-updates { margin-inline-start: 0; }
+}

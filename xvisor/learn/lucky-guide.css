@@ -1,0 +1,152 @@
+html { scroll-padding-top: var(--guide-offset, 150px); }
+.lucky-guide { background: radial-gradient(ellipse 80% 440px at 50% 0, #17412d, transparent), var(--bg); }
+.lucky-guide .bar { position: sticky; background: #071a11; border-bottom: 1px solid #2b4936; }
+.lucky-guide .bar .wordmark b { color: #f3d894; animation: none; }
+.lucky-guide .bar nav a { white-space: nowrap; font-weight: 700; }
+.lucky-guide .shell { max-width: 1024px; }
+.lucky-guide .crumb { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; color: #c4dccc; }
+.lucky-guide h1, .lucky-guide h2, .lucky-guide h3, .lucky-guide p { margin: 0; }
+.lucky-guide h2 { font-size: clamp(26px, 4vw, 38px); line-height: 1.22; }
+.lucky-guide h3 { font-size: 21px; }
+.lucky-guide p { line-height: 1.5; }
+.lucky-guide .small { font-size: 15px; color: #c4dccc; }
+.lucky-guide [hidden] { display: none !important; }
+.lucky-guide .skip { position: fixed; }
+.intro { text-align: center; padding: 6px 0 16px; }
+.intro h1 { font-size: clamp(34px, 6vw, 58px); line-height: 1.11; }
+.intro .greeting { display: block; font-size: .55em; color: #f4dfab; margin-bottom: 4px; }
+.intro .lead { margin: 8px auto 0; font-size: 18px; }
+.lesson, .guide-steps { display: grid; gap: 14px; }
+.guide-steps, .step { min-width: 0; }
+.guide {
+  position: sticky; top: var(--guide-nav, 69px); z-index: 4; align-self: start;
+  display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 5px 8px; align-items: center;
+  padding: 8px 10px; border: 1px solid #42694f; border-radius: 16px;
+  background: #132d20; box-shadow: 0 5px 12px #07180f66;
+}
+.guide img { display: block; width: 52px; height: 60px; object-fit: contain; grid-row: span 2; }
+.guide .talk { font-size: 16px; font-weight: 700; line-height: 1.32; }
+.guide-progress { display: flex; align-items: center; gap: 10px; color: #cbe2ce; }
+.guide .count { font-size: 13px; white-space: nowrap; }
+.meter { display: flex; gap: 4px; width: 100%; }
+.meter i { flex: 1; height: 4px; border-radius: 4px; background: #466452; }
+.meter i.on { background: #b8ed8e; }
+.step {
+  display: grid; gap: 12px; padding: clamp(14px, 4vw, 26px); border-radius: 22px;
+  border: 1px solid #335c45; background: #10261a;
+}
+.step .eyebrow { color: #f4d58d; font-size: 14px; font-weight: 700; }
+.offer-step { border-color: #7c7144; background: linear-gradient(155deg, #243928, #10261a 55%); }
+.offer-step h2 { font-size: clamp(24px, 4vw, 36px); }
+.price { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.price > div { padding: 6px 10px; border: 1px solid #4e7256; border-radius: 12px; background: #0a1e14; }
+.price span, .price small { display: block; font-size: 14px; line-height: 1.35; }
+.price b { display: block; color: #f3fce8; font-size: clamp(26px, 4vw, 40px); line-height: 1.05; }
+.price .offer { border-color: #c9a95e; }
+.price .offer b, .clock b { color: #ffdb8f; }
+.deadline { display: grid; gap: 5px; }
+.deadline time { color: #f4e0b4; }
+.clock { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+.clock span {
+  display: grid; padding: 4px 0; border: 1px solid #48634c; border-radius: 9px;
+  background: #0a1e14; text-align: center; font-size: 13px; line-height: 1.15;
+}
+.clock b { font-size: clamp(21px, 4vw, 30px); font-variant-numeric: tabular-nums; }
+.lucky-guide #expired { color: #ffdb8f; }
+.lucky-guide #expired:empty { display: none; }
+.action {
+  display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; align-items: center; gap: 10px;
+  width: 100%; min-height: 64px; padding: 6px 11px 6px 6px; border-radius: 14px;
+  border: 1px solid #57816a; background: #173729; color: #f3fff4;
+  text-align: start; font: inherit; line-height: 1.23; text-decoration: none; cursor: pointer;
+  -webkit-tap-highlight-color: #ffd16640;
+}
+.action:hover { border-color: #b9f2c5; }
+.action:active { transform: translateY(1px); }
+.action[disabled] { opacity: .55; cursor: default; transform: none; }
+.action-primary { background: linear-gradient(105deg, #b4f4a2, #74efbb); color: #09251a; border-color: #c4ffbb; }
+.action-primary:hover { border-color: #fff4c9; }
+.action strong { display: block; font-size: 18px; }
+.action small { display: block; font-size: 13px; margin-top: 3px; }
+.action-art {
+  position: relative; isolation: isolate; display: grid; place-items: center; width: 54px; height: 50px;
+  border-radius: 10px; background: radial-gradient(circle at 35% 20%, #347255, #103223 78%);
+}
+.action-art img { width: 43px; height: 47px; object-fit: contain; margin-inline-end: 6px; }
+.action-art svg {
+  position: absolute; bottom: 2px; right: 2px; width: 21px; height: 21px; padding: 3px;
+  border-radius: 6px; color: #fff0c7; background: #10271d; border: 1px solid #a39257;
+}
+.action-arrow { width: 17px; height: 17px; }
+.next { justify-self: end; min-height: 44px; display: inline-flex; align-items: center; }
+.date-field { display: grid; gap: 4px; }
+#start-date {
+  display: block; font: inherit; min-height: 48px; width: 100%; min-width: 0; max-width: 100%;
+  color: #eef9e9; background: #081b11; border: 1px solid #64836d; border-radius: 12px;
+  padding: 8px 10px; color-scheme: dark;
+}
+.choice { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.choice .action { grid-template-columns: 43px minmax(0, 1fr); gap: 6px; }
+.choice .action-art { width: 43px; }
+.choice .action-art img { width: 38px; }
+.choice [data-platform="claude"] .action-art { background: radial-gradient(circle at 30% 0, #985443, #532c24); }
+.choice .action[aria-pressed="true"] { box-shadow: inset 0 0 0 2px #b8ed8e; background: #244933; }
+.platform-help { display: grid; gap: 8px; padding: 12px; border-left: 3px solid #91cf90; background: #0c2116; }
+.platform-help a, .step .small a { overflow-wrap: anywhere; }
+.lucky-guide details { border-top: 1px solid #385943; padding-top: 9px; }
+.lucky-guide summary { cursor: pointer; color: #e1f3d5; font-weight: 700; min-height: 44px; padding-block: 7px; }
+.api-content { display: grid; gap: 12px; margin-top: 8px; }
+.warn { border-left: 3px solid #e5bd68; padding: 9px 10px; background: #322d1b; color: #fff1cf; }
+.lucky-guide pre {
+  margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: 16px;
+  background: #081910; border: 1px solid #385b43; border-radius: 12px; padding: 12px;
+}
+.lucky-guide .copy-status { color: #c1efad; }
+.copy-status:not(:empty) { padding-top: 6px; }
+.lucky-guide footer { margin-top: 28px; padding: 20px 0 max(22px, env(safe-area-inset-bottom)); }
+.lucky-guide footer p + p { margin-top: 4px; }
+@media (max-width: 759px) {
+  .lucky-guide .bar { padding: max(5px, env(safe-area-inset-top)) 0 5px; }
+  .offer-step { gap: 8px; }
+}
+@media (min-width: 760px) {
+  .intro { padding: 6px 0 24px; }
+  .intro h1 br { display: none; }
+  .intro h1 .grad { display: inline; }
+  .lesson { grid-template-columns: minmax(225px, .6fr) minmax(0, 1.4fr); gap: 22px; }
+  .guide-steps { gap: 20px; }
+  .guide { grid-template-columns: 1fr; gap: 12px; padding: 16px; }
+  .guide img { width: 100%; height: clamp(140px, 29vh, 258px); grid-row: auto; }
+  .guide .talk { border-radius: 12px; padding: 12px; background: #eaf6e6; color: #123721; font-size: 19px; min-height: 75px; }
+  .guide .count { font-size: 15px; }
+  .choice .action { grid-template-columns: 54px minmax(0, 1fr); }
+  .choice .action-art { width: 54px; }
+}
+@media (max-height: 420px) and (max-width: 759px) {
+  .guide { position: static; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .action:active { transform: none; }
+}
+
+.benefits {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px;
+  padding: 0; margin: 6px auto 0; max-width: 660px; list-style: none;
+}
+.benefits li {
+  padding: 7px 3px; background: #102b1e; border: 1px solid #3b604a;
+  border-radius: 10px; color: #e6f9ea; font-size: 14px; line-height: 1.35;
+}
+.browser-step { padding-block: 14px; }
+.browser-guide .intro .lead { max-width: 700px; }
+.browser-guide .browser-step .eyebrow { margin-bottom: -4px; }
+.browser-guide .offer-step { gap: 8px; }
+.browser-guide .action-claude .action-art { background: radial-gradient(circle at 30% 0, #985443, #532c24); }
+.browser-guide .platform-help h3 { font-size: 19px; }
+.browser-guide .bonus-panel { border-color: #8e7947; }
+.browser-guide .guide .talk { text-wrap: pretty; }
+@media (min-width: 760px) {
+  .browser-step { padding-block: 22px; }
+  .benefits { margin-top: 14px; }
+  .benefits li { font-size: 16px; }
+}

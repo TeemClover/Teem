@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&text=XVISOR%C2%B7AICMPNLUKY%2D&display=swap">
 <link rel="stylesheet" href="/xvisor/launch.css?v=20261203u">
-<link rel="stylesheet" href="/xvisor/course.css?v=20261205">
+<link rel="stylesheet" href="/xvisor/course.css?v=20261205b">
 <script defer src="/xvisor/site.js?v=20261202s"></script>
 <script defer src="/xvisor/launch.js?v=20261130b"></script>
 <script type="module" src="/xircle/xvisor-path.js?v=20260910-1"></script>
@@ -29,7 +29,7 @@
 <div class="sky" aria-hidden="true"><i class="aur a1"></i><i class="aur a2"></i><i class="aur a3"></i></div>
 <div class="progress" aria-hidden="true"><i id="progress"></i></div>
 
-<header class="bar">
+<header class="bar home-bar">
   <div class="shell">
     <a class="brand" href="/xvisor/" aria-label="X-VISOR หน้าแรก">
       <svg class="emblem" viewBox="0 0 64 64" aria-hidden="true">
@@ -53,6 +53,19 @@
       <a href="#course">ห้องเรียน</a>
       <a href="/xvisor/tools/">เครื่องมือ</a>
       <a class="nav-cta" href="#start">เริ่มเลย</a>
+      <details class="xv-updates" id="lucky-updates" data-release="2026-12-05-chrome">
+        <summary aria-label="อัปเดตจากลัคกี้">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/></svg>
+          <span class="xv-update-label">อัปเดต</span>
+          <span class="xv-update-dot" aria-hidden="true"></span>
+        </summary>
+        <div class="xv-update-panel">
+          <p><b>อัปเดตจากลัคกี้</b> <time datetime="2026-12-05">5 ธ.ค. 2569</time></p>
+          <a href="/xvisor/learn/chrome/"><strong>ให้ลัคกี้เปิดเว็บไปกับพี่</strong><span>ติดตั้งส่วนขยาย Chrome ใน 3 ขั้น</span></a>
+          <a href="/xvisor/learn/voice/"><strong>อัปเกรดเสียงลัคกี้</strong><span>ทำเสียงพากย์ด้วย ElevenLabs</span></a>
+          <a class="xv-update-history" href="/xvisor/changelog/">อ่านประวัติอัปเดตชุดสกิล →</a>
+        </div>
+      </details>
     </nav>
   </div>
 </header>
@@ -119,9 +132,13 @@
         <img src="/xvisor/img/course/phone-s.webp?v=1" alt="" width="720" height="480" loading="lazy">
         <span><b>📱 ไม่มีคอม หรือคอมเก่าอัปเดตไม่ได้?</b><span>เดินเส้นทางฉบับกระเป๋า 6 ด่านในมือถือ ทำเองไปพร้อมห้อง</span><em>เปิดเส้นทางฉบับกระเป๋า →</em></span>
       </a>
-      <a class="pocket-entry pocket-entry--voice" href="/xvisor/learn/voice/">
+      <a class="pocket-entry pocket-entry--lucky" href="/xvisor/learn/voice/">
         <img src="/xvisor/learn/voice/lucky-1.webp" alt="" width="229" height="320" loading="lazy" decoding="async">
         <span><b>อัปเกรดให้ลัคกี้พูดแทนพี่ได้</b><span>ทำเสียงพากย์กับ Claude หรือ ChatGPT</span><em>อัปเกรดให้ลัคกี้ →</em></span>
+      </a>
+      <a class="pocket-entry pocket-entry--lucky" href="/xvisor/learn/chrome/">
+        <img src="/xvisor/learn/voice/lucky-3.webp" alt="" width="242" height="320" loading="lazy" decoding="async">
+        <span><b>ให้ลัคกี้เปิดเว็บไปกับพี่</b><span>อ่านเว็บ สรุปจากซับคลิป และช่วยคลิกหรือพิมพ์ใน Chrome</span><em>ติดตั้งส่วนขยาย →</em></span>
       </a>
       <p class="sub center" style="margin-top:22px">เรียนจบแล้ว · <a href="/xvisor/feedback/">ทำแบบสอบถามหลังเรียน 2 นาที</a></p>
     </div>
@@ -447,5 +464,29 @@
     <p>ภาพประกอบในหน้านี้สร้างด้วย AI ไม่ใช่ภาพบุคคลจริง · ตัวเลขรายได้ในเกม X-VISOR Quest เป็นตัวอย่าง ไม่ใช่การรับประกันรายได้ · Claude เป็นเครื่องหมายการค้าของ Anthropic</p>
   </div>
 </footer>
+<script>
+(() => {
+  const updates = document.getElementById('lucky-updates');
+  const summary = updates.querySelector('summary');
+  const badge = updates.querySelector('.xv-update-dot');
+  const storageKey = 'xvisor-lucky-updates-seen';
+  const release = updates.dataset.release;
+
+  try { badge.hidden = localStorage.getItem(storageKey) === release; } catch {}
+  updates.addEventListener('toggle', () => {
+    if (!updates.open) return;
+    badge.hidden = true;
+    try { localStorage.setItem(storageKey, release); } catch {}
+  });
+  document.addEventListener('click', event => {
+    if (updates.open && !updates.contains(event.target)) updates.open = false;
+  });
+  updates.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !updates.open) return;
+    updates.open = false;
+    summary.focus();
+  });
+})();
+</script>
 </body>
 </html>
