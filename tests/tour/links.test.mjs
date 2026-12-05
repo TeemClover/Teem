@@ -12,7 +12,7 @@ const approvedExternalItems = new Map([
   ['company-cloverx', 'https://www.cloverx.co.th/th'],
   ['depa-news', 'https://www.depa.or.th/th/article-view/20260918_01'],
 ]);
-const publishedItems = ['compass','aisauce-book','core7','hall','forge-book','walkthrough-book','teem-photo','ako-photo','ako-kitchen','homechew','hamburg','xircle','absorb','ako','courses','lesson-1','lesson-4','lesson-5','dungeon','classroom','xvisor','teambook','resume','airova','house3d','meet'];
+const publishedItems = ['compass','aisauce-book','core7','hall','forge-book','walkthrough-book','teem-photo','ako-photo','ako-kitchen','homechew','hamburg','xircle','absorb','ako','courses','lesson-1','lesson-4','lesson-5','dungeon','classroom','xvisor','teambook','resume','airova','house3d','meet','lucky','share-tv'];
 const attribute = (tag, name) => tag.match(new RegExp(`\\b${name}="([^"]*)"`))?.[1];
 
 

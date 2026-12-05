@@ -664,6 +664,7 @@ async function boot() {
       moteGeo.attributes.position.needsUpdate = true;
       for (const fn of house.tickers) fn(t, dt);
     }
+    for (const fn of house.live || []) fn(t, dt, still, sceneId); // the living-room TV: cycles by cuts with reduced motion
     moteMat.color.set(dusk > 0.5 ? '#c8ff8a' : '#fff2c4'); moteMat.size = lerp(0.1, 0.2, dusk); moteMat.opacity = 0.3 + dusk * 0.6;
 
     for (let i = bursts.length - 1; i >= 0; i--) {

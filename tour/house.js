@@ -16,6 +16,7 @@ import {FONT, imageTex} from './textures.js';
 import {batchStaticSiblings} from './batching.js';
 import {centeredText} from './labels.js';
 import {miniatureHouse} from './miniature-house.js';
+import {shareTV, drawTV, SHARE_ASSETS} from './share-tv.js';
 
 export const H = 3.2, SLAB = 0.2, F2 = H + SLAB, D = 7, W = 8; // wall height, floor-2 level, room depth/width
 export const CLOVER_ROOMS = ['living', 'kitchen', 'classroom', 'office'];
@@ -49,7 +50,8 @@ const blank = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
 
 export function buildHouse({renderer, hd, tex, found, mobile, opened = new Set(), art = new Map(), webDesk = false}) {
   const root = new THREE.Group();
-  const out = {root, hotspots: [], collectibles: new Map(), tickers: [], lights: [], screens: [], smoke: [], steam: [], lazy: new Map(), areas: new Map(), music: null};
+  // tickers run only with motion allowed; live(t, dt, still, scene) runs every drawn frame (the TV keeps cycling by cuts)
+  const out = {root, hotspots: [], collectibles: new Map(), tickers: [], live: [], lights: [], screens: [], smoke: [], steam: [], lazy: new Map(), areas: new Map(), music: null};
   let area = 'outside'; // which room is being built: pictures load per room, as the visitor gets near
   const geoCache = new Map(), matCache = new Map(), solidMaterials = new WeakSet(), decalMaterials = new WeakMap();
   const artUrl = slot => art.has(slot) ? `/tour/art/${art.get(slot)}` : ART[slot].fallback;
@@ -463,6 +465,95 @@ export function buildHouse({renderer, hd, tex, found, mobile, opened = new Set()
     const ls = cy(g, [0.19, 0.33, 0.4], [-1.95, 1.58, BW + 0.35], M('#fff1cf', {emissive: '#ffd58a', emissiveIntensity: 1})); ls.castShadow = false;
     plane(g, [1.3, 0.65], [-1.5, 0.013, 2.9], new THREE.MeshStandardMaterial({map: label('WELCOME HOME', 512, 256, '#8a5a3c', '#f3e3c4', 60), roughness: 1}), [-Math.PI / 2, 0, 0]);
     plant(g, 3.35, 2.4, 1.05);
+    { // LUCKY ลัคกี้, the X-VISOR AI companion (→ /xvisor/): a white rounded robot with a dark glass visor, mint eyes,
+      // an antenna and a glowing clover on the chest. It floats beside the game table, where the card leaves it visible on phones too.
+      const segs = mobile ? 20 : 32;
+      const lucky = group(g, 1.75, 0, 0.25); lucky.rotation.y = -0.1;
+      const bot = group(lucky, 0, 0.24, 0);
+      const shell = new THREE.MeshPhysicalMaterial({color: '#f7f9fb', roughness: 0.3, metalness: 0, clearcoat: 0.9, clearcoatRoughness: 0.18});
+      const visorMat = new THREE.MeshStandardMaterial({color: '#070c14', roughness: 0.1, metalness: 0.55});
+      // lights are unlit and not tone-mapped, so they keep their colour like a real glow
+      const light = color => new THREE.MeshBasicMaterial({color, toneMapped: false});
+      const eyeMat = light('#54f2e6');
+      const mint = light('#4fe3c1');
+      const leaf = light('#2ccf5f');
+      const bulb = light('#6ff7ee'), bulbDim = new THREE.Color('#3fc9c0'), bulbLit = new THREE.Color('#b8fffa');
+      const ball = new THREE.SphereGeometry(1, segs, Math.round(segs * 0.75));
+      const add = (parent, geometry, material, [x, y, z], s = [1, 1, 1], rot) => { const m = place(new THREE.Mesh(geometry, material), parent, x, y, z, rot); m.scale.set(...s); m.userData.dynamic = true; return m; };
+      // egg-shaped body (fuller at the bottom) and a neck ring glowing clover green
+      const egg = []; for (let k = 0; k <= 16; k++) { const a = k / 16 * Math.PI; egg.push(new THREE.Vector2(Math.sin(a) * (1 + 0.1 * Math.cos(a)), -Math.cos(a))); }
+      add(bot, new THREE.LatheGeometry(egg, segs), shell, [0, 0.26, 0], [0.2, 0.235, 0.19]);
+      add(bot, new THREE.CylinderGeometry(0.105, 0.115, 0.06, segs), visorMat, [0, 0.515, 0]);
+      add(bot, new THREE.TorusGeometry(0.108, 0.011, 8, segs), leaf, [0, 0.5, 0], [1, 1, 1], [Math.PI / 2, 0, 0]);
+      const badge = group(bot, 0, 0.28, 0.199); badge.rotation.x = -0.06; // four heart leaves: the house's clover leaf
+      add(badge, ball, leaf, [0, 0, 0.002], [0.016, 0.016, 0.008]);
+      for (let i = 0; i < 4; i++) add(badge, leafGeo, leaf, [0, 0, 0], [0.058, 0.058, 0.058], [0, 0, i * Math.PI / 2 + Math.PI / 4]);
+      // arms: the right one waves (the robot's right is the viewer's left)
+      const arm = (side, rz) => { const pivot = group(bot, side * 0.19, 0.38, 0.01); pivot.rotation.z = rz; add(pivot, ball, shell, [0, -0.11, 0], [0.062, 0.115, 0.06]); return pivot; };
+      const wave = arm(-1, -2.35); arm(1, 0.32);
+      // head: a wide helmet, dark glass visor, glowing pill eyes and smile, mint ear lights, antenna
+      const head = group(bot, 0, 0.55, 0), HR = [0.33, 0.27, 0.29], hy = 0.25;
+      add(head, ball, shell, [0, hy, 0], HR);
+      add(head, new THREE.SphereGeometry(1, segs, 16, Math.PI / 2 - 0.98, 1.96, Math.PI / 2 - 0.62, 1.12), visorMat, [0, hy, 0.004], HR.map(r => r * 1.012));
+      const eyes = [-1, 1].map(s => add(head, new THREE.CapsuleGeometry(0.023, 0.05, 4, 10), eyeMat, [s * 0.088, hy + 0.012, 0.287], [1, 1, 1], [0, s * 0.24, 0]));
+      add(head, new THREE.TorusGeometry(0.034, 0.0075, 6, 16, Math.PI), eyeMat, [0, hy - 0.036, 0.29], [1, 1, 1], [-0.14, 0, Math.PI]);
+      for (const s of [-1, 1]) {
+        add(head, new THREE.CylinderGeometry(0.085, 0.085, 0.07, segs), shell, [s * 0.315, hy, 0], [1, 1, 1], [0, 0, Math.PI / 2]);
+        add(head, new THREE.CylinderGeometry(0.058, 0.058, 0.02, segs), mint, [s * 0.355, hy, 0], [1, 1, 1], [0, 0, Math.PI / 2]);
+      }
+      add(head, new THREE.CylinderGeometry(0.032, 0.04, 0.03, 16), shell, [0, hy + 0.27, 0]);
+      const stalk = group(head, 0, hy + 0.28, 0); stalk.rotation.z = -0.12;
+      add(stalk, new THREE.CylinderGeometry(0.007, 0.009, 0.15, 8), M('#dfe5ea', {roughness: 0.3, metalness: 0.4}), [0, 0.075, 0]);
+      add(stalk, ball, bulb, [0, 0.165, 0], [0.032, 0.032, 0.032]);
+      // a soft mint pool of light on the floor under it
+      const pool = new THREE.Mesh(new THREE.CircleGeometry(0.46, 32), new THREE.MeshBasicMaterial({transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, map: tex.canvasTex(128, 128, (c, w) => {
+        const r = c.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); r.addColorStop(0, 'rgba(90,255,220,.55)'); r.addColorStop(0.55, 'rgba(70,230,200,.16)'); r.addColorStop(1, 'rgba(70,230,200,0)'); c.fillStyle = r; c.fillRect(0, 0, w, w);
+      })}));
+      pool.rotation.x = -Math.PI / 2; pool.position.y = 0.006; pool.userData.dynamic = true; lucky.add(pool);
+      hot(lucky, 'lucky');
+      out.tickers.push(t => { // idle: bob, sway, a wave now and then, blink, antenna pulse (reduced motion: still, arm raised)
+        const bob = Math.sin(t * 1.7);
+        bot.position.y = 0.24 + bob * 0.035; bot.rotation.y = Math.sin(t * 0.55) * 0.14;
+        pool.material.opacity = 0.85 - bob * 0.15; pool.scale.setScalar(1 - bob * 0.06);
+        head.rotation.z = Math.sin(t * 0.9) * 0.05; head.rotation.x = Math.sin(t * 0.7 + 1) * 0.04;
+        wave.rotation.z = -2.35 + Math.sin(t * 6) * 0.3 * Math.max(0, Math.sin(t * 0.9));
+        const open = (t % 4.3) < 0.14 ? 0.12 : 1; for (const e of eyes) e.scale.y = open;
+        bulb.color.lerpColors(bulbDim, bulbLit, 0.5 + Math.sin(t * 3) * 0.5);
+      });
+    }
+    { // TV over the audio console: the four /share cards play on their own (share-tv.js) → /share/?ref=O5F3LN
+      const tv = group(g, 2.42, 2.12, BW);
+      const [TW, TH] = mobile ? [768, 432] : [1024, 576];
+      const screenTex = tex.canvasTex(TW, TH, (c, w, h) => drawTV(c, w, h, 0, 0, 0));
+      const sheenTex = tex.canvasTex(256, 64, (c, w, h) => { // a slanted light band in the middle, clear edges
+        c.transform(1, 0, -0.35, 1, 0.175 * h, 0);
+        for (const [x0, x1, a] of [[112, 138, 0.9], [144, 150, 0.6]]) {
+          const gr = c.createLinearGradient(x0, 0, x1, 0); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, `rgba(255,255,255,${a})`); gr.addColorStop(1, 'rgba(255,255,255,0)');
+          c.fillStyle = gr; c.fillRect(x0, 0, x1 - x0, h);
+        }
+      });
+      sheenTex.repeat.set(0.5, 1);
+      const sheenMat = new THREE.MeshBasicMaterial({map: sheenTex, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending});
+      sheenMat.visible = false;
+      rb(tv, [1.38, 0.82, 0.045], [0, -0.41, 0.05], M('#14181b', {roughness: 0.32, metalness: 0.35}), null, 0.014);
+      bx(tv, [0.32, 0.22, 0.026], [0, -0.11, 0.0135], '#2a2f33'); // wall bracket
+      plane(tv, [1.3, 0.73125], [0, 0, 0.0745], new THREE.MeshBasicMaterial({map: screenTex, color: '#f4f6fa', toneMapped: false}));
+      plane(tv, [1.3, 0.73125], [0, 0, 0.0765], sheenMat).userData.dynamic = true;
+      bx(tv, [0.022, 0.008, 0.004], [0.6, -0.4, 0.075], M('#7fe0a8', {emissive: '#7fe0a8', emissiveIntensity: 1}));
+      // its light on the wall behind (stays put when the TV is picked up)
+      plane(g, [2.15, 1.4], [2.42, 2.12, BW + 0.006], new THREE.MeshBasicMaterial({transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, map: tex.canvasTex(256, 168, (c, w, h) => {
+        const r = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); r.addColorStop(0, 'rgba(67,136,253,.3)'); r.addColorStop(0.5, 'rgba(67,136,253,.1)'); r.addColorStop(1, 'rgba(67,136,253,0)'); c.fillStyle = r; c.fillRect(0, 0, w, h);
+      })})).castShadow = false;
+      hot(tv, 'share-tv');
+      const player = shareTV({redraw: screenTex.userData?.redraw, sheen: sheenTex, sheenMaterial: sheenMat});
+      out.live.push((t, dt, still, scene) => player.update(dt, still, scene === 'door' || scene === 'living' || scene === 'kitchen'));
+      if (!out.lazy.has(area)) out.lazy.set(area, []);
+      out.lazy.get(area).push(() => { // the real /share pictures, decoded before they are drawn
+        if (typeof Image === 'undefined') return;
+        const load = ([key, url]) => new Promise(done => { const im = new Image(); im.onload = () => (im.decode ? im.decode() : Promise.resolve()).then(() => done([key, im]), () => done([key, im])); im.onerror = () => done([key, null]); im.src = url; });
+        return Promise.all(Object.entries(SHARE_ASSETS).map(load)).then(list => player.setImages(Object.fromEntries(list.filter(([, im]) => im))));
+      });
+    }
     lampLight(g, 0.2, 2.6, 0.6, 7, 9);
     if (hd) {
       clock(g, -1.2, 2.45, BW + 0.03);
