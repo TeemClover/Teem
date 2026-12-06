@@ -44,7 +44,7 @@ function doGet(e) {
     console.error(err && err.stack || err);
     return json_({ ok: false, error: String(err && err.message || err).slice(0, 200) });
   }
-  return json_({ ok: true, service: 'x-visor-content', version: 3 });
+  return json_({ ok: true, service: 'x-visor-content', version: 4 });
 }
 
 function doPost(e) {
@@ -123,9 +123,9 @@ function start_(ref, who, p) {
   if (!upload) throw new Error('NO_UPLOAD_URL');
 
   withLock_(() => {
-    sheet_('files').appendRow([new Date(), ref, who.name, job, name, Math.round(size / 1048576 * 10) / 10, mime]);
+    appendByName_('files', { 'เวลา': new Date(), 'รหัสแนะนำ': ref, 'ชื่อ': who.name, 'งาน': job, 'ไฟล์': name, 'ขนาด (MB)': Math.round(size / 1048576 * 10) / 10, 'ชนิด': mime });
     const row = personRow_(ref);
-    upsertPerson_(ref, who, { 'ไฟล์ทั้งหมด': (Number(row.values && row.values[TABS.people.indexOf('ไฟล์ทั้งหมด')]) || 0) + 1 });
+    upsertPerson_(ref, who, { 'ไฟล์ทั้งหมด': (Number(row.data && row.data['ไฟล์ทั้งหมด']) || 0) + 1 });
   });
   return { ok: true, upload, job, name };
 }
@@ -136,13 +136,8 @@ function post_(ref, who, p) {
   const platform = text_(p.platform, 20).toLowerCase().replace(/[^a-z]/g, '');
   const title = text_(p.title, 200);
   return withLock_(() => {
-    const sh = sheet_('posts');
-    const last = sh.getLastRow();
-    if (last >= 2) {
-      const urls = sh.getRange(2, 5, last - 1, 1).getValues();
-      for (let i = 0; i < urls.length; i++) if (String(urls[i][0]) === url) return { ok: true, ref, skip: true };
-    }
-    sh.appendRow([new Date(), ref, who.name, platform, url, title, '']);
+    if (readByName_('posts').some(r => String(r['ลิงก์โพสต์']) === url)) return { ok: true, ref, skip: true };
+    appendByName_('posts', { 'เวลา': new Date(), 'รหัสแนะนำ': ref, 'ชื่อ': who.name, 'ช่อง': platform, 'ลิงก์โพสต์': url, 'คลิป': title });
     return { ok: true, ref, name: who.name, saved: url };
   });
 }
@@ -177,45 +172,105 @@ function weekKey_(d) {
   const day = Number(Utilities.formatDate(d, 'Asia/Bangkok', 'u')); // 1 = จันทร์
   return Utilities.formatDate(new Date(d.getTime() - (day - 1) * 86400000), 'Asia/Bangkok', 'yyyy-MM-dd');
 }
-function rows_(kind) {
-  const sh = sheet_(kind); const last = sh.getLastRow();
-  return last >= 2 ? sh.getRange(2, 1, last - 1, TABS[kind].length).getValues() : [];
-}
-
 function board_() {
   const cache = CacheService.getScriptCache();
   const hit = cache.get('board:v1');
   if (hit) return JSON.parse(hit);
-  const P = TABS.people; const col = k => P.indexOf(k);
   const by = {};
   const get = ref => by[ref] || (by[ref] = { posts: 0, weeks: {}, jobs: {} });
-  rows_('posts').forEach(r => {
-    const ref = String(r[1] || ''); if (!ref) return;
+  readByName_('posts').forEach(r => {
+    const ref = String(r['รหัสแนะนำ'] || ''); if (!ref) return;
     const b = get(ref); b.posts += 1;
-    const d = r[0] instanceof Date ? r[0] : new Date(r[0]);
+    const d = r['เวลา'] instanceof Date ? r['เวลา'] : new Date(r['เวลา']);
     if (!isNaN(d)) b.weeks[weekKey_(d)] = 1;
   });
-  rows_('files').forEach(r => { const ref = String(r[1] || ''); if (ref) get(ref).jobs[String(r[3])] = 1; });
-  const people = rows_('people');
-  const list = []; const scores = []; let registered = 0, agents = 0;
+  readByName_('files').forEach(r => { const ref = String(r['รหัสแนะนำ'] || ''); if (ref) get(ref).jobs[String(r['งาน'])] = 1; });
+  const people = readByName_('people');
+  const list = []; const pts = []; const lvl = []; let registered = 0, agents = 0;
   people.forEach(v => {
-    const ref = String(v[0] || '');
+    const ref = String(v['รหัสแนะนำ'] || '');
+    if (!ref) { pts.push(['']); lvl.push(['']); return; }
     const b = by[ref] || { posts: 0, weeks: {}, jobs: {} };
-    const pts = 2 + (v[col('ยินยอมแชร์คอนเทนต์')] ? 1 : 0) + b.posts * 3 + Object.keys(b.jobs).length * 3 + Object.keys(b.weeks).length * 5;
-    const level = levelOf_(pts);
-    scores.push(ref ? [pts, level] : ['', '']);
-    if (!ref || ref === 'CLOVERX') return;
+    const p = 2 + (v['ยินยอมแชร์คอนเทนต์'] ? 1 : 0) + b.posts * 3 + Object.keys(b.jobs).length * 3 + Object.keys(b.weeks).length * 5;
+    const level = levelOf_(p);
+    pts.push([p]); lvl.push([level]);
+    if (ref === 'CLOVERX') return;
     registered += 1; agents += b.posts;
-    if (String(v[col('ขึ้นตารางอันดับ')]) === 'ขึ้น') {
-      const nick = String(v[col('ชื่อเล่น')] || '').trim() || String(v[col('ชื่อ')] || '').trim().split(/\s+/)[0] || 'X-VISOR';
-      list.push({ nickname: nick.slice(0, 30), points: pts, level, agents: b.posts });
+    if (String(v['ขึ้นตารางอันดับ']) === 'ขึ้น') {
+      const nick = String(v['ชื่อเล่น'] || '').trim() || String(v['ชื่อ'] || '').trim().split(/\s+/)[0] || 'X-VISOR';
+      list.push({ nickname: nick.slice(0, 30), points: p, level, agents: b.posts });
     }
   });
-  if (scores.length) withLock_(() => sheet_('people').getRange(2, col('ใบโคลเวอร์') + 1, scores.length, 2).setValues(scores));
+  if (people.length) withLock_(() => {
+    const sh = sheet_('people'); const c = cols_(sh, 'people');
+    sh.getRange(2, c.map['ใบโคลเวอร์'] + 1, pts.length, 1).setValues(pts);
+    sh.getRange(2, c.map['ระดับ'] + 1, lvl.length, 1).setValues(lvl);
+  });
   list.sort((a, b) => b.points - a.points || b.agents - a.agents);
   const out = { ok: true, updated: new Date().toISOString(), registered, agents, board: list.slice(0, 100) };
   cache.put('board:v1', JSON.stringify(out), 300);
   return out;
+}
+
+/* ---------- ซ่อมแท็บ คน จากบันทึก (กด Run ฟังก์ชัน rebuildPeople ในหน้า Apps Script) ----------
+   ใช้เมื่อแท็บ คน ข้อมูลเพี้ยน: อ่านแท็บ บันทึก ไฟล์ โพสต์ (เก็บต่อท้ายอย่างเดียว เชื่อถือได้)
+   แล้วเขียนคอลัมน์ของระบบใหม่ตามชื่อหัวคอลัมน์ ลำดับคอลัมน์และคอลัมน์ที่ทีมเพิ่มเองไม่ถูกแตะ */
+const REPORT_KEYS = ['ลิงก์ของพี่', 'ช่องทาง', 'ผู้ติดตาม', 'ผลงาน', 'แนวตัดต่อ', 'การเรียนรู้', 'ด่าน', 'เวอร์ชันคู่หู', 'ชื่อเล่น', 'ขึ้นตารางอันดับ', 'หมายเหตุ'];
+function parseReport_(detail) {
+  const out = {}; let cur = '';
+  String(detail || '').split('\n').forEach(line => {
+    const m = line.match(/^([^:]{1,30}): ?(.*)$/);
+    if (m && REPORT_KEYS.indexOf(m[1]) >= 0) { cur = m[1]; out[cur] = m[2]; }
+    else if (cur) out[cur] += '\n' + line;
+  });
+  delete out['หมายเหตุ'];
+  return out;
+}
+function rebuildPeople() {
+  const t = d => (d instanceof Date ? d : new Date(d)).getTime() || 0;
+  const info = {};
+  const get = ref => info[ref] || (info[ref] = { fields: {}, consent: '', files: 0, last: 0, name: '' });
+  readByName_('log').sort((a, b) => t(a['เวลา']) - t(b['เวลา'])).forEach(r => {
+    const ref = String(r['รหัสแนะนำ'] || ''); if (!ref) return;
+    const x = get(ref); x.last = Math.max(x.last, t(r['เวลา'])); if (r['ชื่อ']) x.name = String(r['ชื่อ']);
+    if (r['เรื่อง'] === 'รายงาน') Object.assign(x.fields, parseReport_(r['รายละเอียด']));
+    if (r['เรื่อง'] === 'ยินยอมแชร์คอนเทนต์') x.consent = Utilities.formatDate(new Date(t(r['เวลา'])), 'Asia/Bangkok', 'yyyy-MM-dd HH:mm') + ' · ' + r['รายละเอียด'];
+  });
+  readByName_('files').forEach(r => { const ref = String(r['รหัสแนะนำ'] || ''); if (!ref) return; const x = get(ref); x.files += 1; x.last = Math.max(x.last, t(r['เวลา'])); });
+  readByName_('posts').forEach(r => { const ref = String(r['รหัสแนะนำ'] || ''); if (!ref) return; const x = get(ref); x.last = Math.max(x.last, t(r['เวลา'])); });
+  withLock_(() => {
+    const sh = sheet_('people'); const c = cols_(sh, 'people');
+    const last = sh.getLastRow();
+    const rows = last >= 2 ? sh.getRange(2, 1, last - 1, c.width).getValues() : [];
+    const seen = {};
+    const fill = (values, ref) => {
+      const x = info[ref]; if (!x) return values;
+      const who = lookup_(ref);
+      const set = (k, v) => { if (k in c.map && v !== undefined && v !== '') values[c.map[k]] = v; };
+      set('รหัสแนะนำ', ref);
+      set('ชื่อ', who.name || x.name);
+      try { set('แฟ้ม', personFolder_(ref, who).getUrl()); } catch (e) {}
+      set('ลิงก์ของพี่', 'https://www.myclover.com/share/?ref=' + ref);
+      REPORT_KEYS.forEach(k => set(k, x.fields[k]));
+      if (x.consent) set('ยินยอมแชร์คอนเทนต์', x.consent);
+      if ('ไฟล์ทั้งหมด' in c.map) values[c.map['ไฟล์ทั้งหมด']] = x.files || '';
+      if (x.last) set('อัปเดตล่าสุด', new Date(x.last));
+      return values;
+    };
+    rows.forEach((values, i) => {
+      const ref = String(values[c.map['รหัสแนะนำ']] || '');
+      if (!ref) return;
+      seen[ref] = 1;
+      // ล้างคอลัมน์ของระบบในแถวนี้ก่อน (ข้อมูลเพี้ยนจากการย้ายคอลัมน์) แล้วเติมจากบันทึก คอลัมน์ที่ทีมเพิ่มเองไม่แตะ
+      TABS.people.forEach(k => { if (k !== 'รหัสแนะนำ' && k in c.map) values[c.map[k]] = ''; });
+      rows[i] = fill(values, ref);
+    });
+    if (rows.length) sh.getRange(2, 1, rows.length, c.width).setValues(rows);
+    Object.keys(info).filter(ref => !seen[ref]).forEach(ref => sh.appendRow(fill(new Array(c.width).fill(''), ref)));
+  });
+  CacheService.getScriptCache().remove('board:v1');
+  const b = board_();
+  console.log('ซ่อมแล้ว ' + Object.keys(info).length + ' คน · ลงทะเบียน ' + b.registered + ' · ตัวแทน ' + b.agents);
 }
 
 /* ---------- Drive and Sheet ---------- */
@@ -284,32 +339,50 @@ function sheet_(kind) {
     sh.appendRow(TABS[kind]);
     sh.setFrozenRows(1);
     sh.getRange(1, 1, 1, TABS[kind].length).setFontWeight('bold');
-  } else if (sh.getLastColumn() < TABS[kind].length) {
-    // เวอร์ชันใหม่เพิ่มคอลัมน์ท้ายตาราง: เติมหัวคอลัมน์ให้ครบ
-    sh.getRange(1, 1, 1, TABS[kind].length).setValues([TABS[kind]]).setFontWeight('bold');
   }
   return sh;
 }
 
-function personRow_(ref) {
-  const sh = sheet_('people');
-  const last = sh.getLastRow();
-  if (last < 2) return { row: 0, consent: '', values: null };
-  const refs = sh.getRange(2, 1, last - 1, 1).getValues();
-  for (let i = 0; i < refs.length; i++) {
-    if (String(refs[i][0]) === ref) {
-      const values = sh.getRange(i + 2, 1, 1, TABS.people.length).getValues()[0];
-      return { row: i + 2, consent: String(values[TABS.people.indexOf('ยินยอมแชร์คอนเทนต์')] || ''), values };
-    }
+/* อ่านเขียนตามชื่อหัวคอลัมน์ ทีมย้ายคอลัมน์ เพิ่มคอลัมน์ของตัวเอง หรือจัดรูปแบบได้อิสระ
+   ห้ามเปลี่ยนชื่อหัวคอลัมน์ของระบบ (ถ้าเปลี่ยน ระบบจะเพิ่มคอลัมน์ชื่อเดิมใหม่ท้ายตาราง) */
+function cols_(sh, kind) {
+  const lastCol = Math.max(sh.getLastColumn(), 1);
+  const head = sh.getRange(1, 1, 1, lastCol).getValues()[0].map(h => String(h).trim());
+  let end = head.length; while (end > 0 && !head[end - 1]) end--;
+  const missing = TABS[kind].filter(h => head.indexOf(h) < 0);
+  if (missing.length) {
+    sh.getRange(1, end + 1, 1, missing.length).setValues([missing]).setFontWeight('bold');
+    missing.forEach((h, i) => { head[end + i] = h; });
   }
-  return { row: 0, consent: '', values: null };
+  const map = {};
+  head.forEach((h, i) => { if (h && !(h in map)) map[h] = i; });
+  return { map, width: Math.max(head.length, end + missing.length) };
+}
+function readByName_(kind) {
+  const sh = sheet_(kind); const c = cols_(sh, kind); const last = sh.getLastRow();
+  if (last < 2) return [];
+  return sh.getRange(2, 1, last - 1, c.width).getValues().map((v, i) => {
+    const o = { __row: i + 2 }; Object.keys(c.map).forEach(k => { o[k] = v[c.map[k]]; }); return o;
+  });
+}
+function appendByName_(kind, obj) {
+  const sh = sheet_(kind); const c = cols_(sh, kind);
+  const row = new Array(c.width).fill('');
+  Object.keys(obj).forEach(k => { if (k in c.map) row[c.map[k]] = obj[k]; });
+  sh.appendRow(row);
+}
+
+function personRow_(ref) {
+  const r = readByName_('people').filter(o => String(o['รหัสแนะนำ']) === ref)[0];
+  return r ? { row: r.__row, consent: String(r['ยินยอมแชร์คอนเทนต์'] || ''), data: r } : { row: 0, consent: '', data: null };
 }
 
 function upsertPerson_(ref, who, changes) {
   const sh = sheet_('people');
+  const c = cols_(sh, 'people');
   const cur = personRow_(ref);
-  const values = cur.values ? cur.values.slice() : TABS.people.map(() => '');
-  const set = (k, v) => { values[TABS.people.indexOf(k)] = v; };
+  const values = cur.row ? sh.getRange(cur.row, 1, 1, c.width).getValues()[0] : new Array(c.width).fill('');
+  const set = (k, v) => { if (k in c.map) values[c.map[k]] = v; };
   set('รหัสแนะนำ', ref);
   if (who.name) set('ชื่อ', who.name);
   set('แฟ้ม', personFolder_(ref, who).getUrl());
@@ -320,7 +393,7 @@ function upsertPerson_(ref, who, changes) {
 }
 
 function log_(ref, who, topic, detail) {
-  withLock_(() => sheet_('log').appendRow([new Date(), ref, who.name, topic, detail]));
+  withLock_(() => appendByName_('log', { 'เวลา': new Date(), 'รหัสแนะนำ': ref, 'ชื่อ': who.name, 'เรื่อง': topic, 'รายละเอียด': detail }));
 }
 
 /* ---------- helpers ---------- */
