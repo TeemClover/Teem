@@ -137,7 +137,10 @@ $('#save').onclick = () => {
 // ---------- how-to clip (filled in when it is published) ----------
 try {
   const v = await fetch('howto.json').then(r => (r.ok ? r.json() : null));
-  if (v?.youtube) {
+  if (v?.mp4) {
+    $('#howto-video').innerHTML = `<video src="${v.mp4}" poster="${v.poster ?? ''}" controls playsinline preload="none" aria-label="คลิปสอนใช้ DK-108"></video>`;
+    $('#howto-video').hidden = false; $('#howto-soon').hidden = true;
+  } else if (v?.youtube) {
     $('#howto-video').innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.youtube)}?rel=0&playsinline=1" title="คลิปสอนใช้ DK-108" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
     $('#howto-video').hidden = false; $('#howto-soon').hidden = true;
   }
