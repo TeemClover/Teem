@@ -1,0 +1,316 @@
+{
+ "looks": {
+  "title-chip": {
+   "jpg": "thumbs/title-chip.jpg",
+   "at": 1.4
+  },
+  "title-center": {
+   "jpg": "thumbs/title-center.jpg",
+   "at": 1.4
+  },
+  "title-boxed": {
+   "jpg": "thumbs/title-boxed.jpg",
+   "at": 1.4
+  },
+  "title-stack": {
+   "jpg": "thumbs/title-stack.jpg",
+   "at": 1.4
+  },
+  "title-kicker": {
+   "jpg": "thumbs/title-kicker.jpg",
+   "at": 1.4
+  },
+  "title-behind": {
+   "jpg": "thumbs/title-behind.jpg",
+   "at": 1.4
+  },
+  "title-glass": {
+   "jpg": "thumbs/title-glass.jpg",
+   "at": 1.4
+  },
+  "title-type": {
+   "jpg": "thumbs/title-type.jpg",
+   "at": 1.4
+  },
+  "hero-behind": {
+   "jpg": "thumbs/hero-behind.jpg",
+   "at": 2.22
+  },
+  "hero-outline": {
+   "jpg": "thumbs/hero-outline.jpg",
+   "at": 2.22
+  },
+  "hero-sticker": {
+   "jpg": "thumbs/hero-sticker.jpg",
+   "at": 2.22
+  },
+  "hero-center": {
+   "jpg": "thumbs/hero-center.jpg",
+   "at": 2.22
+  },
+  "hero-serif": {
+   "jpg": "thumbs/hero-serif.jpg",
+   "at": 2.22
+  },
+  "hero-glass": {
+   "jpg": "thumbs/hero-glass.jpg",
+   "at": 2.22
+  },
+  "hero-barred": {
+   "jpg": "thumbs/hero-barred.jpg",
+   "at": 2.22
+  },
+  "hero-highlight": {
+   "jpg": "thumbs/hero-highlight.jpg",
+   "at": 2.22
+  },
+  "hero-underline": {
+   "jpg": "thumbs/hero-underline.jpg",
+   "at": 2.22
+  },
+  "hero-echo": {
+   "jpg": "thumbs/hero-echo.jpg",
+   "at": 2.22
+  },
+  "hero-gradient": {
+   "jpg": "thumbs/hero-gradient.jpg",
+   "at": 2.22
+  },
+  "hero-flip": {
+   "jpg": "thumbs/hero-flip.jpg",
+   "at": 2.22
+  },
+  "hero-neon": {
+   "jpg": "thumbs/hero-neon.jpg",
+   "at": 2.22
+  },
+  "hero-letters": {
+   "jpg": "thumbs/hero-letters.jpg",
+   "at": 2.22
+  },
+  "hero-giant": {
+   "jpg": "thumbs/hero-giant.jpg",
+   "at": 2.22
+  },
+  "hero-strike": {
+   "jpg": "thumbs/hero-strike.jpg",
+   "at": 6.25
+  },
+  "hero-question": {
+   "jpg": "thumbs/hero-question.jpg",
+   "at": 6.25
+  },
+  "line-rise": {
+   "jpg": "thumbs/line-rise.jpg",
+   "at": 1.6
+  },
+  "line-slide": {
+   "jpg": "thumbs/line-slide.jpg",
+   "at": 1.6
+  },
+  "line-mask": {
+   "jpg": "thumbs/line-mask.jpg",
+   "at": 1.6
+  },
+  "line-words": {
+   "jpg": "thumbs/line-words.jpg",
+   "at": 1.6
+  },
+  "line-bump": {
+   "jpg": "thumbs/line-bump.jpg",
+   "at": 1.6
+  },
+  "line-type": {
+   "jpg": "thumbs/line-type.jpg",
+   "at": 1.6
+  },
+  "line-chip": {
+   "jpg": "thumbs/line-chip.jpg",
+   "at": 1.6
+  },
+  "line-quote": {
+   "jpg": "thumbs/line-quote.jpg",
+   "at": 1.6
+  },
+  "cap-premium": {
+   "jpg": "thumbs/cap-premium.jpg",
+   "at": 1.9
+  },
+  "cap-karaoke": {
+   "jpg": "thumbs/cap-karaoke.jpg",
+   "at": 1.9
+  },
+  "cap-pop": {
+   "jpg": "thumbs/cap-pop.jpg",
+   "at": 1.9
+  },
+  "cap-box": {
+   "jpg": "thumbs/cap-box.jpg",
+   "at": 1.9
+  },
+  "cap-highlight": {
+   "jpg": "thumbs/cap-highlight.jpg",
+   "at": 1.9
+  },
+  "cap-word": {
+   "jpg": "thumbs/cap-word.jpg",
+   "at": 1.9
+  },
+  "cap-glass": {
+   "jpg": "thumbs/cap-glass.jpg",
+   "at": 1.9
+  },
+  "cap-minimal": {
+   "jpg": "thumbs/cap-minimal.jpg",
+   "at": 1.9
+  },
+  "num-side": {
+   "jpg": "thumbs/num-side.jpg",
+   "at": 4.42
+  },
+  "num-behind": {
+   "jpg": "thumbs/num-behind.jpg",
+   "at": 4.42
+  },
+  "num-box": {
+   "jpg": "thumbs/num-box.jpg",
+   "at": 4.42
+  },
+  "num-dial": {
+   "jpg": "thumbs/num-dial.jpg",
+   "at": 4.42
+  },
+  "prod-pop": {
+   "jpg": "thumbs/prod-pop.jpg",
+   "at": 5.78
+  },
+  "prod-slide": {
+   "jpg": "thumbs/prod-slide.jpg",
+   "at": 5.78
+  },
+  "prod-float": {
+   "jpg": "thumbs/prod-float.jpg",
+   "at": 5.78
+  },
+  "prod-card": {
+   "jpg": "thumbs/prod-card.jpg",
+   "at": 5.78
+  },
+  "prod-swing": {
+   "jpg": "thumbs/prod-swing.jpg",
+   "at": 5.78
+  },
+  "prod-row": {
+   "jpg": "thumbs/prod-row.jpg",
+   "at": 2.22
+  },
+  "acc-ring": {
+   "jpg": "thumbs/acc-ring.jpg",
+   "at": 2.22
+  },
+  "acc-brackets": {
+   "jpg": "thumbs/acc-brackets.jpg",
+   "at": 2.22
+  },
+  "acc-burst": {
+   "jpg": "thumbs/acc-burst.jpg",
+   "at": 2.22
+  },
+  "acc-dot": {
+   "jpg": "thumbs/acc-dot.jpg",
+   "at": 2.22
+  },
+  "acc-kicker": {
+   "jpg": "thumbs/acc-kicker.jpg",
+   "at": 2.22
+  },
+  "tag-line": {
+   "jpg": "thumbs/tag-line.jpg",
+   "at": 1.3
+  },
+  "tag-glass": {
+   "jpg": "thumbs/tag-glass.jpg",
+   "at": 1.3
+  },
+  "tag-chip": {
+   "jpg": "thumbs/tag-chip.jpg",
+   "at": 1.3
+  },
+  "cut-punch": {
+   "jpg": "thumbs/cut-punch.jpg",
+   "at": 3.5
+  },
+  "cut-whip": {
+   "jpg": "thumbs/cut-whip.jpg",
+   "at": 3.5
+  },
+  "cut-flash": {
+   "jpg": "thumbs/cut-flash.jpg",
+   "at": 3.5
+  },
+  "cut-shake": {
+   "jpg": "thumbs/cut-shake.jpg",
+   "at": 3.5
+  },
+  "cut-zoom": {
+   "jpg": "thumbs/cut-zoom.jpg",
+   "at": 3.5
+  },
+  "cut-glitch": {
+   "jpg": "thumbs/cut-glitch.jpg",
+   "at": 3.5
+  },
+  "cut-blur": {
+   "jpg": "thumbs/cut-blur.jpg",
+   "at": 3.5
+  },
+  "cut-spin": {
+   "jpg": "thumbs/cut-spin.jpg",
+   "at": 3.5
+  },
+  "cut-dip": {
+   "jpg": "thumbs/cut-dip.jpg",
+   "at": 3.5
+  },
+  "cut-mono": {
+   "jpg": "thumbs/cut-mono.jpg",
+   "at": 3.5
+  },
+  "cut-none": {
+   "jpg": "thumbs/cut-none.jpg",
+   "at": 3.5
+  }
+ },
+ "moods": {
+  "premium": {
+   "jpg": "thumbs/mood-premium.jpg",
+   "at": 5.73,
+   "seed": 1
+  },
+  "punchy": {
+   "jpg": "thumbs/mood-punchy.jpg",
+   "at": 5.73,
+   "seed": 1
+  },
+  "calm": {
+   "jpg": "thumbs/mood-calm.jpg",
+   "at": 5.73,
+   "seed": 2
+  },
+  "fun": {
+   "jpg": "thumbs/mood-fun.jpg",
+   "at": 5.73,
+   "seed": 7
+  },
+  "news": {
+   "jpg": "thumbs/mood-news.jpg",
+   "at": 5.73,
+   "seed": 12
+  },
+  "minimal": {
+   "jpg": "thumbs/mood-minimal.jpg",
+   "at": 5.73,
+   "seed": 45
+  }
+ }
+}
