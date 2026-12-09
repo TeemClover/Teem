@@ -1,0 +1,8 @@
+/* /qr/stat · ใช้ฐานจาก /share/share.css + /share/stat/stat.css เพิ่มแค่สีเขียว HabiX ตรงจุดเด่น */
+.qrstat .brand img{height:18px}
+.qrstat .grad{background:linear-gradient(100deg,#3fa834 0%,#2f8f2a 60%,#1b5e26 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.qrstat .kpi--buy{background:linear-gradient(150deg,#56c04a,#1b5e26)}
+.qr-name{margin-top:4px;font-size:14px;color:var(--ink2)}
+.qr-name a{color:var(--blue3);font-weight:600}
+.qrstat .chart__plot{height:170px}
+.qrstat td.target{font-family:var(--thai);font-weight:700;letter-spacing:0}
