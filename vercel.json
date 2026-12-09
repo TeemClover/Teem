@@ -582,6 +582,11 @@
       "permanent": false
     },
     {
+      "source": "/qr/1216",
+      "destination": "/qr/1216/",
+      "permanent": false
+    },
+    {
       "source": "/share",
       "destination": "/share/",
       "permanent": false
