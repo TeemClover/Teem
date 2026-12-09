@@ -3,149 +3,607 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>เตรียมตัวก่อนเข้าห้องเรียน X-VISOR</title>
-<meta name="description" content="3 อย่างที่ต้องทำให้เสร็จก่อนวันเรียน สมัครบัญชี Claude หรือ ChatGPT ติดตั้งแอปลงคอม และสมัครแพ็กเกจแบบเสียเงิน">
+<title>เตรียมเครื่องก่อนเรียนกับลัคกี้ · X-VISOR</title>
+<meta name="description" content="6 ขั้นเตรียมคอมก่อนเรียนกับลัคกี้ อัปเดตเครื่อง โหลดแอป สมัครแพ็กเกจ สร้างโฟลเดอร์ Lucky ใส่ไฟล์ และติดตั้งลัคกี้ มีภาพเคลื่อนไหวพาทำทีละคลิก">
 <meta name="theme-color" content="#04100b">
 <link rel="canonical" href="https://www.myclover.com/xvisor/prep/">
 <meta property="og:locale" content="th_TH"><meta property="og:type" content="website"><meta property="og:site_name" content="myClover">
-<meta property="og:title" content="เตรียมตัวก่อนเข้าห้องเรียน X-VISOR">
-<meta property="og:description" content="3 อย่าง ทำให้เสร็จก่อนวันเรียน">
+<meta property="og:title" content="เตรียมเครื่องก่อนเรียนกับลัคกี้ · 6 ขั้น">
+<meta property="og:description" content="ทำที่บ้านให้ครบ วันเรียนเปิดคอมแล้วเริ่มได้ทันที">
 <meta property="og:url" content="https://www.myclover.com/xvisor/prep/">
 <meta property="og:image" content="https://www.myclover.com/xvisor/img/course/door.webp?v=1">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/xvisor/learn/voice/lucky-1.webp" as="image" type="image/webp">
 <link rel="preload" href="/routinex/absorb/fonts/ibm-plex-sans-thai-thai-700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&text=XVISOR%C2%B7AICMPNLUKY%2D&display=swap">
 <link rel="stylesheet" href="/xvisor/launch.css?v=f3bc869a68">
 <link rel="stylesheet" href="/xvisor/course.css?v=f3bc869a68">
-<style>
-.prep{padding:96px 0 70px}
-.prep .page-hero{min-height:380px}
-.prep-steps{list-style:none;margin:0;padding:0;display:grid;gap:16px;counter-reset:pp}
-.prep-steps>li{counter-increment:pp;position:relative;padding:24px 22px 22px 96px;border-radius:26px;background:var(--glass);border:1px solid var(--line)}
-.prep-steps>li::before{content:counter(pp);position:absolute;left:22px;top:22px;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font:700 28px/1 var(--font);color:#04121a;background:linear-gradient(135deg,#fff6dc,#e6c27a 55%,#b8893e);box-shadow:0 8px 24px rgba(0,0,0,.45)}
-.prep-steps h2{font-size:clamp(22px,3.6vw,30px);margin:4px 0 6px}
-.prep-steps p{color:var(--muted);margin:0 0 4px;font-size:17px}
-.prep-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
-.prep-links .pl{display:grid;gap:4px;padding:16px 18px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(160,220,255,.25)}
-.prep-links .pl b{font-size:19px;color:#fff}
-.prep-links .pl small{color:var(--muted);font-size:14.5px;line-height:1.5}
-.prep-links .pl .btn{margin-top:8px;width:100%}
-.prep-links .pl.main{border-color:rgba(60,240,160,.55);background:linear-gradient(160deg,rgba(111,240,180,.1),rgba(60,240,160,.08))}
-.prep-check{display:flex;align-items:center;gap:12px;margin-top:16px;padding:12px 14px;border-radius:14px;background:rgba(60,240,160,.08);border:1px dashed rgba(60,240,160,.45);font-weight:600;cursor:pointer;min-height:52px}
-.prep-check input{width:26px;height:26px;accent-color:#3cf0a0;flex:none}
-.prep-steps>li.done{border-color:rgba(60,240,160,.6);box-shadow:0 0 0 1px rgba(60,240,160,.3) inset}
-.prep-note{margin-top:24px;padding:22px 24px;border-radius:24px;background:rgba(255,209,102,.1);border:1px solid rgba(255,209,102,.45)}
-.prep-note h2{font-size:clamp(22px,3.6vw,30px);color:#ffe9b8;margin-bottom:8px}
-.prep-note p{color:#f3e3bd;margin:0 0 8px;font-size:17.5px}
-.prep-done{margin-top:24px;text-align:center;padding:26px 20px;border-radius:24px;border:1px solid var(--line);background:var(--glass)}
-.prep-done b{display:block;font-size:clamp(22px,4vw,32px);color:#fff;margin-bottom:6px}
-.prep-done span{color:var(--muted)}
-.prep-done.all{border-color:rgba(60,240,160,.7);background:linear-gradient(160deg,rgba(111,240,180,.14),rgba(60,240,160,.12))}
-.brand-static{color:#fff;display:inline-flex;align-items:center;gap:11px;min-height:48px}
-@media (max-width:640px){
-  .prep-steps>li{padding:84px 16px 18px}
-  .prep-steps>li::before{left:16px;top:16px}
-  .prep-links{grid-template-columns:1fr}
-}
-</style>
+<link rel="stylesheet" href="/xvisor/learn/lucky-guide.css?v=f3bc869a68">
+<link rel="stylesheet" href="/xvisor/prep/prep.css?v=20261209prep">
+<script defer src="/xvisor/site.js?v=f3bc869a68"></script>
+<script defer src="/xvisor/learn/lucky-guide.js?v=f3bc869a68"></script>
+<script defer src="/xvisor/prep/prep.js?v=20261209prep"></script>
 </head>
-<body class="lx">
-<div class="sky" aria-hidden="true"><i class="aur a1"></i><i class="aur a2"></i><i class="aur a3"></i></div>
+<body class="lx lucky-guide prep-page" data-os="win" data-ai="claude">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="apl" viewBox="0 0 24 24"><path fill="#111" d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.3 1.2 9.7.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.3 1.3-2.7 1.3-2.8 0 0-2.5-1-2.5-3.8zM14 5.4c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z"/></symbol></svg>
+<a class="skip" href="#s1">ข้ามไปขั้นที่ 1</a>
 <header class="bar">
   <div class="shell">
-    <span class="brand-static" aria-label="X-VISOR">
-      <svg class="emblem" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="xvGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6dc"/><stop offset=".35" stop-color="#e6c27a"/><stop offset=".6" stop-color="#b8893e"/><stop offset="1" stop-color="#ffe9b8"/></linearGradient><linearGradient id="xvGlass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16244a"/><stop offset="1" stop-color="#060b1a"/></linearGradient><linearGradient id="xvBladeA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#6ff0b4"/></linearGradient><linearGradient id="xvBladeB" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3cf0a0"/><stop offset="1" stop-color="#ffd166"/></linearGradient><clipPath id="xvClip"><path d="M32 3 57 14v20c0 13-10.5 23.5-25 27C17.5 57.5 7 47 7 34V14Z"/></clipPath></defs><path d="M32 3 57 14v20c0 13-10.5 23.5-25 27C17.5 57.5 7 47 7 34V14Z" fill="url(#xvGlass)" stroke="url(#xvGold)" stroke-width="2.6"/><path d="M32 8.5 52 17.3v16.5c0 10.4-8.3 18.9-20 21.9-11.7-3-20-11.5-20-21.9V17.3Z" fill="none" stroke="rgba(230,194,122,.35)" stroke-width=".8"/><path d="M20 19.5h6.2L44 45h-6.2Z" fill="url(#xvBladeA)"/><path d="M44 19.5h-6.2L20 45h6.2Z" fill="url(#xvBladeB)"/><g class="emblem-clover"><circle cx="30.4" cy="30.6" r="2.1"/><circle cx="33.6" cy="30.6" r="2.1"/><circle cx="30.4" cy="33.8" r="2.1"/><circle cx="33.6" cy="33.8" r="2.1"/></g><g clip-path="url(#xvClip)"><rect class="emblem-sheen" x="-40" y="-10" width="22" height="90" fill="rgba(255,255,255,.55)" transform="rotate(20 32 32)"/></g></svg>
-      <span class="wordmark"><b>LUCKY</b><small>X-VISOR · AI COMPANION</small></span>
-    </span>
+    <span class="brand" aria-label="LUCKY X-VISOR"><span class="wordmark"><b>LUCKY 🍀</b><small>X-VISOR</small></span></span>
+    <nav aria-label="เมนู"><a href="#s1">ขั้นที่ 1</a><a href="#ready">เช็กความพร้อม</a></nav>
   </div>
 </header>
 
-<main id="main" class="prep">
-  <div class="shell" style="max-width:900px">
-    <section class="page-hero" style="--pos:60% 42%">
-      <img src="/xvisor/img/course/door.webp?v=1" alt="" width="1536" height="1024">
-      <div>
-        <p class="eyebrow">ก่อนเข้าห้องเรียน X-VISOR</p>
-        <h1>เตรียม 3 อย่าง<br><span class="grad">ก่อนวันเรียน</span></h1>
-        <p class="lead">ทำให้เสร็จที่บ้าน วันเรียนเปิดคอมแล้วเริ่มได้ทันที</p>
+<main id="main" class="shell" tabindex="-1">
+  <div class="intro">
+    <h1><span class="greeting">ก่อนเรียนกับลัคกี้</span> เตรียมเครื่อง <span class="grad">6 ขั้น</span></h1>
+    <p class="lead">ทำที่บ้านให้ครบอย่างน้อย 1 วันก่อนเรียน ภาพเคลื่อนไหวพาทำทีละคลิก รวมราว 1–2 ชั่วโมง</p>
+  </div>
+
+  <div class="warn phone-note" id="onPhone" hidden>
+    หน้านี้ต้องทำบนคอมเครื่องที่จะใช้เรียน ส่งลิงก์ไปเปิดบนคอมก่อนนะครับ
+    <button class="action slim" type="button" data-copy="link" data-text="https://www.myclover.com/xvisor/prep/" data-status="#phoneStatus" style="margin-top:8px"><span><strong>คัดลอกลิงก์หน้านี้</strong><small>ส่ง LINE หาตัวเอง แล้วเปิดบนคอม</small></span><span aria-hidden="true">⧉</span></button>
+    <div class="status" id="phoneStatus" role="status" aria-live="polite"></div>
+  </div>
+
+  <section class="chooser" aria-label="เลือกให้ตรงกับเครื่องของพี่">
+    <div>
+      <p>คอมของพี่เป็นแบบไหน</p>
+      <div class="pick">
+        <button type="button" data-set-os="win" aria-pressed="true">🪟 Windows</button>
+        <button type="button" data-set-os="mac" aria-pressed="false"><svg width="20" height="20" aria-hidden="true"><use href="#apl"/></svg> Mac</button>
       </div>
-    </section>
+    </div>
+    <div>
+      <p>จะเรียนด้วย AI ตัวไหน</p>
+      <div class="pick">
+        <button type="button" data-set-ai="claude" aria-pressed="true">Claude <small>แนะนำ</small></button>
+        <button type="button" data-set-ai="gpt" aria-pressed="false">ChatGPT</button>
+      </div>
+    </div>
+  </section>
 
-    <ol class="prep-steps">
-      <li data-step="account">
-        <h2>สมัครบัญชี Claude หรือ ChatGPT</h2>
-        <p>เลือกอย่างใดอย่างหนึ่ง ถ้ายังไม่มีทั้งสองอย่าง แนะนำ Claude สมัครด้วยอีเมลหรือบัญชี Google ได้</p>
-        <div class="prep-links">
-          <div class="pl main"><b>Claude</b><small>แนะนำ · สมัครด้วยอีเมลหรือ Google</small><a class="btn btn--glow btn--small" href="https://claude.ai/login" rel="noopener" target="_blank">สมัคร Claude</a></div>
-          <div class="pl"><b>ChatGPT</b><small>ถ้าใช้ ChatGPT อยู่แล้ว ใช้บัญชีเดิมได้</small><a class="btn btn--line btn--small" href="https://chatgpt.com/" rel="noopener" target="_blank">สมัคร ChatGPT</a></div>
+  <div class="lesson">
+    <aside class="guide" aria-label="ลัคกี้พาพี่เตรียมเครื่อง">
+      <img id="pose" src="/xvisor/learn/voice/lucky-1.webp" width="229" height="320" alt="ลัคกี้ คู่หู AI" fetchpriority="high">
+      <p id="talk" class="talk">เริ่มจากอัปเดตเครื่องก่อนนะครับ เสียบสายชาร์จไว้เลย</p>
+      <div class="guide-progress">
+        <span class="count" id="count">ขั้นที่ 1 จาก 7</span>
+        <div class="meter" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+    </aside>
+
+    <div class="guide-steps">
+
+<!-- ============ 1. OS update ============ -->
+      <section id="s1" class="step" data-pose="1" data-talk="เริ่มจากอัปเดตเครื่องก่อนนะครับ เสียบสายชาร์จไว้เลย" aria-labelledby="s1t">
+        <p class="eyebrow">ขั้นที่ 1</p>
+        <h2 id="s1t">อัปเดต <span class="os-win">Windows</span><span class="os-mac">macOS</span> เป็นรุ่นล่าสุด</h2>
+        <div class="meta"><span>⏱ 30–60 นาที</span><span>🔌 เสียบสายชาร์จ</span><span>📶 ต่อ Wi-Fi</span></div>
+        <p class="small">ทำวันก่อนเรียน บางเครื่องต้องรีสตาร์ตหลายรอบ ถ้าทำในห้องเรียนจะเสียเวลาทั้งคาบ</p>
+        <div class="pdemo" data-demo><div class="dscr">
+          <!-- Windows -->
+          <div class="sc desk-win os-win" data-say="กดปุ่ม Start (รูปหน้าต่าง 4 ช่อง) ที่แถบล่างของจอ แล้วกด Settings (รูปเฟือง)">
+            <div class="w rv stm" style="left:24%;right:24%;top:10%;bottom:3.4em;background:#f3f5fa;padding:1em;display:grid;align-content:start;gap:.7em">
+              <div class="card-m" style="background:#fff">🔍 Search for apps, settings, and documents</div>
+              <b style="font-size:.9em">Pinned</b>
+              <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:.5em">
+                <span class="ficon dark" data-hit="2"><span class="tb" style="background:#e8ecf4">⚙️</span>Settings</span>
+                <span class="ficon dark"><span class="tb" style="background:#e8ecf4">📁</span>File Explorer</span>
+                <span class="ficon dark"><span class="tb" style="background:#e8ecf4">🌐</span>Edge</span>
+                <span class="ficon dark"><span class="tb" style="background:#e8ecf4">🛍️</span>Store</span>
+              </div>
+            </div>
+            <div class="taskbar"><span class="tb winlogo" data-hit="1" data-reveal=".stm"><i></i><i></i><i></i><i></i></span><span class="tb">🔍</span><span class="tb">📁</span><span class="tb">🌐</span><span class="tb">🛍️</span></div>
+          </div>
+          <div class="sc desk-win os-win" data-say="ในหน้า Settings กด Windows Update (ล่างสุดของแถบซ้าย) แล้วกด Check for updates">
+            <div class="w" style="left:5%;right:5%;top:5%;bottom:10%">
+              <div class="tt">⚙️ Settings<span class="wc">–□✕</span></div>
+              <div class="side"><div>🏠 Home</div><div>💻 System</div><div>📶 Bluetooth &amp; devices</div><div>🌐 Network &amp; internet</div><div>🎨 Personalization</div><div>📦 Apps</div><div>👤 Accounts</div><div>🕒 Time &amp; language</div><div data-hit="1" data-reveal=".wu">🔄 Windows Update</div></div>
+              <div class="main">
+                <h4 class="rv wu">Windows Update</h4>
+                <div class="card-m rv wu"><span>เช็กว่ามีอัปเดตใหม่ไหม</span><span class="btn-m" data-hit="2" data-reveal=".wp">Check for updates</span>
+                  <div class="rv wp"><small>Downloading &amp; installing…</small><div class="prog"><i></i></div></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="sc desk-win os-win" data-say="ขึ้นปุ่ม Restart now ให้กด เครื่องจะดับแล้วเปิดใหม่ อาจนานและหลายรอบ ห้ามปิดเครื่องเอง">
+            <div class="w" style="left:5%;right:5%;top:5%;bottom:10%">
+              <div class="tt">⚙️ Settings<span class="wc">–□✕</span></div>
+              <div class="side"><div>🏠 Home</div><div>💻 System</div><div>📦 Apps</div><div class="sel">🔄 Windows Update</div></div>
+              <div class="main"><h4>Windows Update</h4>
+                <div class="card-m"><b>Restart required</b><span>Your device needs to restart to install updates</span><span class="btn-m" data-hit="1" data-reveal=".rs">Restart now</span></div></div>
+            </div>
+            <div class="rv rs abs" style="inset:0;z-index:10;background:#0a3a8c;color:#fff;display:grid;place-items:center;text-align:center;font-size:1.3em">⟳<br>Working on updates 35%<br><small>Don't turn off your PC</small></div>
+          </div>
+          <div class="sc desk-win os-win" data-say="เปิดกลับมาแล้ว เข้า Windows Update กด Check for updates อีกรอบ จนขึ้น You're up to date คือเสร็จ">
+            <div class="w" style="left:5%;right:5%;top:5%;bottom:10%">
+              <div class="tt">⚙️ Settings<span class="wc">–□✕</span></div>
+              <div class="side"><div>🏠 Home</div><div>💻 System</div><div>📦 Apps</div><div class="sel">🔄 Windows Update</div></div>
+              <div class="main"><h4>Windows Update</h4>
+                <span class="btn-m" data-hit="1" data-reveal=".ud">Check for updates</span>
+                <div class="big-ok rv ud"><b>✓</b><span class="ok">You're up to date</span><small>Last checked: Today</small></div></div>
+            </div>
+          </div>
+          <!-- Mac -->
+          <div class="sc desk-mac os-mac" data-say="กดรูปแอปเปิ้ลที่มุมซ้ายบนของจอ แล้วกด System Settings…">
+            <div class="menubar"><span class="apple" data-hit="1" data-reveal=".am"><svg><use href="#apl"/></svg></span><b>Finder</b><span>File</span><span>Edit</span><span>View</span><span>Go</span></div>
+            <div class="menu rv am" style="left:1.5%;top:2.2em"><div>About This Mac</div><hr><div data-hit="2">System Settings…</div><div>App Store…</div><hr><div>Restart…</div><div>Shut Down…</div></div>
+          </div>
+          <div class="sc desk-mac os-mac" data-say="กด General ที่แถบซ้าย แล้วกด Software Update">
+            <div class="w" style="left:8%;right:8%;top:8%;bottom:6%">
+              <div class="tt"><span class="dots"><i></i><i></i><i></i></span>System Settings</div>
+              <div class="side"><div>📶 Wi-Fi</div><div>🔵 Bluetooth</div><div>🌐 Network</div><div>🔔 Notifications</div><div data-hit="1" data-reveal=".gn">⚙️ General</div><div>🖥 Displays</div><div>🔋 Battery</div></div>
+              <div class="main"><h4 class="rv gn">General</h4>
+                <div class="lst rv gn"><div>ℹ️ About</div><div data-hit="2">🔄 Software Update</div><div>💾 Storage</div><div>⏱ Date &amp; Time</div></div></div>
+            </div>
+          </div>
+          <div class="sc desk-mac os-mac" data-say="มีอัปเดต กด Update Now แล้วใส่รหัสผ่านเครื่อง รอจนเครื่องเปิดใหม่ ห้ามปิดฝา">
+            <div class="w" style="left:8%;right:8%;top:8%;bottom:6%">
+              <div class="tt"><span class="dots"><i></i><i></i><i></i></span>Software Update</div>
+              <div class="main" style="left:0">
+                <div class="card-m"><b>Updates Available</b><span>macOS update · ติดตั้งแล้วเครื่องจะรีสตาร์ต</span><span class="btn-m" data-hit="1" data-reveal=".mp">Update Now</span>
+                  <div class="rv mp"><small>Downloading…</small><div class="prog"><i></i></div></div></div></div>
+            </div>
+          </div>
+          <div class="sc desk-mac os-mac" data-say="เปิดกลับมา เข้า Software Update อีกครั้ง ขึ้น Your Mac is up to date คือเสร็จ">
+            <div class="w" style="left:8%;right:8%;top:8%;bottom:6%">
+              <div class="tt"><span class="dots"><i></i><i></i><i></i></span>Software Update</div>
+              <div class="main big-ok" style="left:0;place-content:center"><b>✓</b><span class="ok">Your Mac is up to date</span><small>macOS · เวอร์ชันล่าสุดของเครื่องนี้</small></div>
+            </div>
+          </div>
+        </div></div>
+        <p class="demo-note">ภาพจำลอง หน้าจอจริงอาจต่างเล็กน้อย กดตัวเลขด้านล่างเพื่อดูทีละภาพได้</p>
+        <details>
+          <summary>ติดตรงไหน กดดู</summary>
+          <ul class="tips">
+            <li class="os-win"><b>Windows 10</b> หน้าตาต่างนิดหน่อย: Settings › <b>Update &amp; Security</b> › Windows Update</li>
+            <li class="os-win">แอป Claude ใช้ได้กับ <b>Windows 10 ขึ้นไป</b></li>
+            <li class="os-mac">ดูรุ่นเครื่อง: รูปแอปเปิ้ล › About This Mac · แอป Claude ต้องเป็น <b>macOS 13 (Ventura) ขึ้นไป</b></li>
+            <li class="os-mac">มีรุ่นใหญ่ใหม่ให้อัป (Upgrade Now) อัปได้เลย แต่ใช้เวลานาน เริ่มตั้งแต่เช้า</li>
+            <li>อัปเดตค้างที่เปอร์เซ็นต์เดิมนาน ปล่อยไว้ อย่ากดปิดเครื่อง</li>
+            <li>เครื่องอัปเดตไม่ได้แล้ว (เครื่องเก่ามาก) แจ้งทีมก่อนวันเรียน จะได้เตรียมทางอื่นให้</li>
+          </ul>
+        </details>
+        <label class="pcheck"><input type="checkbox" data-key="os"> ขึ้นว่าเครื่องเป็นรุ่นล่าสุดแล้ว</label>
+      </section>
+
+<!-- ============ 2. App ============ -->
+      <section id="s2" class="step" data-pose="3" data-talk="ต่อไปโหลดแอปลงคอม ใช้แอป ไม่ใช่เว็บนะครับ" aria-labelledby="s2t">
+        <p class="eyebrow">ขั้นที่ 2</p>
+        <h2 id="s2t">โหลดแอป <span class="ai-claude">Claude</span><span class="ai-gpt">ChatGPT</span> รุ่นล่าสุดลงคอม</h2>
+        <div class="meta"><span>⏱ 10 นาที</span><span>💻 ใช้แอป ไม่ใช่เว็บ</span></div>
+        <p class="small">ลัคกี้ทำงานกับไฟล์ในเครื่องได้เฉพาะในแอปบนคอม เปิดในเบราว์เซอร์จะตัดคลิปไม่ได้</p>
+        <div class="pdemo" data-demo><div class="dscr">
+          <div class="sc desk" data-say="กดปุ่มโหลดแอปใต้ภาพนี้ จะเปิดหน้าดาวน์โหลดทางการ แล้วกด Download">
+            <div class="w browser" style="left:5%;right:5%;top:5%;bottom:7%">
+              <div class="tt"><span class="dots os-mac"><i></i><i></i><i></i></span>Download<span class="wc os-win">–□✕</span></div>
+              <div class="addr"><span class="ai-claude">🔒 claude.ai/download</span><span class="ai-gpt">🔒 chatgpt.com/download</span></div>
+              <div class="big-ok" style="padding-top:1.4em;gap:.8em">
+                <span class="logo-c ai-claude">✻</span><span class="logo-g ai-gpt">◎</span>
+                <h4 style="margin:0;font-size:1.4em"><span class="ai-claude">Claude</span><span class="ai-gpt">ChatGPT</span> for desktop</h4>
+                <span class="btn-m dark os-win" data-hit="1" data-reveal=".dl">⬇ Download for Windows</span>
+                <span class="btn-m dark os-mac" data-hit="1" data-reveal=".dl">⬇ Download for Mac</span>
+              </div>
+              <div class="menu rv dl" style="right:2%;top:4.6em"><div>📄 <span class="ai-claude os-win">Claude Setup.exe</span><span class="ai-claude os-mac">Claude.dmg</span><span class="ai-gpt os-win">ChatGPT Installer.exe</span><span class="ai-gpt os-mac">ChatGPT.dmg</span> <span class="ok">✓</span></div></div>
+            </div>
+          </div>
+          <div class="sc desk-win os-win ai-claude" data-say="ดับเบิลคลิกไฟล์ Claude Setup ที่โหลดมา (อยู่ในโฟลเดอร์ Downloads) ระบบติดตั้งให้เอง แล้วแอปจะเปิดขึ้นมา">
+            <div class="w" style="left:6%;right:6%;top:6%;bottom:11%">
+              <div class="tt">📁 Downloads<span class="wc">–□✕</span></div>
+              <div class="side"><div>🏠 Home</div><div>🖥 Desktop</div><div class="sel">⬇ Downloads</div><div>📄 Documents</div></div>
+              <div class="main" style="grid-template-columns:repeat(3,1fr)"><span class="file" data-hit="1" data-label="ดับเบิลคลิก" data-reveal=".ins"><i style="background:#d97757;color:#fff">✻</i>Claude Setup.exe</span></div>
+            </div>
+            <div class="dialog rv ins" style="left:28%;right:28%;top:30%"><span class="logo-c" style="margin:auto">✻</span><b>Installing Claude…</b><div class="prog"><i></i></div></div>
+          </div>
+          <div class="sc desk-win os-win ai-gpt" data-say="เปิดไฟล์ที่โหลดมา Windows จะพาไป Microsoft Store กด Install (หรือ Get) รอจนเสร็จ">
+            <div class="w" style="left:6%;right:6%;top:6%;bottom:11%">
+              <div class="tt">🛍️ Microsoft Store<span class="wc">–□✕</span></div>
+              <div class="main" style="left:0;grid-template-columns:auto 1fr;align-items:center;gap:1em">
+                <span class="logo-g" style="font-size:2.2em">◎</span>
+                <div style="display:grid;gap:.4em"><h4>ChatGPT</h4><small>OpenAI</small><span class="btn-m" data-hit="1" data-reveal=".gi">Install</span><div class="rv gi"><div class="prog"><i></i></div></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="sc desk-mac os-mac" data-say="ดับเบิลคลิกไฟล์ .dmg จะเปิดหน้าต่างนี้ ลากไอคอนไปวางที่โฟลเดอร์ Applications">
+            <div class="w" style="left:16%;right:16%;top:14%;bottom:18%">
+              <div class="tt"><span class="dots"><i></i><i></i><i></i></span><span class="ai-claude">Claude</span><span class="ai-gpt">ChatGPT</span></div>
+              <div class="main" style="left:0;grid-template-columns:1fr auto 1fr;align-items:center;place-items:center;height:70%">
+                <span class="ficon dark ai-claude" data-hit="1" data-drag=".apf"><span class="logo-c">✻</span>Claude</span>
+                <span class="ficon dark ai-gpt" data-hit="1" data-drag=".apf"><span class="logo-g">◎</span>ChatGPT</span>
+                <span style="font-size:2em;color:#999">➜</span>
+                <span class="ficon dark apf"><span class="fold blue"></span>Applications</span>
+              </div>
+            </div>
+          </div>
+          <div class="sc desk" data-say="เปิดแอป แล้วเข้าสู่ระบบ ใช้บัญชีเดียวกับที่จะสมัครแพ็กเกจในขั้นที่ 3">
+            <div class="w capp ai-claude" style="left:12%;right:12%;top:8%;bottom:8%">
+              <div class="tt"><span class="dots os-mac"><i></i><i></i><i></i></span>Claude<span class="wc os-win">–□✕</span></div>
+              <div class="big-ok" style="padding-top:1.6em;gap:.7em"><span class="logo-c">✻</span><h4 style="margin:0">Welcome to Claude</h4>
+                <span class="btn-m grey" data-hit="1" data-reveal=".lg" style="justify-self:center">G Continue with Google</span><span class="btn-m grey" style="justify-self:center">✉ Continue with email</span>
+                <span class="rv lg ok">✓ เข้าสู่ระบบแล้ว</span></div>
+            </div>
+            <div class="w gapp ai-gpt" style="left:12%;right:12%;top:8%;bottom:8%">
+              <div class="tt"><span class="dots os-mac"><i></i><i></i><i></i></span>ChatGPT<span class="wc os-win">–□✕</span></div>
+              <div class="big-ok" style="padding-top:1.6em;gap:.7em"><span class="logo-g">◎</span><h4 style="margin:0">Welcome to ChatGPT</h4>
+                <span class="btn-m dark" data-hit="1" data-reveal=".lg" style="justify-self:center">Log in</span><span class="btn-m grey" style="justify-self:center">Sign up</span>
+                <span class="rv lg ok">✓ เข้าสู่ระบบแล้ว</span></div>
+            </div>
+          </div>
+          <div class="sc desk-mac os-mac ai-claude" data-say="มีแอปอยู่แล้ว? กดเมนู Claude ที่แถบบนสุด › Check for Updates… ให้เป็นรุ่นล่าสุด">
+            <div class="menubar"><span class="apple"><svg><use href="#apl"/></svg></span><b data-hit="1" data-reveal=".cm" style="padding:.1em .4em;border-radius:.3em">Claude</b><span>File</span><span>Edit</span><span>View</span><span>Help</span></div>
+            <div class="menu rv cm" style="left:5%;top:2.2em"><div>About Claude</div><div data-hit="2" data-reveal=".ct">Check for Updates…</div><hr><div>Settings…</div><div>Quit Claude</div></div>
+            <div class="toast rv ct" style="left:30%;top:45%">✓ Claude เป็นรุ่นล่าสุดแล้ว</div>
+          </div>
+          <div class="sc desk-win os-win ai-claude" data-say="มีแอปอยู่แล้ว? กด ☰ มุมซ้ายบนของแอป › Help › Check for Updates… ให้เป็นรุ่นล่าสุด">
+            <div class="w capp" style="left:6%;right:6%;top:6%;bottom:11%">
+              <div class="tt"><span data-hit="1" data-reveal=".hm" style="font-size:1.2em;padding:0 .3em">☰</span>Claude<span class="wc">–□✕</span></div>
+            </div>
+            <div class="menu rv hm" style="left:7%;top:12%"><div>File ›</div><div>Edit ›</div><div>View ›</div><div data-hit="2" data-reveal=".hs">Help ›</div></div>
+            <div class="menu rv hs" style="left:29%;top:25%"><div data-hit="3" data-reveal=".ht">Check for Updates…</div><div>About Claude</div></div>
+            <div class="toast rv ht" style="left:30%;top:58%">✓ Claude เป็นรุ่นล่าสุดแล้ว</div>
+          </div>
+          <div class="sc desk-mac os-mac ai-gpt" data-say="มีแอปอยู่แล้ว? กดเมนู ChatGPT ที่แถบบนสุด › Check for Updates… ให้เป็นรุ่นล่าสุด">
+            <div class="menubar"><span class="apple"><svg><use href="#apl"/></svg></span><b data-hit="1" data-reveal=".gm" style="padding:.1em .4em;border-radius:.3em">ChatGPT</b><span>File</span><span>Edit</span><span>View</span><span>Window</span></div>
+            <div class="menu rv gm" style="left:5%;top:2.2em"><div>About ChatGPT</div><div data-hit="2" data-reveal=".gt">Check for Updates…</div><hr><div>Settings…</div><div>Quit ChatGPT</div></div>
+            <div class="toast rv gt" style="left:30%;top:45%">✓ ChatGPT เป็นรุ่นล่าสุดแล้ว</div>
+          </div>
+          <div class="sc desk-win os-win ai-gpt" data-say="มีแอปอยู่แล้ว? เปิด Microsoft Store › Library › Get updates ให้เป็นรุ่นล่าสุด">
+            <div class="w" style="left:6%;right:6%;top:6%;bottom:11%">
+              <div class="tt">🛍️ Microsoft Store<span class="wc">–□✕</span></div>
+              <div class="side" style="width:22%"><div>🏠 Home</div><div>📦 Apps</div><div>🎮 Gaming</div><div data-hit="1" data-reveal=".lb">📚 Library</div></div>
+              <div class="main" style="left:22%"><h4 class="rv lb">Library</h4><span class="btn-m rv lb" data-hit="2" data-reveal=".gu">Get updates</span><div class="lst rv gu"><div><span class="logo-g" style="font-size:.6em">◎</span> ChatGPT <span class="ok" style="margin-left:auto">Up to date ✓</span></div></div></div>
+            </div>
+          </div>
+        </div></div>
+        <div class="links two">
+          <a class="action action-primary ai-claude os-win" href="https://claude.ai/claude-code/desktop-download?platform=win-x64" rel="noopener"><span class="action-art" aria-hidden="true"><span class="emo">⬇️</span></span><span><strong>โหลด Claude สำหรับ Windows</strong><small>คอมทั่วไป (x64)</small></span><span aria-hidden="true">→</span></a>
+          <a class="action ai-claude os-win" href="https://claude.ai/claude-code/desktop-download?platform=win-arm64" rel="noopener"><span class="action-art" aria-hidden="true"><span class="emo">⬇️</span></span><span><strong>Windows ARM</strong><small>เฉพาะเครื่องชิป Snapdragon</small></span><span aria-hidden="true">→</span></a>
+          <a class="action action-primary ai-claude os-mac" href="https://claude.ai/claude-code/desktop-download?platform=mac" rel="noopener"><span class="action-art" aria-hidden="true"><span class="emo">⬇️</span></span><span><strong>โหลด Claude สำหรับ Mac</strong><small>ใช้ได้ทั้งชิป Apple และ Intel</small></span><span aria-hidden="true">→</span></a>
+          <a class="action action-primary ai-gpt" href="https://chatgpt.com/download/" rel="noopener" target="_blank"><span class="action-art" aria-hidden="true"><span class="emo">⬇️</span></span><span><strong>โหลดแอป ChatGPT</strong><small>หน้าดาวน์โหลดทางการ เลือก <span class="os-win">Windows</span><span class="os-mac">Mac</span></small></span><span aria-hidden="true">→</span></a>
+          <a class="action ai-claude" href="https://claude.ai/download" rel="noopener" target="_blank"><span class="action-art" aria-hidden="true"><span class="emo">🌐</span></span><span><strong>โหลดไม่ได้?</strong><small>เปิดหน้าดาวน์โหลดทางการ เลือกเครื่องเอง</small></span><span aria-hidden="true">→</span></a>
         </div>
-        <label class="prep-check"><input type="checkbox"> มีบัญชีแล้ว และเข้าสู่ระบบได้</label>
-      </li>
+        <details>
+          <summary>ติดตรงไหน กดดู</summary>
+          <ul class="tips">
+            <li class="os-win">ขึ้นหน้าต่าง "Do you want to allow this app to make changes" กด <b>Yes</b></li>
+            <li class="os-mac">เปิดครั้งแรกขึ้นเตือนว่าโหลดจากอินเทอร์เน็ต กด <b>Open</b></li>
+            <li>มีแอปอยู่แล้ว แต่ไม่แน่ใจว่ารุ่นล่าสุด: โหลดจากปุ่มด้านบนแล้วติดตั้งทับได้ แชตเดิมไม่หาย</li>
+            <li class="ai-claude">เปิดแอปแล้วต้องเห็นแท็บ <b>Chat · Cowork · Code</b> ด้านบน ถ้าไม่เห็นแท็บ Code ให้ทำขั้นที่ 3 ก่อน แล้วปิดเปิดแอปใหม่</li>
+          </ul>
+        </details>
+        <label class="pcheck"><input type="checkbox" data-key="app"> เปิดแอปบนคอม และเข้าสู่ระบบได้แล้ว</label>
+      </section>
 
-      <li data-step="app">
-        <h2>โหลดแอป ติดตั้งลงคอมไว้ก่อน</h2>
-        <p>ติดตั้งแอปของบัญชีที่สมัครในข้อ 1 แล้วเปิดแอป เข้าสู่ระบบให้เรียบร้อย ใช้คอมเครื่องที่จะนำมาเรียน</p>
-        <div class="prep-links">
-          <div class="pl main"><b>Claude สำหรับ Windows</b><small>ดาวน์โหลดไฟล์ติดตั้ง แล้วดับเบิลคลิกเพื่อติดตั้ง</small><a class="btn btn--glow btn--small" href="https://claude.ai/api/desktop/win32/x64/setup/latest/redirect" rel="noopener">โหลด Claude (Windows)</a></div>
-          <div class="pl"><b>Claude สำหรับ Mac</b><small>เปิดไฟล์ .dmg แล้วลาก Claude ไปที่ Applications</small><a class="btn btn--line btn--small" href="https://claude.ai/api/desktop/darwin/universal/dmg/latest/redirect" rel="noopener">โหลด Claude (Mac)</a></div>
-          <div class="pl"><b>ChatGPT สำหรับ Windows / Mac</b><small>เลือกเครื่องของพี่ในหน้าดาวน์โหลดทางการ</small><a class="btn btn--line btn--small" href="https://chatgpt.com/download/" rel="noopener" target="_blank">โหลด ChatGPT</a></div>
-          <div class="pl"><b>โหลดไม่ได้?</b><small>เปิดหน้าดาวน์โหลดทางการของ Claude แล้วเลือกเครื่องเอง</small><a class="btn btn--line btn--small" href="https://claude.com/download" rel="noopener" target="_blank">หน้าดาวน์โหลด Claude</a></div>
+<!-- ============ 3. Plan ============ -->
+      <section id="s3" class="step" data-pose="2" data-talk="ห้องเรียนใช้แพ็กเกจเสียเงิน อย่างน้อย 20 ดอลลาร์ต่อเดือนครับ" aria-labelledby="s3t">
+        <p class="eyebrow">ขั้นที่ 3</p>
+        <h2 id="s3t">สมัคร <span class="ai-claude">Claude Pro</span><span class="ai-gpt">ChatGPT Plus</span> (อย่างน้อย $20/เดือน)</h2>
+        <div class="meta"><span>⏱ 5 นาที</span><span>💳 บัตรเครดิต หรือเดบิต</span></div>
+        <p class="small">แบบฟรีเปิดโฟลเดอร์และตัดคลิปไม่ได้ ห้องเรียนต้องใช้แพ็กเกจเสียเงินเท่านั้น</p>
+        <div class="pdemo" data-demo><div class="dscr">
+          <div class="sc desk ai-claude" data-say="กดชื่อพี่ที่มุมซ้ายล่างของ Claude แล้วกด Upgrade plan (หรือกดปุ่มสมัครใต้ภาพนี้)">
+            <div class="w capp" style="left:5%;right:5%;top:5%;bottom:7%">
+              <div class="tt"><span class="dots os-mac"><i></i><i></i><i></i></span>Claude<span class="wc os-win">–□✕</span></div>
+              <div class="side" style="background:#efe7dc;width:28%"><div>＋ New chat</div><div>💬 Chats</div><div>📁 Projects</div></div>
+              <div class="abs" data-hit="1" data-reveal=".um" style="left:1%;bottom:.5em;width:26%;padding:.4em .6em;border-radius:.5em;background:#fff;font-size:.9em">👤 พี่<br><small style="color:#888">Free plan</small></div>
+              <div class="menu rv um" style="left:1%;bottom:3.6em"><div>⚙️ Settings</div><div data-hit="2">⬆️ Upgrade plan</div><div>❓ Get help</div></div>
+              <div class="main" style="left:28%;place-content:center;text-align:center;color:#7a6a58"><h4>สวัสดีครับพี่</h4></div>
+            </div>
+          </div>
+          <div class="sc desk ai-claude" data-say="เลือก Pro ราว 20 ดอลลาร์ต่อเดือน (แบบ Max แพงกว่า ไม่จำเป็นสำหรับห้องเรียน)">
+            <div class="w capp" style="left:5%;right:5%;top:5%;bottom:7%">
+              <div class="tt">🔒 claude.ai/upgrade</div>
+              <div class="plans"><div><span>Free</span><b>$0</b><small>แชตทั่วไป</small></div>
+                <div class="pick"><span>Pro</span><b>$20</b><small>ต่อเดือน · ใช้ Code และ Cowork ได้</small><span class="btn-m orange" data-hit="1">Get Pro plan</span></div>
+                <div><span>Max</span><b>$100+</b><small>ใช้หนักมาก</small></div></div>
+            </div>
+          </div>
+          <div class="sc desk ai-gpt" data-say="กด Upgrade plan ที่มุมซ้ายล่างของ ChatGPT (หรือกดปุ่มสมัครใต้ภาพนี้)">
+            <div class="w gapp" style="left:5%;right:5%;top:5%;bottom:7%">
+              <div class="tt"><span class="dots os-mac"><i></i><i></i><i></i></span>ChatGPT<span class="wc os-win">–□✕</span></div>
+              <div class="gside"><div>✏️ New chat</div><div>🔍 Search chats</div><div>📁 Projects</div></div>
+              <div class="abs" data-hit="1" style="left:1%;bottom:.5em;width:24%;padding:.4em .6em;border-radius:.5em;background:#f0f0f0;font-size:.9em">⬆️ Upgrade plan<br><small style="color:#888">พี่ · Free</small></div>
+              <div class="main" style="left:26%;place-content:center;text-align:center"><h4>What can I help with?</h4></div>
+            </div>
+          </div>
+          <div class="sc desk ai-gpt" data-say="เลือก Plus ราว 20 ดอลลาร์ต่อเดือน (แบบ Pro แพงกว่า ไม่จำเป็นสำหรับห้องเรียน)">
+            <div class="w gapp" style="left:5%;right:5%;top:5%;bottom:7%">
+              <div class="tt">Upgrade your plan</div>
+              <div class="plans"><div><span>Free</span><b>$0</b><small>แชตทั่วไป</small></div>
+                <div class="pick" style="border-color:#111;background:#fafafa"><span>Plus</span><b>$20</b><small>ต่อเดือน</small><span class="btn-m dark" data-hit="1">Get Plus</span></div>
+                <div><span>Pro</span><b>$200</b><small>ใช้หนักมาก</small></div></div>
+            </div>
+          </div>
+          <div class="sc desk" data-say="กรอกบัตรเครดิตหรือบัตรเดบิต แล้วกด Subscribe">
+            <div class="w" style="left:20%;right:20%;top:6%;bottom:6%">
+              <div class="tt">🔒 ชำระเงิน</div>
+              <div class="main form-m" style="left:0"><b><span class="ai-claude">Claude Pro</span><span class="ai-gpt">ChatGPT Plus</span> · $20 / month</b>
+                <span>Card number</span><span>MM / YY · CVC</span><span>Name on card</span>
+                <span class="btn-m" data-hit="1" data-reveal=".pd" style="color:#fff">Subscribe</span><span class="rv pd ok" style="border:0;background:none">✓ ชำระเงินสำเร็จ</span></div>
+            </div>
+          </div>
+          <div class="sc desk" data-say="ใต้ชื่อพี่เปลี่ยนเป็น Pro (หรือ Plus) คือสมัครสำเร็จ">
+            <div class="w capp ai-claude" style="left:5%;right:5%;top:5%;bottom:7%">
+              <div class="tt">Claude</div>
+              <div class="side" style="background:#efe7dc;width:28%"><div>＋ New chat</div><div>💬 Chats</div></div>
+              <div class="abs" style="left:1%;bottom:.5em;width:26%;padding:.4em .6em;border-radius:.5em;background:#fff;font-size:.9em;outline:.15em solid #2c9c55">👤 พี่<br><small class="ok">Pro plan ✓</small></div>
+              <div class="main big-ok" style="left:28%;place-content:center"><b>✓</b><span class="ok">พร้อมใช้ Pro แล้ว</span></div>
+            </div>
+            <div class="w gapp ai-gpt" style="left:5%;right:5%;top:5%;bottom:7%">
+              <div class="tt">ChatGPT</div>
+              <div class="gside"><div>✏️ New chat</div><div>📁 Projects</div></div>
+              <div class="abs" style="left:1%;bottom:.5em;width:24%;padding:.4em .6em;border-radius:.5em;background:#f0f0f0;font-size:.9em;outline:.15em solid #2c9c55">👤 พี่<br><small class="ok">Plus ✓</small></div>
+              <div class="main big-ok" style="left:26%;place-content:center"><b>✓</b><span class="ok">พร้อมใช้ Plus แล้ว</span></div>
+            </div>
+          </div>
+        </div></div>
+        <div class="links">
+          <a class="action action-primary ai-claude" href="https://claude.ai/upgrade" rel="noopener" target="_blank"><span class="action-art" aria-hidden="true"><span class="emo">💳</span></span><span><strong>สมัคร Claude Pro</strong><small>เข้าสู่ระบบแล้วเลือก Pro</small></span><span aria-hidden="true">→</span></a>
+          <a class="action action-primary ai-gpt" href="https://chatgpt.com/#pricing" rel="noopener" target="_blank"><span class="action-art" aria-hidden="true"><span class="emo">💳</span></span><span><strong>สมัคร ChatGPT Plus</strong><small>เข้าสู่ระบบแล้วเลือก Plus</small></span><span aria-hidden="true">→</span></a>
         </div>
-        <label class="prep-check"><input type="checkbox"> ติดตั้งแล้ว เปิดแอปและเข้าสู่ระบบได้</label>
-      </li>
+        <div class="warn">บัตรเดบิตส่วนใหญ่ต้อง<b>เปิดใช้จ่ายออนไลน์ / ต่างประเทศ</b>ในแอปธนาคารก่อน ไม่งั้นตัดเงินไม่ผ่าน · สมัครบนคอมด้วยบัญชีเดียวกับที่เข้าแอปในขั้นที่ 2 · ราคาเป็นดอลลาร์ ยอดบาทขึ้นกับอัตราแลกเปลี่ยนและภาษี</div>
+        <label class="pcheck"><input type="checkbox" data-key="plan"> ใต้ชื่อพี่ขึ้น <span class="ai-claude">&nbsp;Pro&nbsp;</span><span class="ai-gpt">&nbsp;Plus&nbsp;</span> แล้ว</label>
+      </section>
 
-      <li data-step="plan">
-        <h2>สมัครแพ็กเกจ Pro ของ Claude</h2>
-        <p>ในห้องเรียนต้องใช้ความสามารถของแพ็กเกจเสียเงิน สมัครในแอปหรือเว็บ Claude เมนูอัปเกรด (Upgrade) เลือก Pro</p>
-        <p><b style="color:#fff">ถ้ามี ChatGPT แบบเสียเงินอยู่แล้ว (Plus หรือ Pro) ใช้ ChatGPT ได้เลย</b> ไม่ต้องสมัคร Claude เพิ่ม</p>
-        <div class="prep-links">
-          <div class="pl main"><b>Claude Pro</b><small>เข้าสู่ระบบแล้วกดอัปเกรด เลือก Pro</small><a class="btn btn--glow btn--small" href="https://claude.ai/upgrade" rel="noopener" target="_blank">สมัคร Claude Pro</a></div>
+<!-- ============ 4. Folder ============ -->
+      <section id="s4" class="step" data-pose="1" data-talk="สร้างบ้านให้ลัคกี้ โฟลเดอร์ชื่อ Lucky บน Desktop ครับ" aria-labelledby="s4t">
+        <p class="eyebrow">ขั้นที่ 4</p>
+        <h2 id="s4t">สร้างโฟลเดอร์ Lucky แล้วเปิดให้ <span class="ai-claude">Claude</span><span class="ai-gpt">ChatGPT</span> เข้าได้</h2>
+        <div class="meta"><span>⏱ 5 นาที</span><span>📁 ไว้บน Desktop</span></div>
+        <p class="small">ลัคกี้เห็นเฉพาะไฟล์ในโฟลเดอร์ที่พี่เปิดให้ งานคลิปทุกงานจะอยู่ในโฟลเดอร์นี้</p>
+        <div class="pdemo" data-demo><div class="dscr">
+          <div class="sc desk-win os-win" data-say="คลิกขวาที่ที่ว่างบน Desktop เลือก New › Folder">
+            <span class="spot" data-hit="1" data-label="คลิกขวา" data-reveal=".cx" style="left:40%;top:30%"></span>
+            <div class="menu rv cx" style="left:44%;top:36%"><div>View ›</div><div>Sort by ›</div><div>Refresh</div><hr><div data-hit="2" data-reveal=".nx">New ›</div><hr><div>Display settings</div></div>
+            <div class="menu rv nx" style="left:63%;top:52%"><div data-hit="3">📁 Folder</div><div>🔗 Shortcut</div><div>📄 Text Document</div></div>
+            <div class="taskbar"><span class="tb winlogo"><i></i><i></i><i></i><i></i></span><span class="tb">🔍</span><span class="tb">📁</span><span class="tb">🌐</span></div>
+          </div>
+          <div class="sc desk-mac os-mac" data-say="คลิกขวาที่ที่ว่างบน Desktop (หรือกด control ค้างแล้วคลิก) เลือก New Folder">
+            <div class="menubar"><span class="apple"><svg><use href="#apl"/></svg></span><b>Finder</b><span>File</span><span>Edit</span><span>View</span></div>
+            <span class="spot" data-hit="1" data-label="คลิกขวา" data-reveal=".cx" style="left:40%;top:30%"></span>
+            <div class="menu rv cx" style="left:44%;top:36%"><div data-hit="2">New Folder</div><hr><div>Get Info</div><div>Change Wallpaper…</div><div>Use Stacks</div></div>
+          </div>
+          <div class="sc desk-win os-win" data-say="โฟลเดอร์ใหม่ขึ้นมา พิมพ์ชื่อ Lucky (L ตัวใหญ่) แล้วกด Enter">
+            <span class="ficon abs" style="left:42%;top:32%"><span class="fold"></span><span class="fname edit" data-hit="1" data-type="Lucky">New folder</span></span>
+            <div class="taskbar"><span class="tb winlogo"><i></i><i></i><i></i><i></i></span><span class="tb">🔍</span><span class="tb">📁</span><span class="tb">🌐</span></div>
+          </div>
+          <div class="sc desk-mac os-mac" data-say="โฟลเดอร์ใหม่ขึ้นมา พิมพ์ชื่อ Lucky (L ตัวใหญ่) แล้วกด return">
+            <div class="menubar"><span class="apple"><svg><use href="#apl"/></svg></span><b>Finder</b><span>File</span><span>Edit</span><span>View</span></div>
+            <span class="ficon abs" style="left:42%;top:32%"><span class="fold blue"></span><span class="fname edit" data-hit="1" data-type="Lucky">untitled folder</span></span>
+          </div>
+          <div class="sc desk ai-claude" data-say="เปิดแอป Claude กดแท็บ Code แล้วกดปุ่มโฟลเดอร์ใต้ช่องพิมพ์ เลือก Open folder…">
+            <div class="w capp" style="left:5%;right:5%;top:5%;bottom:7%">
+              <div class="tt"><span class="dots os-mac"><i></i><i></i><i></i></span>Claude<span class="wc os-win">–□✕</span></div>
+              <div class="tabs"><span>Chat</span><span>Cowork</span><span data-hit="1" data-reveal=".cu">Code</span></div>
+              <div class="pbox rv cu" style="top:34%"><span class="ph">พิมพ์งานที่อยากให้ทำ…</span><span class="send">↑</span></div>
+              <div class="chiprow rv cu" style="top:60%"><span data-hit="2" data-reveal=".om">📁 เลือกโฟลเดอร์ ▾</span><span>💻 Local ▾</span></div>
+              <div class="menu rv om" style="left:12%;top:70%"><div data-hit="3">📂 Open folder…</div><div>Recent</div></div>
+            </div>
+          </div>
+          <div class="sc desk ai-gpt" data-say="เปิดแอป ChatGPT กดชื่อด้านบนเลือก Codex แล้วกดเปิดโฟลเดอร์ (Open folder หรือ Add new project · Windows กด Ctrl+O ได้)">
+            <div class="w gapp" style="left:5%;right:5%;top:5%;bottom:7%">
+              <div class="tt"><span class="dots os-mac"><i></i><i></i><i></i></span>ChatGPT<span class="wc os-win">–□✕</span></div>
+              <div class="gtop"><span data-hit="1" data-reveal=".gx">ChatGPT ▾</span></div>
+              <div class="menu rv gx" style="left:2%;top:4.6em"><div>💬 ChatGPT</div><div data-hit="2" data-reveal=".go">⌨️ Codex</div></div>
+              <div class="big-ok rv go" style="position:absolute;left:30%;right:10%;top:38%"><span class="btn-m dark" data-hit="3" style="justify-self:center">📂 Open folder / Add new project</span></div>
+            </div>
+          </div>
+          <div class="sc desk" data-say="หน้าต่างเลือกโฟลเดอร์: กด Desktop › กดโฟลเดอร์ Lucky › กด Select Folder (Mac กด Open)">
+            <div class="w" style="left:10%;right:10%;top:8%;bottom:8%">
+              <div class="tt"><span class="dots os-mac"><i></i><i></i><i></i></span>เลือกโฟลเดอร์<span class="wc os-win">–□✕</span></div>
+              <div class="side" style="width:28%"><div>⬇ Downloads</div><div data-hit="1" data-reveal=".fl">🖥 Desktop</div><div>📄 Documents</div><div>🖼 Pictures</div></div>
+              <div class="main" style="left:28%;grid-template-columns:repeat(3,1fr);align-content:start">
+                <span class="ficon dark rv fl" data-hit="2"><span class="fold"></span>Lucky</span><span class="ficon dark rv fl"><span class="fold"></span>งานเก่า</span>
+              </div>
+              <span class="btn-m abs os-win" data-hit="3" style="right:1em;bottom:1em">Select Folder</span>
+              <span class="btn-m abs os-mac" data-hit="3" style="right:1em;bottom:1em">Open</span>
+            </div>
+          </div>
+          <div class="sc desk-mac os-mac" data-say="Mac ถามสิทธิ์เข้าถึง Desktop ให้กด Allow (ถ้าถามซ้ำ กด Allow ทุกครั้ง)">
+            <div class="dialog" style="left:24%;right:24%;top:20%"><span style="font-size:2em">🔐</span>
+              <b>“<span class="ai-claude">Claude</span><span class="ai-gpt">ChatGPT</span>” would like to access files in your Desktop folder.</b>
+              <div class="row"><span class="btn-m grey">Don't Allow</span><span class="btn-m" data-hit="1">Allow</span></div></div>
+          </div>
+          <div class="sc desk" data-say="ใต้ช่องพิมพ์ (หรือแถบซ้าย) ขึ้นชื่อ Lucky คือแอปเข้าโฟลเดอร์ได้แล้ว">
+            <div class="w capp ai-claude" style="left:5%;right:5%;top:5%;bottom:7%">
+              <div class="tt">Claude</div>
+              <div class="tabs"><span>Chat</span><span>Cowork</span><span class="sel">Code</span></div>
+              <div class="pbox" style="top:34%"><span class="ph">พิมพ์งานที่อยากให้ทำ…</span><span class="send">↑</span></div>
+              <div class="chiprow" style="top:60%"><span class="good">📁 Lucky ✓</span><span>💻 Local ▾</span></div>
+            </div>
+            <div class="w gapp ai-gpt" style="left:5%;right:5%;top:5%;bottom:7%">
+              <div class="tt">ChatGPT · Codex</div>
+              <div class="gside"><div class="sel">📁 Lucky ✓</div><div>New chat</div></div>
+              <div class="pbox" style="left:30%;top:50%"><span class="ph">Ask Codex anything…</span><span class="send">↑</span></div>
+            </div>
+          </div>
+        </div></div>
+        <details>
+          <summary>ติดตรงไหน กดดู</summary>
+          <ul class="tips">
+            <li class="ai-claude">ไม่เห็นแท็บ <b>Code</b>: เช็กว่าสมัคร Pro แล้ว (ขั้นที่ 3) และแอปเป็นรุ่นล่าสุด (ขั้นที่ 2) แล้วปิดเปิดแอปใหม่</li>
+            <li class="ai-gpt">ไม่เห็น <b>Codex</b>: เช็กว่าสมัคร Plus แล้ว (ขั้นที่ 3) และแอปเป็นรุ่นล่าสุด (ขั้นที่ 2)</li>
+            <li class="os-mac">เผลอกด Don't Allow: System Settings › Privacy &amp; Security › Files and Folders › เปิดสวิตช์ Desktop ของแอป</li>
+            <li>ชื่อโฟลเดอร์ใช้ <b>Lucky</b> ภาษาอังกฤษ ไม่มีเว้นวรรค ห้องเรียนจะเรียกชื่อนี้</li>
+            <li class="ai-claude">Claude ขออนุญาตบ่อย: ใต้ช่องพิมพ์ เปลี่ยนโหมดเป็น <b>Accept edits</b> จะถามน้อยลง</li>
+          </ul>
+        </details>
+        <label class="pcheck"><input type="checkbox" data-key="folder"> เปิดโฟลเดอร์ Lucky ในแอปได้แล้ว</label>
+      </section>
+
+<!-- ============ 5. Files ============ -->
+      <section id="s5" class="step" data-pose="3" data-talk="ใส่คลิปกับภาพของงานแรกไว้ในบ้าน Lucky ครับ" aria-labelledby="s5t">
+        <p class="eyebrow">ขั้นที่ 5</p>
+        <h2 id="s5t">ใส่คลิปและภาพของงานแรก ลงโฟลเดอร์ Lucky</h2>
+        <div class="meta"><span>⏱ 15–30 นาที</span><span>🎯 เตรียม 1 งาน</span></div>
+        <p class="small">1 งาน = ลูกค้า 1 คน หรือเรื่องของพี่เอง 1 เรื่อง เลือกเฉพาะไฟล์ของงานนี้ ไม่ต้องยกทั้งอัลบั้ม</p>
+        <div class="pdemo" data-demo><div class="dscr">
+          <div class="sc desk-mac os-mac" data-say="ในมือถือ เลือกคลิปและรูปของงานนี้ กดแชร์ › AirDrop ส่งเข้า Mac (มือถือ Android ใช้ Google Drive หรือสาย USB)">
+            <div class="mphone" style="left:34%;top:4%;bottom:4%;width:32%"><div class="ps" style="position:relative">
+              <b style="padding:.5em;font-size:.8em">Recents</b>
+              <div class="grid3"><i data-hit="1" style="background:#ffb3c7">🎤</i><i data-hit="2" style="background:#b7f5c9">🥗</i><i data-hit="3" style="background:#9fe7ff">📱</i><i style="background:#eee">🐶</i><i style="background:#eee">🌅</i><i style="background:#eee">🎂</i></div>
+              <span class="btn-m" data-hit="4" data-reveal=".sh" style="margin:.5em;font-size:.75em;justify-self:center">⬆ Share</span>
+              <div class="msheet rv sh"><div data-hit="5"><i style="background:#1f6feb">📡</i>AirDrop</div><div><i style="background:#06c755">L</i>LINE</div><div><i style="background:#888">✉</i>Mail</div></div>
+            </div></div>
+          </div>
+          <div class="sc desk-win os-win" data-say="ในมือถือ เลือกคลิปและรูปของงานนี้ กดแชร์ › Google Drive แล้วโหลดลงคอม (หรือต่อสายชาร์จเข้าคอมแล้วคัดลอก)">
+            <div class="mphone" style="left:34%;top:4%;bottom:4%;width:32%"><div class="ps" style="position:relative">
+              <b style="padding:.5em;font-size:.8em">Gallery</b>
+              <div class="grid3"><i data-hit="1" style="background:#ffb3c7">🎤</i><i data-hit="2" style="background:#b7f5c9">🥗</i><i data-hit="3" style="background:#9fe7ff">📱</i><i style="background:#eee">🐶</i><i style="background:#eee">🌅</i><i style="background:#eee">🎂</i></div>
+              <span class="btn-m" data-hit="4" data-reveal=".sh" style="margin:.5em;font-size:.75em;justify-self:center">⬆ Share</span>
+              <div class="msheet rv sh"><div data-hit="5"><i style="background:#1fa463">▲</i>Drive</div><div><i style="background:#06c755">L</i>LINE</div><div><i style="background:#888">✉</i>Mail</div></div>
+            </div></div>
+          </div>
+          <div class="sc desk" data-say="บนคอม ลากไฟล์ที่ได้มา (อยู่ใน Downloads) ไปวางในโฟลเดอร์ Lucky">
+            <div class="w" style="left:3%;width:44%;top:8%;bottom:12%">
+              <div class="tt"><span class="dots os-mac"><i></i><i></i><i></i></span>⬇ Downloads</div>
+              <div class="main" style="left:0;place-content:center"><span class="file" data-hit="1" data-drag=".lk" data-reveal=".in"><i style="background:#ffb3c7;box-shadow:.25em .25em 0 #b7f5c9,.5em .5em 0 #9fe7ff">🎤</i>3 ไฟล์</span></div>
+            </div>
+            <div class="w lk" style="right:3%;width:44%;top:8%;bottom:12%">
+              <div class="tt"><span class="dots os-mac"><i></i><i></i><i></i></span>📁 Lucky</div>
+              <div class="main" style="left:0;grid-template-columns:repeat(3,1fr)">
+                <span class="file rv in"><i style="background:#ffb3c7">🎤</i>review.mp4</span><span class="file rv in"><i style="background:#b7f5c9">🥗</i>food.jpg</span><span class="file rv in"><i style="background:#9fe7ff">📱</i>app.png</span>
+              </div>
+            </div>
+          </div>
+          <div class="sc desk" data-say="ในโฟลเดอร์ Lucky มีครบสำหรับ 1 งาน: คลิปพูด ภาพหรือคลิป insert แคปจอแอป (ภาพก่อน–หลังใส่ Before / After)">
+            <div class="w" style="left:8%;right:8%;top:6%;bottom:6%">
+              <div class="tt"><span class="dots os-mac"><i></i><i></i><i></i></span>📁 Lucky</div>
+              <div class="main lst" style="left:0">
+                <div>🎤 review.mp4 <span class="mtag">คลิปพูดรีวิว</span></div>
+                <div>🎬 cooking.mp4 <span class="mtag">insert</span></div>
+                <div>🥗 food.jpg <span class="mtag">insert</span></div>
+                <div>📱 app.png <span class="mtag">แคปจอแอป XIRCLE</span></div>
+                <div>📁 Before · 📁 After <span class="mtag" style="background:#e6e7eb">ถ้ามี</span></div>
+              </div>
+            </div>
+          </div>
+        </div></div>
+        <ul class="bring">
+          <li><span>🎤</span><div><b>คลิปพูดรีวิว แนวตั้ง</b><small>ยาว 30 วินาที – 3 นาที เสียงชัด</small></div></li>
+          <li><span>🎬</span><div><b>ภาพหรือคลิป insert</b><small>อาหาร ออกกำลังกาย สินค้า ชีวิตประจำวัน</small></div></li>
+          <li><span>📱</span><div><b>แคปหน้าจอแอป XIRCLE</b><small>ปิดชื่อและรูปโปรไฟล์ของลูกค้า</small></div></li>
+          <li><span>🔁</span><div><b>ภาพก่อน–หลัง (ถ้ามี)</b><small>สร้างโฟลเดอร์ย่อย Before กับ After ใน Lucky</small></div></li>
+        </ul>
+        <div class="warn">ภาพและคลิปของลูกค้า ต้องได้รับอนุญาตจากลูกค้าก่อน · ส่งแบบ<b>ไฟล์ต้นฉบับ</b> LINE มักบีบคลิปให้เล็กและแตก ใช้ AirDrop, Google Drive หรือสายชาร์จดีกว่า</div>
+        <label class="pcheck"><input type="checkbox" data-key="files"> มีคลิปและภาพของ 1 งานอยู่ใน Lucky แล้ว</label>
+      </section>
+
+<!-- ============ 6. Install Lucky ============ -->
+      <section id="s6" class="step offer-step" data-pose="2" data-talk="ขั้นสุดท้าย ติดตั้งผมลงเครื่อง แล้วซ้อมตรวจเครื่องกันครับ" aria-labelledby="s6t">
+        <p class="eyebrow">ขั้นที่ 6</p>
+        <h2 id="s6t">ติดตั้งลัคกี้ จากหน้า /xvisor</h2>
+        <div class="meta"><span>⏱ 10–20 นาที</span><span>📁 ทำในแอปที่เปิด Lucky อยู่</span></div>
+        <p class="small">คัดลอกพรอมต์ติดตั้ง วางในแอปที่เปิดโฟลเดอร์ Lucky ลัคกี้โหลดชุดสกิลและจัดบ้านให้เอง แล้วซ้อมตรวจเครื่องให้พร้อมเรียน</p>
+        <div class="pdemo" data-demo><div class="dscr">
+          <div class="sc desk" data-say="เปิด myclover.com/xvisor กดปุ่มเขียว คัดลอกพรอมต์ ติดตั้งลัคกี้ (หรือกดปุ่มเดียวกันใต้ภาพนี้)">
+            <div class="w browser" style="left:5%;right:5%;top:5%;bottom:7%">
+              <div class="tt"><span class="dots os-mac"><i></i><i></i><i></i></span>LUCKY · X-VISOR</div>
+              <div class="addr">🔒 myclover.com/xvisor</div>
+              <div class="main mock-xv" style="left:0;top:4.4em;place-content:center;text-align:center;gap:.6em">
+                <b style="font-size:1.4em">สวัสดีครับพี่! วันนี้ให้ลัคกี้ช่วยอะไรดี</b>
+                <span class="btn-m" data-hit="1" data-reveal=".cp" style="justify-self:center">🍀 คัดลอกพรอมต์ ติดตั้งลัคกี้ ⧉</span>
+                <span class="rv cp" style="color:#b8ed8e;font-weight:700">✓ คัดลอกแล้ว</span>
+              </div>
+            </div>
+          </div>
+          <div class="sc desk" data-say="กลับมาที่แอป (เปิดโฟลเดอร์ Lucky อยู่) คลิกช่องพิมพ์ กด Ctrl+V (Mac กด ⌘+V) แล้วกดส่ง">
+            <div class="w capp ai-claude" style="left:5%;right:5%;top:5%;bottom:7%">
+              <div class="tt">Claude</div>
+              <div class="tabs"><span>Chat</span><span>Cowork</span><span class="sel">Code</span></div>
+              <div class="pbox" style="top:30%;min-height:5em"><span data-hit="1" data-label="วาง" data-type="พี่เป็น X-VISOR ใช้ชุดคู่หู github.com/TeemClover/xvisor ให้อ่านและทำตาม START-HERE.md ก่อน…" data-speed="22"></span><span class="send" data-hit="2">↑</span></div>
+              <div class="chiprow" style="top:66%"><span class="good">📁 Lucky</span></div>
+            </div>
+            <div class="w gapp ai-gpt" style="left:5%;right:5%;top:5%;bottom:7%">
+              <div class="tt">ChatGPT · Codex</div>
+              <div class="gside"><div class="sel">📁 Lucky</div></div>
+              <div class="pbox" style="left:30%;top:36%;min-height:5em"><span data-hit="1" data-label="วาง" data-type="พี่เป็น X-VISOR ใช้ชุดคู่หู github.com/TeemClover/xvisor ให้อ่านและทำตาม START-HERE.md ก่อน…" data-speed="22"></span><span class="send" data-hit="2">↑</span></div>
+            </div>
+          </div>
+          <div class="sc desk" data-say="ลัคกี้ขออนุญาตโหลดชุดสกิลและจัดโฟลเดอร์ อ่านแล้วกดอนุญาต (Allow) ถ้าเป็นงานของลัคกี้">
+            <div class="w" style="left:5%;right:5%;top:5%;bottom:7%;background:#f6f1ea">
+              <div class="tt">📁 Lucky</div>
+              <div class="bubble ai" style="left:6%;right:20%;top:16%">🍀 ลัคกี้ขอโหลดชุดสกิลลงโฟลเดอร์ Lucky นะครับ</div>
+              <div class="ask" style="left:6%;right:6%;top:40%"><b>ขออนุญาตทำคำสั่งนี้</b><code>ดาวน์โหลด xvisor-kit จาก github.com/TeemClover/xvisor</code>
+                <div class="row" style="display:flex;gap:.5em"><span class="btn-m orange" data-hit="1">Allow</span><span class="btn-m grey">Deny</span></div></div>
+            </div>
+          </div>
+          <div class="sc desk" data-say="ลัคกี้ทักทาย ถาม A หรือ B และในโฟลเดอร์ Lucky มีไฟล์ XVISOR-MAP.md คือติดตั้งสำเร็จ">
+            <div class="w" style="left:5%;width:56%;top:5%;bottom:7%;background:#f6f1ea">
+              <div class="tt">แชตกับลัคกี้</div>
+              <div class="bubble ai" style="left:5%;right:5%;top:16%">สวัสดีครับพี่ ผมลัคกี้ 🍀 ติดตั้งเสร็จแล้ว วันนี้อยากเริ่มแบบไหนครับ
+                <div class="ab"><span>A ทำคลิปรีวิว</span><span>B ฝึกก่อน</span></div></div>
+            </div>
+            <div class="w" style="right:4%;width:34%;top:12%;bottom:14%">
+              <div class="tt">📁 Lucky</div>
+              <div class="main lst" style="left:0;padding:.6em">
+                <div>🗺 XVISOR-MAP.md <span class="mtag">ใหม่</span></div><div>📁 xvisor-kit <span class="mtag">ใหม่</span></div><div>🎤 review.mp4</div><div>🥗 food.jpg</div>
+              </div>
+            </div>
+          </div>
+          <div class="sc desk" data-say="วางพรอมต์ ซ้อมก่อนวันเรียน (ปุ่มด้านล่าง) ลัคกี้ตรวจเครื่อง ติดตั้งของที่ขาด นับไฟล์ ขึ้น ✅ ครบ คือพร้อมเรียน">
+            <div class="w" style="left:5%;right:5%;top:5%;bottom:7%;background:#f6f1ea">
+              <div class="tt">แชตกับลัคกี้</div>
+              <div class="bubble me" style="right:5%;left:40%;top:14%" data-hit="1" data-label="วาง" data-reveal=".ck">ลัคกี้ ซ้อมก่อนวันเรียน ตรวจเครื่องให้หน่อย…</div>
+              <div class="bubble ai rv ck" style="left:5%;right:30%;top:36%">
+                ✅ เปิดโฟลเดอร์ Lucky ได้<br>✅ ตัวตัดวิดีโอ<br>✅ ตัวถอดเสียง (ติดตั้งให้แล้ว)<br>✅ คลิปพูด 1 · insert 2 · แคปแอป 1<br><b>พร้อมเรียนแล้วครับพี่ 🍀</b></div>
+            </div>
+          </div>
+        </div></div>
+        <div class="rows">
+          <button class="action action-primary" type="button" data-copy="start" data-status="#s6Status">
+            <span class="action-art" aria-hidden="true"><img src="/xvisor/learn/voice/lucky-1.webp" alt="" width="229" height="320"></span>
+            <span><strong>1 · คัดลอกพรอมต์ ติดตั้งลัคกี้</strong><small>อันเดียวกับปุ่มเขียวหน้า /xvisor</small></span><span aria-hidden="true">⧉</span>
+          </button>
+          <button class="action" type="button" data-copy="text" data-text="ลัคกี้ ซ้อมก่อนวันเรียน X-VISOR ให้พี่หน่อย ทำแบบ &quot;อัปเดตสกิล&quot; ตรวจเครื่องว่าพร้อมตัดคลิปตามสูตร DK-103 ไหม ของที่ยังขาด (เช่น ตัวตัดวิดีโอ ตัวถอดเสียง) ขออนุญาตพี่ครั้งเดียวแล้วติดตั้งให้ครบวันนี้เลย จากนั้นดูไฟล์ในโฟลเดอร์ Lucky ว่ามีคลิปพูดรีวิว ภาพหรือคลิป insert และแคปจอแอป ครบสำหรับ 1 งานไหม สรุปเป็นรายการ ✅ พร้อม หรือ ⬜ ยังขาด พร้อมบอกวิธีแก้ทีละข้อ ห้ามเดา ยังไม่ต้องตัดคลิป" data-status="#s6Status">
+            <span class="action-art" aria-hidden="true"><span class="emo">🩺</span></span>
+            <span><strong>2 · คัดลอกพรอมต์ ซ้อมก่อนวันเรียน</strong><small>วางต่อในแชตเดิม ลัคกี้ตรวจและติดตั้งของที่ขาด</small></span><span aria-hidden="true">⧉</span>
+          </button>
+          <a class="action slim" href="/xvisor/#start"><span><strong>เปิดหน้า /xvisor</strong><small>หน้าแรกของลัคกี้</small></span><span aria-hidden="true">→</span></a>
         </div>
-        <label class="prep-check"><input type="checkbox"> มีแพ็กเกจเสียเงินแล้ว (Claude Pro หรือ ChatGPT แบบเสียเงิน)</label>
-      </li>
-    </ol>
+        <div class="status" id="s6Status" role="status" aria-live="polite"></div>
+        <details>
+          <summary>ดูพรอมต์ติดตั้งที่จะถูกคัดลอก</summary>
+          <div class="promptbox"><textarea id="promptText" readonly rows="6" aria-label="พรอมต์ติดตั้งลัคกี้">พี่เป็น X-VISOR ใช้ชุดคู่หู https://github.com/TeemClover/xvisor ให้อ่านและทำตาม https://raw.githubusercontent.com/TeemClover/xvisor/main/START-HERE.md ก่อน ถ้าเปิดโฟลเดอร์ในเครื่องพี่ได้ ให้จัดบ้านและอัปเดตคู่หูให้เองตามคู่มือ ไม่ต้องถามพี่ แล้วพาพี่ทำงานต่อทีละขั้น ถ้าพี่ส่งโจทย์หรือไฟล์มาแล้ว เริ่มทำเลย ถ้าขาดอะไร บอกสั้น ๆ ว่าพี่ต้องทำอะไรอย่างเดียว</textarea></div>
+        </details>
+        <details>
+          <summary>ติดตรงไหน กดดู</summary>
+          <ul class="tips">
+            <li>วางพรอมต์ใน<b>แอปที่เปิดโฟลเดอร์ Lucky</b> (ขั้นที่ 4) ไม่ใช่แชตธรรมดา ลัคกี้ถึงจะเขียนไฟล์ลงเครื่องได้</li>
+            <li>ติดตั้งตัวถอดเสียงต้องโหลดราว 1.6 GB ใช้เวลาหลายนาที ทำที่บ้านที่เน็ตแรง วันเรียนจะไม่ต้องรอ</li>
+            <li class="os-mac">ลัคกี้อาจให้พี่พิมพ์<b>รหัสผ่านเครื่อง</b> ตอนติดตั้ง ตัวอักษรจะไม่ขึ้นตอนพิมพ์ เป็นเรื่องปกติ พิมพ์แล้วกด return</li>
+            <li>ขึ้น ⬜ ข้อไหน ทำตามที่ลัคกี้บอก แล้ววางพรอมต์ซ้อมอีกรอบ จนขึ้น ✅ ครบ</li>
+            <li>ส่งภาพหน้าจอให้ลัคกี้ดูได้ ถ้าไม่เข้าใจตรงไหน</li>
+          </ul>
+        </details>
+        <label class="pcheck"><input type="checkbox" data-key="lucky"> ลัคกี้ทักทายแล้ว และซ้อมตรวจเครื่องขึ้น ✅ ครบ</label>
+      </section>
 
-    <section class="prep-note" aria-labelledby="noteTitle">
-      <h2 id="noteTitle">ทำให้เสร็จก่อนมาเรียน</h2>
-      <p>ถ้ามาสมัครหรือติดตั้งในห้องเรียน ผู้สอนจะไม่สามารถรอได้ เพราะต้องให้เกียรติเวลาของคนที่เตรียมตัวมาแล้วก่อน</p>
-      <p>วันเรียนนำคอมเครื่องที่ติดตั้งแล้วมาด้วย พร้อมสายชาร์จ</p>
-    </section>
+<!-- ============ ready ============ -->
+      <section id="ready" class="step" data-pose="3" data-talk="ครบ 6 ขั้นแล้ว เจอกันในห้องเรียนครับพี่ 🍀" aria-labelledby="rt">
+        <p class="eyebrow">วันเรียน</p>
+        <h2 id="rt">เช็กความพร้อม</h2>
+        <div class="prep-done" id="prepDone" role="status" aria-live="polite"><b>เช็กแล้ว 0 จาก 6 ขั้น</b><span>ติ๊กช่องท้ายแต่ละขั้นเมื่อทำเสร็จ</span></div>
+        <p class="small">วันเรียนนำมาด้วย</p>
+        <ul class="bring">
+          <li><span>💻</span><div><b>คอมเครื่องที่เตรียมไว้ + สายชาร์จ</b><small>เครื่องเดียวกับที่ทำ 6 ขั้นนี้</small></div></li>
+          <li><span>🔑</span><div><b>รหัสผ่านเปิดเครื่อง และรหัสเข้า <span class="ai-claude">Claude</span><span class="ai-gpt">ChatGPT</span></b><small>ติดตั้งของบางอย่างต้องใส่รหัสเครื่อง</small></div></li>
+          <li><span>📱</span><div><b>มือถือชาร์จเต็ม</b><small>ไว้ถ่ายคลิปและส่งไฟล์เพิ่ม</small></div></li>
+        </ul>
+        <div class="warn">ถ้ามาติดตั้งหรือสมัครในห้องเรียน ผู้สอนรอไม่ได้ เพราะต้องให้เกียรติเวลาของคนที่เตรียมมาแล้ว · ทำไม่ได้ขั้นไหน ทักทีมก่อนวันเรียน</div>
+      </section>
 
-    <div class="prep-done" id="prepDone" role="status" aria-live="polite"><b>เช็กครบ 3 ข้อหรือยัง</b><span>ติ๊กช่องในแต่ละข้อเมื่อทำเสร็จ</span></div>
+    </div>
   </div>
 </main>
 
 <footer>
   <div class="shell">
-    <p>ห้องเรียน X-VISOR โดย CloverX · Claude เป็นเครื่องหมายการค้าของ Anthropic · ChatGPT เป็นเครื่องหมายการค้าของ OpenAI</p>
+    <p class="foot-brand" aria-hidden="true"><b>LUCKY</b><small>X-VISOR · AI COMPANION</small></p>
     <p>🍀 LUCKY · ชุดสกิล X-VISOR เวอร์ชัน <b>1.24.0</b> · อัปเดต 10 ธ.ค. 2569</p>
     <p class="ver-prev" style="font-size:12px;opacity:.7">ครั้งก่อน เวอร์ชัน 1.23.0 · 5 ธ.ค. 2569</p>
+    <p>ภาพในหน้านี้เป็นภาพจำลองให้เห็นขั้นตอน หน้าจอจริงอาจต่างตามรุ่นแอปและเครื่อง ราคาแพ็กเกจเป็นราคาจากหน้าทางการ ตรวจอีกครั้งก่อนจ่าย · Claude เป็นเครื่องหมายการค้าของ Anthropic · ChatGPT เป็นเครื่องหมายการค้าของ OpenAI · Windows เป็นเครื่องหมายการค้าของ Microsoft · Mac และ macOS เป็นเครื่องหมายการค้าของ Apple</p>
   </div>
 </footer>
-<script>
-(() => {
-  const KEY = 'xvisor.prep.v1';
-  const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { return {}; } };
-  const write = v => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* private mode */ } };
-  const steps = [...document.querySelectorAll('.prep-steps > li')];
-  const done = document.getElementById('prepDone');
-  const saved = read();
-  function paint() {
-    const n = steps.filter(li => li.querySelector('input').checked).length;
-    steps.forEach(li => li.classList.toggle('done', li.querySelector('input').checked));
-    done.classList.toggle('all', n === steps.length);
-    done.innerHTML = n === steps.length
-      ? '<b>พร้อมแล้ว เจอกันในห้องเรียน</b><span>เก่งมาก พี่เตรียมตัวครบทั้ง 3 ข้อแล้ว</span>'
-      : `<b>เช็กแล้ว ${n} จาก ${steps.length} ข้อ</b><span>ติ๊กช่องในแต่ละข้อเมื่อทำเสร็จ</span>`;
-  }
-  steps.forEach(li => {
-    const box = li.querySelector('input');
-    box.checked = saved[li.dataset.step] === true;
-    box.addEventListener('change', () => { const all = read(); all[li.dataset.step] = box.checked; write(all); paint(); });
-  });
-  paint();
-})();
-</script>
 </body>
 </html>
