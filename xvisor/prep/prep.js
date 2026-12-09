@@ -240,6 +240,29 @@
     applyChoice();
   });
 
+  // Step 6 special case: copy one terminal command. Falls back to selecting it for a manual copy.
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('[data-cmd]');
+    if (!b) return;
+    const code = $('code', b.closest('li'));
+    let ok = false;
+    try { await navigator.clipboard.writeText(code.textContent.trim()); ok = true; } catch { /* old browser or in-app view */ }
+    if (!ok) {
+      const range = document.createRange();
+      range.selectNodeContents(code);
+      const sel = getSelection();
+      sel.empty();
+      sel.addRange(range);
+    }
+    const mac = state.os === 'mac';
+    b.textContent = ok
+      ? `✓ คัดลอกแล้ว วาง (${mac ? '⌘+V' : 'Ctrl+V'}) แล้วกด Enter`
+      : `เลือกข้อความให้แล้ว กด ${mac ? '⌘+C' : 'Ctrl+C'} เพื่อคัดลอก`;
+    b.classList.toggle('copied', ok);
+    clearTimeout(b.resetTimer);
+    b.resetTimer = setTimeout(() => { b.textContent = 'คัดลอก'; b.classList.remove('copied'); }, 4000);
+  });
+
   const checks = $$('.pcheck input');
   const done = $('#prepDone');
   function paintChecks() {
