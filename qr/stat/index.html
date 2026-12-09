@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>สถิติ QR บนสินค้า · myClover</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/favicon.ico">
+<meta name="theme-color" content="#f6f9ff">
+<link rel="stylesheet" href="/share/share.css?v=20261126d">
+<link rel="stylesheet" href="/share/stat/stat.css?v=20261127b">
+<link rel="stylesheet" href="/qr/stat/stat.css?v=20261209a">
+<script defer src="/qr/stat/stat.js?v=20261209a"></script>
+</head>
+<body class="stat qrstat">
+<div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<main class="board">
+  <header class="head board__head">
+    <div>
+      <p class="brand"><img src="/qr/1216/assets/habix-logo-green.webp" alt="HabiX" width="520" height="137"><span lang="en">QR Stat</span></p>
+      <h1>สถิติ <span class="grad">QR บนซอง</span></h1>
+      <p class="qr-name" id="qr-name">QR 1216 · ซอง RoutineX → <a href="/qr/1216/" target="_blank" rel="noopener">/qr/1216/</a></p>
+    </div>
+    <div class="range" id="range" role="group" aria-label="ช่วงเวลา" hidden>
+      <button type="button" data-days="1">วันนี้</button>
+      <button type="button" data-days="7" aria-pressed="true">7 วัน</button>
+      <button type="button" data-days="30">30 วัน</button>
+      <button type="button" data-days="90">90 วัน</button>
+      <button type="button" data-days="0">ทั้งหมด</button>
+    </div>
+  </header>
+
+  <form class="card login" id="login" hidden>
+    <label class="field" for="password">รหัสหลังบ้าน</label>
+    <input class="code code--pw" id="password" type="password" autocomplete="current-password" required>
+    <button class="cta" type="submit">เข้าดู</button>
+    <p class="msg" id="login-msg" role="alert" hidden></p>
+  </form>
+
+  <p class="note" id="status" role="status">กำลังโหลด…</p>
+
+  <div id="dash" hidden>
+    <section class="kpis" aria-label="ภาพรวม">
+      <article class="kpi"><p>เปิดหน้า (สแกน)</p><b id="k-views">0</b><span id="k-last">-</span></article>
+      <article class="kpi kpi--buy"><p>เครื่องไม่ซ้ำ</p><b id="k-visitors">0</b><span id="k-fresh">0 เครื่องใหม่</span></article>
+      <article class="kpi"><p>กดไปหน้าอื่นต่อ</p><b id="k-clicks">0</b><span id="k-clickers">0 เครื่อง</span></article>
+      <article class="kpi"><p>อัตรากดต่อ</p><b id="k-rate">0%</b><span>ของเครื่องที่เปิด</span></article>
+    </section>
+
+    <section class="card block trend">
+      <div class="trend__head">
+        <h2 id="trend-title">รายวัน</h2>
+        <div class="seg" id="trend-metric" role="group" aria-label="ตัวเลขที่ดู">
+          <button type="button" data-metric="visitors" aria-pressed="true">เครื่อง</button>
+          <button type="button" data-metric="views" aria-pressed="false">เปิดหน้า</button>
+          <button type="button" data-metric="clicks" aria-pressed="false">กดต่อ</button>
+        </div>
+      </div>
+      <p class="trend__note" id="trend-note"></p>
+      <div class="chart" id="chart" role="img"></div>
+      <details class="trend__table">
+        <summary>ดูเป็นตาราง</summary>
+        <div class="scroll"><table id="daily">
+          <thead><tr><th>วันที่</th><th>เปิด</th><th>เครื่อง</th><th>กดต่อ</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </details>
+    </section>
+
+    <section class="card block">
+      <h2>กดไปหน้าไหนต่อ</h2>
+      <div class="scroll"><table id="targets">
+        <thead><tr><th>ไปที่</th><th>กด</th><th>เครื่อง</th><th>% เครื่อง</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </section>
+
+    <div class="pair">
+      <section class="card block">
+        <h2>เปิดจากเครื่องอะไร</h2>
+        <div class="bars" id="devices"></div>
+      </section>
+      <section class="card block">
+        <h2>สแกนช่วงเวลาไหน</h2>
+        <div class="bars" id="hours"></div>
+      </section>
+    </div>
+
+    <p class="note foot" id="foot"></p>
+    <p class="foot-actions"><button class="btn" id="logout" type="button">ออกจากระบบ</button></p>
+  </div>
+</main>
+</body>
+</html>
