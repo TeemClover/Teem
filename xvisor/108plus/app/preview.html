@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DK-108 Plus preview</title>
+<!-- Live preview for the DK-108 Plus settings panel: /dk09/preview.html?look=<id>&s=<settings json>&seed=<n>
+     Same engine and recipes as the renderer, looping over one still of a real clip. -->
+<style>
+@font-face{font-family:Kanit;src:url('fonts/Kanit-Regular.ttf');font-weight:400}
+@font-face{font-family:Kanit;src:url('fonts/Kanit-Medium.ttf');font-weight:500 600}
+@font-face{font-family:Kanit;src:url('fonts/Kanit-Bold.ttf');font-weight:700}
+@font-face{font-family:Kanit;src:url('fonts/Kanit-ExtraBold.ttf');font-weight:800}
+@font-face{font-family:Kanit;src:url('fonts/Kanit-Black.ttf');font-weight:900}
+@font-face{font-family:Trirong;src:url('fonts/Trirong-Bold.ttf');font-weight:400 700}
+@font-face{font-family:Trirong;src:url('fonts/Trirong-ExtraBold.ttf');font-weight:800 900}
+html,body{margin:0;padding:0;background:#0b0d10 url(demo/bg.jpg) center/contain no-repeat;overflow:hidden;width:100%;height:100%;cursor:pointer}
+#wrap{position:absolute;left:0;top:0;transform-origin:0 0}
+#stage{position:relative;overflow:hidden;font-family:Kanit,sans-serif}
+#stage>*{position:absolute;inset:0}
+.layer{pointer-events:none}
+.it{position:absolute;white-space:pre;line-height:1;will-change:transform,opacity,filter}
+.ch{display:inline-block;white-space:pre}
+svg{overflow:visible}
+#msg{position:absolute;left:0;right:0;bottom:10px;text-align:center;font:500 12px system-ui;color:#9aa4b2}
+#scene{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;background:#0b0d10}
+#scene .sc{position:absolute;inset:0;background-repeat:no-repeat;transition:opacity .45s ease}
+#scene .cap{position:absolute;left:0;right:0;bottom:0;padding:70px 30px 44px;text-align:center;font:600 40px Kanit,sans-serif;color:#fff;background:linear-gradient(to top,rgba(0,0,0,.62),rgba(0,0,0,0))}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <div id="bg" class="layer"></div>
+  <canvas id="base" class="layer"></canvas>
+  <div id="behind" class="layer"></div>
+  <canvas id="person" class="layer"></canvas>
+  <div id="front" class="layer"></div>
+  <canvas id="fx" class="layer"></canvas>
+  <canvas id="grain" class="layer" style="mix-blend-mode:overlay"></canvas>
+</div>
+<div id="scene" style="display:none"><div class="sc"></div><div class="sc"></div><div class="cap"></div></div>
+</div>
+<div id="msg"></div>
+<script type="module">
+// DK-108 Plus live preview for the settings panel. Every mode plays the SAME real clip (web/demo/clip.mp4, his real words)
+// and runs the SAME designer as the renderer:
+//   ?mode=mix&s=<settings diff>&seed=N   the whole auto design with these settings
+//   ?look=<id>                           one look on its own, at the moments the designer would give it
+//   ?mood=<id>&seed=N                    the whole mix in one mood
+//   &e=<edits json>                      edits on top of that design (lib/edits.mjs: drop / text / look / move / add / cuts / captions)
+// A whole-frame scene (category fx) is drawn by another engine, so this page cannot play it live: it shows the scene's own
+// rendered moments (thumbs/<look>.scene.jpg, 6 frames in one picture, cross-faded) full size, with a line saying so.
+// After building it tells the panel what is in the clip: postMessage({type:'dk09-plan', style, duration}), then
+// {type:'dk09-ready'}. From then on the panel sends {type:'dk09-set', search} and the plan is rebuilt in place.
+import './engine.js';
+import { design } from './lib/stylist.mjs';
+import { isolate } from './lib/settings.mjs';
+import { applyEdits, timelineOf } from './lib/edits.mjs';
+import { cssFilter } from './lib/grade.mjs';
+
+const W = 1080, H = 1920, PRODUCTS = 'products/';
+const q = new URLSearchParams(location.search);
+const J = f => fetch(f).then(r => (r.ok ? r.json() : null)).catch(() => null);
+const [looks, presets, keywords, settings, lines, heads, source, thumbs] = await Promise.all(['looks.json', 'presets.json', 'keywords.json', 'settings.default.json', 'demo/lines.json', 'demo/heads.json', 'demo/source.json', 'thumbs/index.json'].map(J));
+const lib = { looks: looks.looks, presets, keywords, settings };
+
+function fit() {
+  const s = Math.min(innerWidth / W, innerHeight / H);
+  document.getElementById('wrap').style.transform = `translate(${(innerWidth - W * s) / 2}px,${(innerHeight - H * s) / 2}px) scale(${s})`;
+}
+addEventListener('resize', fit); fit();
+
+// the clip as a DK-108 Plus job (same as a DK-103 episode, only shorter); one made-up cut so the cut looks have something to do
+const job = { width: W, height: H, fps: 30, duration: source?.duration ?? 7, brand: source?.brand ?? 'habix', cutout: true, heads: heads ?? [], assetBase: PRODUCTS,
+  // the demo clip is a locked-off shot: with background = check the looks that play with the background pass here
+  bg: { v: 1, shots: [{ t0: 0, t1: source?.duration ?? 7, n: 1, flick: 0.04, soft: 0.12, move: 0.004 }] },
+  title: { lead: '6 เดือน', key: 'ผม*กินอะไร*บ้าง', sub: 'เจ้าของแบรนด์เล่าเอง' }, nameTag: source?.nameTag ?? null, cuts: [3.45], lines: lines ?? [] };
+// one plan from a query string (the same three modes as the URL); the panel can send new ones without a reload
+function build(params) {
+  let u = {};
+  try { u = JSON.parse(params.get('s') || '{}'); } catch { /* bad json → defaults */ }
+  const seed = Number(params.get('seed') ?? u.seed ?? 7);
+  const lookId = params.get('look'), mood = params.get('mood');
+  const look = lookId ? lib.looks.find(l => l.id === lookId) : null;
+  let settingsFor = u;
+  if (look) settingsFor = { ...isolate(look), brand: u.brand, palette: u.palette };
+  else if (mood) settingsFor = { mood };
+  let plan = design(job, lib, settingsFor, seed), editErrors = [];
+  if (params.get('e')) { try { const r = applyEdits(plan, JSON.parse(params.get('e')), { lib, job }); plan = r.plan; editErrors = r.errors; } catch (err) { editErrors = [String(err.message)]; } }
+  let scene = null;
+  if (look?.cat === 'fx') {
+    const t = thumbs?.looks?.[look.id];
+    if (t?.scene) {
+      // the scene's own rendered moments take the whole screen; nothing is drawn under them
+      scene = { src: t.scene, frames: t.sceneFrames ?? 6, cols: t.sceneCols ?? 3, name: look.name, auto: !!look.auto };
+      plan.items = [];
+    } else {
+      // no picture of it yet: a card says what it is
+      plan.items.push(
+        { type: 'text', text: '🎆 ' + look.name, x: 0.5, y: 0.46, size: 86, fitW: 0.86, weight: 900, box: { glass: true, padX: 0.45, pad: 0.22 }, anim: 'pop', t0: 0.2, t1: plan.duration },
+        { type: 'note', text: look.desc, x: 0.5, y: 0.56, width: 0.78, size: 38, t0: 0.5, t1: plan.duration },
+        { type: 'text', text: 'ชุด CloverX FX · เห็นจริงตอนเรนเดอร์' + (look.auto ? '' : ' · เลือกเองเท่านั้น'), x: 0.5, y: 0.66, size: 30, weight: 600, opacity: 0.85, anim: 'rise', t0: 0.8, t1: plan.duration });
+    }
+    delete plan.fx; delete plan.calm;
+  }
+  // the moving clip is used where it is hosted; the office repo keeps no video (decision D27), so there the still frame
+  // + person cut-out run instead (text still moves, behind-the-person still works)
+  plan.preview = { video: source?.clip === false || params.get('clip') === '0' ? null : 'demo/clip.mp4', base: 'demo/bg.jpg', person: 'demo/person.png' };
+  plan.cutout = false;
+  // picture adjustments (settings.grade): the renderer bakes them into the frames, the preview shows them with CSS
+  plan.previewFilter = cssFilter(u.grade);
+  // the timeline (every piece with its id) lets an edit page draw pins; older panels ignore the extra fields
+  return { plan, scene, info: { look: lookId, mood, seed, timeline: timelineOf(plan, lib), editErrors } };
+}
+// A scene's rendered moments, full size over the stage: two layers cross-fade from one moment to the next (about one a second).
+let sceneTimer = 0;
+function showScene(sc) {
+  const box = document.getElementById('scene');
+  clearInterval(sceneTimer);
+  if (!sc) { box.style.display = 'none'; return; }
+  const [a, b] = box.querySelectorAll('.sc'), rows = Math.ceil(sc.frames / sc.cols);
+  const put = (el, k) => {
+    el.style.backgroundImage = `url("${sc.src}")`;
+    el.style.backgroundSize = `${sc.cols * 100}% ${rows * 100}%`;
+    el.style.backgroundPosition = `${sc.cols > 1 ? ((k % sc.cols) / (sc.cols - 1)) * 100 : 0}% ${rows > 1 ? (Math.floor(k / sc.cols) / (rows - 1)) * 100 : 0}%`;
+  };
+  let k = 0, top = a, under = b;
+  put(a, 0); a.style.opacity = 1; b.style.opacity = 0;
+  box.querySelector('.cap').textContent = `${sc.name} · ภาพจากการเรนเดอร์จริง ${sc.frames} จังหวะ`;
+  box.style.display = '';
+  sceneTimer = setInterval(() => {
+    k = (k + 1) % sc.frames;
+    put(under, k); under.style.opacity = 1; top.style.opacity = 0;
+    [top, under] = [under, top];
+  }, 950);
+}
+// the picture layers only (never the text): background still, clip, person cut-out
+const grade = f => { document.getElementById('bg').style.filter = f || ''; };   // base + person get it from the engine, every frame
+const tell = msg => { try { parent.postMessage(msg, '*'); } catch { /* not in a frame */ } };
+const first = build(q);
+const player = await window.DK.play(first.plan, { loop: first.plan.duration, start: Math.max(0, Number(q.get('t')) || 0) });
+showScene(first.scene);
+grade(first.plan.previewFilter);
+addEventListener('click', () => player.restart());
+tell({ type: 'dk09-plan', style: first.plan.style, duration: first.plan.duration, ...first.info });
+tell({ type: 'dk09-ready' });
+// the panel sends {type:'dk09-set', search:'?mode=mix&s=…'}: rebuild in place, keep the picture and the clock
+let busy = Promise.resolve();
+addEventListener('message', e => {
+  if (e.source !== parent || e.data?.type !== 'dk09-set' || typeof e.data.search !== 'string') return;
+  busy = busy.then(async () => {
+    const next = build(new URLSearchParams(e.data.search));
+    await player.update(next.plan);
+    grade(next.plan.previewFilter);
+    showScene(next.scene);
+    tell({ type: 'dk09-plan', style: next.plan.style, duration: next.plan.duration, ...next.info });
+  }).catch(() => {});
+});
+</script>
+</body>
+</html>

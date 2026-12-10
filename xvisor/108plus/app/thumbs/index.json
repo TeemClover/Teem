@@ -1,0 +1,684 @@
+{
+ "looks": {
+  "title-chip": {
+   "jpg": "thumbs/title-chip.jpg",
+   "at": 1.4
+  },
+  "title-center": {
+   "jpg": "thumbs/title-center.jpg",
+   "at": 1.4
+  },
+  "title-boxed": {
+   "jpg": "thumbs/title-boxed.jpg",
+   "at": 1.4
+  },
+  "title-stack": {
+   "jpg": "thumbs/title-stack.jpg",
+   "at": 1.4
+  },
+  "title-kicker": {
+   "jpg": "thumbs/title-kicker.jpg",
+   "at": 1.4
+  },
+  "title-behind": {
+   "jpg": "thumbs/title-behind.jpg",
+   "at": 1.4
+  },
+  "title-glass": {
+   "jpg": "thumbs/title-glass.jpg",
+   "at": 1.4
+  },
+  "title-type": {
+   "jpg": "thumbs/title-type.jpg",
+   "at": 1.4
+  },
+  "hero-behind": {
+   "jpg": "thumbs/hero-behind.jpg",
+   "at": 2.22
+  },
+  "hero-outline": {
+   "jpg": "thumbs/hero-outline.jpg",
+   "at": 2.22
+  },
+  "hero-sticker": {
+   "jpg": "thumbs/hero-sticker.jpg",
+   "at": 2.22
+  },
+  "hero-center": {
+   "jpg": "thumbs/hero-center.jpg",
+   "at": 2.22
+  },
+  "hero-serif": {
+   "jpg": "thumbs/hero-serif.jpg",
+   "at": 2.22
+  },
+  "hero-glass": {
+   "jpg": "thumbs/hero-glass.jpg",
+   "at": 2.22
+  },
+  "hero-barred": {
+   "jpg": "thumbs/hero-barred.jpg",
+   "at": 2.22
+  },
+  "hero-highlight": {
+   "jpg": "thumbs/hero-highlight.jpg",
+   "at": 2.22
+  },
+  "hero-underline": {
+   "jpg": "thumbs/hero-underline.jpg",
+   "at": 2.22
+  },
+  "hero-echo": {
+   "jpg": "thumbs/hero-echo.jpg",
+   "at": 2.22
+  },
+  "hero-gradient": {
+   "jpg": "thumbs/hero-gradient.jpg",
+   "at": 2.22
+  },
+  "hero-flip": {
+   "jpg": "thumbs/hero-flip.jpg",
+   "at": 2.22
+  },
+  "hero-neon": {
+   "jpg": "thumbs/hero-neon.jpg",
+   "at": 2.22
+  },
+  "hero-letters": {
+   "jpg": "thumbs/hero-letters.jpg",
+   "at": 2.22
+  },
+  "hero-giant": {
+   "jpg": "thumbs/hero-giant.jpg",
+   "at": 2.22
+  },
+  "hero-strike": {
+   "jpg": "thumbs/hero-strike.jpg",
+   "at": 6.25
+  },
+  "hero-question": {
+   "jpg": "thumbs/hero-question.jpg",
+   "at": 6.25
+  },
+  "line-rise": {
+   "jpg": "thumbs/line-rise.jpg",
+   "at": 1.6
+  },
+  "line-slide": {
+   "jpg": "thumbs/line-slide.jpg",
+   "at": 1.6
+  },
+  "line-mask": {
+   "jpg": "thumbs/line-mask.jpg",
+   "at": 1.6
+  },
+  "line-words": {
+   "jpg": "thumbs/line-words.jpg",
+   "at": 1.6
+  },
+  "line-bump": {
+   "jpg": "thumbs/line-bump.jpg",
+   "at": 1.6
+  },
+  "line-type": {
+   "jpg": "thumbs/line-type.jpg",
+   "at": 1.6
+  },
+  "line-chip": {
+   "jpg": "thumbs/line-chip.jpg",
+   "at": 1.6
+  },
+  "line-quote": {
+   "jpg": "thumbs/line-quote.jpg",
+   "at": 1.6
+  },
+  "cap-premium": {
+   "jpg": "thumbs/cap-premium.jpg",
+   "at": 1.9
+  },
+  "cap-karaoke": {
+   "jpg": "thumbs/cap-karaoke.jpg",
+   "at": 1.9
+  },
+  "cap-pop": {
+   "jpg": "thumbs/cap-pop.jpg",
+   "at": 1.9
+  },
+  "cap-box": {
+   "jpg": "thumbs/cap-box.jpg",
+   "at": 1.9
+  },
+  "cap-highlight": {
+   "jpg": "thumbs/cap-highlight.jpg",
+   "at": 1.9
+  },
+  "cap-word": {
+   "jpg": "thumbs/cap-word.jpg",
+   "at": 1.9
+  },
+  "cap-glass": {
+   "jpg": "thumbs/cap-glass.jpg",
+   "at": 1.9
+  },
+  "cap-minimal": {
+   "jpg": "thumbs/cap-minimal.jpg",
+   "at": 1.9
+  },
+  "num-side": {
+   "jpg": "thumbs/num-side.jpg",
+   "at": 4.42
+  },
+  "num-behind": {
+   "jpg": "thumbs/num-behind.jpg",
+   "at": 4.42
+  },
+  "num-box": {
+   "jpg": "thumbs/num-box.jpg",
+   "at": 4.42
+  },
+  "num-dial": {
+   "jpg": "thumbs/num-dial.jpg",
+   "at": 4.42
+  },
+  "prod-pop": {
+   "jpg": "thumbs/prod-pop.jpg",
+   "at": 5.78
+  },
+  "prod-slide": {
+   "jpg": "thumbs/prod-slide.jpg",
+   "at": 5.78
+  },
+  "prod-float": {
+   "jpg": "thumbs/prod-float.jpg",
+   "at": 5.78
+  },
+  "prod-card": {
+   "jpg": "thumbs/prod-card.jpg",
+   "at": 5.78
+  },
+  "prod-swing": {
+   "jpg": "thumbs/prod-swing.jpg",
+   "at": 5.78
+  },
+  "prod-row": {
+   "jpg": "thumbs/prod-row.jpg",
+   "at": 2.22
+  },
+  "acc-ring": {
+   "jpg": "thumbs/acc-ring.jpg",
+   "at": 2.22
+  },
+  "acc-brackets": {
+   "jpg": "thumbs/acc-brackets.jpg",
+   "at": 2.22
+  },
+  "acc-burst": {
+   "jpg": "thumbs/acc-burst.jpg",
+   "at": 2.22
+  },
+  "acc-dot": {
+   "jpg": "thumbs/acc-dot.jpg",
+   "at": 2.22
+  },
+  "acc-kicker": {
+   "jpg": "thumbs/acc-kicker.jpg",
+   "at": 2.22
+  },
+  "tag-line": {
+   "jpg": "thumbs/tag-line.jpg",
+   "at": 1.3
+  },
+  "tag-glass": {
+   "jpg": "thumbs/tag-glass.jpg",
+   "at": 1.3
+  },
+  "tag-chip": {
+   "jpg": "thumbs/tag-chip.jpg",
+   "at": 1.3
+  },
+  "cut-punch": {
+   "jpg": "thumbs/cut-punch.jpg",
+   "at": 3.5
+  },
+  "cut-whip": {
+   "jpg": "thumbs/cut-whip.jpg",
+   "at": 3.5
+  },
+  "cut-flash": {
+   "jpg": "thumbs/cut-flash.jpg",
+   "at": 3.5
+  },
+  "cut-shake": {
+   "jpg": "thumbs/cut-shake.jpg",
+   "at": 3.5
+  },
+  "cut-zoom": {
+   "jpg": "thumbs/cut-zoom.jpg",
+   "at": 3.5
+  },
+  "cut-glitch": {
+   "jpg": "thumbs/cut-glitch.jpg",
+   "at": 3.5
+  },
+  "cut-blur": {
+   "jpg": "thumbs/cut-blur.jpg",
+   "at": 3.5
+  },
+  "cut-spin": {
+   "jpg": "thumbs/cut-spin.jpg",
+   "at": 3.5
+  },
+  "cut-dip": {
+   "jpg": "thumbs/cut-dip.jpg",
+   "at": 3.5
+  },
+  "cut-mono": {
+   "jpg": "thumbs/cut-mono.jpg",
+   "at": 3.5
+  },
+  "cut-none": {
+   "jpg": "thumbs/cut-none.jpg",
+   "at": 3.5
+  },
+  "fx-spotlight": {
+   "jpg": "thumbs/fx-spotlight.jpg",
+   "at": 1.69,
+   "scene": "thumbs/fx-spotlight.scene.jpg",
+   "sceneFrames": 6,
+   "sceneCols": 3,
+   "sample": true
+  },
+  "fx-checklist": {
+   "jpg": "thumbs/fx-checklist.jpg",
+   "at": 2.23,
+   "scene": "thumbs/fx-checklist.scene.jpg",
+   "sceneFrames": 6,
+   "sceneCols": 3,
+   "sample": true
+  },
+  "fx-odometer": {
+   "jpg": "thumbs/fx-odometer.jpg",
+   "at": 1.98,
+   "scene": "thumbs/fx-odometer.scene.jpg",
+   "sceneFrames": 6,
+   "sceneCols": 3,
+   "sample": true
+  },
+  "fx-word-pile": {
+   "jpg": "thumbs/fx-word-pile.jpg",
+   "at": 2.54,
+   "scene": "thumbs/fx-word-pile.scene.jpg",
+   "sceneFrames": 6,
+   "sceneCols": 3,
+   "sample": true
+  },
+  "fx-rack-focus": {
+   "jpg": "thumbs/fx-rack-focus.jpg",
+   "at": 1.86,
+   "scene": "thumbs/fx-rack-focus.scene.jpg",
+   "sceneFrames": 6,
+   "sceneCols": 3,
+   "sample": true
+  },
+  "fx-stat-stack": {
+   "jpg": "thumbs/fx-stat-stack.jpg",
+   "at": 1.69,
+   "scene": "thumbs/fx-stat-stack.scene.jpg",
+   "sceneFrames": 6,
+   "sceneCols": 3,
+   "sample": true
+  },
+  "fx-sticky-text": {
+   "jpg": "thumbs/fx-sticky-text.jpg",
+   "at": 2.17,
+   "sample": true,
+   "scene": "thumbs/fx-sticky-text.scene.jpg",
+   "sceneFrames": 6,
+   "sceneCols": 3
+  },
+  "fx-frame-break": {
+   "jpg": "thumbs/fx-frame-break.jpg",
+   "at": 2.23,
+   "sample": true,
+   "scene": "thumbs/fx-frame-break.scene.jpg",
+   "sceneFrames": 6,
+   "sceneCols": 3
+  },
+  "fx-type-wall": {
+   "jpg": "thumbs/fx-type-wall.jpg",
+   "at": 2.48,
+   "sample": true,
+   "scene": "thumbs/fx-type-wall.scene.jpg",
+   "sceneFrames": 6,
+   "sceneCols": 3
+  },
+  "fx-digital-zoom": {
+   "jpg": "thumbs/fx-digital-zoom.jpg",
+   "at": 2.79,
+   "sample": true,
+   "scene": "thumbs/fx-digital-zoom.scene.jpg",
+   "sceneFrames": 6,
+   "sceneCols": 3
+  },
+  "fx-orbit": {
+   "jpg": "thumbs/fx-orbit.jpg",
+   "at": 2.31,
+   "sample": true,
+   "scene": "thumbs/fx-orbit.scene.jpg",
+   "sceneFrames": 6,
+   "sceneCols": 3
+  },
+  "fx-zoom-through": {
+   "jpg": "thumbs/fx-zoom-through.jpg",
+   "at": 0.87,
+   "sample": true,
+   "scene": "thumbs/fx-zoom-through.scene.jpg",
+   "sceneFrames": 6,
+   "sceneCols": 3
+  },
+  "fx-headline-wall": {
+   "jpg": "thumbs/fx-headline-wall.jpg",
+   "at": 3.47,
+   "sample": true,
+   "scene": "thumbs/fx-headline-wall.scene.jpg",
+   "sceneFrames": 6,
+   "sceneCols": 3
+  },
+  "fx-couch-wall": {
+   "jpg": "thumbs/fx-couch-wall.jpg",
+   "at": 1.53,
+   "sample": true,
+   "scene": "thumbs/fx-couch-wall.scene.jpg",
+   "sceneFrames": 6,
+   "sceneCols": 3
+  },
+  "fx-ui-world": {
+   "jpg": "thumbs/fx-ui-world.jpg",
+   "at": 2.05,
+   "sample": true,
+   "scene": "thumbs/fx-ui-world.scene.jpg",
+   "sceneFrames": 6,
+   "sceneCols": 3
+  },
+  "fx-the-stack": {
+   "jpg": "thumbs/fx-the-stack.jpg",
+   "at": 1.86,
+   "sample": true,
+   "scene": "thumbs/fx-the-stack.scene.jpg",
+   "sceneFrames": 6,
+   "sceneCols": 3
+  },
+  "fx-clone": {
+   "jpg": "thumbs/fx-clone.jpg",
+   "at": 2.11,
+   "sample": true,
+   "scene": "thumbs/fx-clone.scene.jpg",
+   "sceneFrames": 6,
+   "sceneCols": 3
+  },
+  "fx-freeze-label": {
+   "jpg": "thumbs/fx-freeze-label.jpg",
+   "at": 1.86,
+   "sample": true,
+   "scene": "thumbs/fx-freeze-label.scene.jpg",
+   "sceneFrames": 6,
+   "sceneCols": 3
+  },
+  "fx-phone-mockup": {
+   "jpg": "thumbs/fx-phone-mockup.jpg",
+   "at": 1.92,
+   "sample": true,
+   "scene": "thumbs/fx-phone-mockup.scene.jpg",
+   "sceneFrames": 6,
+   "sceneCols": 3
+  },
+  "fx-pointer-callout": {
+   "jpg": "thumbs/fx-pointer-callout.jpg",
+   "at": 2.23,
+   "sample": true,
+   "scene": "thumbs/fx-pointer-callout.scene.jpg",
+   "sceneFrames": 6,
+   "sceneCols": 3
+  },
+  "fx-before-after": {
+   "jpg": "thumbs/fx-before-after.jpg",
+   "at": 2.36,
+   "sample": true,
+   "scene": "thumbs/fx-before-after.scene.jpg",
+   "sceneFrames": 6,
+   "sceneCols": 3
+  },
+  "fx-chart-grow": {
+   "jpg": "thumbs/fx-chart-grow.jpg",
+   "at": 2.05,
+   "sample": true,
+   "scene": "thumbs/fx-chart-grow.scene.jpg",
+   "sceneFrames": 6,
+   "sceneCols": 3
+  },
+  "fx-comment-bubble": {
+   "jpg": "thumbs/fx-comment-bubble.jpg",
+   "at": 2.79,
+   "sample": true,
+   "scene": "thumbs/fx-comment-bubble.scene.jpg",
+   "sceneFrames": 6,
+   "sceneCols": 3
+  },
+  "fx-freeze-sticker": {
+   "jpg": "thumbs/fx-freeze-sticker.jpg",
+   "at": 1.86,
+   "sample": true,
+   "scene": "thumbs/fx-freeze-sticker.scene.jpg",
+   "sceneFrames": 6,
+   "sceneCols": 3
+  },
+  "fx-blackout": {
+   "jpg": "thumbs/fx-blackout.jpg",
+   "at": 1.08,
+   "sample": true,
+   "scene": "thumbs/fx-blackout.scene.jpg",
+   "sceneFrames": 6,
+   "sceneCols": 3
+  },
+  "fx-timeline-burn": {
+   "jpg": "thumbs/fx-timeline-burn.jpg",
+   "at": 2.6,
+   "sample": true,
+   "scene": "thumbs/fx-timeline-burn.scene.jpg",
+   "sceneFrames": 6,
+   "sceneCols": 3
+  },
+  "fx-pull-back": {
+   "jpg": "thumbs/fx-pull-back.jpg",
+   "at": 1.92,
+   "sample": true,
+   "scene": "thumbs/fx-pull-back.scene.jpg",
+   "sceneFrames": 6,
+   "sceneCols": 3
+  },
+  "fx-shatter-3d": {
+   "jpg": "thumbs/fx-shatter-3d.jpg",
+   "at": 1.92,
+   "sample": true,
+   "scene": "thumbs/fx-shatter-3d.scene.jpg",
+   "sceneFrames": 6,
+   "sceneCols": 3
+  },
+  "fx-knockout-tiles": {
+   "jpg": "thumbs/fx-knockout-tiles.jpg",
+   "at": 3.04,
+   "sample": true,
+   "scene": "thumbs/fx-knockout-tiles.scene.jpg",
+   "sceneFrames": 6,
+   "sceneCols": 3
+  },
+  "fx-paper-cut": {
+   "jpg": "thumbs/fx-paper-cut.jpg",
+   "at": 1.86,
+   "sample": true,
+   "scene": "thumbs/fx-paper-cut.scene.jpg",
+   "sceneFrames": 6,
+   "sceneCols": 3
+  },
+  "fx-code-scan": {
+   "jpg": "thumbs/fx-code-scan.jpg",
+   "at": 1.53,
+   "sample": true,
+   "scene": "thumbs/fx-code-scan.scene.jpg",
+   "sceneFrames": 6,
+   "sceneCols": 3
+  },
+  "fx-doodle-boil": {
+   "jpg": "thumbs/fx-doodle-boil.jpg",
+   "at": 2.19,
+   "sample": true,
+   "scene": "thumbs/fx-doodle-boil.scene.jpg",
+   "sceneFrames": 6,
+   "sceneCols": 3
+  },
+  "fx-vertigo": {
+   "jpg": "thumbs/fx-vertigo.jpg",
+   "at": 1.61,
+   "sample": true,
+   "scene": "thumbs/fx-vertigo.scene.jpg",
+   "sceneFrames": 6,
+   "sceneCols": 3
+  },
+  "fx-green-screen": {
+   "jpg": "thumbs/fx-green-screen.jpg",
+   "at": 1.2,
+   "sample": true,
+   "scene": "thumbs/fx-green-screen.scene.jpg",
+   "sceneFrames": 6,
+   "sceneCols": 3
+  },
+  "fx-inside-out": {
+   "jpg": "thumbs/fx-inside-out.jpg",
+   "at": 1.82,
+   "sample": true,
+   "scene": "thumbs/fx-inside-out.scene.jpg",
+   "sceneFrames": 6,
+   "sceneCols": 3
+  },
+  "fx-scene-text": {
+   "jpg": "thumbs/fx-scene-text.jpg",
+   "at": 2.11,
+   "sample": true,
+   "scene": "thumbs/fx-scene-text.scene.jpg",
+   "sceneFrames": 6,
+   "sceneCols": 3
+  },
+  "fx-cover-story": {
+   "jpg": "thumbs/fx-cover-story.jpg",
+   "at": 2.17,
+   "sample": true,
+   "scene": "thumbs/fx-cover-story.scene.jpg",
+   "sceneFrames": 6,
+   "sceneCols": 3
+  },
+  "fx-neon-sign": {
+   "jpg": "thumbs/fx-neon-sign.jpg",
+   "at": 1.86,
+   "sample": true,
+   "scene": "thumbs/fx-neon-sign.scene.jpg",
+   "sceneFrames": 6,
+   "sceneCols": 3
+  },
+  "fx-glass-type": {
+   "jpg": "thumbs/fx-glass-type.jpg",
+   "at": 1.98,
+   "sample": true,
+   "scene": "thumbs/fx-glass-type.scene.jpg",
+   "sceneFrames": 6,
+   "sceneCols": 3
+  },
+  "fx-spatial-glass": {
+   "jpg": "thumbs/fx-spatial-glass.jpg",
+   "at": 2.67,
+   "sample": true,
+   "scene": "thumbs/fx-spatial-glass.scene.jpg",
+   "sceneFrames": 6,
+   "sceneCols": 3
+  },
+  "fx-chip-row": {
+   "jpg": "thumbs/fx-chip-row.jpg",
+   "at": 1.8,
+   "sample": true,
+   "scene": "thumbs/fx-chip-row.scene.jpg",
+   "sceneFrames": 6,
+   "sceneCols": 3
+  },
+  "fx-depth-scatter": {
+   "jpg": "thumbs/fx-depth-scatter.jpg",
+   "at": 2.05,
+   "sample": true,
+   "scene": "thumbs/fx-depth-scatter.scene.jpg",
+   "sceneFrames": 6,
+   "sceneCols": 3
+  },
+  "fx-dot-counter": {
+   "jpg": "thumbs/fx-dot-counter.jpg",
+   "at": 3.35,
+   "sample": true,
+   "scene": "thumbs/fx-dot-counter.scene.jpg",
+   "sceneFrames": 6,
+   "sceneCols": 3
+  },
+  "fx-prompt-box": {
+   "jpg": "thumbs/fx-prompt-box.jpg",
+   "at": 2.48,
+   "sample": true,
+   "scene": "thumbs/fx-prompt-box.scene.jpg",
+   "sceneFrames": 6,
+   "sceneCols": 3
+  },
+  "fx-serif-flow": {
+   "jpg": "thumbs/fx-serif-flow.jpg",
+   "at": 2.85,
+   "sample": true,
+   "scene": "thumbs/fx-serif-flow.scene.jpg",
+   "sceneFrames": 6,
+   "sceneCols": 3
+  },
+  "fx-god-rays": {
+   "jpg": "thumbs/fx-god-rays.jpg",
+   "at": 2.23,
+   "sample": true,
+   "scene": "thumbs/fx-god-rays.scene.jpg",
+   "sceneFrames": 6,
+   "sceneCols": 3
+  }
+ },
+ "moods": {
+  "premium": {
+   "jpg": "thumbs/mood-premium.jpg",
+   "at": 5.73,
+   "seed": 1
+  },
+  "punchy": {
+   "jpg": "thumbs/mood-punchy.jpg",
+   "at": 5.73,
+   "seed": 1
+  },
+  "calm": {
+   "jpg": "thumbs/mood-calm.jpg",
+   "at": 5.73,
+   "seed": 2
+  },
+  "fun": {
+   "jpg": "thumbs/mood-fun.jpg",
+   "at": 5.73,
+   "seed": 7
+  },
+  "news": {
+   "jpg": "thumbs/mood-news.jpg",
+   "at": 5.73,
+   "seed": 12
+  },
+  "minimal": {
+   "jpg": "thumbs/mood-minimal.jpg",
+   "at": 5.73,
+   "seed": 45
+  }
+ }
+}
