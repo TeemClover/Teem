@@ -28,8 +28,28 @@ function promptText() {
   if (S.mood !== 'auto') what.push(`โทน${mood?.name ?? S.mood}`);
   if (d.captions?.style) what.push(`ซับแบบ${looks.find(l => l.id === S['captions.style'])?.name ?? ''}`);
   if (d.grade) what.push('ปรับแสงสีตามที่ตั้ง');
-  return `ลัคกี้ ใส่ตัวหนังสือ DK-108 ให้คลิปล่าสุดที่ตัดด้วย DK-103 ของพี่${what.length ? ` (${what.join(' · ')})` : ''} ส่งภาพตัวอย่างให้ดูก่อน แล้วทำคลิปจริง\n${line()}`;
+  const how = what.length ? ` (${what.join(' · ')})` : '';
+  return `${START[start].ask(how)} ถ้าเครื่องยังไม่มี DK-108 ให้อัปเดตสกิลก่อน\n${line()}`;
 }
+
+// ---------- where today's clip starts: new footage, an old clip, or a DK-108 clip to improve ----------
+const START = {
+  new: { name: 'ฟุตใหม่', ask: how => `ลัคกี้ พี่มีฟุตใหม่ที่เพิ่งถ่ายในโฟลเดอร์ของพี่ ตัดด้วย DK-103 ก่อน แล้วใส่ตัวหนังสือ DK-108 ต่อเลย${how} ส่งแผ่นรวม 12 จังหวะให้พี่ดูก่อน แล้วทำคลิปจริง` },
+  old: { name: 'คลิปเก่า', ask: how => `ลัคกี้ เอาคลิปเก่าที่เคยตัดด้วย DK-103 มาใส่ตัวหนังสือ DK-108${how} ให้พี่เลือกตอน หรือทำทุกตอน ส่งแผ่นรวม 12 จังหวะให้พี่ดูก่อน แล้วทำคลิปจริง ถ้าเทปเดิมยังมีช่วงที่ไม่เคยใช้ ชวนพี่ทำคลิปใหม่จากช่วงนั้นด้วย` },
+  improve: { name: 'พัฒนาต่อ', ask: how => `ลัคกี้ พัฒนาคลิป DK-108 ที่ทำไว้แล้วให้ดีขึ้น${how} เปิดคลิปล่าสุดให้พี่ดู แล้วถามทีละข้อแบบ A หรือ B ว่าอยากแก้อะไร เช่น เอาคำออก เปลี่ยนแบบตรงวินาทีไหน ปรับแสงสี หรือสุ่มหน้าตาใหม่ วาดใหม่เฉพาะช่วงที่แก้` },
+};
+function pickedStart() {
+  const q = new URLSearchParams(location.search).get('start');
+  if (START[q]) return q;
+  try { const v = localStorage.getItem('dk108.start'); if (START[v]) return v; } catch { /* private window */ }
+  return 'new';
+}
+let start = pickedStart();
+function paintStart() {
+  for (const b of $$('[data-start]')) b.setAttribute('aria-checked', String(b.dataset.start === start));
+  $('#start-now').textContent = START[start].name;
+}
+paintStart();
 
 // ---------- live preview: one iframe, updated in place (no reload, no flicker) ----------
 const pv = $('#pv');
@@ -114,7 +134,17 @@ $('#reset').onclick = () => { S = fresh(); seed = 7; sync(); tab('mood'); say('�
 // ---------- copy and saved styles ----------
 const toast = $('#toast');
 function say(m) { toast.textContent = m; toast.classList.add('on'); setTimeout(() => toast.classList.remove('on'), 1800); }
-$('#copy').onclick = async () => {
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-start]');
+  if (!b) return;
+  start = b.dataset.start;
+  try { localStorage.setItem('dk108.start', start); } catch { /* private window */ }
+  paintStart();
+  refresh();
+});
+$('#copy-quick').onclick = () => copyPrompt();
+$('#copy').onclick = () => copyPrompt();
+async function copyPrompt() {
   const t = promptText();
   try { await navigator.clipboard.writeText(t); say('คัดลอกแล้ว ไปวางในแชตลัคกี้ได้เลย'); }
   catch { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); try { document.execCommand('copy'); say('คัดลอกแล้ว'); } catch { say('คัดลอกไม่ได้ กดค้างที่ข้อความแทน'); } a.remove(); }

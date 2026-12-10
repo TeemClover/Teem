@@ -9,8 +9,8 @@
   <link rel="canonical" href="https://www.myclover.com/xvisor/108/">
   <link rel="stylesheet" href="/xvisor/launch.css?v=20261205lucky">
   <link rel="stylesheet" href="/xvisor/learn/lucky-guide.css?v=20261205lucky">
-  <link rel="stylesheet" href="panel.css?v=61e3dcf1e3">
-  <script type="module" src="panel.js?v=61e3dcf1e3"></script>
+  <link rel="stylesheet" href="panel.css?v=5a9921fa3c">
+  <script type="module" src="panel.js?v=5a9921fa3c"></script>
 </head>
 <body class="lx lucky-guide dk108">
   <a class="skip" href="#main">ข้ามไปที่เนื้อหา</a>
@@ -40,6 +40,23 @@
       </div>
     </section>
 
+    <section class="start108" id="start" aria-labelledby="start-title">
+      <img class="start-art" src="media/dk108-box.webp" width="1280" height="720" alt="ลัคกี้เปิดกล่องสุ่ม ตัวหนังสือและคลิปพุ่งออกมา">
+      <div class="start-body">
+        <h2 id="start-title">วันนี้เริ่มจากอะไรดี</h2>
+        <div class="start-cards" role="radiogroup" aria-label="เริ่มจาก">
+          <button type="button" class="start-card" role="radio" aria-checked="false" data-start="new"><span class="sico" aria-hidden="true">🎬</span><b>ฟุตใหม่</b><span>คลิปที่เพิ่งถ่าย ลัคกี้ตัดด้วย DK-103 แล้วใส่ตัวหนังสือต่อ</span></button>
+          <button type="button" class="start-card" role="radio" aria-checked="false" data-start="old"><span class="sico" aria-hidden="true">📼</span><b>คลิปเก่า</b><span>คลิปที่เคยตัดไว้ ใส่ตัวหนังสือใหม่ หรือใช้ช่วงเทปที่ยังไม่เคยใช้</span></button>
+          <button type="button" class="start-card" role="radio" aria-checked="false" data-start="improve"><span class="sico" aria-hidden="true">✨</span><b>พัฒนาต่อ</b><span>คลิป DK-108 ที่ทำแล้ว เอาคำออก เปลี่ยนแบบ ปรับแสงสี</span></button>
+        </div>
+        <div class="start-go">
+          <button class="k-cta" id="copy-quick" type="button">📋 คัดลอกไปให้ลัคกี้เลย</button>
+          <a class="k-chip" href="#studio">🎨 เลือกหน้าตาเองก่อน ↓</a>
+        </div>
+        <p class="k-note">วางในแชตลัคกี้บนคอม (แอปที่เปิดโฟลเดอร์งาน) · ลัคกี้ส่งภาพตัวอย่างให้ดูก่อนทำคลิปจริง · ไม่ใช้เครดิต</p>
+      </div>
+    </section>
+
     <section class="showcase" aria-labelledby="show-title">
       <div class="clip-card">
         <h2 id="show-title">ตัวอย่างจากทีม CloverX</h2>
@@ -50,8 +67,8 @@
         <h2>ใช้ยังไง 3 ขั้น</h2>
         <div class="k-phone yt" id="howto-video" hidden></div>
         <ol class="steps3">
-          <li><b>ตัดคลิปด้วย DK-103</b><span>ให้ลัคกี้ตัดคลิปรีวิวของพี่ตามปกติ</span></li>
-          <li><b>เลือกหน้าตาที่นี่</b><span>กดเลือกโทน ซับ ปรับแสงสี ดูตัวอย่างสดด้านล่าง</span></li>
+          <li><b>เลือกว่าเริ่มจากอะไร</b><span>ฟุตใหม่ คลิปเก่า หรือพัฒนาคลิปที่ทำแล้ว</span></li>
+          <li><b>เลือกหน้าตา (ข้ามได้)</b><span>กดเลือกโทน ซับ ปรับแสงสี ดูตัวอย่างสดด้านล่าง</span></li>
           <li><b>คัดลอกไปวางในแชตลัคกี้</b><span>ลัคกี้ส่งภาพตัวอย่างให้ดู พี่เลือก แล้วได้คลิปพร้อมแคปชันและวันโพสต์</span></li>
         </ol>
         <p class="k-note" id="howto-soon">คลิปสอนใช้ 1 นาที เร็ว ๆ นี้ · ไม่อยากเลือกเอง พิมพ์บอกลัคกี้ว่า "ใส่ตัวหนังสือ DK-108 ให้คลิปล่าสุด" ก็ได้</p>
@@ -129,7 +146,7 @@
           </div>
 
           <div class="pane" data-pane="send" hidden>
-            <p class="k-hint">กดคัดลอก แล้วไปวางในแชตลัคกี้ (Claude บนคอมที่ใช้ตัดคลิป DK-103)</p>
+            <p class="k-hint">เริ่มจาก <b id="start-now">ฟุตใหม่</b> · <a href="#start">เปลี่ยน</a> · กดคัดลอก แล้วไปวางในแชตลัคกี้ (Claude บนคอมที่ใช้ตัดคลิป DK-103)</p>
             <pre class="prompt" id="prompt"></pre>
             <div class="send-row">
               <button class="k-cta" id="copy" type="button">📋 คัดลอกไปให้ลัคกี้</button>
@@ -153,6 +170,6 @@
   </main>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <footer class="foot shell"><p>DK-108 กล่องสุ่มคลิป บังคับได้ · ชุดสกิล X-VISOR เวอร์ชัน 1.24.0 · ใครเจอเรา คนนั้นโชคดี 🍀</p></footer>
+  <footer class="foot shell"><p>DK-108 กล่องสุ่มคลิป บังคับได้ · ชุดสกิล X-VISOR เวอร์ชัน 1.25.0 · ใครเจอเรา คนนั้นโชคดี 🍀</p></footer>
 </body>
 </html>
