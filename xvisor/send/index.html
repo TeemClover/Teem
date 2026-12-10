@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ส่งรีวิวให้ทีม CloverX · LUCKY</title>
-<meta name="description" content="ลงทะเบียน X-VISOR ส่งลิงก์คลิปที่โพสต์แล้ว และอนุญาตให้ทีม CloverX ช่วยโปรโมต ในหน้าเดียว">
+<meta name="description" content="ลงทะเบียน X-VISOR ส่งลิงก์คลิป ไฟล์คลิปและภาพ และอนุญาตให้ทีม CloverX ช่วยโปรโมต ในหน้าเดียว">
 <meta name="robots" content="noindex,nofollow">
 <style>
 @font-face{font-family:Plex;src:url('/routinex/absorb/fonts/ibm-plex-sans-thai-thai-400.woff2') format('woff2');font-weight:400;font-display:swap;unicode-range:U+0E00-0E7F}
@@ -41,6 +41,18 @@ button:disabled{opacity:.55;cursor:wait}
 .done h2{margin:0;font-size:28px}
 .done p{margin:0;color:var(--muted)}
 .done a{color:var(--clover)}
+.pick{display:flex;align-items:center;justify-content:center;gap:8px;min-height:64px;border:2px dashed var(--line);border-radius:16px;color:var(--clover);font-weight:700;cursor:pointer}
+.pick input{position:absolute;width:1px;height:1px;opacity:0}
+.files{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.files li{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;background:#07160f;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.files .fn{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.files .fs{color:var(--muted);font-size:13px}
+.files select{font:inherit;font-size:15px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 8px;grid-row:span 2}
+.files .bar{grid-column:1/-1;height:6px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}
+.files .bar i{display:block;height:100%;width:0;background:var(--clover);transition:width .3s}
+.files li.ok .bar i{background:var(--gold)}
+.files li.bad .fs{color:var(--bad)}
+#job{margin-top:10px;font-size:16px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -49,7 +61,7 @@ button:disabled{opacity:.55;cursor:wait}
   <p class="brand"><b>LUCKY</b> · X-VISOR · CloverX</p>
   <section id="formView">
     <h1>ส่งรีวิว<br><span>ให้ทีม CloverX ช่วยโปรโมต</span></h1>
-    <p class="sub">ลงทะเบียน ส่งลิงก์คลิปที่โพสต์แล้ว และอนุญาตให้ทีมแชร์ ในหน้าเดียว กรอกครั้งเดียวจบ</p>
+    <p class="sub">ลงทะเบียน ส่งลิงก์คลิป ไฟล์คลิปและภาพ และอนุญาตให้ทีมแชร์ ในหน้าเดียว</p>
     <form id="form" novalidate>
       <div class="box">
         <label class="t" for="ref">รหัสแนะนำของพี่</label>
@@ -66,6 +78,13 @@ button:disabled{opacity:.55;cursor:wait}
         <p class="hint">ในแอป กดปุ่มแชร์ของคลิป › คัดลอกลิงก์ แล้ววางที่นี่ · ยังไม่ได้โพสต์ เว้นว่างได้</p>
       </div>
       <div class="box">
+        <span class="t" style="display:block;font-weight:700;margin-bottom:6px">ไฟล์คลิปและภาพ</span>
+        <label class="pick" for="files"><input id="files" type="file" multiple accept="image/*,video/*">📎 เลือกรูป / คลิป</label>
+        <p class="hint">คลิปต้นฉบับ ภาพก่อน-หลัง ภาพแทรก แคปหน้าจอแอป · เลือกชนิดของแต่ละไฟล์ให้ทีมหาง่าย</p>
+        <ul class="files" id="fileList"></ul>
+        <input id="job" type="text" maxlength="80" placeholder="ชื่องาน เช่น คุณเอ ลดพุง (ไม่บังคับ)" hidden>
+      </div>
+      <div class="box">
         <label class="t" for="channels">ลิงก์หน้าช่องของพี่ (ไม่บังคับ)</label>
         <textarea id="channels" placeholder="เช่น https://www.tiktok.com/@ชื่อช่อง"></textarea>
       </div>
@@ -79,7 +98,6 @@ button:disabled{opacity:.55;cursor:wait}
       </label>
       <div class="msg bad" id="err" role="alert" hidden></div>
       <button id="go" type="submit">ส่งให้ทีม CloverX</button>
-      <p class="hint">ส่งไฟล์คลิปต้นฉบับและภาพแทรก: ใช้ลัคกี้บนคอม (แอป Claude แท็บ Code) แล้วพิมพ์ "ส่งรีวิว" ไฟล์เข้าแฟ้มของพี่เอง</p>
     </form>
   </section>
   <section id="doneView" class="done" hidden aria-live="polite">
@@ -124,30 +142,125 @@ button:disabled{opacity:.55;cursor:wait}
   $('ref').addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(lookup, 400); });
   lookup();
 
+  /* ---------- ไฟล์คลิปและภาพ: ส่งทีละท่อนผ่าน /api/xvisor-upload เข้าแฟ้มของพี่ในไดรฟ์ ---------- */
+  var KINDS = [['', 'คลิป / อื่น ๆ'], ['BF', 'ภาพก่อน'], ['AF', 'ภาพหลัง'], ['X', 'ใส่สาย Xircle'], ['E', 'อาหาร'], ['M', 'ออกกำลัง'], ['S', 'การนอน'], ['App', 'หน้าจอแอป'], ['-', '✕ ไม่ส่งไฟล์นี้']];
+  var picked = [];
+  var mb = function (n) { return n >= 1048576 ? (n / 1048576).toFixed(n >= 104857600 ? 0 : 1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; };
+  function drawFiles() {
+    var ul = $('fileList'); ul.innerHTML = '';
+    picked.forEach(function (it, i) {
+      var li = document.createElement('li');
+      var fn = document.createElement('span'); fn.className = 'fn'; fn.textContent = it.file.name;
+      var sel = document.createElement('select'); sel.setAttribute('aria-label', 'ชนิดของ ' + it.file.name);
+      KINDS.forEach(function (k) { var o = document.createElement('option'); o.value = k[0]; o.textContent = k[1]; sel.appendChild(o); });
+      sel.value = it.kind; sel.addEventListener('change', function () {
+        if (sel.value === '-') { picked.splice(picked.indexOf(it), 1); drawFiles(); return; }
+        it.kind = sel.value;
+      });
+      var fs = document.createElement('span'); fs.className = 'fs'; fs.textContent = mb(it.file.size);
+      var bar = document.createElement('span'); bar.className = 'bar'; bar.appendChild(document.createElement('i'));
+      li.appendChild(fn); li.appendChild(sel); li.appendChild(fs); li.appendChild(bar);
+      it.li = li; it.fs = fs; it.bar = bar.firstChild; ul.appendChild(li);
+    });
+    $('job').hidden = !picked.length;
+  }
+  $('files').addEventListener('change', function () {
+    Array.prototype.forEach.call(this.files, function (f) {
+      if (!picked.some(function (p) { return p.file.name === f.name && p.file.size === f.size; })) picked.push({ file: f, kind: '' });
+    });
+    this.value = ''; drawFiles();
+  });
+  // ชื่อไฟล์ในไดรฟ์: รหัสชนิด + ลำดับ นำหน้าชื่อเดิม เช่น BF1_IMG_2041.jpg (ส่งซ้ำได้ชื่อเดิม ระบบข้ามไฟล์ที่ขึ้นแล้ว)
+  function namesOf() {
+    var n = {};
+    return picked.map(function (it) {
+      if (!it.kind) return it.file.name;
+      n[it.kind] = (n[it.kind] || 0) + 1;
+      return it.kind + n[it.kind] + '_' + it.file.name;
+    });
+  }
+  var api = function (op, opts) {
+    return fetch('/api/xvisor-upload?op=' + op, opts).then(function (r) { return r.json().catch(function () { return { ok: false, error: 'HTTP_' + r.status }; }); });
+  };
+  var wait = function (ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); };
+  function sendFile(it, ref, name, job) {
+    var f = it.file, total = f.size, tries = 0;
+    var show = function (done) { it.bar.style.width = Math.round(done / total * 100) + '%'; it.fs.textContent = mb(done) + ' / ' + mb(total); };
+    return api('start', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ref: ref, job: job, name: name, mime: f.type || 'application/octet-stream', size: total }) }).then(function (s) {
+      if (!s.ok) throw new Error(s.error || 'START');
+      if (s.skip) return 'skip';
+      var size = s.chunk || 4194304;
+      var hdr = function (extra) { var h = { 'x-session': s.session, 'x-total': String(total) }; for (var k in extra) h[k] = extra[k]; return h; };
+      function from(pos) {
+        if (pos >= total) return 'ok';
+        show(pos);
+        var part = f.slice(pos, Math.min(pos + size, total));
+        return api('chunk', { method: 'PUT', headers: hdr({ 'x-start': String(pos), 'Content-Type': 'application/octet-stream' }), body: part }).then(function (d) {
+          if (!d.ok) throw new Error(d.error || 'CHUNK');
+          tries = 0;
+          return d.done ? 'ok' : from(d.next);
+        }).catch(function (e) {
+          if (String(e.message) === 'SESSION_EXPIRED' || ++tries > 5) throw e;
+          // เน็ตสะดุด: รอแล้วถาม Drive ว่าได้ถึงไหน ส่งต่อจากตรงนั้น
+          return wait(2000 * tries).then(function () { return api('status', { method: 'PUT', headers: hdr({}) }); }).then(function (st) {
+            if (st.ok && st.done) return 'ok';
+            return from(st.ok ? st.next : pos);
+          });
+        });
+      }
+      return from(0);
+    }).then(function (r) { show(total); it.li.className = 'ok'; it.fs.textContent = r === 'skip' ? 'ส่งแล้วก่อนหน้านี้ ✓' : mb(total) + ' ✓'; return true; },
+      function (e) {
+        it.li.className = 'bad';
+        it.fs.textContent = e.message === 'NEED_CONSENT' ? 'ต้องติ๊กอนุญาตก่อน' : 'ส่งไม่สำเร็จ กดส่งอีกครั้งได้';
+        return false;
+      });
+  }
+  function sendAll(ref) {
+    var names = namesOf(), job = $('job').value.trim(), ok = 0, i = 0;
+    function next() {
+      if (i >= picked.length) return Promise.resolve(ok);
+      var it = picked[i], name = names[i]; i += 1;
+      if (it.li.className === 'ok') { ok += 1; return next(); }
+      $('go').textContent = 'กำลังส่งไฟล์ ' + i + '/' + picked.length + '…';
+      return sendFile(it, ref, name, job).then(function (r) { if (r) ok += 1; return next(); });
+    }
+    return next();
+  }
+  window.addEventListener('beforeunload', function (e) { if ($('go').disabled && picked.length) { e.preventDefault(); e.returnValue = ''; } });
+
   $('form').addEventListener('submit', function (e) {
     e.preventDefault();
     var err = $('err'); err.hidden = true;
     var ref = refFrom($('ref').value);
-    if (!ref || ref === 'CLOVERX') { err.textContent = 'ใส่รหัสแนะนำของพี่ก่อนนะครับ'; err.hidden = false; $('ref').focus(); return; }
+    var go = $('go');
+    var fail = function (msg) { err.textContent = msg; err.hidden = false; go.disabled = false; go.textContent = 'ส่งให้ทีม CloverX'; };
+    if (!ref || ref === 'CLOVERX') { fail('ใส่รหัสแนะนำของพี่ก่อนนะครับ'); $('ref').focus(); return; }
+    if (picked.length && !$('consent').checked) { fail('ส่งไฟล์ให้ทีม ต้องติ๊กช่องอนุญาตก่อนนะครับ'); $('consent').focus(); return; }
     var posts = $('posts').value.split(/\s+/).map(function (s) { return s.trim(); }).filter(function (s) { return /^https:\/\//i.test(s); });
-    var go = $('go'); go.disabled = true; go.textContent = 'กำลังส่ง…';
+    go.disabled = true; go.textContent = 'กำลังส่ง…';
     fetch('/api/xvisor-send', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ref: ref, nickname: $('nick').value, name: name, posts: posts, channels: $('channels').value, consent: $('consent').checked, board: $('board').checked, app: app })
     }).then(function (r) { return r.json().then(function (d) { return { s: r.status, d: d }; }); }).then(function (x) {
       if (!x.d.ok) {
-        err.textContent = x.d.error === 'REF_NOT_FOUND' ? 'ระบบไม่เจอรหัสนี้ ตรวจรหัสอีกครั้งนะครับ'
+        fail(x.d.error === 'REF_NOT_FOUND' ? 'ระบบไม่เจอรหัสนี้ ตรวจรหัสอีกครั้งนะครับ'
           : x.d.error === 'TOO_MANY' ? 'ส่งบ่อยเกินไป รอสักครู่แล้วลองใหม่นะครับ'
-          : 'ส่งไม่สำเร็จ ลองกดใหม่อีกครั้ง ถ้ายังไม่ได้ ทักไลน์ @cloverx ได้เลยครับ';
-        err.hidden = false; go.disabled = false; go.textContent = 'ส่งให้ทีม CloverX'; return;
+          : 'ส่งไม่สำเร็จ ลองกดใหม่อีกครั้ง ถ้ายังไม่ได้ ทักไลน์ @cloverx ได้เลยครับ');
+        return;
       }
-      var who = x.d.name ? 'คุณ' + x.d.name : 'พี่';
-      $('doneText').textContent = 'ลงทะเบียน' + who + 'แล้ว' + (x.d.posts ? ' · ลิงก์คลิป ' + x.d.posts + ' ลิงก์' : '') + (x.d.consent ? ' · บันทึกการอนุญาตแล้ว' : '') + ' ทีมจะเลือกคลิปไปช่วยโปรโมต';
-      var link = 'https://www.myclover.com/share/?ref=' + ref;
-      $('shareLink').href = link; $('shareLink').textContent = link;
-      $('formView').hidden = true; $('doneView').hidden = false; window.scrollTo(0, 0);
+      return (picked.length ? sendAll(ref) : Promise.resolve(0)).then(function (files) {
+        if (files < picked.length) { fail('ส่งไฟล์ได้ ' + files + ' จาก ' + picked.length + ' ไฟล์ กดส่งอีกครั้ง ระบบส่งต่อเฉพาะไฟล์ที่ค้าง (ถ้ายังไม่ได้ ลองต่อ Wi-Fi)'); return; }
+        var who = x.d.name ? 'คุณ' + x.d.name : 'พี่';
+        $('doneText').textContent = 'ลงทะเบียน' + who + 'แล้ว' + (x.d.posts ? ' · ลิงก์คลิป ' + x.d.posts + ' ลิงก์' : '') + (files ? ' · ไฟล์ ' + files + ' ไฟล์เข้าแฟ้มของพี่แล้ว' : '') + (x.d.consent ? ' · บันทึกการอนุญาตแล้ว' : '') + ' ทีมจะเลือกคลิปไปช่วยโปรโมต';
+        var link = 'https://www.myclover.com/share/?ref=' + ref;
+        $('shareLink').href = link; $('shareLink').textContent = link;
+        go.disabled = false;
+        $('formView').hidden = true; $('doneView').hidden = false; window.scrollTo(0, 0);
+      });
     }).catch(function () {
-      err.textContent = 'เน็ตหลุด ลองกดใหม่อีกครั้งนะครับ'; err.hidden = false; go.disabled = false; go.textContent = 'ส่งให้ทีม CloverX';
+      fail('เน็ตหลุด ลองกดใหม่อีกครั้งนะครับ');
     });
   });
 })();
