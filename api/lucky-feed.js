@@ -40,13 +40,15 @@ export async function githubTraffic({ sql, token, fetchImpl }) {
         });
         if (!r.ok) { status = r.status === 403 || r.status === 404 ? 'no_access' : 'error'; break; }
         const body = await r.json();
-        for (const d of Array.isArray(body[kind]) ? body[kind] : []) {
-          const day = String(d.timestamp || '').slice(0, 10);
-          if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !sql) continue;
-          await sql.query(`INSERT INTO mc_xvisor_traffic(day,kind,count,uniques) VALUES($1,$2,$3,$4)
-            ON CONFLICT(day,kind) DO UPDATE SET count=GREATEST(mc_xvisor_traffic.count,$3), uniques=GREATEST(mc_xvisor_traffic.uniques,$4), updated_at=now()`,
-          [day, kind, int(d.count), int(d.uniques)]);
-        }
+        const days = (Array.isArray(body[kind]) ? body[kind] : [])
+          .map(d => ({ day: String(d.timestamp || '').slice(0, 10), count: int(d.count), uniques: int(d.uniques) }))
+          .filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d.day));
+        // all 14 days in one statement (one round trip instead of one per day)
+        if (sql && days.length) await sql.query(`INSERT INTO mc_xvisor_traffic(day,kind,count,uniques)
+            SELECT d::date, $1, c, u FROM unnest($2::text[], $3::int[], $4::int[]) AS t(d, c, u)
+            ON CONFLICT(day,kind) DO UPDATE SET count=GREATEST(mc_xvisor_traffic.count,EXCLUDED.count),
+              uniques=GREATEST(mc_xvisor_traffic.uniques,EXCLUDED.uniques), updated_at=now()`,
+          [kind, days.map(d => d.day), days.map(d => d.count), days.map(d => d.uniques)]);
       }
     } catch (error) { status = 'error'; console.error(JSON.stringify({ route: 'lucky-feed', event: 'github', message: String(error?.message || error).slice(0, 120) })); }
   }

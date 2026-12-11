@@ -16,8 +16,11 @@ function fakeSql() {
     async query(q, params = []) {
       sql.queries.push(q);
       if (/INSERT INTO mc_xvisor_traffic/.test(q)) {
-        const k = `${params[0]}|${params[1]}`; const old = traffic.get(k) || { count: 0, uniques: 0 };
-        traffic.set(k, { date: params[0], kind: params[1], count: Math.max(old.count, params[2]), uniques: Math.max(old.uniques, params[3]) });
+        const [kind, days, counts, uniques] = params;
+        days.forEach((day, i) => {
+          const k = `${day}|${kind}`; const old = traffic.get(k) || { count: 0, uniques: 0 };
+          traffic.set(k, { date: day, kind, count: Math.max(old.count, counts[i]), uniques: Math.max(old.uniques, uniques[i]) });
+        });
         return [];
       }
       if (/FROM mc_xvisor_traffic/.test(q)) return [...traffic.values()].sort((a, b) => a.date.localeCompare(b.date));
