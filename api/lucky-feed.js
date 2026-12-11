@@ -109,6 +109,8 @@ export function createHandler({ env = process.env, connect = database, fetchImpl
     const key = String(env.LUCKY_FEED_KEY || '').trim();
     if (!key) return reply(503, { ok: false, error: 'NOT_CONFIGURED' });
     if (!keyMatches(req.headers['x-lucky-key'], key)) return reply(401, { ok: false, error: 'BAD_KEY' });
+    // Office's รีเฟรช button: skip the Sheet's 6-hour cache (Office allows it at most every 10 minutes)
+    const fresh = /[?&]fresh=1(&|$)/.test(String(req.url || ''));
 
     const sources = {};
     const attempt = async (name, fn, fallback) => {
@@ -124,7 +126,7 @@ export function createHandler({ env = process.env, connect = database, fetchImpl
 
     const [inbox, share, github, rels, history] = await Promise.all([
       attempt('inbox', async () => {
-        const r = await fetchImpl(`${INBOX_URL}?action=dashboard&key=${encodeURIComponent(key)}`, { redirect: 'follow' });
+        const r = await fetchImpl(`${INBOX_URL}?action=dashboard&key=${encodeURIComponent(key)}${fresh ? '&fresh=1' : ''}`, { redirect: 'follow' });
         const d = await r.json();
         if (!d || d.ok !== true) throw new Error(d?.error || 'INBOX_ERROR');
         return d;

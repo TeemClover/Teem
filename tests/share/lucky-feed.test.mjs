@@ -101,3 +101,14 @@ test('GitHub traffic with a token is stored per day and the stored history is re
   assert.equal(again.status, 'no_token');
   assert.equal(again.views[0].count, 9);
 });
+
+test('?fresh=1 (Office รีเฟรช button) asks the Sheet to skip its 6-hour cache; a normal call does not', async () => {
+  const calls = [];
+  const h = createHandler({ env: { LUCKY_FEED_KEY: 'k' }, connect: fakeSql, fetchImpl: fakeFetch(calls) });
+  const res = () => ({ statusCode: 200, body: '', headers: {}, setHeader(k, v) { this.headers[k] = v; }, end(b = '') { this.body = b; } });
+  await h({ method: 'GET', url: '/api/lucky-feed', headers: { 'x-lucky-key': 'k' } }, res());
+  await h({ method: 'GET', url: '/api/lucky-feed?fresh=1', headers: { 'x-lucky-key': 'k' } }, res());
+  const inbox = calls.filter(c => c.url.includes('script.google.com')).map(c => c.url);
+  assert.ok(!inbox[0].includes('fresh=1'));
+  assert.ok(inbox[1].endsWith('&fresh=1'));
+});
