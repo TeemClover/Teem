@@ -51,12 +51,12 @@ function doGet(e) {
   const p = (e && e.parameter) || {};
   try {
     if (p.action === 'board') return json_(board_());
-    if (p.action === 'dashboard') return json_(dashboard_(p.key));
+    if (p.action === 'dashboard') return json_(dashboard_(p.key, p.fresh === '1'));
   } catch (err) {
     console.error(err && err.stack || err);
     return json_({ ok: false, error: String(err && err.message || err).slice(0, 200) });
   }
-  return json_({ ok: true, service: 'x-visor-content', version: 8 });
+  return json_({ ok: true, service: 'x-visor-content', version: 9 });
 }
 
 function doPost(e) {
@@ -550,10 +550,12 @@ function sameKey_(a, b) {
 }
 const iso_ = v => { const d = v instanceof Date ? v : (v ? new Date(v) : null); return d && !isNaN(d) ? d.toISOString() : ''; };
 const str_ = v => (v == null ? '' : v instanceof Date ? v.toISOString() : String(v));
-function dashboard_(key) {
+// Teem 11 Dec 2026: the numbers need not change many times a day → kept 6 hours (the longest the cache allows),
+// unless the รีเฟรช button in Office asks for fresh ones (fresh=1, at most every 10 minutes on the Office side).
+function dashboard_(key, fresh) {
   if (!sameKey_(key, PropertiesService.getScriptProperties().getProperty('LUCKY_FEED_KEY'))) return { ok: false, error: 'BAD_KEY' };
   const cache = CacheService.getScriptCache();
-  const hit = cache.get('dash:v1');
+  const hit = fresh ? null : cache.get('dash:v1');
   if (hit) return JSON.parse(hit);
   const people = readByName_('people'), posts = readByName_('posts'), files = readByName_('files');
   const clips = readByName_('clips'), events = readByName_('events'), log = readByName_('log'), machines = readByName_('machines');
@@ -589,7 +591,7 @@ function dashboard_(key) {
     machines: machines.map(r => ({ id: str_(r['รหัสเครื่อง']), ref: str_(r['รหัสแนะนำ']), os: str_(r['เครื่อง']), app: str_(r['แอป']), version: str_(r['เวอร์ชันคู่หู']),
       status: str_(r['สถานะ']), firstSeen: iso_(r['เห็นครั้งแรก']), lastSeen: iso_(r['เห็นล่าสุด']), reports: Number(r['ครั้ง']) || 0 })),
   };
-  try { cache.put('dash:v1', JSON.stringify(out), 120); } catch (e) { /* bigger than the cache allows: serve uncached */ }
+  try { cache.put('dash:v1', JSON.stringify(out), 21600); } catch (e) { /* bigger than the cache allows: serve uncached */ }
   return out;
 }
 
