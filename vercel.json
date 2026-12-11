@@ -2011,6 +2011,9 @@
     },
     "api/candidate.js": {
       "maxDuration": 120
+    },
+    "api/lucky-feed.js": {
+      "maxDuration": 30
     }
   }
 }

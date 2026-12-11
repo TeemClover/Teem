@@ -56,7 +56,7 @@ function doGet(e) {
     console.error(err && err.stack || err);
     return json_({ ok: false, error: String(err && err.message || err).slice(0, 200) });
   }
-  return json_({ ok: true, service: 'x-visor-content', version: 7 });
+  return json_({ ok: true, service: 'x-visor-content', version: 8 });
 }
 
 function doPost(e) {
@@ -242,17 +242,18 @@ function clipPoints_(rows) {
   });
   return { total, last };
 }
-function tally_() {
+function tally_() { return tallyFrom_(readByName_('posts'), readByName_('files'), readByName_('clips')); }
+function tallyFrom_(posts, files, clips) {
   const by = {};
   const get = ref => by[ref] || (by[ref] = { posts: 0, weeks: {}, jobs: {}, clips: [] });
-  readByName_('posts').forEach(r => {
+  posts.forEach(r => {
     const ref = String(r['รหัสแนะนำ'] || ''); if (!ref) return;
     const b = get(ref); b.posts += 1;
     const d = r['เวลา'] instanceof Date ? r['เวลา'] : new Date(r['เวลา']);
     if (!isNaN(d)) b.weeks[weekKey_(d)] = 1;
   });
-  readByName_('files').forEach(r => { const ref = String(r['รหัสแนะนำ'] || ''); if (ref) get(ref).jobs[String(r['งาน'])] = 1; });
-  readByName_('clips').forEach(r => { const ref = String(r['รหัสแนะนำ'] || ''); if (ref) get(ref).clips.push(r); });
+  files.forEach(r => { const ref = String(r['รหัสแนะนำ'] || ''); if (ref) get(ref).jobs[String(r['งาน'])] = 1; });
+  clips.forEach(r => { const ref = String(r['รหัสแนะนำ'] || ''); if (ref) get(ref).clips.push(r); });
   return by;
 }
 function pointsOf_(person, b) {
@@ -411,7 +412,15 @@ function child_(parent, name) {
   return it.hasNext() ? it.next() : parent.createFolder(name);
 }
 
+// one open Sheet and one handle per tab for the whole request (opening it is the slow part)
+let SS_ = null;
+const SHEETS_ = {};
 function spreadsheet_() {
+  if (SS_) return SS_;
+  SS_ = spreadsheetOpen_();
+  return SS_;
+}
+function spreadsheetOpen_() {
   const props = PropertiesService.getScriptProperties();
   const id = props.getProperty('sheetId');
   if (id) { try { return SpreadsheetApp.openById(id); } catch (e) {} }
@@ -428,6 +437,11 @@ function spreadsheet_() {
 }
 
 function sheet_(kind) {
+  if (SHEETS_[kind]) return SHEETS_[kind];
+  SHEETS_[kind] = sheetOpen_(kind);
+  return SHEETS_[kind];
+}
+function sheetOpen_(kind) {
   const ss = spreadsheet_();
   let sh = ss.getSheetByName(TAB_NAMES[kind]);
   if (!sh) {
@@ -543,7 +557,7 @@ function dashboard_(key) {
   if (hit) return JSON.parse(hit);
   const people = readByName_('people'), posts = readByName_('posts'), files = readByName_('files');
   const clips = readByName_('clips'), events = readByName_('events'), log = readByName_('log'), machines = readByName_('machines');
-  const by = tally_();
+  const by = tallyFrom_(posts, files, clips);
   const first = {}, last = {};
   const seen = (ref, at) => { const t = iso_(at); if (!ref || !t) return; if (!first[ref] || t < first[ref]) first[ref] = t; if (!last[ref] || t > last[ref]) last[ref] = t; };
   [log, posts, files, clips, events].forEach(rows => rows.forEach(r => seen(String(r['รหัสแนะนำ'] || ''), r['เวลา'])));
@@ -575,9 +589,76 @@ function dashboard_(key) {
     machines: machines.map(r => ({ id: str_(r['รหัสเครื่อง']), ref: str_(r['รหัสแนะนำ']), os: str_(r['เครื่อง']), app: str_(r['แอป']), version: str_(r['เวอร์ชันคู่หู']),
       status: str_(r['สถานะ']), firstSeen: iso_(r['เห็นครั้งแรก']), lastSeen: iso_(r['เห็นล่าสุด']), reports: Number(r['ครั้ง']) || 0 })),
   };
-  try { cache.put('dash:v1', JSON.stringify(out), 60); } catch (e) { /* bigger than the cache allows: serve uncached */ }
+  try { cache.put('dash:v1', JSON.stringify(out), 120); } catch (e) { /* bigger than the cache allows: serve uncached */ }
   return out;
 }
+
+/* ---------- เติมข้อมูลย้อนหลัง (กด Run ครั้งเดียวในหน้า Apps Script · รันซ้ำได้ ไม่เติมซ้ำ) ---------- */
+// คลิปที่ตัดก่อนมีการบันทึกทีละคลิป (ก่อนลัคกี้ 1.27): นับจากรายงาน "ผลงาน: คลิปตัดเสร็จ N (G01 G03 …)" ในแท็บบันทึก
+// เติมแถว "ตัดใหม่" ลงแท็บคลิป ตามเวลาของรายงานที่ยอดเพิ่มขึ้น ชื่อไฟล์ ย้อนหลัง-<รหัส>-<ลำดับ> หมายเหตุ "ย้อนหลังจากรายงานผลงาน"
+function backfillClipsFromReports() {
+  const t = d => (d instanceof Date ? d : new Date(d)).getTime() || 0;
+  const reports = readByName_('log').filter(r => r['เรื่อง'] === 'รายงาน' && /คลิปตัดเสร็จ\s*\d+/.test(String(r['รายละเอียด'])))
+    .sort((a, b) => t(a['เวลา']) - t(b['เวลา']));
+  const clips = readByName_('clips');
+  let added = 0;
+  const done = {};
+  reports.forEach(r => {
+    const ref = String(r['รหัสแนะนำ'] || ''); if (!ref || ref === 'CLOVERX') return;
+    const detail = String(r['รายละเอียด']);
+    const m = detail.match(/คลิปตัดเสร็จ\s*(\d+)\s*(?:\(([^)]*)\))?/);
+    const n = Number(m[1]); const names = (m[2] || '').split(/[\s,·]+/).filter(x => /^[A-Za-z]{1,3}\d{1,3}$/.test(x));
+    const ver = (detail.match(/เวอร์ชันคู่หู:\s*([0-9.]+)/) || [])[1] || '';
+    const style = (detail.match(/แนวตัดต่อ:\s*([^\n]*)/) || [])[1] || '';
+    const skill = /DK-108/.test(style) ? 'DK-108' : 'DK-103';
+    const have = clips.filter(c => String(c['รหัสแนะนำ']) === ref && String(c['ชนิด']) !== 'แก้').length + (done[ref] || 0);
+    for (let i = have; i < Math.min(n, 60); i++) {
+      appendByName_('clips', {
+        'เวลา': r['เวลา'] instanceof Date ? r['เวลา'] : new Date(r['เวลา']), 'รหัสแนะนำ': ref, 'ชื่อ': r['ชื่อ'] || '',
+        'คลิป': names[i] || ('คลิปที่ ' + (i + 1)), 'สกิล': skill, 'เวอร์ชันคู่หู': ver, 'ไฟล์': 'ย้อนหลัง-' + ref + '-' + (i + 1),
+        'ชนิด': 'ตัดใหม่', 'หมายเหตุ': 'ย้อนหลังจากรายงานผลงาน',
+      });
+      done[ref] = (done[ref] || 0) + 1; added++;
+    }
+  });
+  // บอก "คลิปที่ตัด" ในแท็บ คน ให้ตรง
+  const counts = {};
+  readByName_('clips').forEach(c => { const ref = String(c['รหัสแนะนำ'] || ''); if (ref && String(c['ชนิด']) !== 'แก้') counts[ref] = (counts[ref] || 0) + 1; });
+  withLock_(() => {
+    const sh = sheet_('people'); const c = cols_(sh, 'people');
+    readByName_('people').forEach(p => { const ref = String(p['รหัสแนะนำ'] || ''); if (counts[ref]) sh.getRange(p.__row, c.map['คลิปที่ตัด'] + 1).setValue(counts[ref]); });
+  });
+  CacheService.getScriptCache().removeAll(['board:v1', 'dash:v1']);
+  console.log('เติมคลิปย้อนหลัง ' + added + ' คลิป');
+  return added;
+}
+// เครื่องที่ใช้ก่อนมีรหัสเครื่อง (ก่อนลัคกี้ 1.29): จากหมายเหตุลงทะเบียน "เครื่อง: Mac · แอป: Claude" → แถว legacy-<รหัส> ในแท็บเครื่อง
+function backfillMachinesFromReports() {
+  const t = d => (d instanceof Date ? d : new Date(d)).getTime() || 0;
+  const have = {}; readByName_('machines').forEach(m => { have[String(m['รหัสแนะนำ'])] = 1; });
+  const seen = {};
+  readByName_('log').concat(readByName_('clips'), readByName_('posts'), readByName_('files')).forEach(r => {
+    const ref = String(r['รหัสแนะนำ'] || ''); if (!ref) return;
+    const x = seen[ref] || (seen[ref] = { first: 0, last: 0, os: '', app: '', ver: '' });
+    const at = t(r['เวลา']); if (at) { x.first = x.first ? Math.min(x.first, at) : at; x.last = Math.max(x.last, at); }
+    const d = String(r['รายละเอียด'] || '');
+    const os = (d.match(/เครื่อง:\s*(Mac|Windows|iPhone|iPad|Android)/i) || [])[1]; if (os) x.os = os;
+    const app = (d.match(/แอป:\s*(Claude|ChatGPT|Codex|Cowork)/i) || [])[1]; if (app) x.app = app;
+    const ver = (d.match(/เวอร์ชันคู่หู:\s*([0-9.]+)/) || [])[1]; if (ver) x.ver = ver;
+    if (r['เครื่อง'] && !x.os) x.os = String(r['เครื่อง']); if (r['แอป'] && !x.app) x.app = String(r['แอป']);
+  });
+  let added = 0;
+  Object.keys(seen).forEach(ref => {
+    const x = seen[ref]; if (have[ref] || ref === 'CLOVERX' || (!x.os && !x.app)) return;
+    appendByName_('machines', { 'รหัสเครื่อง': 'legacy-' + ref.toLowerCase(), 'รหัสแนะนำ': ref, 'เครื่อง': x.os, 'แอป': x.app, 'เวอร์ชันคู่หู': x.ver,
+      'สถานะ': 'ย้อนหลังจากหมายเหตุลงทะเบียน (ก่อนลัคกี้ 1.29)', 'เห็นครั้งแรก': x.first ? new Date(x.first) : '', 'เห็นล่าสุด': x.last ? new Date(x.last) : '', 'ครั้ง': 0 });
+    added++;
+  });
+  CacheService.getScriptCache().remove('dash:v1');
+  console.log('เติมเครื่องย้อนหลัง ' + added + ' เครื่อง');
+  return added;
+}
+function backfillHistory() { return { clips: backfillClipsFromReports(), machines: backfillMachinesFromReports() }; }
 
 /* ---------- helpers ---------- */
 
