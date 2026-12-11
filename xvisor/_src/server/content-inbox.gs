@@ -21,6 +21,9 @@
  *   action=clip     คลิปที่ตัดเสร็จ 1 ไฟล์: clip skill version secs file os app settings note
  *                   kind=edit + change + from = คลิปที่แก้แล้วเป็นไฟล์ใหม่ → แท็บ คลิป (ไฟล์เดิมกับสกิลเดิมส่งซ้ำไม่นับซ้ำ)
  *                   ตอบแต้มของพี่กลับไปทันที: gained points level next need (ให้ลัคกี้บอกพี่)
+ *   ทุก action รับ machine (รหัสเครื่องสุ่มของลัคกี้) os app version status (ผลตรวจเครื่องสั้น ๆ) → แท็บ เครื่อง
+ *   GET ?action=dashboard&key=<LUCKY_FEED_KEY>  ข้อมูลทั้งหมดให้ Lucky Command Center ใน Office (ผ่าน /api/lucky-feed ของเว็บ)
+ *                   key ตั้งครั้งเดียวด้วยฟังก์ชัน setupLuckyFeedKey() ในหน้า Apps Script (เก็บใน Script Properties)
  *   action=event    เหตุการณ์ระหว่างเล่น (ไม่มีแต้ม ใช้พัฒนาสกิล): type (ติด · แก้ได้ · อื่น ๆ) skill step detail version os app
  *                   → แท็บ เหตุการณ์
  * ใส่ format=text กับ start ได้ลิงก์อัปโหลดเป็นข้อความล้วน (ใช้ใน bash ง่าย)
@@ -40,18 +43,20 @@ const TABS = {
   posts: ['เวลา', 'รหัสแนะนำ', 'ชื่อ', 'ช่อง', 'ลิงก์โพสต์', 'คลิป', 'ขึ้นหน้ารีวิวแล้ว'],
   clips: ['เวลา', 'รหัสแนะนำ', 'ชื่อ', 'คลิป', 'สกิล', 'เวอร์ชันคู่หู', 'ความยาว (วิ)', 'ไฟล์', 'เครื่อง', 'แอป', 'ค่าตั้ง', 'หมายเหตุ', 'ชนิด', 'แก้อะไร', 'จากไฟล์'],
   events: ['เวลา', 'รหัสแนะนำ', 'ชื่อ', 'เรื่อง', 'สกิล', 'ขั้น', 'รายละเอียด', 'เวอร์ชันคู่หู', 'เครื่อง', 'แอป'],
+  machines: ['รหัสเครื่อง', 'รหัสแนะนำ', 'ชื่อ', 'เครื่อง', 'แอป', 'เวอร์ชันคู่หู', 'สถานะ', 'เห็นครั้งแรก', 'เห็นล่าสุด', 'ครั้ง'],
 };
-const TAB_NAMES = { people: 'คน', files: 'ไฟล์', log: 'บันทึก', posts: 'โพสต์', clips: 'คลิป', events: 'เหตุการณ์' };
+const TAB_NAMES = { people: 'คน', files: 'ไฟล์', log: 'บันทึก', posts: 'โพสต์', clips: 'คลิป', events: 'เหตุการณ์', machines: 'เครื่อง' };
 
 function doGet(e) {
   const p = (e && e.parameter) || {};
   try {
     if (p.action === 'board') return json_(board_());
+    if (p.action === 'dashboard') return json_(dashboard_(p.key));
   } catch (err) {
     console.error(err && err.stack || err);
     return json_({ ok: false, error: String(err && err.message || err).slice(0, 200) });
   }
-  return json_({ ok: true, service: 'x-visor-content', version: 6 });
+  return json_({ ok: true, service: 'x-visor-content', version: 7 });
 }
 
 function doPost(e) {
@@ -63,6 +68,7 @@ function doPost(e) {
     if (who.status === 'not_found') return json_({ ok: false, error: 'REF_NOT_FOUND', ref });
     if (who.status === 'company' && p.test !== '1') return json_({ ok: false, error: 'COMPANY_REF', ref });
     const action = String(p.action || '');
+    if (p.machine && action !== 'whoami' && action !== 'start') { try { touchMachine_(ref, who, p); } catch (e) { console.error(e); } }
     if (action === 'whoami') return json_({ ok: true, ref, name: who.name, consent: !!personRow_(ref).consent });
     if (action === 'consent') return json_(consent_(ref, who, p));
     if (action === 'report') return json_(report_(ref, who, p));
@@ -491,6 +497,88 @@ function log_(ref, who, topic, detail) {
   withLock_(() => appendByName_('log', { 'เวลา': new Date(), 'รหัสแนะนำ': ref, 'ชื่อ': who.name, 'เรื่อง': topic, 'รายละเอียด': detail }));
 }
 
+/* ---------- เครื่องของผู้เล่น (ลัคกี้สุ่มรหัสเครื่องครั้งเดียวต่อเครื่อง) ---------- */
+function touchMachine_(ref, who, p) {
+  const id = String(p.machine || '').trim().replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+  if (!id) return;
+  withLock_(() => {
+    const sh = sheet_('machines'); const c = cols_(sh, 'machines');
+    const cur = readByName_('machines').filter(r => String(r['รหัสเครื่อง']) === id && String(r['รหัสแนะนำ']) === ref)[0];
+    const values = cur ? sh.getRange(cur.__row, 1, 1, c.width).getValues()[0] : new Array(c.width).fill('');
+    const set = (k, v) => { if (k in c.map && v !== '' && v != null) values[c.map[k]] = v; };
+    set('รหัสเครื่อง', id); set('รหัสแนะนำ', ref); set('ชื่อ', who.name);
+    set('เครื่อง', text_(p.os, 40)); set('แอป', text_(p.app, 40)); set('เวอร์ชันคู่หู', text_(p.version, 40)); set('สถานะ', text_(p.status, 300));
+    if (!cur) set('เห็นครั้งแรก', new Date());
+    set('เห็นล่าสุด', new Date());
+    set('ครั้ง', (Number(cur && cur['ครั้ง']) || 0) + 1);
+    if (cur) sh.getRange(cur.__row, 1, 1, values.length).setValues([values]); else sh.appendRow(values);
+  });
+}
+
+/* ---------- Lucky Command Center (Office) ---------- */
+// รันครั้งเดียวในหน้า Apps Script: สร้างกุญแจสุ่ม เก็บใน Script Properties แล้วพิมพ์ออกมาในบันทึกการทำงาน
+// เอากุญแจนี้ไปใส่ LUCKY_FEED_KEY ใน Vercel ของเว็บ myclover (TeemClover/Teem) · ใส่ force = true เพื่อเปลี่ยนกุญแจใหม่
+function setupLuckyFeedKey(force) {
+  const props = PropertiesService.getScriptProperties();
+  let key = props.getProperty('LUCKY_FEED_KEY');
+  if (!key || force === true) {
+    key = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
+    props.setProperty('LUCKY_FEED_KEY', key);
+  }
+  console.log('LUCKY_FEED_KEY = ' + key);
+  return key;
+}
+function sameKey_(a, b) {
+  a = String(a || ''); b = String(b || '');
+  if (!a || !b || a.length !== b.length) return false;
+  let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
+}
+const iso_ = v => { const d = v instanceof Date ? v : (v ? new Date(v) : null); return d && !isNaN(d) ? d.toISOString() : ''; };
+const str_ = v => (v == null ? '' : v instanceof Date ? v.toISOString() : String(v));
+function dashboard_(key) {
+  if (!sameKey_(key, PropertiesService.getScriptProperties().getProperty('LUCKY_FEED_KEY'))) return { ok: false, error: 'BAD_KEY' };
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get('dash:v1');
+  if (hit) return JSON.parse(hit);
+  const people = readByName_('people'), posts = readByName_('posts'), files = readByName_('files');
+  const clips = readByName_('clips'), events = readByName_('events'), log = readByName_('log'), machines = readByName_('machines');
+  const by = tally_();
+  const first = {}, last = {};
+  const seen = (ref, at) => { const t = iso_(at); if (!ref || !t) return; if (!first[ref] || t < first[ref]) first[ref] = t; if (!last[ref] || t > last[ref]) last[ref] = t; };
+  [log, posts, files, clips, events].forEach(rows => rows.forEach(r => seen(String(r['รหัสแนะนำ'] || ''), r['เวลา'])));
+  const count = (rows, ref, f) => rows.filter(r => String(r['รหัสแนะนำ']) === ref && (!f || f(r))).length;
+  const out = {
+    ok: true, generatedAt: new Date().toISOString(),
+    players: people.filter(v => String(v['รหัสแนะนำ'] || '')).map(v => {
+      const ref = String(v['รหัสแนะนำ']);
+      const pts = pointsOf_(v, by[ref]);
+      return {
+        ref, name: str_(v['ชื่อ']), nickname: str_(v['ชื่อเล่น']), level: levelOf_(pts), points: pts,
+        board: String(v['ขึ้นตารางอันดับ']) === 'ขึ้น', consent: str_(v['ยินยอมแชร์คอนเทนต์']),
+        registeredAt: first[ref] || '', lastSeen: iso_(v['อัปเดตล่าสุด']) > (last[ref] || '') ? iso_(v['อัปเดตล่าสุด']) : (last[ref] || ''),
+        version: str_(v['เวอร์ชันคู่หู']), channels: str_(v['ช่องทาง']), followers: str_(v['ผู้ติดตาม']), works: str_(v['ผลงาน']),
+        style: str_(v['แนวตัดต่อ']), stage: str_(v['ด่าน']), learning: str_(v['การเรียนรู้']),
+        clips: count(clips, ref, r => String(r['ชนิด']) !== 'แก้'), edits: count(clips, ref, r => String(r['ชนิด']) === 'แก้'),
+        files: count(files, ref), posts: count(posts, ref), folderUrl: str_(v['แฟ้ม']), shareLink: 'https://www.myclover.com/share/?ref=' + ref,
+        test: ref === 'CLOVERX',
+      };
+    }),
+    clips: clips.map(r => ({ at: iso_(r['เวลา']), ref: str_(r['รหัสแนะนำ']), clip: str_(r['คลิป']), skill: str_(r['สกิล']), version: str_(r['เวอร์ชันคู่หู']),
+      secs: Number(r['ความยาว (วิ)']) || 0, file: str_(r['ไฟล์']), os: str_(r['เครื่อง']), app: str_(r['แอป']), kind: str_(r['ชนิด']) || 'ตัดใหม่',
+      change: str_(r['แก้อะไร']), from: str_(r['จากไฟล์']), settings: str_(r['ค่าตั้ง']) })),
+    posts: posts.map(r => ({ at: iso_(r['เวลา']), ref: str_(r['รหัสแนะนำ']), platform: str_(r['ช่อง']), url: str_(r['ลิงก์โพสต์']), title: str_(r['คลิป']), onReview: str_(r['ขึ้นหน้ารีวิวแล้ว']) })),
+    files: files.map(r => ({ at: iso_(r['เวลา']), ref: str_(r['รหัสแนะนำ']), job: str_(r['งาน']), name: str_(r['ไฟล์']), mb: Number(r['ขนาด (MB)']) || 0, type: str_(r['ชนิด']) })),
+    events: events.map(r => ({ at: iso_(r['เวลา']), ref: str_(r['รหัสแนะนำ']), type: str_(r['เรื่อง']), skill: str_(r['สกิล']), step: str_(r['ขั้น']),
+      detail: str_(r['รายละเอียด']), version: str_(r['เวอร์ชันคู่หู']), os: str_(r['เครื่อง']), app: str_(r['แอป']) })),
+    log: log.map(r => ({ at: iso_(r['เวลา']), ref: str_(r['รหัสแนะนำ']), topic: str_(r['เรื่อง']), detail: str_(r['รายละเอียด']) })),
+    machines: machines.map(r => ({ id: str_(r['รหัสเครื่อง']), ref: str_(r['รหัสแนะนำ']), os: str_(r['เครื่อง']), app: str_(r['แอป']), version: str_(r['เวอร์ชันคู่หู']),
+      status: str_(r['สถานะ']), firstSeen: iso_(r['เห็นครั้งแรก']), lastSeen: iso_(r['เห็นล่าสุด']), reports: Number(r['ครั้ง']) || 0 })),
+  };
+  try { cache.put('dash:v1', JSON.stringify(out), 60); } catch (e) { /* bigger than the cache allows: serve uncached */ }
+  return out;
+}
+
 /* ---------- helpers ---------- */
 
 function lookup_(ref) {
@@ -525,7 +613,7 @@ function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).se
 /** กด Run ฟังก์ชันนี้ครั้งแรกในหน้า Apps Script เพื่อให้สิทธิ์ และสร้างแฟ้ม + Sheet ทันที */
 function setup() {
   const root = root_();
-  ['people', 'files', 'log', 'posts'].forEach(sheet_);
+  ['people', 'files', 'log', 'posts', 'clips', 'events', 'machines'].forEach(sheet_);
   console.log('แฟ้ม: ' + root.getUrl());
   console.log('Sheet: ' + spreadsheet_().getUrl());
 }
