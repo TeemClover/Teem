@@ -7,7 +7,7 @@
  *
  * โครงแฟ้ม
  *   X-Visor Content/
- *     X-Visor Content · ข้อมูล   (Google Sheet: แท็บ คน · ไฟล์ · บันทึก · โพสต์ · คลิป ใช้ทำ Dashboard)
+ *     X-Visor Content · ข้อมูล   (Google Sheet: แท็บ คน · ไฟล์ · บันทึก · โพสต์ · คลิป · เหตุการณ์ ใช้ทำ Dashboard)
  *     <ชื่อ นามสกุล> <รหัสแนะนำ>/
  *       <ปี-เดือน-วัน>_<เรื่อง>/   ไฟล์ของงานนั้น ชื่อ <รหัส>_<รหัสไฟล์>.jpg
  *
@@ -18,8 +18,11 @@
  *   action=whoami   ชื่อที่ระบบรู้จัก และพี่ยินยอมแล้วหรือยัง
  *   GET ?action=board  ตารางอันดับใบโคลเวอร์ (เฉพาะคนที่ยินยอม ชื่อเล่นเท่านั้น) + เขียนแต้มกลับลงแท็บ คน
  *   action=post     ลิงก์โพสต์ที่พี่ลงแล้ว: url platform title → แท็บ โพสต์ (ทีมใช้คัดคลิปขึ้นหน้า /review)
- *   action=clip     คลิปที่ตัดเสร็จ 1 คลิป: clip skill version secs file os app settings note → แท็บ คลิป
- *                   (ไฟล์เดิมกับสกิลเดิมส่งซ้ำไม่นับซ้ำ) และนับลงคอลัมน์ คลิปที่ตัด · สกิลล่าสุด ในแท็บ คน
+ *   action=clip     คลิปที่ตัดเสร็จ 1 ไฟล์: clip skill version secs file os app settings note
+ *                   kind=edit + change + from = คลิปที่แก้แล้วเป็นไฟล์ใหม่ → แท็บ คลิป (ไฟล์เดิมกับสกิลเดิมส่งซ้ำไม่นับซ้ำ)
+ *                   ตอบแต้มของพี่กลับไปทันที: gained points level next need (ให้ลัคกี้บอกพี่)
+ *   action=event    เหตุการณ์ระหว่างเล่น (ไม่มีแต้ม ใช้พัฒนาสกิล): type (ติด · แก้ได้ · อื่น ๆ) skill step detail version os app
+ *                   → แท็บ เหตุการณ์
  * ใส่ format=text กับ start ได้ลิงก์อัปโหลดเป็นข้อความล้วน (ใช้ใน bash ง่าย)
  *
  * ชื่อพี่ถามจาก https://www.myclover.com/api/xvisor-who (ชื่อในหน้า /share/stat ก่อน ไม่มีค่อยถาม buy.xircle.health)
@@ -31,13 +34,14 @@ const WHO_URL = 'https://www.myclover.com/api/xvisor-who?ref=';
 const MAX_BYTES = 5 * 1024 * 1024 * 1024; // 5 GB ต่อไฟล์
 const STARTS_PER_HOUR = 400; // ต่อรหัส
 const TABS = {
-  people: ['รหัสแนะนำ', 'ชื่อ', 'แฟ้ม', 'ยินยอมแชร์คอนเทนต์', 'ลิงก์ของพี่', 'ช่องทาง', 'ผู้ติดตาม', 'ผลงาน', 'แนวตัดต่อ', 'การเรียนรู้', 'ด่าน', 'เวอร์ชันคู่หู', 'ไฟล์ทั้งหมด', 'อัปเดตล่าสุด', 'ชื่อเล่น', 'ขึ้นตารางอันดับ', 'ใบโคลเวอร์', 'ระดับ', 'คลิปที่ตัด', 'สกิลล่าสุด'],
+  people: ['รหัสแนะนำ', 'ชื่อ', 'แฟ้ม', 'ยินยอมแชร์คอนเทนต์', 'ลิงก์ของพี่', 'ช่องทาง', 'ผู้ติดตาม', 'ผลงาน', 'แนวตัดต่อ', 'การเรียนรู้', 'ด่าน', 'เวอร์ชันคู่หู', 'ไฟล์ทั้งหมด', 'อัปเดตล่าสุด', 'ชื่อเล่น', 'ขึ้นตารางอันดับ', 'ใบโคลเวอร์', 'ระดับ', 'คลิปที่ตัด', 'แก้คลิป', 'สกิลล่าสุด'],
   files: ['เวลา', 'รหัสแนะนำ', 'ชื่อ', 'งาน', 'ไฟล์', 'ขนาด (MB)', 'ชนิด'],
   log: ['เวลา', 'รหัสแนะนำ', 'ชื่อ', 'เรื่อง', 'รายละเอียด'],
   posts: ['เวลา', 'รหัสแนะนำ', 'ชื่อ', 'ช่อง', 'ลิงก์โพสต์', 'คลิป', 'ขึ้นหน้ารีวิวแล้ว'],
-  clips: ['เวลา', 'รหัสแนะนำ', 'ชื่อ', 'คลิป', 'สกิล', 'เวอร์ชันคู่หู', 'ความยาว (วิ)', 'ไฟล์', 'เครื่อง', 'แอป', 'ค่าตั้ง', 'หมายเหตุ'],
+  clips: ['เวลา', 'รหัสแนะนำ', 'ชื่อ', 'คลิป', 'สกิล', 'เวอร์ชันคู่หู', 'ความยาว (วิ)', 'ไฟล์', 'เครื่อง', 'แอป', 'ค่าตั้ง', 'หมายเหตุ', 'ชนิด', 'แก้อะไร', 'จากไฟล์'],
+  events: ['เวลา', 'รหัสแนะนำ', 'ชื่อ', 'เรื่อง', 'สกิล', 'ขั้น', 'รายละเอียด', 'เวอร์ชันคู่หู', 'เครื่อง', 'แอป'],
 };
-const TAB_NAMES = { people: 'คน', files: 'ไฟล์', log: 'บันทึก', posts: 'โพสต์', clips: 'คลิป' };
+const TAB_NAMES = { people: 'คน', files: 'ไฟล์', log: 'บันทึก', posts: 'โพสต์', clips: 'คลิป', events: 'เหตุการณ์' };
 
 function doGet(e) {
   const p = (e && e.parameter) || {};
@@ -47,7 +51,7 @@ function doGet(e) {
     console.error(err && err.stack || err);
     return json_({ ok: false, error: String(err && err.message || err).slice(0, 200) });
   }
-  return json_({ ok: true, service: 'x-visor-content', version: 5 });
+  return json_({ ok: true, service: 'x-visor-content', version: 6 });
 }
 
 function doPost(e) {
@@ -64,6 +68,7 @@ function doPost(e) {
     if (action === 'report') return json_(report_(ref, who, p));
     if (action === 'post') return json_(post_(ref, who, p));
     if (action === 'clip') return json_(clip_(ref, who, p));
+    if (action === 'event') return json_(event_(ref, who, p));
     if (action === 'start') {
       const out = start_(ref, who, p);
       if (p.format === 'text') return ContentService.createTextOutput(out.ok ? (out.skip ? 'SKIP' : out.upload) : 'ERROR ' + out.error);
@@ -146,24 +151,46 @@ function post_(ref, who, p) {
   });
 }
 
-// one finished clip: which skill and which Lucky version made it (the same file + skill sent again is not counted twice)
+// one finished clip file: which skill and which Lucky version made it (the same file + skill sent again is not counted twice)
+// kind=edit: a finished clip changed into a new file (change = what changed, from = the file it came from)
+// The reply carries the player's clover points right away, so Lucky can celebrate them.
+const fileName_ = v => text_(v, 200).split(/[\\/]/).pop();
 function clip_(ref, who, p) {
-  const clip = text_(p.clip, 200), file = text_(p.file, 200).split(/[\\/]/).pop();
-  const skill = text_(p.skill, 40);
+  const clip = text_(p.clip, 200), file = fileName_(p.file), skill = text_(p.skill, 40);
+  const edit = String(p.kind || '').toLowerCase() === 'edit';
   if (!clip && !file) return { ok: false, error: 'NO_CLIP' };
   const secs = Number(p.secs);
   const row = {
     'เวลา': new Date(), 'รหัสแนะนำ': ref, 'ชื่อ': who.name, 'คลิป': clip, 'สกิล': skill, 'เวอร์ชันคู่หู': text_(p.version, 40),
     'ความยาว (วิ)': secs > 0 && secs < 36000 ? Math.round(secs * 10) / 10 : '', 'ไฟล์': file,
     'เครื่อง': text_(p.os, 40), 'แอป': text_(p.app, 40), 'ค่าตั้ง': text_(p.settings, 500), 'หมายเหตุ': text_(p.note, 500),
+    'ชนิด': edit ? 'แก้' : 'ตัดใหม่', 'แก้อะไร': edit ? text_(p.change, 300) : '', 'จากไฟล์': edit ? fileName_(p.from) : '',
   };
-  return withLock_(() => {
+  const done = withLock_(() => {
     const mine = readByName_('clips').filter(r => String(r['รหัสแนะนำ']) === ref);
-    if (file && mine.some(r => String(r['ไฟล์']) === file && String(r['สกิล']) === skill)) return { ok: true, ref, skip: true, clips: mine.length };
+    if (file && mine.some(r => String(r['ไฟล์']) === file && String(r['สกิล']) === skill)) return { skip: true, mine };
     appendByName_('clips', row);
-    upsertPerson_(ref, who, { 'คลิปที่ตัด': mine.length + 1, 'สกิลล่าสุด': [skill, row['เวอร์ชันคู่หู']].filter(Boolean).join(' · ') });
-    return { ok: true, ref, name: who.name, clips: mine.length + 1 };
+    const all = mine.concat([row]);
+    const made = all.filter(r => String(r['ชนิด']) !== 'แก้').length, edits = all.length - made;
+    upsertPerson_(ref, who, { 'คลิปที่ตัด': made, 'แก้คลิป': edits || '', 'สกิลล่าสุด': [skill, row['เวอร์ชันคู่หู']].filter(Boolean).join(' · ') });
+    return { skip: false, mine: all };
   });
+  const made = done.mine.filter(r => String(r['ชนิด']) !== 'แก้').length;
+  CacheService.getScriptCache().remove('board:v1');
+  const me = playerPoints_(ref);
+  const gained = done.skip ? 0 : clipPoints_(done.mine).last;
+  return Object.assign({ ok: true, ref, name: who.name, skip: done.skip, clips: made, edits: done.mine.length - made, gained }, me);
+}
+
+// what players run into while playing (no points): where they get stuck, what fixed it → the team improves the skills
+function event_(ref, who, p) {
+  const type = text_(p.type, 40);
+  if (!type) return { ok: false, error: 'NO_TYPE' };
+  withLock_(() => appendByName_('events', {
+    'เวลา': new Date(), 'รหัสแนะนำ': ref, 'ชื่อ': who.name, 'เรื่อง': type, 'สกิล': text_(p.skill, 40), 'ขั้น': text_(p.step, 120),
+    'รายละเอียด': text_(p.detail, 1000), 'เวอร์ชันคู่หู': text_(p.version, 40), 'เครื่อง': text_(p.os, 40), 'แอป': text_(p.app, 40),
+  }));
+  return { ok: true, ref, saved: type };
 }
 
 function report_(ref, who, p) {
@@ -189,7 +216,51 @@ function report_(ref, who, p) {
 
 /* ---------- ใบโคลเวอร์ และตารางอันดับ ---------- */
 // แต้มนับจากสิ่งที่เข้าระบบจริงเท่านั้น (ตรงกับ lucky-points.md ของชุดสกิล):
-// ลงทะเบียน 2 · ยินยอมแชร์ 1 · ลิงก์โพสต์ละ 3 · ส่งรีวิวงานละ 3 · สัปดาห์ที่มีโพสต์ 5
+// ลงทะเบียน 2 · ยินยอมแชร์ 1 · ตัดคลิปเสร็จคลิปละ 2 (นับวันละไม่เกิน 10 คลิป) · แก้คลิปครั้งละ 1 (คลิปละไม่เกิน 3 ครั้ง)
+// ลิงก์โพสต์ละ 3 · ส่งรีวิวงานละ 3 · สัปดาห์ที่มีโพสต์ 5
+const CLIPS_PER_DAY = 10, EDITS_PER_CLIP = 3;
+// clover points of one player's clip rows (oldest first): total, and what the newest row earned
+function clipPoints_(rows) {
+  const t = d => (d instanceof Date ? d : new Date(d)).getTime() || 0;
+  const day = {}, per = {}; let total = 0, last = 0;
+  rows.slice().sort((a, b) => t(a['เวลา']) - t(b['เวลา'])).forEach(r => {
+    let pts = 0;
+    if (String(r['ชนิด']) === 'แก้') {
+      const k = String(r['จากไฟล์'] || r['คลิป'] || r['ไฟล์']);
+      per[k] = (per[k] || 0) + 1; if (per[k] <= EDITS_PER_CLIP) pts = 1;
+    } else {
+      const k = Utilities.formatDate(new Date(t(r['เวลา']) || Date.now()), 'Asia/Bangkok', 'yyyy-MM-dd');
+      day[k] = (day[k] || 0) + 1; if (day[k] <= CLIPS_PER_DAY) pts = 2;
+    }
+    total += pts; last = pts;
+  });
+  return { total, last };
+}
+function tally_() {
+  const by = {};
+  const get = ref => by[ref] || (by[ref] = { posts: 0, weeks: {}, jobs: {}, clips: [] });
+  readByName_('posts').forEach(r => {
+    const ref = String(r['รหัสแนะนำ'] || ''); if (!ref) return;
+    const b = get(ref); b.posts += 1;
+    const d = r['เวลา'] instanceof Date ? r['เวลา'] : new Date(r['เวลา']);
+    if (!isNaN(d)) b.weeks[weekKey_(d)] = 1;
+  });
+  readByName_('files').forEach(r => { const ref = String(r['รหัสแนะนำ'] || ''); if (ref) get(ref).jobs[String(r['งาน'])] = 1; });
+  readByName_('clips').forEach(r => { const ref = String(r['รหัสแนะนำ'] || ''); if (ref) get(ref).clips.push(r); });
+  return by;
+}
+function pointsOf_(person, b) {
+  b = b || { posts: 0, weeks: {}, jobs: {}, clips: [] };
+  return 2 + (person && person['ยินยอมแชร์คอนเทนต์'] ? 1 : 0) + clipPoints_(b.clips).total + b.posts * 3
+    + Object.keys(b.jobs).length * 3 + Object.keys(b.weeks).length * 5;
+}
+// one player's points, level and how far the next level is (for Lucky's reply)
+function playerPoints_(ref) {
+  const person = readByName_('people').filter(o => String(o['รหัสแนะนำ']) === ref)[0];
+  const pts = pointsOf_(person, tally_()[ref]);
+  const next = LEVELS.filter(x => x[0] > pts)[0];
+  return { points: pts, level: levelOf_(pts), next: next ? next[1] : '', need: next ? next[0] - pts : 0 };
+}
 const LEVELS = [[0, 'เมล็ด'], [10, 'ต้นอ่อน'], [30, 'ใบสาม'], [60, 'ใบสี่'], [120, 'ทุ่งโคลเวอร์']];
 function levelOf_(pts) { let l = LEVELS[0][1]; LEVELS.forEach(x => { if (pts >= x[0]) l = x[1]; }); return l; }
 function weekKey_(d) {
@@ -200,22 +271,14 @@ function board_() {
   const cache = CacheService.getScriptCache();
   const hit = cache.get('board:v1');
   if (hit) return JSON.parse(hit);
-  const by = {};
-  const get = ref => by[ref] || (by[ref] = { posts: 0, weeks: {}, jobs: {} });
-  readByName_('posts').forEach(r => {
-    const ref = String(r['รหัสแนะนำ'] || ''); if (!ref) return;
-    const b = get(ref); b.posts += 1;
-    const d = r['เวลา'] instanceof Date ? r['เวลา'] : new Date(r['เวลา']);
-    if (!isNaN(d)) b.weeks[weekKey_(d)] = 1;
-  });
-  readByName_('files').forEach(r => { const ref = String(r['รหัสแนะนำ'] || ''); if (ref) get(ref).jobs[String(r['งาน'])] = 1; });
+  const by = tally_();
   const people = readByName_('people');
   const list = []; const pts = []; const lvl = []; let registered = 0, agents = 0;
   people.forEach(v => {
     const ref = String(v['รหัสแนะนำ'] || '');
     if (!ref) { pts.push(['']); lvl.push(['']); return; }
-    const b = by[ref] || { posts: 0, weeks: {}, jobs: {} };
-    const p = 2 + (v['ยินยอมแชร์คอนเทนต์'] ? 1 : 0) + b.posts * 3 + Object.keys(b.jobs).length * 3 + Object.keys(b.weeks).length * 5;
+    const b = by[ref] || { posts: 0, weeks: {}, jobs: {}, clips: [] };
+    const p = pointsOf_(v, b);
     const level = levelOf_(p);
     pts.push([p]); lvl.push([level]);
     if (ref === 'CLOVERX') return;
@@ -253,7 +316,7 @@ function parseReport_(detail) {
 function rebuildPeople() {
   const t = d => (d instanceof Date ? d : new Date(d)).getTime() || 0;
   const info = {};
-  const get = ref => info[ref] || (info[ref] = { fields: {}, consent: '', files: 0, clips: 0, skill: '', last: 0, name: '' });
+  const get = ref => info[ref] || (info[ref] = { fields: {}, consent: '', files: 0, clips: 0, edits: 0, skill: '', last: 0, name: '' });
   readByName_('log').sort((a, b) => t(a['เวลา']) - t(b['เวลา'])).forEach(r => {
     const ref = String(r['รหัสแนะนำ'] || ''); if (!ref) return;
     const x = get(ref); x.last = Math.max(x.last, t(r['เวลา'])); if (r['ชื่อ']) x.name = String(r['ชื่อ']);
@@ -264,7 +327,7 @@ function rebuildPeople() {
   readByName_('posts').forEach(r => { const ref = String(r['รหัสแนะนำ'] || ''); if (!ref) return; const x = get(ref); x.last = Math.max(x.last, t(r['เวลา'])); });
   readByName_('clips').sort((a, b) => t(a['เวลา']) - t(b['เวลา'])).forEach(r => {
     const ref = String(r['รหัสแนะนำ'] || ''); if (!ref) return;
-    const x = get(ref); x.clips += 1; x.last = Math.max(x.last, t(r['เวลา']));
+    const x = get(ref); if (String(r['ชนิด']) === 'แก้') x.edits += 1; else x.clips += 1; x.last = Math.max(x.last, t(r['เวลา']));
     x.skill = [r['สกิล'], r['เวอร์ชันคู่หู']].filter(Boolean).join(' · ');
   });
   withLock_(() => {
@@ -284,6 +347,7 @@ function rebuildPeople() {
       if (x.consent) set('ยินยอมแชร์คอนเทนต์', x.consent);
       if ('ไฟล์ทั้งหมด' in c.map) values[c.map['ไฟล์ทั้งหมด']] = x.files || '';
       if ('คลิปที่ตัด' in c.map) values[c.map['คลิปที่ตัด']] = x.clips || '';
+      if ('แก้คลิป' in c.map) values[c.map['แก้คลิป']] = x.edits || '';
       set('สกิลล่าสุด', x.skill);
       if (x.last) set('อัปเดตล่าสุด', new Date(x.last));
       return values;
