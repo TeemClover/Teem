@@ -4,6 +4,7 @@
    - PUT  ?op=chunk   ไฟล์ทีละท่อน ≤ 4 MB (หัว x-session, x-start, x-total) → ส่งต่อเข้า Drive แบบ resumable
    - PUT  ?op=status  (หัว x-session, x-total) → ถามว่า Drive ได้ถึงไบต์ไหนแล้ว ใช้ต่อหลังเน็ตหลุด
    เบราว์เซอร์อัปเข้า Drive ตรง ๆ ไม่ได้ เพราะ Drive ไม่ส่งหัว CORS กลับมา (ทดสอบ 10 ธ.ค. 2569) จึงต้องส่งผ่าน server */
+import { seal, matches } from './_lib/lucky-reviews.js';
 import { INBOX_URL } from './xvisor-send.js';
 import { cleanRef, sameOrigin } from './_lib/share-stat.js';
 
@@ -52,7 +53,7 @@ async function readBody(req, limit) {
   return Buffer.concat(chunks);
 }
 
-export function createHandler({ fetchImpl = globalThis.fetch } = {}) {
+export function createHandler({ key = process.env.LUCKY_FEED_KEY?.trim(), fetchImpl = globalThis.fetch } = {}) {
   return async (req, res) => {
     res.setHeader('Cache-Control', 'private, no-store, max-age=0');
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
@@ -67,8 +68,8 @@ export function createHandler({ fetchImpl = globalThis.fetch } = {}) {
 
     if (op === 'start') {
       if (req.method !== 'POST') return reply(405, { ok: false, error: 'METHOD_NOT_ALLOWED' });
-      let data;
-      try { data = validateStart(JSON.parse((await readBody(req, 4000)).toString('utf8'))); } catch { data = null; }
+      let data, tracked;
+      try { const raw = JSON.parse((await readBody(req,4000)).toString('utf8')); data=validateStart(raw); tracked=raw.tracked===true; } catch { data = null; }
       if (!data) return reply(400, { ok: false, error: 'INVALID_DATA' });
       try {
         const r = await fetchImpl(INBOX_URL, {
@@ -82,9 +83,10 @@ export function createHandler({ fetchImpl = globalThis.fetch } = {}) {
           const code = out.error === 'NEED_CONSENT' ? 403 : out.error === 'REF_NOT_FOUND' ? 404 : out.error === 'TOO_MANY' ? 429 : 502;
           return reply(code, { ok: false, error: out.error || 'INBOX_ERROR' });
         }
-        if (out.skip) return reply(200, { ok: true, skip: true });
+        const proof = tracked && key ? seal(key,'file',data.ref,data.job,data.name,data.size) : '';
+        if (out.skip) return reply(200, { ok: true, skip: true, ...(proof?{proof}:{}) });
         if (!sessionOk(out.upload)) return reply(502, { ok: false, error: 'NO_UPLOAD_URL' });
-        return reply(200, { ok: true, session: out.upload, chunk: CHUNK });
+        return reply(200, { ok: true, session: out.upload, chunk: CHUNK, ...(proof?{ticket:seal(key,"upload",out.upload,proof)}:{}) });
       } catch (error) {
         console.error(JSON.stringify({ route: 'xvisor-upload', event: 'start-error', message: String(error?.message || error).slice(0, 120) }));
         return reply(502, { ok: false, error: 'INBOX_UNAVAILABLE' });
@@ -111,7 +113,16 @@ export function createHandler({ fetchImpl = globalThis.fetch } = {}) {
       }
       try {
         const r = await fetchImpl(session, { method: 'PUT', headers: { 'Content-Range': range }, body, redirect: 'manual' });
-        if (r.status === 200 || r.status === 201) return reply(200, { ok: true, done: true, next: total });
+        if (r.status === 200 || r.status === 201) {
+          let proof;
+          if (key && req.headers['x-ticket']) {
+            const info=validateStart({ref:req.headers['x-ref'],job:decodeURIComponent(req.headers['x-job']||''),name:decodeURIComponent(req.headers['x-name']||''),size:total});
+            if (!info) return reply(400,{ok:false,error:'INVALID_DATA'});
+            proof=seal(key,'file',info.ref,info.job,info.name,total);
+            if (!matches(req.headers['x-ticket'],seal(key,'upload',session,proof))) return reply(400,{ok:false,error:'INVALID_TICKET'});
+          }
+          return reply(200, { ok: true, done: true, next: total, ...(proof?{proof}:{}) });
+        }
         if (r.status === 308) return reply(200, { ok: true, done: false, next: nextFrom(r.headers.get('range')) });
         if (r.status === 404 || r.status === 410) return reply(410, { ok: false, error: 'SESSION_EXPIRED' });
         console.error(JSON.stringify({ route: 'xvisor-upload', event: 'drive-status', status: r.status }));

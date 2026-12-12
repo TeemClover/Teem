@@ -39,14 +39,14 @@
       const on = Boolean(state[node.dataset.upgrade]);
       node.classList.toggle('is-on', on);
       node.querySelectorAll('[data-upgrade-state]').forEach(label => {
-        label.textContent = on ? label.dataset.on : label.dataset.off;
+        label.textContent = on ? 'พี่บันทึกว่าติดตั้งแล้ว' : label.dataset.off;
       });
     });
     document.querySelectorAll('[data-upgrade-toggle]').forEach(button => {
       const on = Boolean(state[button.dataset.upgradeToggle]);
       button.setAttribute('aria-pressed', String(on));
       const label = button.querySelector('[data-label]') || button;
-      label.textContent = on ? (button.dataset.on || 'ติดตั้งแล้ว ✓') : (button.dataset.off || 'ติดตั้งแล้ว กดบันทึก');
+      label.textContent = on ? 'บันทึกแล้ว ✓ · แตะเพื่อยกเลิก' : (button.dataset.off || 'ติดตั้งแล้ว กดบันทึก');
     });
     setText('[data-upgrade-done]', String(done));
     setText('[data-upgrade-left]', String(MODULES.length - done));

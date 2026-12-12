@@ -147,7 +147,7 @@ $('#copy').onclick = () => copyPrompt();
 async function copyPrompt() {
   const t = promptText();
   try { await navigator.clipboard.writeText(t); say('คัดลอกแล้ว ไปวางในแชตลัคกี้ได้เลย'); }
-  catch { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); try { document.execCommand('copy'); say('คัดลอกแล้ว'); } catch { say('คัดลอกไม่ได้ กดค้างที่ข้อความแทน'); } a.remove(); }
+  catch { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); try { if (!document.execCommand('copy')) throw new Error('copy'); say('คัดลอกแล้ว'); } catch { say('คัดลอกไม่ได้ กดค้างที่ข้อความแทน'); } a.remove(); }
 };
 const mine = () => { try { return JSON.parse(localStorage.getItem('dk108.styles') || '[]'); } catch { return []; } };
 const saveMine = list => { try { localStorage.setItem('dk108.styles', JSON.stringify(list.slice(0, 6))); } catch { /* private window */ } };

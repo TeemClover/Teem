@@ -13,6 +13,7 @@
  *
  * คู่หูเรียกด้วย POST แบบฟอร์ม (curl -L -d ...) ทุกครั้งต้องมี ref (รหัสแนะนำ)
  *   action=consent  พี่ยินยอมให้บริษัทแชร์คอนเทนต์ (ครั้งแรกครั้งเดียว) ต้องมาก่อนส่งไฟล์
+ *   action=finish   ตรวจชุดไฟล์ใน Drive ก่อนบันทึกงานและแต้ม
  *   action=start    ขอที่อัปโหลด 1 ไฟล์: job, name, mime, size → ได้ upload (ลิงก์ให้ PUT ไฟล์ตรงเข้าไดรฟ์)
  *   action=report   ข้อมูลของพี่: channels followers works style learning stage version note
  *   action=whoami   ชื่อที่ระบบรู้จัก และพี่ยินยอมแล้วหรือยัง
@@ -41,7 +42,7 @@ const TABS = {
   files: ['เวลา', 'รหัสแนะนำ', 'ชื่อ', 'งาน', 'ไฟล์', 'ขนาด (MB)', 'ชนิด'],
   log: ['เวลา', 'รหัสแนะนำ', 'ชื่อ', 'เรื่อง', 'รายละเอียด'],
   posts: ['เวลา', 'รหัสแนะนำ', 'ชื่อ', 'ช่อง', 'ลิงก์โพสต์', 'คลิป', 'ขึ้นหน้ารีวิวแล้ว'],
-  clips: ['เวลา', 'รหัสแนะนำ', 'ชื่อ', 'คลิป', 'สกิล', 'เวอร์ชันคู่หู', 'ความยาว (วิ)', 'ไฟล์', 'เครื่อง', 'แอป', 'ค่าตั้ง', 'หมายเหตุ', 'ชนิด', 'แก้อะไร', 'จากไฟล์'],
+  clips: ['เวลา', 'รหัสแนะนำ', 'ชื่อ', 'คลิป', 'สกิล', 'เวอร์ชันคู่หู', 'ความยาว (วิ)', 'ไฟล์', 'เครื่อง', 'แอป', 'ค่าตั้ง', 'หมายเหตุ', 'ชนิด', 'แก้อะไร', 'จากไฟล์', 'รหัสชิ้นงาน'],
   events: ['เวลา', 'รหัสแนะนำ', 'ชื่อ', 'เรื่อง', 'สกิล', 'ขั้น', 'รายละเอียด', 'เวอร์ชันคู่หู', 'เครื่อง', 'แอป'],
   machines: ['รหัสเครื่อง', 'รหัสแนะนำ', 'ชื่อ', 'เครื่อง', 'แอป', 'เวอร์ชันคู่หู', 'สถานะ', 'เห็นครั้งแรก', 'เห็นล่าสุด', 'ครั้ง'],
 };
@@ -75,6 +76,7 @@ function doPost(e) {
     if (action === 'post') return json_(post_(ref, who, p));
     if (action === 'clip') return json_(clip_(ref, who, p));
     if (action === 'event') return json_(event_(ref, who, p));
+    if (action === 'finish') return json_(finish_(ref,who,p));
     if (action === 'start') {
       const out = start_(ref, who, p);
       if (p.format === 'text') return ContentService.createTextOutput(out.ok ? (out.skip ? 'SKIP' : out.upload) : 'ERROR ' + out.error);
@@ -137,12 +139,45 @@ function start_(ref, who, p) {
   const upload = all.Location || all.location;
   if (!upload) throw new Error('NO_UPLOAD_URL');
 
-  withLock_(() => {
-    appendByName_('files', { 'เวลา': new Date(), 'รหัสแนะนำ': ref, 'ชื่อ': who.name, 'งาน': job, 'ไฟล์': name, 'ขนาด (MB)': Math.round(size / 1048576 * 10) / 10, 'ชนิด': mime });
-    const row = personRow_(ref);
-    upsertPerson_(ref, who, { 'ไฟล์ทั้งหมด': (Number(row.data && row.data['ไฟล์ทั้งหมด']) || 0) + 1 });
-  });
   return { ok: true, upload, job, name };
+}
+
+// One commit per set. Merely issuing a Drive session is never proof of delivery.
+function finish_(ref,who,p) {
+  const job=safeName_(p.job,120);
+  const files=JSON.parse(String(p.files||'[]'));
+  if(!job||!Array.isArray(files)||!files.length||files.length>100||!personRow_(ref).consent)return {ok:false,error:'BAD_BATCH'};
+  const folders=personFolder_(ref,who).getFoldersByName(job);
+  if(!folders.hasNext())return {ok:false,error:'NO_FOLDER'};
+  const folder=folders.next(), names=new Set(), rows=[];
+  for(const item of files){
+    const name=safeName_(item.name,150), size=Number(item.size);
+    if(!name||names.has(name)||!Number.isSafeInteger(size)||size<1)return {ok:false,error:'BAD_FILE'};
+    names.add(name);
+    const found=folder.getFilesByName(name);
+    let match=null;
+    while(found.hasNext()){
+      const f=found.next();
+      if(!f.isTrashed()&&f.getSize()===size){match=f;break;}
+    }
+    if(!match)return {ok:false,error:'INCOMPLETE'};
+    rows.push({'เวลา':new Date(),'รหัสแนะนำ':ref,'ชื่อ':who.name,'งาน':job,'ไฟล์':name,'ขนาด (MB)':Math.round(size/1048576*10)/10,'ชนิด':match.getMimeType()});
+  }
+  return withLock_(()=>{
+    const mine=readByName_('files').filter(r=>String(r['รหัสแนะนำ'])===ref);
+    const pending=rows.filter(r=>!mine.some(old=>String(old['งาน'])===job&&String(old['ไฟล์'])===r['ไฟล์']));
+    if(pending.length){
+      const sh=sheet_('files'), cols=cols_(sh,'files');
+      sh.getRange(sh.getLastRow()+1,1,pending.length,cols.width).setValues(pending.map(r=>{
+        const cells=new Array(cols.width).fill('');
+        Object.keys(r).forEach(k=>{const v=r[k];cells[cols.map[k]]=typeof v==='string'&&v.startsWith('=')?"'"+v:v;});
+        return cells;
+      }));
+    }
+    upsertPerson_(ref,who,{'ไฟล์ทั้งหมด':mine.length+pending.length});
+    CacheService.getScriptCache().remove('board:v1');
+    return {ok:true,confirmed:rows.length,added:pending.length};
+  });
 }
 
 function post_(ref, who, p) {
@@ -163,6 +198,7 @@ function post_(ref, who, p) {
 const fileName_ = v => text_(v, 200).split(/[\\/]/).pop();
 function clip_(ref, who, p) {
   const clip = text_(p.clip, 200), file = fileName_(p.file), skill = text_(p.skill, 40);
+  const itemId=/^[a-zA-Z0-9_-]{12,96}$/.test(p.itemId||'')?String(p.itemId):'';
   const edit = String(p.kind || '').toLowerCase() === 'edit';
   if (!clip && !file) return { ok: false, error: 'NO_CLIP' };
   const secs = Number(p.secs);
@@ -170,11 +206,12 @@ function clip_(ref, who, p) {
     'เวลา': new Date(), 'รหัสแนะนำ': ref, 'ชื่อ': who.name, 'คลิป': clip, 'สกิล': skill, 'เวอร์ชันคู่หู': text_(p.version, 40),
     'ความยาว (วิ)': secs > 0 && secs < 36000 ? Math.round(secs * 10) / 10 : '', 'ไฟล์': file,
     'เครื่อง': text_(p.os, 40), 'แอป': text_(p.app, 40), 'ค่าตั้ง': text_(p.settings, 500), 'หมายเหตุ': text_(p.note, 500),
-    'ชนิด': edit ? 'แก้' : 'ตัดใหม่', 'แก้อะไร': edit ? text_(p.change, 300) : '', 'จากไฟล์': edit ? fileName_(p.from) : '',
+    'ชนิด': edit ? 'แก้' : 'ตัดใหม่', 'แก้อะไร': edit ? text_(p.change, 300) : '', 'จากไฟล์': edit ? fileName_(p.from) : '', 'รหัสชิ้นงาน':itemId,
   };
   const done = withLock_(() => {
     const mine = readByName_('clips').filter(r => String(r['รหัสแนะนำ']) === ref);
-    if (file && mine.some(r => String(r['ไฟล์']) === file && String(r['สกิล']) === skill)) return { skip: true, mine };
+    if (mine.some(r => itemId && r['รหัสชิ้นงาน'] ? String(r['รหัสชิ้นงาน']) === itemId :
+        !!file && String(r['ไฟล์']) === file && String(r['สกิล']) === skill && String(r['คลิป']) === clip)) return { skip: true, mine };
     appendByName_('clips', row);
     const all = mine.concat([row]);
     const made = all.filter(r => String(r['ชนิด']) !== 'แก้').length, edits = all.length - made;
