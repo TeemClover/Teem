@@ -8,7 +8,10 @@ const rosterPersonKey = person => String(person?.personId || person?.id || "");
 const rosterHash = value => {
   let hash = 2166136261;
   for (const char of String(value)) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619) >>> 0;
-  return hash;
+  // Avalanche similar person IDs so each scene draws a fresh mix.
+  hash = Math.imul(hash ^ (hash >>> 16), 0x85ebca6b);
+  hash = Math.imul(hash ^ (hash >>> 13), 0xc2b2ae35);
+  return (hash ^ (hash >>> 16)) >>> 0;
 };
 /** Visual styling groups only: never infer a person's gender from their name. */
 export function getSceneRosterStyle(person) {
