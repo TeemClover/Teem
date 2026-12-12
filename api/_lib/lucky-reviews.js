@@ -32,7 +32,7 @@ export async function myReviews(sql, owner, keys) {
   const ids = (Array.isArray(keys)?keys:[]).slice(0,30).filter(validKey).map(digest);
   if (!owner && !ids.length) return [];
   await initReviews(sql);
-  return sql.query(`SELECT ${fields} FROM mc_lucky_reviews WHERE owner_id=$1 OR id=ANY($2::text[]) ORDER BY updated_at DESC LIMIT 40`,[owner,ids]);
+  return sql.query(`SELECT ${fields},payload->'marks' AS marks FROM mc_lucky_reviews WHERE owner_id=$1 OR id=ANY($2::text[]) ORDER BY updated_at DESC LIMIT 40`,[owner,ids]);
 }
 export function validateReview(key,raw,ref,posts,consent) {
   const {receipt,files=[],job='',rights,previous=0}=raw;
@@ -46,7 +46,16 @@ export function validateReview(key,raw,ref,posts,consent) {
       !matches(f.proof, seal(key,'file',ref,job,f.name,f.size)))return null;
     seen.add(f.name);
   }
-  return {id:digest(receipt),previous,ref,payload:{job,posts,consent,rights:consent&&rights===true,
+  const notes=raw.marks??[];
+  if(!Array.isArray(notes)||notes.length>6)return null;
+  const marks=[];
+  for(const m of notes){
+    if(!m||!Number.isInteger(m.file)||m.file<0||m.file>=files.length||
+      !Number.isInteger(m.sec)||m.sec<0||m.sec>86400||typeof m.text!=='string'||!m.text.trim()||
+      m.text.length>100||/[\x00-\x1f]/.test(m.text))return null;
+    marks.push({file:m.file,sec:m.sec,text:m.text.trim()});
+  }
+  return {id:digest(receipt),previous,ref,payload:{job,posts,consent,rights:consent&&rights===true,...(marks.length?{marks}:{}),
     files:files.map(({name,size})=>({name,size}))}};
 }
 export async function receive(sql,owner,review) {
@@ -70,12 +79,16 @@ export async function reviewDesk(sql,raw) {
     const page=Number.isSafeInteger(raw.page)&&raw.page>0?Math.min(raw.page,10000):0;
     // Summarize the whole queue, independently of the current filter and page.
     const filter=raw.filter||'all';
-    if(filter!=='all'&&!Object.hasOwn(transitions,filter))return {ok:false,error:'INVALID'};
+    const search=raw.search==null?'':raw.search;
+    if(typeof search!=='string'||search.length>80||typeof filter!=='string')return {ok:false,error:'INVALID'};
+    if(filter!=='all'&&filter!=='waiting'&&!Object.hasOwn(transitions,filter))return {ok:false,error:'INVALID'};
     const [jobs,groups]=await Promise.all([
       sql.query(`SELECT ${fields},ref,payload,reviewer,created_at FROM mc_lucky_reviews
-        WHERE ($2::text='all' OR state=$2)
+        WHERE ($2::text='all' OR state=$2 OR ($2='waiting' AND state IN ('received','checking') AND updated_at <= now()-interval '48 hours'))
+        AND ($3::text='' OR strpos(lower(ref),lower($3))>0 OR strpos(lower(payload->>'job'),lower($3))>0
+          OR strpos(left(id,8),lower($3))=1)
         ORDER BY CASE WHEN state IN ('received','checking') THEN 0 WHEN state IN ('published','closed') THEN 2 ELSE 1 END,
-        CASE WHEN state IN ('received','checking') THEN updated_at END ASC,updated_at DESC,id LIMIT 41 OFFSET $1`,[page*40,filter]),
+        CASE WHEN state IN ('received','checking') THEN updated_at END ASC,updated_at DESC,id LIMIT 41 OFFSET $1`,[page*40,filter,search.trim().replace(/^#/,'')]),
       sql.query(`SELECT state,count(*)::int AS total,
         count(*) FILTER (WHERE updated_at <= now()-interval '48 hours')::int AS waiting
         FROM mc_lucky_reviews GROUP BY state`),
