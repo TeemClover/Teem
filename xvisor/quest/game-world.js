@@ -62,6 +62,16 @@ export function selectSceneRoster(state, { pool = state.team || [], limit = 5, s
     for (let index = 1; index < remaining.length; index++) if (score(remaining[index]) > score(remaining[best])) best = index;
     selected.push(...remaining.splice(best, 1));
   }
+  // Keep the pinned person and the rotating guest in place. Alternate the two
+  // supporting positions so a monthly reset cannot reproduce an identical lineup
+  // even when the saved action counter and month-specific sort offset cancel out.
+  const last = selected.length - 1;
+  if (last >= (target ? 3 : 2)) {
+    const ascending = rosterPersonKey(selected[last - 1]) < rosterPersonKey(selected[last]);
+    if (ascending !== ((Number(state.month) || 0) % 2 === 0)) {
+      [selected[last - 1], selected[last]] = [selected[last], selected[last - 1]];
+    }
+  }
   return selected;
 }
 
