@@ -23,3 +23,22 @@ success=true;await send();assert.match(el.doneTitle.textContent,/ab12f107/);
 assert.equal(calls[1].review.receipt,calls[2].review.receipt);
 assert.equal(JSON.parse(stored['lucky.receipts.v1']).length,1);
 });
+
+test('a revision copies feedback only on demand and clears local tickets on forget',async()=>{
+  const doc=fs.readFileSync(new URL('../../xvisor/send/index.html',import.meta.url),'utf8');
+  const make=()=>({value:'',style:{},dataset:{},reset(){},querySelectorAll(){return []},children:[],appendChild(c){this.children.push(c)},replaceChildren(){this.children=[]},addEventListener(){},setAttribute(){}});
+  const el=Object.fromEntries(Array.from(doc.matchAll(/ id="([^"]+)"/g),m=>[m[1],make()]));
+  let copied='',cleared=false;
+  const job={state:'changes',revision:1,id:'private-receipt-id',note:'00:05 แก้ซับ',updated_at:'2026-12-12T00:00Z'};
+  const ctx={location:{search:''},window:make(),URLSearchParams,URL,AbortSignal,crypto:webcrypto,TextEncoder,
+    document:{getElementById:k=>el[k],createElement:make},confirm:()=>true,
+    navigator:{clipboard:{writeText:async s=>{copied=s;}}},
+    localStorage:{getItem:()=>null,removeItem:()=>{cleared=true;}},
+    fetch:async()=>({json:async()=>({ok:true,jobs:[job]})})};
+  vm.createContext(ctx);vm.runInContext(doc.split('<script>')[1].split('</script>')[0],ctx);
+  await el.reload.onclick();
+  const copy=el.tickets.children[0].children.find(c=>c.className==='copy-revision');
+  assert.equal(copied,'');await copy.onclick();
+  assert.match(copied,/00:05 แก้ซับ/);assert.ok(!copied.includes(job.id));
+  el.forget.onclick();assert.equal(cleared,true);assert.equal(el.tickets.children.length,0);
+});
