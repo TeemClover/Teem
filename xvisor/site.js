@@ -60,7 +60,8 @@
     box.appendChild(line);
     if (withOpen) {
       const open = el('a', { class: 'btn btn--open', href: CLAUDE_URL, target: '_blank', rel: 'noopener' }, 'เปิด Claude');
-      box.appendChild(open);
+      const gpt = el('a', { class: 'btn btn--open', href:'https://chatgpt.com/',target:'_blank',rel:'noopener noreferrer' },'เปิด ChatGPT');
+      box.append(gpt,open);
     }
   }
 
@@ -110,10 +111,10 @@
       const manual = $('.manual.on', box.parentElement);
       if (manual) manual.classList.remove('on');
       show(box, 'ok', kind === 'link'
-        ? 'คัดลอกลิงก์แล้ว วางให้เพื่อนหรือในแชต Claude ได้เลย'
+        ? 'คัดลอกลิงก์แล้ว วางให้เพื่อนหรือในแชต AI ได้เลย'
         : kind === 'friend'
           ? 'คัดลอกแล้ว วางในไลน์ของเพื่อนได้เลย'
-          : 'คัดลอกแล้ว เปิด Claude แล้ววางในแชตใหม่ได้เลย', kind !== 'link' && kind !== 'friend');
+          : 'คัดลอกแล้ว เลือกแอปแล้ววางในแชตใหม่ได้เลยครับ', kind !== 'link' && kind !== 'friend');
     } else {
       show(box, 'warn', 'เบราว์เซอร์นี้คัดลอกให้อัตโนมัติไม่ได้ (เจอบ่อยในแอป LINE) ข้อความอยู่ในช่องข้างล่างแล้ว คลิกที่ช่อง เลือกทั้งหมด แล้วกดคัดลอก', false);
       showManual(box, text);

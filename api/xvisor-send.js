@@ -3,7 +3,8 @@
    ลัคกี้ส่งลิงก์หน้า /xvisor/send/?ref=…&post=… ให้พี่กด → พี่ติ๊กยินยอม กดส่ง → API นี้ส่งต่อเข้าระบบรับไฟล์ X-Visor Content
    (Apps Script ในบัญชี support@) ด้วยคำสั่งเดียวกับที่ลัคกี้บนคอมใช้: report (ลงทะเบียน เปิดแฟ้ม "ชื่อ รหัส") · consent · post */
 import { createHash } from 'node:crypto';
-import { database } from './_lib/core.js';
+import { validateReview, receive, validLink } from './_lib/lucky-reviews.js';
+import { currentUser, database } from './_lib/core.js';
 import { cleanRef, ensureShareStatSchema, sameOrigin } from './_lib/share-stat.js';
 
 // บรรทัด send: ใน https://raw.githubusercontent.com/TeemClover/xvisor/main/LATEST.md (ถ้าเปลี่ยนที่ส่ง แก้ที่นี่ด้วย)
@@ -44,7 +45,7 @@ export function validate(raw) {
   };
 }
 
-export function createHandler({ connect = database, ensure = ensureShareStatSchema, fetchImpl = globalThis.fetch } = {}) {
+export function createHandler({ key = process.env.LUCKY_FEED_KEY?.trim(), connect = database, ensure = ensureShareStatSchema, fetchImpl = globalThis.fetch } = {}) {
   async function inbox(params) {
     const res = await fetchImpl(INBOX_URL, {
       method: 'POST',
@@ -67,14 +68,29 @@ export function createHandler({ connect = database, ensure = ensureShareStatSche
     if (req.method !== 'POST') return reply(405, { ok: false, error: 'METHOD_NOT_ALLOWED' });
     if (!sameOrigin(req)) return reply(403, { ok: false, error: 'BAD_ORIGIN' });
 
-    let data;
+    let data, input;
     try {
       const raw = typeof req.body === 'string' || Buffer.isBuffer(req.body) ? String(req.body) : JSON.stringify(req.body || null);
-      if (!raw || Buffer.byteLength(raw) > 8000) return reply(413, { ok: false, error: 'BODY_TOO_LARGE' });
-      data = validate(JSON.parse(raw));
+      if (!raw || Buffer.byteLength(raw) > 30000) return reply(413, { ok: false, error: 'BODY_TOO_LARGE' });
+      input=JSON.parse(raw); data = validate(input);
     } catch { return reply(400, { ok: false, error: 'INVALID_DATA' }); }
     if (!data) return reply(400, { ok: false, error: 'BAD_REF' });
 
+    if (Array.isArray(input.posts) && (input.posts.length>MAX_POSTS || input.posts.some(v=>typeof v!=='string'||!validLink(v)))) return reply(400,{ok:false,error:'BAD_POSTS'});
+    if(input.review && !key)return reply(503,{ok:false,error:'TRACKING_UNAVAILABLE'});
+    const tracked=!!input.review;
+    const review=tracked?validateReview(key,input.review,data.ref,data.posts,data.consent):null;
+    if (tracked && !review) return reply(400,{ok:false,error:'INVALID_REVIEW'});
+    if(review?.previous){
+      try{
+        const sql=connect(), id=input.review.oldId;
+        if(!/^[a-f0-9]{64}$/.test(id))return reply(400,{ok:false,error:'INVALID_REVIEW'});
+        const owner=review.id===id?null:(await currentUser(req,sql))?.id;
+        const rows=await sql.query("SELECT id FROM mc_lucky_reviews WHERE id=$1 AND ref=$2 AND (id=$3 OR owner_id=$4) AND ((state='changes' AND version=$5) OR (version>$5 AND payload=$6::jsonb))",[id,review.ref,review.id,owner||null,review.previous,JSON.stringify(review.payload)]);
+        if(!rows.length)return reply(409,{ok:false,error:'STALE'});
+        review.id=id;
+      }catch{return reply(503,{ok:false,error:'TRACKING_UNAVAILABLE'});}
+    }
     try {
       const sql = connect();
       await ensure(sql);
@@ -97,13 +113,27 @@ export function createHandler({ connect = database, ensure = ensureShareStatSche
       if (data.consent) {
         const c = await inbox({ action: 'consent', ref: data.ref, by: 'พี่ติ๊กยินยอมในหน้า myclover.com/xvisor/send' });
         consent = !!c.ok;
+        if(!consent) return reply(502,{ok:false,error:'CONSENT_FAILED',registered:true});
       }
-      let saved = 0;
+      let saved = 0, skipped=0;
+      const failed=[];
       for (const url of data.posts) {
         const p = await inbox({ action: 'post', ref: data.ref, url, platform: platformOf(url) });
-        if (p.ok) saved += 1;
+        if(p.ok) {saved++; if(p.skip) skipped++;} else failed.push(url);
       }
-      return reply(200, { ok: true, ref: data.ref, name: reg.name || '', consent, board: data.board, posts: saved });
+      if(failed.length) return reply(502,{ok:false,error:'PARTIAL_POSTS',registered:true,posts:saved,failed,consent});
+      let receipt;
+      if(review){
+        if(review.payload.files.length){
+          const result=await inbox({action:'finish',ref:data.ref,job:review.payload.job,files:JSON.stringify(review.payload.files)});
+          // Old GAS deployments lack finish. Drive already confirmed these individual uploads.
+          if(!result.ok && result.error!=='BAD_ACTION') return reply(502,{ok:false,error:'VERIFY_FILES'});
+        }
+        const sql=connect(), user=await currentUser(req,sql);
+        receipt=await receive(sql,user?.id||null,review);
+        if(!receipt) return reply(409,{ok:false,error:'STALE'});
+      }
+      return reply(200, { ...(receipt?{receipt}:{}),...(skipped?{skipped}:{}),ok: true, ref: data.ref, name: reg.name || '', consent, board: data.board, posts: saved });
     } catch (error) {
       console.error(JSON.stringify({ route: 'xvisor-send', event: 'error', message: String(error?.message || error).slice(0, 120) }));
       return reply(502, { ok: false, error: 'INBOX_UNAVAILABLE' });

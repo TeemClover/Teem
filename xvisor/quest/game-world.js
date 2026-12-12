@@ -8,7 +8,10 @@ const rosterPersonKey = person => String(person?.personId || person?.id || "");
 const rosterHash = value => {
   let hash = 2166136261;
   for (const char of String(value)) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619) >>> 0;
-  return hash;
+  // Avalanche similar person IDs so each scene draws a fresh mix.
+  hash = Math.imul(hash ^ (hash >>> 16), 0x85ebca6b);
+  hash = Math.imul(hash ^ (hash >>> 13), 0xc2b2ae35);
+  return (hash ^ (hash >>> 16)) >>> 0;
 };
 /** Visual styling groups only: never infer a person's gender from their name. */
 export function getSceneRosterStyle(person) {
@@ -61,6 +64,16 @@ export function selectSceneRoster(state, { pool = state.team || [], limit = 5, s
     let best = 0;
     for (let index = 1; index < remaining.length; index++) if (score(remaining[index]) > score(remaining[best])) best = index;
     selected.push(...remaining.splice(best, 1));
+  }
+  // Keep the pinned person and the rotating guest in place. Alternate the two
+  // supporting positions so a monthly reset cannot reproduce an identical lineup
+  // even when the saved action counter and month-specific sort offset cancel out.
+  const last = selected.length - 1;
+  if (last >= (target ? 3 : 2)) {
+    const ascending = rosterPersonKey(selected[last - 1]) < rosterPersonKey(selected[last]);
+    if (ascending !== ((Number(state.month) || 0) % 2 === 0)) {
+      [selected[last - 1], selected[last]] = [selected[last], selected[last - 1]];
+    }
   }
   return selected;
 }

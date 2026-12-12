@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>บทที่ 2 · รวมไฟล์ไว้โฟลเดอร์เดียว ให้ Claude ทำคลิป · X-VISOR</title>
-<meta name="description" content="บทเรียน X-VISOR บทที่ 2 รวมไฟล์ไว้โฟลเดอร์เดียว ให้ Claude ทำคลิป ใช้เวลาประมาณ 15 นาที จบแล้วมีชิ้นงานที่ตรวจเองได้">
+<title>บทที่ 2 · รวมไฟล์ไว้โฟลเดอร์เดียว ให้ ลัคกี้ ทำคลิป · X-VISOR</title>
+<meta name="description" content="บทเรียน X-VISOR บทที่ 2 รวมไฟล์ไว้โฟลเดอร์เดียว ให้ ลัคกี้ ทำคลิป ใช้เวลาประมาณ 15 นาที จบแล้วมีชิ้นงานที่ตรวจเองได้">
 <meta name="theme-color" content="#102b3d">
 <link rel="canonical" href="https://www.myclover.com/xvisor/learn/clip/">
 <meta property="og:locale" content="th_TH"><meta property="og:type" content="website"><meta property="og:site_name" content="myClover">
-<meta property="og:title" content="บทที่ 2 · รวมไฟล์ไว้โฟลเดอร์เดียว ให้ Claude ทำคลิป · X-VISOR">
+<meta property="og:title" content="บทที่ 2 · รวมไฟล์ไว้โฟลเดอร์เดียว ให้ ลัคกี้ ทำคลิป · X-VISOR">
 <meta property="og:description" content="ใช้เวลาประมาณ 15 นาที จบแล้วมีชิ้นงานที่ตรวจเองได้">
 <meta property="og:url" content="https://www.myclover.com/xvisor/learn/clip/">
 <link rel="preload" href="/routinex/absorb/fonts/ibm-plex-sans-thai-thai-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/routinex/absorb/fonts/ibm-plex-sans-thai-thai-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/xvisor/site.css?v=20261120a">
-<link rel="stylesheet" href="/xvisor/guide.css?v=68dd512aa6">
-<script defer src="/xvisor/site.js?v=68dd512aa6"></script>
+<link rel="stylesheet" href="/xvisor/guide.css?v=55d445bb2d">
+<script defer src="/xvisor/site.js?v=55d445bb2d"></script>
 </head>
 <body>
 <a class="skip" href="#main">ข้ามไปที่เนื้อหา</a>
@@ -35,7 +35,8 @@
     <div class="shell">
       <p class="mini"><a href="/xvisor/learn/">← บทเรียนทั้งหมด</a> · <a href="/xvisor/pocket/">ทำตามบนคอมไม่ได้? ไปเส้นทางฉบับกระเป๋า</a></p>
       <span class="tag">บทที่ 2 · ประมาณ 15 นาที</span>
-      <h1>รวมไฟล์ไว้โฟลเดอร์เดียว ให้ Claude ทำคลิป</h1>
+      <h1>รวมไฟล์ไว้โฟลเดอร์เดียว ให้ ลัคกี้ ทำคลิป</h1>
+      <p class="small">ถ้าใช้ ChatGPT ให้แนบไฟล์ที่มีสิทธิ์ใช้ หรือเปิดโฟลเดอร์ในเครื่องมือที่รองรับ แล้วพิมพ์ “ตรวจคลิป” ก่อนตัดจริง · <a href="/xvisor/send/#desk">งานของพี่ →</a></p>
       <p class="lead">เป้าหมาย: รวมรูป คลิป และแคปหน้าจอแอปไว้ในโฟลเดอร์เดียวบนคอม เปิดโฟลเดอร์นั้นใน Claude Code แล้วได้ชุดพร้อมถ่ายที่ใช้ของที่พี่มีจริง</p>
       <p>ขั้นนี้สำคัญที่สุด ถ้าไฟล์ไม่อยู่ในโฟลเดอร์ที่ Claude เปิด Claude จะมองไม่เห็นไฟล์ของพี่</p>
       <div class="fg" id="folder">
@@ -246,10 +247,10 @@ App = แคปหน้าจอแอป
       </ul>
       <p class="progress" data-check-count></p>
       <div class="video-slot" data-video-slot="clip"></div>
-      <h2 style="margin-top:28px">เริ่มบทนี้กับ Claude</h2>
-      <p>กดคัดลอก แล้ววางในแชตใหม่ของ Claude ข้อความนี้บอก Claude แล้วว่าพี่เลือกบทไหน ไม่ต้องตอบคำถามเดิมซ้ำ</p>
+      <h2 style="margin-top:28px">เริ่มบทนี้กับลัคกี้</h2>
+      <p>กดคัดลอก แล้ววางในแชตใหม่ของ ChatGPT หรือ Claude ข้อความนี้บอกลัคกี้ แล้วว่าพี่เลือกบทไหน ไม่ต้องตอบคำถามเดิมซ้ำ</p>
       <div class="btn-row">
-        <button class="btn" type="button" data-copy="start" data-context="พี่เลือกบทเรียนที่ 2 รวมไฟล์ไว้โฟลเดอร์เดียว ให้ Claude ทำคลิป พี่เปิดโฟลเดอร์ที่ใส่รูปและคลิปไว้ใน Claude Code แล้ว ให้ดูไฟล์ทั้งหมดในโฟลเดอร์นี้ ถ้าไฟล์เยอะเตือนพี่ก่อน และให้พี่เลือกมา 1 งานก่อน แล้วเริ่มบทนี้เลย ไม่ต้องถามว่าอยากเรียนอะไร" data-status="#lessonStatus">คัดลอกข้อความสำหรับบทนี้</button>
+        <button class="btn" type="button" data-copy="start" data-context="พี่เลือกบทเรียนที่ 2 รวมไฟล์ไว้โฟลเดอร์เดียว ให้ ลัคกี้ ทำคลิป พี่เปิดโฟลเดอร์ที่ใส่รูปและคลิปไว้ใน แอปที่รองรับหรือแนบไฟล์แล้ว ให้ดูเฉพาะไฟล์ที่พี่เลือกหรือโฟลเดอร์ที่เปิดให้ ถ้าไฟล์เยอะเตือนพี่ก่อน และให้พี่เลือกมา 1 งานก่อน แล้วเริ่มบทนี้เลย ไม่ต้องถามว่าอยากเรียนอะไร" data-status="#lessonStatus">คัดลอกข้อความสำหรับบทนี้</button>
       </div>
       <div class="status" id="lessonStatus" role="status" aria-live="polite"></div>
       <details>
@@ -266,8 +267,8 @@ App = แคปหน้าจอแอป
 
 <footer>
   <div class="shell">
-    <p>🍀 LUCKY · ชุดสกิล X-VISOR เวอร์ชัน <b>1.29.0</b> · อัปเดต 11 ธ.ค. 2569 · <a href="https://github.com/TeemClover/xvisor" rel="noopener">github.com/TeemClover/xvisor</a></p>
-    <p class="ver-prev" style="font-size:12px;opacity:.7">ครั้งก่อน เวอร์ชัน 1.23.0 · 5 ธ.ค. 2569</p>
+    <p>🍀 LUCKY · ชุดสกิล X-VISOR เวอร์ชัน <b>1.30.0</b> · อัปเดต 12 ธ.ค. 2569 · <a href="https://github.com/TeemClover/xvisor" rel="noopener">github.com/TeemClover/xvisor</a></p>
+    <p class="ver-prev" style="font-size:12px;opacity:.7">ครั้งก่อน เวอร์ชัน 1.26.0 · 10 ธ.ค. 2569</p>
     <p>AI อาจผิดพลาดได้ อ่านงานก่อนโพสต์เสมอ ห้ามส่งข้อมูลสุขภาพหรือรูปของลูกค้าให้ AI โดยไม่ได้รับอนุญาต</p>
   </div>
 </footer>

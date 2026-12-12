@@ -15,14 +15,15 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/xvisor/learn/voice/lucky-1.webp" as="image" type="image/webp">
 <link rel="preload" href="/routinex/absorb/fonts/ibm-plex-sans-thai-thai-700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/xvisor/launch.css?v=68dd512aa6">
-<link rel="stylesheet" href="/xvisor/course.css?v=68dd512aa6">
-<link rel="stylesheet" href="/xvisor/learn/lucky-guide.css?v=68dd512aa6">
-<script defer src="/xvisor/site.js?v=68dd512aa6"></script>
-<script defer src="/xvisor/learn/lucky-guide.js?v=68dd512aa6"></script>
-<script defer src="/xvisor/learn/upgrade.js?v=68dd512aa6"></script>
+<link rel="stylesheet" href="/xvisor/launch.css?v=55d445bb2d">
+<link rel="stylesheet" href="/xvisor/course.css?v=55d445bb2d">
+<link rel="stylesheet" href="/xvisor/learn/lucky-guide.css?v=55d445bb2d">
+<script defer src="/xvisor/site.js?v=55d445bb2d"></script>
+<script defer src="/xvisor/learn/lucky-guide.js?v=55d445bb2d"></script>
+<script defer src="/xvisor/learn/upgrade.js?v=55d445bb2d"></script>
 <script type="module" src="/xircle/xvisor-path.js?v=20260910-1"></script>
 <script type="module" src="/assets/front-door/outcomes.js"></script>
+<link rel="stylesheet" href="/xvisor/workbench.css?v=130">
 </head>
 <body class="lx lucky-guide hub">
 <a class="skip" href="#start">ข้ามไปที่ปุ่มเริ่มงาน</a>
@@ -32,14 +33,15 @@
     <nav aria-label="เมนู">
       <a href="#course">ห้องเรียน</a>
       <a href="/xvisor/tools/">เครื่องมือ</a>
-      <details class="xv-updates" id="lucky-updates" data-release="2026-12-05-upgrades">
+      <details class="xv-updates" id="lucky-updates" data-release="2026-12-12-review">
         <summary aria-label="อัปเดตจากลัคกี้">
           <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/></svg>
           <span class="xv-update-label">อัปเดต</span>
           <span class="xv-update-dot" aria-hidden="true"></span>
         </summary>
         <div class="xv-update-panel">
-          <p><b>อัปเดตจากลัคกี้</b> <time datetime="2026-12-05">5 ธ.ค. 2569</time></p>
+          <p><b>อัปเดตจากลัคกี้</b> <time datetime="2026-12-12">12 ธ.ค. 2569</time></p>
+          <a href="/xvisor/send/#desk"><strong>ใหม่ · งานของพี่</strong><span>ดูใบรับและผลตรวจจากทีม CloverX</span></a>
           <a href="/xvisor/tools/#upgrade"><strong>ลัคกี้มีพลังเสริม 3 อย่าง</strong><span>ดูสถานะลัคกี้ ลองได้ฟรีทั้งหมด</span></a>
           <a href="/xvisor/learn/airova/"><strong>ให้ลัคกี้ทำภาพและวิดีโอ AI</strong><span>Airova · Seedance ฟรี 50 เครดิต</span></a>
           <a href="/xvisor/learn/chrome/"><strong>ให้ลัคกี้เปิดเว็บไปกับพี่</strong><span>ติดตั้งส่วนขยาย Chrome ใน 3 ขั้น</span></a>
@@ -53,10 +55,19 @@
 
 <main id="main" class="shell" tabindex="-1">
   <nav class="xircle-return" data-xircle-return hidden aria-label="เดินต่อจาก XIRCLE"><p class="small">มาจาก XIRCLE · <a href="/xircle/#appointment">กลับไปนัดลอง XIRCLE</a> · <a href="/xircle/learn/">ห้องความรู้</a></p></nav>
-  <div class="intro">
-    <h1><span class="greeting">สวัสดีครับพี่!</span> <span class="grad">วันนี้ให้ลัคกี้<br>ช่วยอะไรดี</span></h1>
-    <p class="lead">งานหลักของพี่คือถ่ายคลิป ที่เหลือลัคกี้จัดการ 🍀</p>
-  </div>
+  <section class="workbench" aria-label="เริ่มงานกับลัคกี้">
+    <img class="wb-pose" src="/xvisor/learn/voice/lucky-2.webp" width="229" height="320" alt="" fetchpriority="high">
+    <p class="wb-label">LUCKY &nbsp; / &nbsp; X-VISOR</p>
+    <h1>วันนี้พี่อยาก<br>ทำคลิปแบบไหนครับ?</h1>
+    <p class="wb-info">เลือกงานแล้ววางข้อความในแชต<br>ลัคกี้จะพาทำทีละขั้นครับ</p>
+    <div class="wb-actions">
+      <button class="wb-main" type="button" data-copy="start" data-context="ตรวจคลิปนี้ตาม review-loop.md เปิดดูภาพและเสียงจากไฟล์ที่พี่แนบจริง บอกช่วงเวลาและจุดแก้ที่สำคัญที่สุดก่อน ถ้ายังไม่มีคลิปให้ขอแนบคลิปอย่างเดียว" data-status="#wb-status"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="m10 9 5 3-5 3Z"/></svg><span><b>มีคลิปให้ดู</b><small>หาจุดน่าตัดและจุดที่ควรแก้</small></span><i>→</i></button>
+      <button type="button" data-copy="start" data-context="ยังไม่มีคลิป ช่วยคิดบทพร้อมถ่ายจากเรื่องที่พี่เล่า ถ้ายังไม่รู้หัวข้อให้ถามทีละเรื่อง เริ่มด้วยตัวเลือกง่าย ๆ" data-status="#wb-status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9ZM10 21h4"/></svg><span><b>ช่วยคิดบท</b><small>ได้บทพูดและภาพที่ต้องถ่าย</small></span><i>→</i></button>
+      <a href="/xvisor/send/#desk"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="18" rx="3"/><path d="M9 3h6v4H9zM8 14l3 3 5-6"/></svg><span><b>งานของพี่</b><small>ส่งรีวิว ดูใบรับ และส่งฉบับแก้</small></span><i>→</i></a>
+    </div>
+    <div id="wb-status" class="status" role="status"></div>
+    <div class="wb-foot"><a href="#start">ติดตั้งหรืออัปเดต</a><a href="/xvisor/pocket/">เริ่มด้วยมือถือ</a><a href="/xvisor/108/">แต่งคลิป DK-108</a></div>
+  </section>
 
   <div class="lesson">
     <div class="guide-col">
@@ -79,7 +90,7 @@
       <section id="start" class="step offer-step" aria-labelledby="startTitle" data-pose="1" data-talk="เริ่มงานวันนี้ กดคัดลอก แล้ววางในแชตใหม่ได้เลยครับ">
         <p class="eyebrow">เริ่มงานวันนี้</p>
         <h2 id="startTitle">คัดลอก แล้ววางในแชตใหม่</h2>
-        <p class="small">เปิดแอป Claude หรือ ChatGPT บนคอม (บนคอมเปิดโฟลเดอร์ของพี่ก่อน) วางด้วย Ctrl+V หรือ ⌘+V แล้วกดส่ง ลัคกี้ถามแค่ A หรือ B</p>
+        <p class="small">เปิด ChatGPT หรือ Claude บนมือถือกดค้างแล้วเลือกวาง บนคอมเปิดโฟลเดอร์งานก่อนแล้ววางด้วย Ctrl+V หรือ ⌘+V</p>
         <div class="rows">
           <button class="action action-primary" type="button" data-copy="start" data-status="#startStatus" id="primaryCopy">
             <span class="action-art" aria-hidden="true"><img src="/xvisor/learn/voice/lucky-1.webp" alt="" width="229" height="320"></span>
@@ -243,9 +254,9 @@
 <footer>
   <div class="shell">
     <p class="foot-brand" aria-hidden="true"><b>LUCKY</b><small>X-VISOR · AI COMPANION</small></p>
-    <p>🍀 LUCKY · ชุดสกิล X-VISOR เวอร์ชัน <b>1.29.0</b> · อัปเดต 11 ธ.ค. 2569 · <a href="https://github.com/TeemClover/xvisor" rel="noopener">github.com/TeemClover/xvisor</a></p>
-    <p class="ver-prev" style="font-size:12px;opacity:.7">ครั้งก่อน เวอร์ชัน 1.23.0 · 5 ธ.ค. 2569</p>
-    <p>ลัคกี้ คือ Claude ที่ใช้ชุดความรู้ที่ CloverX เตรียมไว้ ไม่ใช่แพทย์หรือนักกฎหมาย ข้อมูลสินค้าสรุปจากหน้าเว็บสาธารณะของ CloverX ก่อนโพสต์ตรวจราคา ฉลาก และคำเตือนกับหน้าทางการทุกครั้ง คู่มือตรวจคำเป็นแนวทางลดความเสี่ยง ไม่ใช่การรับรองทางกฎหมาย AI อาจผิดพลาดได้ อ่านงานก่อนโพสต์เสมอ</p>
+    <p>🍀 LUCKY · ชุดสกิล X-VISOR เวอร์ชัน <b>1.30.0</b> · อัปเดต 12 ธ.ค. 2569 · <a href="https://github.com/TeemClover/xvisor" rel="noopener">github.com/TeemClover/xvisor</a></p>
+    <p class="ver-prev" style="font-size:12px;opacity:.7">ครั้งก่อน เวอร์ชัน 1.26.0 · 10 ธ.ค. 2569</p>
+    <p>ลัคกี้ คือคู่หู AI ใน Claude หรือ ChatGPT ที่ใช้ชุดความรู้ที่ CloverX เตรียมไว้ ไม่ใช่แพทย์หรือนักกฎหมาย ข้อมูลสินค้าสรุปจากหน้าเว็บสาธารณะของ CloverX ก่อนโพสต์ตรวจราคา ฉลาก และคำเตือนกับหน้าทางการทุกครั้ง คู่มือตรวจคำเป็นแนวทางลดความเสี่ยง ไม่ใช่การรับรองทางกฎหมาย AI อาจผิดพลาดได้ อ่านงานก่อนโพสต์เสมอ</p>
     <p>ภาพประกอบในหน้านี้สร้างด้วย AI ไม่ใช่ภาพบุคคลจริง · ตัวเลขรายได้ในเกม X-VISOR Quest เป็นตัวอย่าง ไม่ใช่การรับประกันรายได้ · Claude เป็นเครื่องหมายการค้าของ Anthropic</p>
   </div>
 </footer>
