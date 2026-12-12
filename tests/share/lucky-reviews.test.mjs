@@ -74,4 +74,14 @@ test('Apps Script counts only verified batches, and keeps separate edits even wi
   assert.equal(ctx.clip_(ref,{},clip).skip,false);
   assert.equal(ctx.clip_(ref,{},clip).skip,true);
   assert.equal(ctx.clip_(ref,{},{...clip,itemId:'job_two_000001'}).skip,false);
+});test('review counts include other pages, waiting excludes jobs with the author',async()=>{
+  const sql={query:async(q,args)=>{
+    if(q.includes('GROUP BY state')) return [{state:'received',total:55,waiting:6},{state:'checking',total:4,waiting:1},{state:'changes',total:3,waiting:3}];
+    if(q.includes('LIMIT 41')) {assert.deepEqual(args,[40,'received']);return [{id:'demo'}];}
+    return [];
+  }};
+  const r=await reviewDesk(sql,{action:'list',filter:'received',page:1});
+  assert.equal(r.jobs.length,1);assert.equal(r.counts.received,55);assert.equal(r.counts.published,0);
+  assert.equal(r.waiting,7);assert.equal(r.more,false);
+  assert.equal((await reviewDesk(sql,{action:'list',filter:'invalid'})).ok,false);
 });

@@ -62,14 +62,42 @@ button:disabled{opacity:.55;cursor:wait}
 #tickets{max-height:50vh;overflow:auto}
 #revision{border-left:4px solid var(--gold);padding:12px;background:var(--card);overflow-wrap:anywhere}
 #doneView{padding:24px 0}#form>*{min-width:0}a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+/* Member workspace */
+main{max-width:740px}
+#desk{position:relative;isolation:isolate;overflow:hidden;border-radius:26px;padding:clamp(16px,4vw,28px);background:radial-gradient(ellipse at 100% 0%,#337d5c,transparent 56%),linear-gradient(135deg,#103f32,#081e19)}
+#desk:before{content:"";position:absolute;z-index:-1;right:3%;top:5px;width:25%;height:124px;background:url('/xvisor/learn/voice/lucky-2.webp') center/contain no-repeat}
+#desk h2{font-size:clamp(26px,5vw,36px);letter-spacing:-.025em}
+#deskState,#desk h2,.desk-tag{max-width:73%}
+#deskState{min-height:52px;color:#d6ffb7;font-size:17px}
+.desk-tag{font-size:13px;letter-spacing:.16em;color:#bdf194;font-weight:700}
+#desk .receipt{margin:12px 0;padding:16px;background:#051e19d9;border:1px solid #94d4b533;border-radius:17px}
+#desk .receipt a{color:#c9ff9b}
+#desk .receipt[data-state="changes"] strong{color:#ffca87}
+#desk .receipt[data-state="published"]{border-color:#baff91}
+#desk .receipt p{white-space:pre-wrap}
+#desk button{margin-right:4px}
+#desk #forget{color:#cfe2db}
+#desk .next-step{font-size:16px;color:#c6ded5}
+#desk .desk-guide{font-size:15px;color:#daefe8;padding:12px 0;border-top:1px solid #ffffff24}
+#desk .desk-guide summary{cursor:pointer;padding:6px 0;font-weight:bold}
+#desk .desk-guide a{color:#c9ff9b}
+#formView .box:focus-within{border-color:#9fea9c}
+#formView h1{margin-top:32px}
+#formView .pick{background:#133b2b}
+#formView label:has(input:checked){border-color:#76c997}
+#desk :focus-visible,.pick:focus-within{outline:3px solid #dcffae;outline-offset:3px}
 </style>
 </head>
 <body>
 <main>
   <p class="brand"><a href="/xvisor/">← LUCKY</a> · X-VISOR</p>
   <section class="box" id="desk">
-    <h2>งานของพี่</h2><p class="hint" id="deskState" role="status"></p>
+    <div class="desk-tag">LUCKY / MY WORK</div><h2>งานของพี่</h2><p class="hint" id="deskState" role="status"></p>
     <p class="hint">ถ้าใช้เครื่องร่วมกับคนอื่น กดลืมใบรับหลังใช้งาน เมื่อเข้าบัญชีตอนส่ง พี่ดูผลผ่านบัญชีเดิมได้</p>
+    <details class="desk-guide"><summary>หลังส่งแล้วต้องทำอะไรต่อ?</summary>
+      <p>กลับมาเปิดหน้านี้เพื่อตรวจสถานะ ถ้าทีมขอแก้ ให้เปิดใบรับเดิมแล้วเลือก “ส่งฉบับแก้” เมื่อทีมลงโพสต์แล้ว ลิงก์จะอยู่ในใบรับครับ</p>
+      <a href="#formView">ส่งงานใหม่ ↓</a> · <a href="/xvisor/">กลับหาลัคกี้</a>
+    </details>
     <div id="tickets"></div><button type="button" id="reload">ดูสถานะล่าสุด</button><button type="button" id="forget">ลืมใบรับในเครื่อง</button>
   </section>
   <section id="formView">
@@ -269,9 +297,11 @@ button:disabled{opacity:.55;cursor:wait}
       box.replaceChildren();
       $('deskState').textContent=data.jobs.length?'อัปเดตเมื่อ '+new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})+' · เก็บใบรับในเบราว์เซอร์นี้':'ยังไม่มีใบรับในบัญชีหรือเบราว์เซอร์นี้';
       for(const j of data.jobs){
-        const item=add(box,'article','');item.className='receipt';
+        const item=add(box,'article','');item.className='receipt';item.dataset.state=j.state;
         add(item,'small','#'+j.id.slice(0,8)+' · รุ่น '+j.revision+' · '+new Date(j.updated_at).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'}));
         add(item,'strong',labels[j.state]||'รอตรวจสอบ');
+        const next={received:'เก็บใบรับนี้ไว้ ไม่ต้องส่งซ้ำครับ',checking:'ทีมกำลังดูงาน กลับมาเช็กผลที่นี่ได้ครับ',changes:'แก้ตามข้อความด้านล่าง แล้วส่งจากใบรับนี้',approved:'ผ่านการตรวจแล้ว รอทีมแจ้งลิงก์เมื่อเผยแพร่',published:'เปิดโพสต์จริงจากลิงก์ด้านล่างได้เลย',closed:'งานนี้ปิดแล้ว หากมีผลงานใหม่ ส่งแยกได้เลยครับ'};
+        if(next[j.state])add(item,'p',next[j.state]).className='next-step';
         if(j.note)add(item,'p',j.note);
         if(j.state==='published'&&/^https:\/\//.test(j.link)){
           const a=add(item,'a','เปิดโพสต์ของบริษัท ↗');a.href=j.link;a.target='_blank';a.rel='noopener noreferrer';

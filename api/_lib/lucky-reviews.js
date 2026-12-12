@@ -68,9 +68,25 @@ export async function reviewDesk(sql,raw) {
   const {action,id,state,version,reviewer}=raw;
   if(action==='list') {
     const page=Number.isSafeInteger(raw.page)&&raw.page>0?Math.min(raw.page,10000):0;
-    const jobs=await sql.query(`SELECT ${fields},ref,payload,reviewer,created_at FROM mc_lucky_reviews
-      ORDER BY CASE WHEN state IN ('received','checking') THEN 0 WHEN state IN ('published','closed') THEN 2 ELSE 1 END,updated_at DESC,id LIMIT 41 OFFSET $1`,[page*40]);
-    return {ok:true,jobs:jobs.slice(0,40),more:jobs.length>40};
+    // Summarize the whole queue, independently of the current filter and page.
+    const filter=raw.filter||'all';
+    if(filter!=='all'&&!Object.hasOwn(transitions,filter))return {ok:false,error:'INVALID'};
+    const [jobs,groups]=await Promise.all([
+      sql.query(`SELECT ${fields},ref,payload,reviewer,created_at FROM mc_lucky_reviews
+        WHERE ($2::text='all' OR state=$2)
+        ORDER BY CASE WHEN state IN ('received','checking') THEN 0 WHEN state IN ('published','closed') THEN 2 ELSE 1 END,
+        CASE WHEN state IN ('received','checking') THEN updated_at END ASC,updated_at DESC,id LIMIT 41 OFFSET $1`,[page*40,filter]),
+      sql.query(`SELECT state,count(*)::int AS total,
+        count(*) FILTER (WHERE updated_at <= now()-interval '48 hours')::int AS waiting
+        FROM mc_lucky_reviews GROUP BY state`),
+    ]);
+    const counts=Object.fromEntries(Object.keys(transitions).map(k=>[k,0]));
+    let waiting=0;
+    for(const group of groups){
+      if(Object.hasOwn(counts,group.state))counts[group.state]=Number(group.total);
+      if(['received','checking'].includes(group.state))waiting+=Number(group.waiting);
+    }
+    return {ok:true,jobs:jobs.slice(0,40),more:jobs.length>40,counts,waiting};
   }
   const note=String(raw.note||'').trim(),link=String(raw.link||'').trim();
   const from=Object.keys(transitions).filter(k=>transitions[k].includes(state));
