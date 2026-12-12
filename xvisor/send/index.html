@@ -54,15 +54,28 @@ button:disabled{opacity:.55;cursor:wait}
 .files li.bad .fs{color:var(--bad)}
 #job{margin-top:10px;font-size:16px}
 [hidden]{display:none!important}
+.receipt{border-top:1px solid var(--line);padding:14px 0;overflow-wrap:anywhere}.receipt strong,.receipt small{display:block}.receipt strong{color:#9cecc5;font-size:21px}.receipt p{margin:6px 0;white-space:pre-line}
+#desk{margin:12px 0 26px;background:linear-gradient(120deg,#133f31,#0b2017);scroll-margin-top:12px}
+#desk button{font-size:16px;padding:9px 15px;min-height:44px;margin-top:8px;border-radius:14px}
+#desk #forget{background:transparent;color:var(--muted);font-weight:400}
+#desk h2{font-size:23px;margin:0}#desk small{color:var(--muted)}
+#tickets{max-height:50vh;overflow:auto}
+#revision{border-left:4px solid var(--gold);padding:12px;background:var(--card);overflow-wrap:anywhere}
+#doneView{padding:24px 0}#form>*{min-width:0}a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
 </style>
 </head>
 <body>
 <main>
-  <p class="brand"><b>LUCKY</b> · X-VISOR · CloverX</p>
+  <p class="brand"><a href="/xvisor/">← LUCKY</a> · X-VISOR</p>
+  <section class="box" id="desk">
+    <h2>งานของพี่</h2><p class="hint" id="deskState" role="status"></p>
+    <p class="hint">ถ้าใช้เครื่องร่วมกับคนอื่น กดลืมใบรับหลังใช้งาน เมื่อเข้าบัญชีตอนส่ง พี่ดูผลผ่านบัญชีเดิมได้</p>
+    <div id="tickets"></div><button type="button" id="reload">ดูสถานะล่าสุด</button><button type="button" id="forget">ลืมใบรับในเครื่อง</button>
+  </section>
   <section id="formView">
     <h1>ส่งรีวิว<br><span>ให้ทีม CloverX ช่วยโปรโมต</span></h1>
     <p class="sub">ลงทะเบียน ส่งลิงก์คลิป ไฟล์คลิปและภาพ และอนุญาตให้ทีมแชร์ ในหน้าเดียว</p>
-    <form id="form" novalidate>
+    <p id="revision" hidden></p><form id="form" novalidate>
       <div class="box">
         <label class="t" for="ref">รหัสแนะนำของพี่</label>
         <input id="ref" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="ABC123" required>
@@ -82,7 +95,7 @@ button:disabled{opacity:.55;cursor:wait}
         <label class="pick" for="files"><input id="files" type="file" multiple accept="image/*,video/*">📎 เลือกรูป / คลิป</label>
         <p class="hint">คลิปต้นฉบับ ภาพก่อน-หลัง ภาพแทรก แคปหน้าจอแอป · เลือกชนิดของแต่ละไฟล์ให้ทีมหาง่าย</p>
         <ul class="files" id="fileList"></ul>
-        <input id="job" type="text" maxlength="80" placeholder="ชื่องาน เช่น คุณเอ ลดพุง (ไม่บังคับ)" hidden>
+        <input id="job" type="text" maxlength="80" placeholder="ชื่องาน เช่น เปิดกล่อง Band (ไม่ใส่ชื่อลูกค้า)" hidden>
       </div>
       <div class="box">
         <label class="t" for="channels">ลิงก์หน้าช่องของพี่ (ไม่บังคับ)</label>
@@ -92,6 +105,7 @@ button:disabled{opacity:.55;cursor:wait}
         <input id="consent" type="checkbox">
         <span>อนุญาตให้ CloverX นำคลิปของฉันไปแชร์และโปรโมตบนช่องทางของบริษัท โดยให้เครดิตชื่อและช่องของฉัน</span>
       </label>
+      <label class="box consent" for="rights"><input type="checkbox" id="rights"><span>มีแค่พี่เอง หรือทุกคนในภาพและเสียงอนุญาตให้บริษัทใช้แล้ว และตรวจว่าปิดข้อมูลส่วนตัวแล้ว</span></label>
       <label class="box consent" for="board">
         <input id="board" type="checkbox">
         <span>ขึ้นชื่อเล่นของฉันใน<a href="/xvisor/board/" style="color:var(--clover)">ตารางอันดับใบโคลเวอร์ 🍀</a> (แสดงแค่ชื่อเล่น)</span>
@@ -102,7 +116,7 @@ button:disabled{opacity:.55;cursor:wait}
   </section>
   <section id="doneView" class="done" hidden aria-live="polite">
     <div class="big">🍀</div>
-    <h2>ส่งถึงทีมแล้วครับ</h2>
+    <h2 id="doneTitle">ส่งถึงทีมแล้วครับ</h2><a href="#desk">ดูสถานะใบรับ ↑</a><a href="/xvisor/send/">ส่งงานอื่น</a>
     <p id="doneText"></p>
     <p>ลิงก์ของพี่สำหรับส่งลูกค้า<br><a id="shareLink" href="/share/"></a></p>
     <p><a href="/xvisor/board/">ดูตารางอันดับใบโคลเวอร์ 🍀</a> · <a href="/xvisor/">กลับหน้า X-VISOR</a></p>
@@ -119,7 +133,7 @@ button:disabled{opacity:.55;cursor:wait}
   $('posts').value = q.getAll('post').join('\n');
   $('channels').value = q.getAll('ch').join('\n');
   var app = (q.get('app') || '').slice(0, 40);
-  if (q.get('board') === 'yes') $('board').checked = true;
+  // Board participation is an explicit choice on this form.
   var name = '';
 
   var timer = null, last = '';
@@ -166,7 +180,7 @@ button:disabled{opacity:.55;cursor:wait}
   }
   $('files').addEventListener('change', function () {
     Array.prototype.forEach.call(this.files, function (f) {
-      if (!picked.some(function (p) { return p.file.name === f.name && p.file.size === f.size; })) picked.push({ file: f, kind: '' });
+      if (!picked.some(function (p) { return p.file.name === f.name && p.file.size === f.size && p.file.lastModified===f.lastModified; })) picked.push({ file: f, kind: '' });
     });
     this.value = ''; drawFiles();
   });
@@ -187,24 +201,25 @@ button:disabled{opacity:.55;cursor:wait}
     var f = it.file, total = f.size, tries = 0;
     var show = function (done) { it.bar.style.width = Math.round(done / total * 100) + '%'; it.fs.textContent = mb(done) + ' / ' + mb(total); };
     return api('start', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ref: ref, job: job, name: name, mime: f.type || 'application/octet-stream', size: total }) }).then(function (s) {
+      body: JSON.stringify({ tracked:true,ref: ref, job: job, name: name, mime: f.type || 'application/octet-stream', size: total }) }).then(function (s) {
       if (!s.ok) throw new Error(s.error || 'START');
-      if (s.skip) return 'skip';
+      if (s.skip) {it.proof=s.proof;return 'skip';}
       var size = s.chunk || 4194304;
-      var hdr = function (extra) { var h = { 'x-session': s.session, 'x-total': String(total) }; for (var k in extra) h[k] = extra[k]; return h; };
+      var hdr = function (extra) { var h = { 'x-session': s.session, 'x-total': String(total) }; if(s.ticket){h['x-ticket']=s.ticket;h['x-ref']=ref;h['x-job']=encodeURIComponent(job);h['x-name']=encodeURIComponent(name);} for (var k in extra) h[k] = extra[k]; return h; };
       function from(pos) {
-        if (pos >= total) return 'ok';
+        if (!Number.isInteger(pos)||pos<0||pos>=total) throw Error('RANGE');
         show(pos);
         var part = f.slice(pos, Math.min(pos + size, total));
         return api('chunk', { method: 'PUT', headers: hdr({ 'x-start': String(pos), 'Content-Type': 'application/octet-stream' }), body: part }).then(function (d) {
           if (!d.ok) throw new Error(d.error || 'CHUNK');
-          tries = 0;
-          return d.done ? 'ok' : from(d.next);
+          if(d.done){it.proof=d.proof;return 'ok';}
+          if(d.next<=pos)throw Error('NO_PROGRESS');
+          tries=0;return from(d.next);
         }).catch(function (e) {
           if (String(e.message) === 'SESSION_EXPIRED' || ++tries > 5) throw e;
           // เน็ตสะดุด: รอแล้วถาม Drive ว่าได้ถึงไหน ส่งต่อจากตรงนั้น
           return wait(2000 * tries).then(function () { return api('status', { method: 'PUT', headers: hdr({}) }); }).then(function (st) {
-            if (st.ok && st.done) return 'ok';
+            if (st.ok && st.done) {it.proof=st.proof;return 'ok';}
             return from(st.ok ? st.next : pos);
           });
         });
@@ -217,51 +232,131 @@ button:disabled{opacity:.55;cursor:wait}
         return false;
       });
   }
-  function sendAll(ref) {
-    var names = namesOf(), job = $('job').value.trim(), ok = 0, i = 0;
+  function sendAll(ref,job) {
+    var names = namesOf(), ok = 0, i = 0;
     function next() {
       if (i >= picked.length) return Promise.resolve(ok);
       var it = picked[i], name = names[i]; i += 1;
-      if (it.li.className === 'ok') { ok += 1; return next(); }
+      name=name.replace(/[\\/\u0000-\u001f]/g,'_').replace(/\s+/g,' ').trim().slice(0,150);
+      if(it.sentName===name&&it.sentRef===ref&&it.sentJob===job&&it.proof) { ok += 1; return next(); }
       $('go').textContent = 'กำลังส่งไฟล์ ' + i + '/' + picked.length + '…';
-      return sendFile(it, ref, name, job).then(function (r) { if (r) ok += 1; return next(); });
+      return sendFile(it, ref, name, job).then(function (r) { if (r) {it.sentName=name;it.sentRef=ref;it.sentJob=job;ok += 1;} return next(); });
     }
     return next();
   }
   window.addEventListener('beforeunload', function (e) { if ($('go').disabled && picked.length) { e.preventDefault(); e.returnValue = ''; } });
 
-  $('form').addEventListener('submit', function (e) {
-    e.preventDefault();
-    var err = $('err'); err.hidden = true;
-    var ref = refFrom($('ref').value);
-    var go = $('go');
-    var fail = function (msg) { err.textContent = msg; err.hidden = false; go.disabled = false; go.textContent = 'ส่งให้ทีม CloverX'; };
-    if (!ref || ref === 'CLOVERX') { fail('ใส่รหัสแนะนำของพี่ก่อนนะครับ'); $('ref').focus(); return; }
-    if (picked.length && !$('consent').checked) { fail('ส่งไฟล์ให้ทีม ต้องติ๊กช่องอนุญาตก่อนนะครับ'); $('consent').focus(); return; }
-    var posts = $('posts').value.split(/\s+/).map(function (s) { return s.trim(); }).filter(function (s) { return /^https:\/\//i.test(s); });
-    go.disabled = true; go.textContent = 'กำลังส่ง…';
-    fetch('/api/xvisor-send', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ref: ref, nickname: $('nick').value, name: name, posts: posts, channels: $('channels').value, consent: $('consent').checked, board: $('board').checked, app: app })
-    }).then(function (r) { return r.json().then(function (d) { return { s: r.status, d: d }; }); }).then(function (x) {
-      if (!x.d.ok) {
-        fail(x.d.error === 'REF_NOT_FOUND' ? 'ระบบไม่เจอรหัสนี้ ตรวจรหัสอีกครั้งนะครับ'
-          : x.d.error === 'TOO_MANY' ? 'ส่งบ่อยเกินไป รอสักครู่แล้วลองใหม่นะครับ'
-          : 'ส่งไม่สำเร็จ ลองกดใหม่อีกครั้ง ถ้ายังไม่ได้ ทักไลน์ @cloverx ได้เลยครับ');
-        return;
+  const storageKey='lucky.receipts.v1';
+  function readKeys(){
+    try {return JSON.parse(localStorage.getItem(storageKey)||'[]').filter(x=>/^[a-f0-9]{64}$/.test(x)).slice(0,30);}
+    catch{return [];}
+  }
+  const issue=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');
+  const idOf=async key=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key))),x=>x.toString(16).padStart(2,'0')).join('');
+  let receipt=issue(), previous=0, oldId='', memo=new Map(), generation=0;
+  const labels={received:'ทีมได้รับงานแล้ว',checking:'ทีมกำลังตรวจ',changes:'ทีมขอแก้ไข',approved:'อนุมัติแล้ว',published:'เผยแพร่แล้ว',closed:'ปิดงานแล้ว'};
+  function add(parent,type,value){
+    const el=document.createElement(type);el.textContent=value;parent.appendChild(el);return el;
+  }
+  async function refresh(){
+    const serial=++generation,box=$('tickets'),keys=readKeys();
+    $('deskState').textContent='กำลังตรวจใบรับ…';
+    try {
+      const data=await fetch('/api/lucky-reviews',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'mine',keys}),signal:AbortSignal.timeout(16000)}).then(r=>r.json());
+      if(!data.ok)throw Error();
+      const pairs=new Map(await Promise.all(keys.map(async k=>[await idOf(k),k])));
+      if(serial!==generation)return;
+      box.replaceChildren();
+      $('deskState').textContent=data.jobs.length?'อัปเดตเมื่อ '+new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})+' · เก็บใบรับในเบราว์เซอร์นี้':'ยังไม่มีใบรับในบัญชีหรือเบราว์เซอร์นี้';
+      for(const j of data.jobs){
+        const item=add(box,'article','');item.className='receipt';
+        add(item,'small','#'+j.id.slice(0,8)+' · รุ่น '+j.revision+' · '+new Date(j.updated_at).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'}));
+        add(item,'strong',labels[j.state]||'รอตรวจสอบ');
+        if(j.note)add(item,'p',j.note);
+        if(j.state==='published'&&/^https:\/\//.test(j.link)){
+          const a=add(item,'a','เปิดโพสต์ของบริษัท ↗');a.href=j.link;a.target='_blank';a.rel='noopener noreferrer';
+        }
+        if(j.state==='changes'){
+          const btn=add(item,'button','ส่งฉบับแก้');btn.type='button';
+          btn.onclick=()=>{
+            if($('go').disabled)return;
+            if(picked.length||$('posts').value.trim()) {
+              if(!window.confirm('เริ่มฉบับแก้และล้างไฟล์กับลิงก์ที่เลือกไว้ในแบบฟอร์มนี้ไหมครับ'))return;
+            }
+            previous=j.version;oldId=j.id;receipt=pairs.get(j.id)||issue();memo.clear();
+            picked=[];drawFiles();$('posts').value='';$('job').value='';$('consent').checked=false;$('rights').checked=false;
+            $('revision').hidden=false;$('revision').textContent='กำลังแก้ #'+j.id.slice(0,8)+' · '+j.note;
+            $('doneView').hidden=true;$('formView').hidden=false;$('formView').scrollIntoView();
+          };
+        }
       }
-      return (picked.length ? sendAll(ref) : Promise.resolve(0)).then(function (files) {
-        if (files < picked.length) { fail('ส่งไฟล์ได้ ' + files + ' จาก ' + picked.length + ' ไฟล์ กดส่งอีกครั้ง ระบบส่งต่อเฉพาะไฟล์ที่ค้าง (ถ้ายังไม่ได้ ลองต่อ Wi-Fi)'); return; }
-        var who = x.d.name ? 'คุณ' + x.d.name : 'พี่';
-        $('doneText').textContent = 'ลงทะเบียน' + who + 'แล้ว' + (x.d.posts ? ' · ลิงก์คลิป ' + x.d.posts + ' ลิงก์' : '') + (files ? ' · ไฟล์ ' + files + ' ไฟล์เข้าแฟ้มของพี่แล้ว' : '') + (x.d.consent ? ' · บันทึกการอนุญาตแล้ว' : '') + ' ทีมจะเลือกคลิปไปช่วยโปรโมต';
-        var link = 'https://www.myclover.com/share/?ref=' + ref;
-        $('shareLink').href = link; $('shareLink').textContent = link;
-        go.disabled = false;
-        $('formView').hidden = true; $('doneView').hidden = false; window.scrollTo(0, 0);
-      });
-    }).catch(function () {
-      fail('เน็ตหลุด ลองกดใหม่อีกครั้งนะครับ');
-    });
+    }catch{if(serial===generation)$('deskState').textContent='ยังโหลดสถานะไม่ได้ ลองกดดูอีกครั้งครับ';}
+  }
+  $('reload').onclick=refresh;
+  $('forget').onclick=()=>{
+    if(confirm('ลบใบรับที่จำในเครื่องนี้หรือไม่ หากไม่ได้เข้าบัญชีตอนส่ง จะกลับมาดูงานเดิมไม่ได้ครับ')){
+      try{localStorage.removeItem(storageKey);}catch{}
+      refresh();
+    }
+  };
+  refresh();
+  async function submit(payload){
+    const r=await fetch('/api/xvisor-send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const d=await r.json();
+    if(!r.ok||!d.ok){
+      if(d.error==='PARTIAL_POSTS')throw Error('บันทึกลิงก์แล้ว '+d.posts+' รายการ ยังมีอีก '+d.failed.length+' รายการที่ค้าง กดส่งอีกครั้งได้ครับ');
+      const why={TRACKING_UNAVAILABLE:'ระบบใบรับยังไม่พร้อม โปรดรอหรือแจ้งทีม @cloverx ครับ',CONSENT_FAILED:'ยังบันทึกสิทธิ์ไม่ได้ ลองอีกครั้งครับ',REF_NOT_FOUND:'ไม่พบรหัสนี้ ตรวจรหัสอีกครั้งครับ',TOO_MANY:'ส่งบ่อยเกินไป รอสักครู่แล้วลองใหม่ครับ',VERIFY_FILES:'กำลังรอยืนยันไฟล์จากไดรฟ์ กดส่งอีกครั้งได้ครับ',STALE:'งานอัปเดตแล้ว กดโหลดใบรับใหม่ครับ',INVALID_REVIEW:'ข้อมูลใบรับไม่ตรง กรุณาตรวจชื่องานและไฟล์อีกครั้ง',BAD_POSTS:'ตรวจลิงก์คลิปอีกครั้งครับ'};
+      throw Error(why[d.error]||'ยังยืนยันการส่งครบไม่ได้ ลองอีกครั้งในหน้านี้ครับ');
+    }
+    return d;
+  }
+  $('form').addEventListener('submit',async function(e){
+    e.preventDefault();
+    const go=$('go'),err=$('err'),ref=refFrom($('ref').value);
+    if(go.disabled)return;
+    err.hidden=true;
+    const fail=msg=>{err.textContent=msg;err.hidden=false;};
+    if(!ref||ref==='CLOVERX')return fail('ใส่รหัสแนะนำของพี่ก่อนนะครับ');
+    const posts=[...new Set($('posts').value.trim().split(/\s+/).filter(Boolean))];
+    if(posts.length>10||posts.some(p=>{try{return p.length>500||new URL(p).protocol!=='https:'||!/^https:\/\//i.test(p);}catch{return true;}}))return fail('วางลิงก์ https:// ที่ถูกต้อง ไม่เกิน 10 ลิงก์ครับ');
+    if(picked.some(it=>!it.file.size))return fail('มีไฟล์ว่าง กรุณาเลือกไฟล์อีกครั้ง');
+    if(picked.length>30)return fail('ส่งครั้งละไม่เกิน 30 ไฟล์ครับ');
+    const consent=$('consent').checked,rights=$('rights').checked;
+    if(picked.length&&!consent)return fail('ส่งไฟล์ให้ทีม ต้องติ๊กช่องอนุญาตก่อนนะครับ');
+    if(consent&&!rights)return fail('ยืนยันสิทธิ์ของทุกคนในภาพและเสียงก่อนนะครับ');
+    const hasWork=!!(picked.length||posts.length);
+    if(previous&&!hasWork)return fail('เลือกไฟล์หรือลิงก์ฉบับแก้ก่อนครับ');
+    const who={ref,nickname:$('nick').value,name,channels:$('channels').value,consent,board:$('board').checked,app};
+    const controls=[...this.querySelectorAll('input,select,textarea,button')];
+    controls.forEach(n=>n.disabled=true);go.textContent='กำลังตรวจข้อมูล…';
+    try {
+      const job=($('job').value.trim().replace(/[\\/:*?"<>|\u0000-\u001f]/g,' ').replace(/\s+/g,' ').trim()||'รีวิว')+' · '+(oldId||await idOf(receipt)).slice(0,8)+'-'+(previous+1);
+      if(picked.length){
+        if(new Set(namesOf().map(n=>n.replace(/[\\/:*?"<>|\u0000-\u001f]/g,' ').replace(/\s+/g,' ').trim().slice(0,150))).size<picked.length)throw Error('ไฟล์ชื่อซ้ำกัน กรุณาเปลี่ยนชื่อก่อนส่งครับ');
+        const registration=JSON.stringify(who);
+        if(!memo.has(registration)){await submit(who);memo.set(registration,true);}
+        const files=await sendAll(ref,job);
+        if(files!==picked.length)throw Error('ส่งได้ '+files+' จาก '+picked.length+' ไฟล์ กดอีกครั้งเพื่อส่งเฉพาะที่ค้าง');
+      }
+      go.textContent='กำลังยืนยันกับทีม…';
+      const review=hasWork?{receipt,previous,oldId,job,rights,files:picked.map(it=>({name:it.sentName,size:it.file.size,proof:it.proof}))}:undefined;
+      const d=await submit({...who,posts,review});
+      let kept=false;
+      if(d.receipt){
+        if(!oldId||await idOf(receipt)===oldId){
+          try{localStorage.setItem(storageKey,JSON.stringify([receipt,...readKeys().filter(k=>k!==receipt)].slice(0,30)));kept=true;}catch{}
+        }
+        $('doneTitle').textContent='รับงาน #'+d.receipt.id.slice(0,8)+' แล้วครับ';
+      }else $('doneTitle').textContent=hasWork?'ส่งข้อมูลแล้ว · ยังไม่มีใบรับออนไลน์':'ลงทะเบียนแล้วครับ';
+      $('doneText').textContent=[d.posts?'ลิงก์ '+d.posts+' รายการ':'',d.skipped?'รวมลิงก์เดิม '+d.skipped+' รายการ':'',picked.length?'ไฟล์ '+picked.length+' รายการ':'',d.consent?'บันทึกสิทธิ์แล้ว':'',d.receipt?(kept?'กลับมาดูผลได้ในเบราว์เซอร์นี้':oldId?'ดูผลในบัญชีเดิม':'เครื่องนี้จำใบรับไม่ได้ กรุณาเก็บเลขงานไว้'):''].filter(Boolean).join(' · ');
+      $('shareLink').href='https://www.myclover.com/share/?ref='+encodeURIComponent(ref);
+      $('shareLink').textContent=$('shareLink').href;
+      $('formView').hidden=true;$('doneView').hidden=false;
+      picked=[];drawFiles();$('posts').value='';$('job').value='';$('revision').hidden=true;
+      $('consent').checked=false;$('rights').checked=false;receipt=issue();previous=0;oldId='';memo.clear();
+      refresh();$('doneView').scrollIntoView();
+    }catch(e){fail(e instanceof TypeError?'การเชื่อมต่อสะดุด กดส่งอีกครั้งในหน้านี้ครับ':e.message);}
+    finally{controls.forEach(n=>n.disabled=false);go.textContent='ส่งให้ทีม CloverX';}
   });
 })();
 </script>
