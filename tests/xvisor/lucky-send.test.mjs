@@ -42,3 +42,30 @@ test('a revision copies feedback only on demand and clears local tickets on forg
   assert.match(copied,/00:05 แก้ซับ/);assert.ok(!copied.includes(job.id));
   el.forget.onclick();assert.equal(cleared,true);assert.equal(el.tickets.children.length,0);
 });
+
+test('clip notes stay local before sending and survive switching between videos',async()=>{
+  const doc=fs.readFileSync(new URL('../../xvisor/send/index.html',import.meta.url),'utf8');
+  const make=()=>({style:{},value:'',children:[],appendChild(x){this.children.push(x);this.firstChild??=x;},
+    set innerHTML(x){this.children=[];},set textContent(s){this.label=s;this.children=[];},get textContent(){return this.label;},
+    addEventListener(k,f){this[k]=f;},replaceChildren(){this.children=[];},scrollIntoView(){},setAttribute(){},pause(){},load(){},removeAttribute(){},focus(){}});
+  const el=Object.fromEntries(Array.from(doc.matchAll(/ id="([^"]+)"/g),m=>[m[1],make()]));
+  let copied='',revoked=0;
+  const calls=[];
+  class LocalUrl extends URL{static createObjectURL(){return 'blob:sample';}static revokeObjectURL(){revoked++;}}
+  const ctx={location:{search:''},window:{...make(),confirm:()=>true},URLSearchParams,URL:LocalUrl,AbortSignal,crypto:webcrypto,TextEncoder,
+    navigator:{clipboard:{writeText:async s=>{copied=s;}}},document:{getElementById:k=>el[k],createElement:make},
+    fetch:async(u)=>{calls.push(u);return {json:async()=>({ok:true,jobs:[]})};}};
+  vm.createContext(ctx);vm.runInContext(doc.split('<script>')[1].split('</script>')[0],ctx);
+  el.files.files=['hidden-user.mp4','two.mp4'].map(name=>({name,type:'video/mp4',size:360}));
+  el.files.change();
+  const play=i=>el.fileList.children[i].children.find(x=>x.className==='watch-open').onclick();
+  play(0);
+  Object.assign(el.watch,{videoWidth:1080,videoHeight:1920,currentTime:77.5,duration:89});
+  el.watch.onloadedmetadata();assert.match(el.watchInfo.textContent,/แนวตั้ง/);
+  el.markText.value='ดูซับ';el.mark.onclick();
+  await el.copyClip.onclick();assert.match(copied,/01:17 · ดูซับ/);assert.ok(!copied.includes('hidden-user'));
+  play(1);assert.equal(el.marks.children.length,0);assert.equal(revoked,1);
+  play(0);assert.equal(el.marks.children.length,1);
+  el.marks.children[0].children[2].onclick();assert.equal(el.marks.children.length,0);
+  assert.deepEqual(calls,['/api/lucky-reviews']);
+});

@@ -77,11 +77,28 @@ test('Apps Script counts only verified batches, and keeps separate edits even wi
 });test('review counts include other pages, waiting excludes jobs with the author',async()=>{
   const sql={query:async(q,args)=>{
     if(q.includes('GROUP BY state')) return [{state:'received',total:55,waiting:6},{state:'checking',total:4,waiting:1},{state:'changes',total:3,waiting:3}];
-    if(q.includes('LIMIT 41')) {assert.deepEqual(args,[40,'received']);return [{id:'demo'}];}
+    if(q.includes('LIMIT 41')) {assert.deepEqual(args,[40,'received','']);return [{id:'demo'}];}
     return [];
   }};
   const r=await reviewDesk(sql,{action:'list',filter:'received',page:1});
   assert.equal(r.jobs.length,1);assert.equal(r.counts.received,55);assert.equal(r.counts.published,0);
   assert.equal(r.waiting,7);assert.equal(r.more,false);
   assert.equal((await reviewDesk(sql,{action:'list',filter:'invalid'})).ok,false);
+});
+test('only bounded notes referencing a confirmed file survive',()=>{
+  const m={file:0,sec:8,text:'ดูซับ'};
+  const valid=marks=>validateReview(key,{...body,marks},ref,[],true);
+  assert.deepEqual(valid([{...m,unused:'ignored'}]).payload.marks,[m]);
+  for(const marks of [[{...m,file:1}],[{...m,sec:-1}],[{...m,sec:0.5}],[{...m,text:' '.repeat(5)}],Array(7).fill(m)])assert.equal(valid(marks),null);
+  assert.equal(validateReview(key,{...body,files:[],marks:[m]},ref,[url],true),null);
+  assert.equal(valid([]).payload.marks,undefined);
+});
+test('global queue search is parameterized and applied before pagination',async()=>{
+  let read=false;
+  const sql={query:async(q,args)=>{
+    if(q.includes('LIMIT 41')){read=true;assert.deepEqual(args,[0,'waiting','test_123%']);assert.ok(!q.includes('test_123%'));assert.ok(q.indexOf('strpos')<q.indexOf('LIMIT'));}return [];
+  }};
+  const r=await reviewDesk(sql,{action:'list',filter:'waiting',search:'#test_123%'});
+  assert.ok(read&&r.ok);
+  assert.equal((await reviewDesk(sql,{action:'list',search:'x'.repeat(81)})).ok,false);
 });
