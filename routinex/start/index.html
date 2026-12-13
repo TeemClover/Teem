@@ -66,7 +66,7 @@
   <div class="wrap wrap--narrow">
     <p class="eyebrow rv">วันของคุณ</p>
     <h2 class="h2 rv">วันนี้คุณอยู่วันที่เท่าไร</h2>
-    <p class="lead rv">บอกวันที่เริ่ม แล้วหน้านี้จะจำให้ว่าถึงตอนไหนแล้ว ข้อมูลเก็บไว้ในเครื่องของคุณเท่านั้น</p>
+    <p class="lead rv">บอกวันที่เริ่ม แล้วหน้านี้จะจำให้ว่าถึงตอนไหนแล้ว คะแนนและบันทึกอยู่ในเครื่องนี้ เรานับการเปิดใช้งานเป็นยอดรวม</p>
 
     <div class="tracker rv" id="tracker">
       <div class="tracker__set" id="trackerSet">
@@ -260,7 +260,10 @@
                 </div>
               </div>
               <div class="msg" data-msg hidden>
-                <small>ข้อความถึง X-VISOR ของคุณ</small>
+                <small>ตรวจข้อความก่อนส่งให้ X-VISOR</small>
+                <label style="display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer">
+                  <input type="checkbox" id="withScores" autocomplete="off" style="width:20px;height:20px">แนบคะแนนทั้ง 3 เรื่อง
+                </label>
                 <p data-msg-text></p>
                 <div class="msg__act">
                   <button class="btn btn--go btn--sm" type="button" data-msg-send>ส่งให้ X-VISOR</button>

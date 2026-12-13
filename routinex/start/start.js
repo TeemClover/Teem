@@ -173,7 +173,6 @@
   }
 
   function setStart(value, { focus } = {}) {
-    if (!state.start && value === iso(today())) d.dispatchEvent(new CustomEvent('room-action', { detail: 'begin' }));
     state.start = value;
     save();
     openBox(false);
@@ -184,7 +183,11 @@
       $$('.chap').forEach((c) => { c.open = +c.dataset.day === cur; });
     }
   }
-  $('#startToday')?.addEventListener('click', () => { setStart(iso(today()), { focus: true }); RX.toast('เริ่มนับแล้ว วันนี้คือ Day 0'); });
+  $('#startToday')?.addEventListener('click', () => {
+    d.dispatchEvent(new CustomEvent('room-action', { detail: 'begin' }));
+    setStart(iso(today()), { focus: true });
+    RX.toast('เริ่มนับแล้ว วันนี้คือ Day 0');
+  });
   dateIn?.addEventListener('change', () => {
     const p = parse(dateIn.value);
     if (!p || p > today()) return;
@@ -201,7 +204,9 @@
     if (t && t.tagName === 'DETAILS') t.open = true;
   });
   $('#nextRound')?.addEventListener('click', () => {
+    $('#withScores').checked = false;
     const keep = { rounds: (state.rounds || 1) + 1 };
+    d.dispatchEvent(new CustomEvent('room-action', { detail: 'begin' }));
     state = { ...keep, start: iso(today()) };
     save();
     restoreAll();
@@ -292,10 +297,13 @@
       }
     });
     $$('[data-focus] .chip', t7).forEach((c) => c.addEventListener('click', () => { state.f7 = c.dataset.v; state.f7user = true; save(); draw7(); }));
+    const withScores = $('#withScores');
+    withScores.addEventListener('change', () => draw7());
     const msg = bindMsg(t7, () => {
       const s = state.s7 || {};
       if (!state.f7 || !(s.eat && s.move && s.sleep)) return '';
-      return `ครบ 7 วันของ RoutineX แล้ว\nคะแนนที่ให้ตัวเอง: กิน ${s.eat}/5 · ขยับ ${s.move}/5 · นอน ${s.sleep}/5\nสัปดาห์นี้อยากแก้เรื่อง${LABEL[state.f7]}ก่อน ช่วยดูด้วยกันหน่อย`;
+      const scores = withScores.checked ? `คะแนนที่ให้ตัวเอง: กิน ${s.eat}/5 · ขยับ ${s.move}/5 · นอน ${s.sleep}/5\n` : '';
+      return `เช็กอิน Day 7 ของ RoutineX\n${scores}สัปดาห์นี้อยากแก้เรื่อง${LABEL[state.f7]}ก่อน ช่วยดูด้วยกันหน่อย`;
     });
     draw7 = () => {
       const s = state.s7 || {};

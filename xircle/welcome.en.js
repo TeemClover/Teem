@@ -11,6 +11,7 @@ window.XIRCLE_EN = {
     [/^Xircle Band สี (.+)$/, 'Xircle Band in $1']
   ],
   t: {
+    'มื้อของคุณ': 'Your meal',
     "ลองใช้ก่อนโหลด": "Try it before you download",
     "แตะเลือกช่วงเวลา ลัคกี้จะพาดูทีละหน้าครับ": "Pick a time and Lucky will show you around.",
     "เลือกหน้าจอตัวอย่าง": "Choose an example screen",
@@ -24,12 +25,12 @@ window.XIRCLE_EN = {
     "ในหน้า Move ดูเวลาที่เคลื่อนไหว แล้วเปิด Activity เพื่อย้อนดูกิจกรรม": "Check time in motion under Move, then open Activity for your log.",
     "ดูการนอนเมื่อคืน": "Last night’s sleep",
     "เปิด My Day เพื่อดูช่วงการนอนและเวลาตื่นที่บันทึกไว้": "Open My Day to see the recorded sleep stages and wake times.",
-    "ดูวิธีใช้ · 1 นาที ↗": "Watch a one-minute guide ↗",
+    "ดูวิธีใช้ · 1 นาที →": "Watch a one-minute guide →",
     "เริ่มใช้กับอุปกรณ์ของฉัน →": "Set up my devices →",
     "เลือกอุปกรณ์": "Choose your devices",
     "มือถืออย่างเดียว": "Phone only",
     "มีครบชุด": "Full kit",
-    "ขอลองก่อน ↗": "Try it first ↗",
+    "ขอลองก่อน →": "Try it first →",
     "เริ่มจากอุปกรณ์ที่คุณมี": "Start with what you have",
     "ลองใช้แอป": "Try the app",
     "ทำตาม 1 ขั้นตอน": "One step to get started",

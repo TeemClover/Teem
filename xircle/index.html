@@ -7,9 +7,9 @@
 <link rel="canonical" href="https://www.myclover.com/xircle/"><link rel="icon" href="/favicon.ico">
 <meta property="og:type" content="website"><meta property="og:locale" content="th_TH"><meta property="og:url" content="https://www.myclover.com/xircle/"><meta property="og:title" content="เริ่มต้นกับ Xircle — วันแรกของคุณ"><meta property="og:description" content="ดูภาพรวมใน 2 นาที รู้จัก Band และ Scale แล้วทัวร์แอป 9 ตอน ตอนละ 1 นาที"><meta property="og:image" content="https://www.myclover.com/xircle/assets/welcome/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/xircle/assets/fonts/ibm-plex-sans-thai-thai-600.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/xircle/_shared/typography.css?v=3"><link rel="stylesheet" href="/xircle/welcome.css?v=welcome-10">
-<script src="/xircle/welcome.en.js?v=welcome-10" defer></script>
-<script src="/xircle/welcome.js?v=welcome-10" defer></script>
+<link rel="stylesheet" href="/xircle/_shared/typography.css?v=3"><link rel="stylesheet" href="/xircle/welcome.css?v=welcome-11">
+<script src="/xircle/welcome.en.js?v=welcome-11" defer></script>
+<script src="/xircle/welcome.js?v=welcome-11" defer></script>
 </head>
 <body data-xircle-landing="welcome">
 <a class="skip" href="#content">ข้ามไปเนื้อหา</a>
@@ -50,7 +50,7 @@
  </div>
  <a class="hero-next" href="#highlights">เลื่อนดูวันแรกของคุณ <span aria-hidden="true">↓</span></a>
 </section>
-<section id="try" class="xc-lab js-only" aria-labelledby="xc-title">
+<section id="try" class="xc-lab js-only" data-now="ลองใช้แอป" aria-labelledby="xc-title">
  <div class="wrap xc-panel">
   <div class="xc-intro">
    <div class="xc-guide"><img src="/xvisor/learn/voice/lucky-2.webp" width="58" height="80" alt="" loading="lazy"><span>LUCKY &nbsp; / &nbsp; XIRCLE</span></div>
@@ -64,7 +64,7 @@
    </div>
   </div>
   <div class="xc-preview">
-   <div class="xc-device"><img id="xc-screen" loading="lazy" src="/xircle/assets/real-app/home-ui.webp" alt="ตัวอย่างหน้าจอ Xircle"></div>
+   <div class="xc-device"><img id="xc-screen" loading="lazy" src="/xircle/assets/real-app/home-ui.webp" alt="ตัวอย่างหน้าจอ Xircle"><div class="xc-receipt" hidden><span>มื้อของคุณ</span><b id="xc-total"></b></div></div>
    <p>ภาพและตัวเลขตัวอย่าง</p>
   </div>
   <div class="xc-notes">
@@ -78,7 +78,7 @@
     <div data-example="sleep" hidden><h3>ดูการนอนเมื่อคืน</h3><p>เปิด My Day เพื่อดูช่วงการนอนและเวลาตื่นที่บันทึกไว้</p></div>
    </div>
    <div class="xc-links">
-    <button id="xc-watch" type="button">ดูวิธีใช้ · 1 นาที ↗</button>
+    <button id="xc-watch" type="button">ดูวิธีใช้ · 1 นาที →</button>
     <a href="#start">เริ่มใช้กับอุปกรณ์ของฉัน →</a>
    </div>
   </div>
@@ -418,7 +418,7 @@
 </section>
 
 <!-- เริ่มใช้ 3 ขั้น -->
-<section class="start" id="start" aria-labelledby="start-title" data-now="เริ่มใช้ 3 ขั้น">
+<section class="start" id="start" aria-labelledby="start-title" data-now="เริ่มใช้">
  <div class="wrap">
   <header class="sec-head reveal"><p class="kicker"><span>พร้อมแล้ว</span></p><h2 id="start-title">เริ่มได้ใน 3 ขั้น</h2></header>
     <div class="xc-picker js-only">
@@ -427,7 +427,7 @@
     <button type="button" data-kit="band" aria-pressed="false">Band</button>
     <button type="button" data-kit="scale" aria-pressed="false">Scale</button>
     <button type="button" data-kit="all" aria-pressed="true">มีครบชุด</button>
-    <a href="#try">ขอลองก่อน ↗</a>
+    <a href="#try">ขอลองก่อน →</a>
    </div>
    <p id="xc-count" role="status"></p>
   </div>

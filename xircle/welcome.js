@@ -585,6 +585,7 @@
     shot = b.dataset.shot;
     $$('[data-shot]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     $$('[data-example]').forEach(x => { x.hidden = x.dataset.example !== shot; });
+    $('.xc-receipt').hidden = shot !== 'food';
     $('#xc-screen').src = '/xircle/assets/real-app/' + shots[shot][0];
     if (!reduce()) $('#xc-screen').animate?.([{ opacity: .5, transform: 'translateY(5px)' }, { opacity: 1, transform: 'none' }], 280);
     report('demo');
@@ -601,6 +602,7 @@
       grams += +p;
       kcal += 4*p + 4*c + 9*f;
     });
+    $('#xc-total').textContent = kcal + ' kcal';
     $('#xc-kcal').textContent = String(kcal);
     $('#xc-protein').textContent = String(grams);
   }
@@ -652,6 +654,7 @@
     }
   }
   $('#xc-copy').addEventListener('click', () => {
+    auto = false;
     const url = new URL('/xircle/', location.origin);
     url.searchParams.set('ep', eps[cur].n);
     const ref = new URLSearchParams(location.search).get('ref');
@@ -659,6 +662,7 @@
     copyText(url.href, 'คัดลอกลิงก์ EP.' + eps[cur].n + ' แล้ว');
   });
   $('#xc-ok').addEventListener('click', () => {
+    auto = false;
     $('#xc-draft').hidden = true;
     feedback.textContent = 'ทำตาม EP.' + eps[cur].n + ' ได้แล้ว เก่งมากครับ';
     if (feedback.dataset.done !== String(cur)) report('confirmed');
@@ -666,7 +670,7 @@
   });
   $('#xc-help').addEventListener('click', () => {
     auto = false;
-    $('#xc-text').textContent = 'ช่วยแนะนำขั้นตอนนี้หน่อยครับ ผมลองทำตาม Xircle EP.' + eps[cur].n + ' เรื่อง “' + eps[cur].title + '” แล้วยังติดอยู่';
+    $('#xc-text').textContent = 'ช่วยแนะนำขั้นตอนนี้หน่อยครับ ลองทำตาม Xircle EP.' + eps[cur].n + ' เรื่อง “' + eps[cur].title + '” แล้วยังติดอยู่';
     $('#xc-draft').hidden = false;
     feedback.textContent = 'ตรวจข้อความก่อนคัดลอก ยังไม่ได้ส่งให้ใคร';
     report('help');
