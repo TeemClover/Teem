@@ -69,11 +69,11 @@ export async function releases({ fetchImpl }) {
 export async function shareStats(sql) {
   const since = `at >= now() - interval '${DAYS} days'`;
   const view = "kind='view' AND page='share'";
-  const [days, byRef, byRefDay, first] = await Promise.all([
+  const [days, byRef, byRefDay, first, rooms] = await Promise.all([
     sql.query(`SELECT to_char(at AT TIME ZONE 'Asia/Bangkok','YYYY-MM-DD') date,
         count(*) FILTER(WHERE ${view})::int views, count(DISTINCT visitor) FILTER(WHERE ${view} AND visitor<>'')::int visitors,
         count(*) FILTER(WHERE kind='click' AND page='share')::int clicks, count(*) FILTER(WHERE kind='click' AND target='buy')::int buy
-      FROM mc_share_events WHERE ${since} GROUP BY date ORDER BY date`),
+      FROM mc_share_events WHERE kind<>'room' AND ${since} GROUP BY date ORDER BY date`),
     sql.query(`SELECT ref, count(*) FILTER(WHERE ${view})::int views, count(DISTINCT visitor) FILTER(WHERE ${view} AND visitor<>'')::int visitors,
         count(*) FILTER(WHERE kind='click' AND page='share')::int clicks, count(*) FILTER(WHERE kind='click' AND target='buy')::int buy,
         max(at) last_at
@@ -82,11 +82,15 @@ export async function shareStats(sql) {
         count(*) FILTER(WHERE ${view})::int views, count(DISTINCT visitor) FILTER(WHERE ${view} AND visitor<>'')::int visitors,
         count(*) FILTER(WHERE kind='click' AND page='share')::int clicks, count(*) FILTER(WHERE kind='click' AND target='buy')::int buy
       FROM mc_share_events WHERE ref<>'' AND kind<>'gen' AND ${since} GROUP BY date, ref ORDER BY date LIMIT 50000`),
-    sql.query(`SELECT to_char(min(at) AT TIME ZONE 'Asia/Bangkok','YYYY-MM-DD') first FROM mc_share_events`),
+    sql.query(`SELECT to_char(min(at) AT TIME ZONE 'Asia/Bangkok','YYYY-MM-DD') first FROM mc_share_events WHERE kind<>'room'`),
+    sql.query(`SELECT to_char(at AT TIME ZONE 'Asia/Bangkok','YYYY-MM-DD') date, page, target, count(*)::int hits
+      FROM mc_share_events WHERE ${since} AND (kind='room' OR (kind='click' AND target='buy'))
+        AND page IN ('routinex','xircle') GROUP BY date,page,target ORDER BY date`),
   ]);
   const num = r => ({ views: int(r.views), visitors: int(r.visitors), clicks: int(r.clicks), buy: int(r.buy) });
   return {
     since: first[0]?.first || '',
+    rooms: rooms.map(({ date, page, target, hits }) => ({ date, page, target, hits: int(hits) })),
     days: days.map(r => ({ date: r.date, ...num(r) })),
     byRef: byRef.map(r => ({ ref: String(r.ref), ...num(r), lastAt: r.last_at ? new Date(r.last_at).toISOString() : '' })),
     byRefDay: byRefDay.map(r => ({ date: r.date, ref: String(r.ref), ...num(r) })),

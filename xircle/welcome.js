@@ -450,7 +450,13 @@
   railVid.muted = true; railVid.playsInline = true; railVid.loop = true; railVid.preload = 'none'; railVid.setAttribute('aria-hidden', 'true'); railVid.tabIndex = -1;
 
   function markEp(i) {
-    cur = (i + eps.length) % eps.length;
+    const index = (i + eps.length) % eps.length;
+    if (cur !== index) {
+      $('#xc-draft').hidden = true;
+      $('#xc-feedback').textContent = '';
+    }
+    cur = index;
+    $('#xc-ask').textContent = 'EP.' + eps[cur].n + ' · ลองทำตามแล้วเป็นอย่างไรบ้างครับ';
     eps.forEach((x, k) => { x.a.classList.toggle('on', k === cur); k === cur ? x.a.setAttribute('aria-current', 'true') : x.a.removeAttribute('aria-current'); });
     return eps[cur];
   }
@@ -502,6 +508,11 @@
     auto = false;
     pNav.hidden = false; pPos.textContent = `${e.n} / ${eps.length}`;
     narrowMq.matches ? markEp(playingEp) : setEp(playingEp);
+    const url = new URL(location.href);
+    url.searchParams.set('ep', e.n);
+    url.hash = '';
+    try { history.replaceState(history.state, '', url); } catch { /* embedded browser */ }
+    report('ep' + e.n);
     return openVideo(vertical ? e.v : e.h, `EP.${e.n} ${e.title}`, vertical);
   }
   if (canDialog) {
@@ -554,11 +565,113 @@
       try { history.scrollRestoration = 'manual'; } catch { /* older browsers keep their own position */ }
       const bring = () => {
         (narrowMq.matches ? $('#tour') : tourUi).scrollIntoView({ behavior: 'instant', block: narrowMq.matches ? 'start' : 'center' });
-        if (narrowMq.matches) { const li = eps[cur].a.parentNode; list.scrollLeft = li.offsetLeft - (list.clientWidth - li.clientWidth) / 2; }
+        if (narrowMq.matches) { setRail(want - 1); const li = eps[want - 1].a.parentNode; list.scrollLeft = li.offsetLeft - (list.clientWidth - li.clientWidth) / 2; }
       };
       if (d.readyState === 'complete') bring(); else addEventListener('load', bring, { once: true });
     }
   }
+
+  /* Try a day with the real screens and the existing illustrated meal. */
+  const report = detail => d.dispatchEvent(new CustomEvent('room-action', { detail }));
+  const shots = {
+    home: ['home-ui.webp', 1], food: ['scan-short-poster.jpg', 4],
+    move: ['move-ui.webp', 6], sleep: ['sleep-ui.webp', 3]
+  };
+  const shortcut = $('.hero-next');
+  shortcut.href = '#try';
+  shortcut.firstChild.nodeValue = 'ลองใช้แอป ';
+  let shot = 'home';
+  $$('[data-shot]').forEach(b => b.addEventListener('click', () => {
+    shot = b.dataset.shot;
+    $$('[data-shot]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    $$('[data-example]').forEach(x => { x.hidden = x.dataset.example !== shot; });
+    $('#xc-screen').src = '/xircle/assets/real-app/' + shots[shot][0];
+    if (!reduce()) $('#xc-screen').animate?.([{ opacity: .5, transform: 'translateY(5px)' }, { opacity: 1, transform: 'none' }], 280);
+    report('demo');
+  }));
+  $('#xc-watch').addEventListener('click', () => {
+    const i = shots[shot][1] - 1;
+    if (!canDialog || !openEpisode(i)) location.href = eps[i].a.href;
+  });
+  function sumMeal() {
+    let grams = 0, kcal = 0;
+    $$('.xc-dishes button').forEach((b, i) => {
+      if (b.getAttribute('aria-pressed') !== 'true') return;
+      const {p,c,f} = scanTags[i].dataset;
+      grams += +p;
+      kcal += 4*p + 4*c + 9*f;
+    });
+    $('#xc-kcal').textContent = String(kcal);
+    $('#xc-protein').textContent = String(grams);
+  }
+  scanTags.forEach((tag,i) => {
+    const b = d.createElement('button');
+    b.type = 'button';
+    b.textContent = $('b',tag).textContent;
+    b.setAttribute('aria-pressed', String(i === 0));
+    b.addEventListener('click', () => {
+      b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
+      sumMeal();
+    });
+    $('.xc-dishes').append(b);
+  });
+  sumMeal();
+
+  const kits = $$('[data-kit]'), steps = $$('.steps .step');
+  function chooseKit(kit) {
+    kits.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.kit === kit)));
+    let count = 0;
+    steps.forEach((step, i) => {
+      step.hidden = i !== 0 && kit !== 'all' && kit !== ['app','band','scale'][i];
+      if (!step.hidden) $('.step-n',step).textContent = String(++count);
+    });
+    $('.steps').style.setProperty('--columns', count);
+    $('#xc-count').textContent = 'ทำตาม ' + count + ' ขั้นตอน';
+  }
+  $('#start-title').textContent = 'เริ่มจากอุปกรณ์ที่คุณมี';
+  chooseKit('all');
+  kits.forEach(b => b.addEventListener('click', () => { chooseKit(b.dataset.kit); report('setup'); }));
+
+  // Share only an episode and an explicit public referral. No free-form return URL.
+  const back = new URLSearchParams(location.search).get('back');
+  if (back === 'day7' || back === 'control') {
+    const link = $('#xc-back');
+    link.hidden = false;
+    if (back === 'control') {
+      link.href = '/routinex/control/#more';
+      link.textContent = 'กลับห้อง C →';
+    }
+  }
+  const feedback = $('#xc-feedback');
+  async function copyText(value, message) {
+    try {
+      await navigator.clipboard.writeText(value);
+      feedback.textContent = message;
+    } catch {
+      feedback.textContent = 'กดค้างเพื่อคัดลอก ' + value;
+    }
+  }
+  $('#xc-copy').addEventListener('click', () => {
+    const url = new URL('/xircle/', location.origin);
+    url.searchParams.set('ep', eps[cur].n);
+    const ref = new URLSearchParams(location.search).get('ref');
+    if (ref && /^[\w-]{1,32}$/.test(ref)) url.searchParams.set('ref',ref);
+    copyText(url.href, 'คัดลอกลิงก์ EP.' + eps[cur].n + ' แล้ว');
+  });
+  $('#xc-ok').addEventListener('click', () => {
+    $('#xc-draft').hidden = true;
+    feedback.textContent = 'ทำตาม EP.' + eps[cur].n + ' ได้แล้ว เก่งมากครับ';
+    if (feedback.dataset.done !== String(cur)) report('confirmed');
+    feedback.dataset.done = String(cur);
+  });
+  $('#xc-help').addEventListener('click', () => {
+    auto = false;
+    $('#xc-text').textContent = 'ช่วยแนะนำขั้นตอนนี้หน่อยครับ ผมลองทำตาม Xircle EP.' + eps[cur].n + ' เรื่อง “' + eps[cur].title + '” แล้วยังติดอยู่';
+    $('#xc-draft').hidden = false;
+    feedback.textContent = 'ตรวจข้อความก่อนคัดลอก ยังไม่ได้ส่งให้ใคร';
+    report('help');
+  });
+  $('#xc-note').addEventListener('click', () => copyText($('#xc-text').textContent, 'คัดลอกแล้ว วางในแชตกับ X-VISOR ได้เลย'));
 
   /* ── language ──
      The page is Thai. English is a dictionary (welcome.en.js) from each Thai text to English, applied to text nodes
@@ -636,7 +749,19 @@
       langBtn.setAttribute('aria-label', en ? 'เปลี่ยนเป็นภาษาไทย' : 'Switch to English');
     }
     if (record) {
-      try { history.replaceState(null, '', (en ? '?lang=en' : location.pathname) + location.hash); } catch { /* the address stays as it was */ }
+      const url = new URL(location.href);
+      if (en) url.searchParams.set('lang', 'en');
+      else url.searchParams.delete('lang');
+      try { history.replaceState(history.state, '', url); } catch { /* keep the current address */ }
+      if (!en && !url.hash && url.searchParams.getAll('ep').length === 1 && /^[1-9]$/.test(url.searchParams.get('ep'))) {
+        cur = Number(url.searchParams.get('ep')) - 1;
+        auto = false;
+        tourLayout();
+        if (narrowMq.matches) {
+          const li = eps[cur].a.parentNode;
+          list.scrollLeft = li.offsetLeft - (list.clientWidth - li.clientWidth) / 2;
+        }
+      }
     }
     requestFrame();
   }
