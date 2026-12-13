@@ -577,6 +577,11 @@
       "permanent": false
     },
     {
+      "source": "/routinex/stat",
+      "destination": "/routinex/stat/",
+      "permanent": false
+    },
+    {
       "source": "/routinex/start",
       "destination": "/routinex/start/",
       "permanent": false
