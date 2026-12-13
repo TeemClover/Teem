@@ -22,8 +22,9 @@
 <link rel="preload" href="/routinex/absorb/fonts/ibm-plex-sans-thai-thai-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/routinex/absorb/fonts/ibm-plex-sans-thai-thai-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/routinex/routine.css?v=20261125">
-<script defer src="/routinex/routine.js?v=20261125"></script>
-<script defer src="/routinex/start/start.js?v=20261125"></script>
+<script defer src="/routinex/routine.js?v=20261213"></script>
+
+<link rel="stylesheet" href="/routinex/guide.css?v=1">
 </head>
 <body>
 <a class="skip" href="#road">ข้ามไปที่แผน 28 วัน</a>
@@ -65,7 +66,7 @@
   <div class="wrap wrap--narrow">
     <p class="eyebrow rv">วันของคุณ</p>
     <h2 class="h2 rv">วันนี้คุณอยู่วันที่เท่าไร</h2>
-    <p class="lead rv">บอกวันที่เริ่ม แล้วหน้านี้จะจำให้ว่าถึงตอนไหนแล้ว ข้อมูลเก็บไว้ในเครื่องของคุณเท่านั้น</p>
+    <p class="lead rv">บอกวันที่เริ่ม แล้วหน้านี้จะจำให้ว่าถึงตอนไหนแล้ว คะแนนและบันทึกอยู่ในเครื่องนี้ เรานับการเปิดใช้งานเป็นยอดรวม</p>
 
     <div class="tracker rv" id="tracker">
       <div class="tracker__set" id="trackerSet">
@@ -92,6 +93,20 @@
       </div>
     </div>
   </div>
+  <details class="rx-move">
+    <summary>ย้ายวันเริ่มและรายการที่ติ๊กไว้ไปอีกเครื่อง</summary>
+    <p>เก็บรหัสนี้ไว้ใช้เอง แล้วนำไปกรอกในหน้าเดียวกันบนเครื่องใหม่ รหัสจะไม่รวมคะแนน เป้าหมาย หรือข้อความส่วนตัว</p>
+    <div class="rx-actions" id="moveOut" hidden>
+      <input id="moveCode" aria-label="รหัสของเครื่องนี้" readonly>
+      <button id="copyMove" type="button">คัดลอกรหัส</button>
+    </div>
+    <div class="rx-actions">
+      <input id="moveIn" placeholder="วางรหัสจากเครื่องเดิม" maxlength="22" autocomplete="off" aria-label="รหัสจากเครื่องเดิม">
+      <button id="useMove" type="button">ตรวจรหัส</button>
+    </div>
+    <p id="moveResult" role="status"></p>
+    <button id="confirmMove" type="button" hidden>ยืนยันใช้วันเริ่มและรายการนี้</button>
+  </details>
 </section>
 
 <!-- ============ โค้ช ============ -->
@@ -159,7 +174,7 @@
               <p class="k">ลงมือวันนี้</p>
               <h4>ตั้งต้นให้เรียบร้อย 5 ข้อ</h4>
               <div class="checks">
-                <label class="check"><input type="checkbox" data-id="watch"><i aria-hidden="true"></i><span>ดูคลิปเปิดกล่องจนจบ</span></label>
+                <label class="check"><input type="checkbox" data-id="watch"><i aria-hidden="true"></i><span>ดูคลิปเปิดกล่องจนจบ แล้วติ๊กข้อนี้</span></label>
                 <label class="check"><input type="checkbox" data-id="app"><i aria-hidden="true"></i><span>โหลดแอป XIRCLE และเชื่อมอุปกรณ์ที่มี <a href="https://www.xircle.health/download" target="_blank" rel="noopener">โหลดแอป ↗</a></span></label>
                 <label class="check"><input type="checkbox" data-id="base"><i aria-hidden="true"></i><span>จดค่าเริ่มต้นของตัวเอง เช่น น้ำหนัก และรอบเอว</span></label>
                 <label class="check"><input type="checkbox" data-id="goal"><i aria-hidden="true"></i><span>เขียนเป้าหมายของรอบนี้หนึ่งข้อ</span></label>
@@ -237,8 +252,18 @@
                 <button class="chip" type="button" data-v="move" aria-pressed="false">การขยับ</button>
                 <button class="chip" type="button" data-v="sleep" aria-pressed="false">การนอน</button>
               </div>
+              <div class="rx-coach" id="lesson7" hidden>
+                <img loading="lazy" src="/xvisor/learn/voice/lucky-1.webp" alt="">
+                <div><small>Lucky · Xircle</small><h3>ลองทำทีละเรื่องกับลัคกี้</h3>
+                  <a data-lesson href="/xircle/">เลือกหัวข้อด้านบน</a>
+                  <p>ดูแล้วกลับมาทำต่อได้ที่ Day 7</p>
+                </div>
+              </div>
               <div class="msg" data-msg hidden>
-                <small>ข้อความถึง X-VISOR ของคุณ</small>
+                <small>ตรวจข้อความก่อนส่งให้ X-VISOR</small>
+                <label style="display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer">
+                  <input type="checkbox" id="withScores" autocomplete="off" style="width:20px;height:20px">แนบคะแนนทั้ง 3 เรื่อง
+                </label>
                 <p data-msg-text></p>
                 <div class="msg__act">
                   <button class="btn btn--go btn--sm" type="button" data-msg-send>ส่งให้ X-VISOR</button>
@@ -448,7 +473,7 @@
         <p>ที่จดการกิน การขยับ และการนอนของคุณ ให้เห็นแนวโน้มของตัวเองทีละสัปดาห์</p>
         <span class="card__go">โหลดแอป ↗</span>
       </a>
-      <a class="card rv" style="--d:.16s" href="https://www.myclover.com/review/">
+      <a class="card rv" style="--d:.16s" href="/review/">
         <span class="card__ico" aria-hidden="true">★</span>
         <h3>คนที่เริ่มก่อนคุณ</h3>
         <p>ดูคลิปรีวิวจากคนที่ใช้ RoutineX และสินค้า HabiX จริง แล้ววันหนึ่งเรื่องของคุณอาจไปอยู่ตรงนั้น</p>
@@ -473,11 +498,14 @@
         <a href="/routinex/build/">ห้อง B · Build</a>
         <a href="/routinex/control/">ห้อง C · Control</a>
         <a href="/routinex/daily/">ห้อง D · Daily Balance</a>
-        <a href="https://www.myclover.com/review/">รีวิว</a>
+        <a href="/review/">รีวิว</a>
       </nav>
     </div>
     <p class="foot__legal">ผลิตภัณฑ์เสริมอาหาร ไม่มีผลในการป้องกันหรือรักษาโรค โปรดอ่านฉลากก่อนบริโภค · ผลลัพธ์แตกต่างกันในแต่ละบุคคล · 28 วันคือรอบการดูแลและการทบทวน ไม่ใช่การรับประกันผลภายในเวลาที่กำหนด · หากมีโรคประจำตัวหรือใช้ยาอยู่ ควรปรึกษาแพทย์ก่อนเริ่ม</p>
   </div>
 </footer>
+<script defer src="/share/ref.js?v=20261126d"></script>
+<script defer src="/share/rooms.js?v=1"></script>
+<script defer src="/routinex/start/start.js?v=20261213"></script>
 </body>
 </html>

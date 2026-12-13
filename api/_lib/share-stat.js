@@ -30,11 +30,21 @@ export function deviceOf(userAgent) {
   return 'desktop';
 }
 
+// Only coarse interactions. These are counts, not per-ref activity or purchases.
+const roomActions = new Map([
+  ['routinex', new Set(['open','quick','room-a','room-b','room-c','room-d','explore','begin','visit7','visit14','visit28'])],
+  ['xircle', new Set(['open','demo','setup','ep1','ep2','ep3','ep4','ep5','ep6','ep7','ep8','ep9','help','confirmed'])],
+]);
+
 export function validateEvent(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const kind = String(raw.kind || '');
   const page = String(raw.page || '');
   const target = String(raw.target || '');
+  if (kind === 'room') {
+    if (!roomActions.get(raw.page)?.has(raw.target) || Object.keys(raw).some(k => !['kind','page','target'].includes(k))) return null;
+    return { kind, page, target, ref: '', visitor: '' };
+  }
   if (!kinds.has(kind) || !pages.has(page) || !targets.has(target)) return null;
   if (kind === 'click' && !target) return null;
   if (kind !== 'click' && target) return null;
@@ -121,7 +131,7 @@ export function createShareStatStore(sql, { lookup = lookupReferral, now = () =>
       [hash(`share-limit|${hour}|${ip}`)]);
       if (!limits.length) return false;
       await sql.query('INSERT INTO mc_share_events(kind,page,target,ref,visitor,device) VALUES($1,$2,$3,$4,$5,$6)',
-        [event.kind, event.page, event.target, event.ref, event.visitor, deviceOf(req.headers['user-agent'])]);
+        [event.kind, event.page, event.target, event.ref, event.visitor, event.kind === 'room' ? '' : deviceOf(req.headers['user-agent'])]);
       if (Number(limits[0].hits) === 1) {
         await sql.query('DELETE FROM mc_share_stat_limits WHERE expires_at<now()');
         await sql.query("DELETE FROM mc_share_events WHERE at<now()-interval '400 days'");
@@ -152,12 +162,14 @@ export function createShareStatStore(sql, { lookup = lookupReferral, now = () =>
             count(*) FILTER(WHERE kind='click' AND target='buy')::int buy,
             count(*) FILTER(WHERE kind='view' AND page IN ('routinex','xircle','review'))::int dest_views,
             to_char(max(at) AT TIME ZONE 'Asia/Bangkok','YYYY-MM-DD HH24:MI') last_at
-          FROM mc_share_events WHERE kind<>'gen' AND page NOT IN ('code','slide') AND ${filter}
+          FROM mc_share_events WHERE kind NOT IN ('gen','room') AND page NOT IN ('code','slide') AND ${filter}
           GROUP BY ref ORDER BY views DESC, buy DESC, ref LIMIT 3000`,
         gens: `SELECT ref code,count(*)::int gens,count(DISTINCT visitor) FILTER(WHERE visitor<>'')::int devices,
             to_char(min(at) AT TIME ZONE 'Asia/Bangkok','YYYY-MM-DD HH24:MI') first_at,
             to_char(max(at) AT TIME ZONE 'Asia/Bangkok','YYYY-MM-DD HH24:MI') last_at
           FROM mc_share_events WHERE kind='gen' AND ${filter} GROUP BY ref ORDER BY gens DESC, last_at DESC LIMIT 3000`,
+        rooms: `SELECT page, target, count(*)::int hits FROM mc_share_events
+          WHERE kind='room' AND ${filter} GROUP BY page,target ORDER BY hits DESC`,
         clicks: `SELECT page,target,count(*)::int clicks,count(DISTINCT visitor) FILTER(WHERE visitor<>'')::int visitors
           FROM mc_share_events WHERE kind='click' AND ${filter} GROUP BY page,target ORDER BY clicks DESC`,
         pages: `SELECT page,count(*)::int views,count(DISTINCT visitor) FILTER(WHERE visitor<>'')::int visitors
@@ -168,14 +180,14 @@ export function createShareStatStore(sql, { lookup = lookupReferral, now = () =>
             count(*) FILTER(WHERE kind='click' AND page='share')::int clicks,
             count(*) FILTER(WHERE kind='click' AND target='buy')::int buy,
             count(*) FILTER(WHERE kind='gen')::int gens
-          FROM mc_share_events WHERE ${filter} GROUP BY day ORDER BY day DESC LIMIT 120`,
+          FROM mc_share_events WHERE kind<>'room' AND ${filter} GROUP BY day ORDER BY day DESC LIMIT 120`,
         hourly: `SELECT to_char(at AT TIME ZONE 'Asia/Bangkok','YYYY-MM-DD') AS day,
             extract(hour FROM at AT TIME ZONE 'Asia/Bangkok')::int AS hour,
             count(*) FILTER(WHERE ${shareView})::int views,
             count(*) FILTER(WHERE kind='click' AND page='share')::int clicks,
             count(*) FILTER(WHERE kind='click' AND target='buy')::int buy,
             count(*) FILTER(WHERE kind='gen')::int gens
-          FROM mc_share_events WHERE ${filter} GROUP BY day,hour ORDER BY day,hour LIMIT 12000`,
+          FROM mc_share_events WHERE kind<>'room' AND ${filter} GROUP BY day,hour ORDER BY day,hour LIMIT 12000`,
         coverage: `SELECT to_char(min(at) AT TIME ZONE 'Asia/Bangkok','YYYY-MM-DD HH24:MI') first_at FROM mc_share_events WHERE $1::int>=0`,
       };
       const entries = await Promise.all(Object.entries(queries).map(async ([key, query]) => [key, await sql.query(query, [days])]));

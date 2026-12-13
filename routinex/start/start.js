@@ -10,7 +10,10 @@
   const KEY = 'routinex.start.v1';
   let state = {};
   try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { state = {}; }
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* โหมดส่วนตัว: ใช้ได้เฉพาะรอบนี้ */ } };
+  const save = () => {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); }
+    catch { RX.toast('เก็บได้เฉพาะหน้านี้ คัดลอกรหัสย้ายเครื่องไว้ก่อนปิด'); }
+  };
 
   const STOPS = [0, 3, 7, 14, 21, 28];
   const TITLES = {
@@ -43,6 +46,7 @@
   if (dateIn) dateIn.max = iso(today());
 
   function renderTracker() {
+    refreshCode();
     const n = dayNow();
     const has = n !== null && n >= 0;
     setBox.hidden = has;
@@ -179,7 +183,11 @@
       $$('.chap').forEach((c) => { c.open = +c.dataset.day === cur; });
     }
   }
-  $('#startToday')?.addEventListener('click', () => { setStart(iso(today()), { focus: true }); RX.toast('เริ่มนับแล้ว วันนี้คือ Day 0'); });
+  $('#startToday')?.addEventListener('click', () => {
+    d.dispatchEvent(new CustomEvent('room-action', { detail: 'begin' }));
+    setStart(iso(today()), { focus: true });
+    RX.toast('เริ่มนับแล้ว วันนี้คือ Day 0');
+  });
   dateIn?.addEventListener('change', () => {
     const p = parse(dateIn.value);
     if (!p || p > today()) return;
@@ -196,7 +204,9 @@
     if (t && t.tagName === 'DETAILS') t.open = true;
   });
   $('#nextRound')?.addEventListener('click', () => {
+    $('#withScores').checked = false;
     const keep = { rounds: (state.rounds || 1) + 1 };
+    d.dispatchEvent(new CustomEvent('room-action', { detail: 'begin' }));
     state = { ...keep, start: iso(today()) };
     save();
     restoreAll();
@@ -208,7 +218,7 @@
 
   /* เปิดตอนที่ลิงก์ชี้มา เช่น /routinex/start/#day7 */
   function openFromHash() {
-    const t = location.hash && $(location.hash);
+    const t = d.getElementById(location.hash.slice(1));
     if (t && t.classList.contains('chap')) { t.open = true; openBox(false); }
   }
   addEventListener('hashchange', openFromHash);
@@ -228,7 +238,7 @@
     };
     boxes.forEach((b) => b.addEventListener('change', () => {
       state[key] = { ...(state[key] || {}), [b.dataset.id]: b.checked };
-      save(); draw();
+      save(); draw(); refreshCode();
     }));
     wrap._draw = draw;
     draw();
@@ -264,6 +274,7 @@
 
   /* ---------- Day 7 ---------- */
   const LABEL = { eat: 'การกิน', move: 'การขยับ', sleep: 'การนอน' };
+  const lessons = new Map([['eat',[4,'บันทึกอาหาร 3 วิธี']], ['move',[6,'ดูกิจกรรมวันนี้']], ['sleep',[3,'ดูการนอนใน My Day']]]);
   const t7 = $('#tool7');
   let draw7 = () => {};
   if (t7) {
@@ -286,10 +297,13 @@
       }
     });
     $$('[data-focus] .chip', t7).forEach((c) => c.addEventListener('click', () => { state.f7 = c.dataset.v; state.f7user = true; save(); draw7(); }));
+    const withScores = $('#withScores');
+    withScores.addEventListener('change', () => draw7());
     const msg = bindMsg(t7, () => {
       const s = state.s7 || {};
       if (!state.f7 || !(s.eat && s.move && s.sleep)) return '';
-      return `ครบ 7 วันของ RoutineX แล้ว\nคะแนนที่ให้ตัวเอง: กิน ${s.eat}/5 · ขยับ ${s.move}/5 · นอน ${s.sleep}/5\nสัปดาห์นี้อยากแก้เรื่อง${LABEL[state.f7]}ก่อน ช่วยดูด้วยกันหน่อย`;
+      const scores = withScores.checked ? `คะแนนที่ให้ตัวเอง: กิน ${s.eat}/5 · ขยับ ${s.move}/5 · นอน ${s.sleep}/5\n` : '';
+      return `เช็กอิน Day 7 ของ RoutineX\n${scores}สัปดาห์นี้อยากแก้เรื่อง${LABEL[state.f7]}ก่อน ช่วยดูด้วยกันหน่อย`;
     });
     draw7 = () => {
       const s = state.s7 || {};
@@ -298,6 +312,16 @@
         $$('.dot', row).forEach((b, i) => { b.classList.toggle('on', i < v); b.setAttribute('aria-pressed', String(i + 1 === v)); });
       });
       $$('[data-focus] .chip', t7).forEach((c) => c.setAttribute('aria-pressed', String(state.f7 === c.dataset.v)));
+      const lesson = lessons.get(state.f7);
+      $('#lesson7').hidden = !lesson;
+      if (lesson) {
+        const link = $('[data-lesson]');
+        const params = new URLSearchParams({ ep: lesson[0], back: 'day7' });
+        const ref = new URLSearchParams(location.search).get('ref');
+        if (ref && /^[A-Za-z0-9_-]{1,32}$/.test(ref)) params.set('ref',ref);
+        link.href = '/xircle/?' + params;
+        link.textContent = 'EP.' + lesson[0] + ' · ' + lesson[1] + ' →';
+      }
       msg();
     };
   }
@@ -337,7 +361,12 @@
     proud.addEventListener('input', () => { state.p28 = proud.value.trim(); save(); draw28(true); });
     const msg = bindMsg(t28, () => {
       if (!state.n28) return '';
-      const lines = ['ครบ 28 วันของ RoutineX แล้ว'];
+      const lines = ['สรุปรอบ 28 วันของ RoutineX'];
+      const total = Object.values(state.d0 || {}).filter(Boolean).length;
+      if (total) lines.push('วันเปิดกล่อง ทำแล้ว ' + total + ' จาก 5 ข้อ');
+      if (lessons.has(state.f7)) lines.push('สัปดาห์แรก เลือกโฟกัสเรื่อง' + LABEL[state.f7]);
+      const done = Object.values(state.d21 || {}).filter(Boolean).length;
+      if (done) lines.push('Day 21 ทำแล้ว ' + done + ' จาก 4 ข้อ');
       if (state.seen28?.length) lines.push(`สิ่งที่สังเกตเห็น: ${state.seen28.join(' · ')}`);
       if (state.p28) lines.push(`ประทับใจที่สุด: ${state.p28}`);
       lines.push(`อีก 28 วันข้างหน้าอยาก${state.n28} ขอปรึกษาแผนรอบถัดไปหน่อย`);
@@ -377,11 +406,47 @@
   $$('[data-pick]').forEach(initPick);
   draw7(); draw14(); draw28();
 
-  // ดูคลิป Day 0 แล้วติ๊กข้อแรกให้เอง
-  $('#day0')?.addEventListener('clip:play', () => {
-    state.d0 = { ...(state.d0 || {}), watch: true };
-    save();
-    $('[data-checks="d0"]')?._draw?.();
+  // Portable, offline checklist. Never export scores, goals, free text or the referral.
+  const checks = $$('[data-checks] input[data-id]');
+  const bits = () => checks.map(b => b.checked ? '1' : '0').join('');
+  const moveIn = $('#moveIn'), confirmMove = $('#confirmMove'), result = $('#moveResult');
+  const checksum = s => [...s].reduce((n, ch) => (n * 10 + Number(ch)) % 97, 0);
+  function refreshCode() {
+    $('#moveOut').hidden = !state.start;
+    const data = (state.start || '').replaceAll('-', '') + bits();
+    $('#moveCode').value = state.start ? 'R' + data + pad(checksum(data)) : '';
+  }
+  $('#copyMove').addEventListener('click', async () => {
+    if (await RX.copy($('#moveCode').value)) RX.toast('คัดลอกแล้ว');
+    else $('#moveCode').select();
+  });
+  function readMove() {
+    const m = /^R(\d{4})(\d\d)(\d\d)([01]{9})(\d\d)$/i.exec(moveIn.value.trim());
+    if (!m || checksum(m[0].slice(1, -2)) !== +m[5]) return;
+    const start = m.slice(1,4).join('-'), date = parse(start);
+    if (!date || iso(date) !== start || date > today() || +m[1] < 2020) return;
+    return { start, saved: m[4] };
+  }
+  moveIn.addEventListener('input', () => { confirmMove.hidden = true; result.textContent = ''; });
+  $('#useMove').addEventListener('click', () => {
+    const plan = readMove();
+    confirmMove.hidden = !plan;
+    result.textContent = plan
+      ? 'เริ่ม ' + plan.start + ' · ติ๊กแล้ว ' + (plan.saved.split('1').length - 1) + ' ข้อ · จะแทนที่วันเริ่มและรายการเดิมเท่านั้น'
+      : 'ตรวจรหัสอีกครั้ง แล้วคัดลอกมาให้ครบครับ';
+  });
+  confirmMove.addEventListener('click', () => {
+    const plan = readMove();
+    if (!plan || confirmMove.hidden) return;
+    checks.forEach((b, i) => {
+      const key = b.closest('[data-checks]').dataset.checks;
+      (state[key] ||= {})[b.dataset.id] = plan.saved[i] === '1';
+    });
+    restoreAll();
+    setStart(plan.start, { focus: true });
+    moveIn.value = '';
+    result.textContent = 'ย้ายวันเริ่มและรายการแล้ว';
+    confirmMove.hidden = true;
   });
 
   if (state.start) {
@@ -395,4 +460,11 @@
   }
   renderTracker();
   openFromHash();
+  // One visit per milestone per local round, not a completion or unique customer.
+  const checkpoint = dayNow();
+  if ([7,14,28].includes(checkpoint) && !state.visits?.[checkpoint]) {
+    (state.visits ||= {})[checkpoint] = true;
+    save();
+    d.dispatchEvent(new CustomEvent('room-action', { detail: 'visit' + checkpoint }));
+  }
 })();

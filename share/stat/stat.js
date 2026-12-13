@@ -271,6 +271,15 @@
     $('k-refs').textContent = n(s.share_refs);
     $('k-dest').textContent = n(s.dest_views) + ' เปิดหน้าปลายทาง';
 
+    var labels = {
+      open: 'เปิดหน้า', quick: 'ดูสรุป', explore: 'ลองในห้อง', begin: 'เริ่มนับวัน',
+      visit7: 'กลับมา Day 7', visit14: 'กลับมา Day 14', visit28: 'กลับมา Day 28',
+      demo: 'ลองหน้าจอ', setup: 'เลือกอุปกรณ์', help: 'เปิดร่างขอความช่วยเหลือ', confirmed: 'กดทำได้แล้ว'
+    };
+    bars($('room-actions'), (d.rooms || []).map(function (r) {
+      var action = labels[r.target] || r.target.replace('room-', 'ห้อง ').replace('ep', 'EP.').toUpperCase();
+      return { label: (r.page === 'xircle' ? 'Xircle' : 'RoutineX') + ' · ' + action, value: Number(r.hits) };
+    }));
     var clicks = {};
     (d.clicks || []).forEach(function (c) { clicks[c.page + '/' + c.target] = c.clicks; });
     bars($('menu'), MENU.map(function (m) { return { label: m[2], value: clicks[m[0] + '/' + m[1]] || 0, target: m[1] }; })
