@@ -2,7 +2,8 @@ import { limit, pages } from './room-map.js';
 
 export function depth(y, height, viewport) {
   if (height <= viewport) return 100;
-  return Math.max(0, Math.min(100, Math.floor(100 * (y + 1) / (height - viewport))));
+  if (y <= 0) return 0;
+  return y >= height-viewport-1 ? 100 : Math.floor(100*y/(height-viewport));
 }
 
 export function track(w) {
@@ -81,7 +82,7 @@ export function track(w) {
   }
   doc.addEventListener('click', e => {
     if (!e.isTrusted || doc.hidden) return;
-    const path = e.composedPath();
+    const path = e.composedPath().filter(el=>el.matches?.('a, button, summary, #mc-buy'));
     const hit = controls.find(([, [selector]]) => path.some(el=>el.matches?.(selector)));
     if (!hit) return;
     started = true;

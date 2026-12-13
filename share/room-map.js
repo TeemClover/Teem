@@ -6,9 +6,9 @@ const rooms = ['absorb','build','control','daily'];
 const letters = 'ABCD';
 const common = {
   float:['#mc-buy','สั่งซื้อ · ปุ่มลอย'],
-  home:['a[href^="/routinex/"]:not([href^="/routinex/start"]):not([href^="/routinex/absorb"]):not([href^="/routinex/build"]):not([href^="/routinex/control"]):not([href^="/routinex/daily"])','หน้าแรก RoutineX'],
   ...rows(rooms,(key,i)=>[key,['a[href^="/routinex/'+key+'/"],a[href^="../'+key+'/"]','ไปห้อง '+letters[i]+' · '+key]]),
   start:['a[href^="/routinex/start/"]','เริ่ม 28 วัน'],
+  home:['a[href^="/routinex/"]','หน้าแรก RoutineX'],
   docs:['a[href^="/xircle/doc/"]','เอกสารอ้างอิง'],
   xircle:['a[href^="/xircle/"]','ไปหน้า Xircle'],
   review:['a[href^="/review/"]','ดูรีวิว'],
@@ -43,8 +43,10 @@ function product(page,i) {
       ...rows(chapters,n=>['go'+n,['a[data-i="'+n+'"]','ข้ามไปตอน '+(n+1)]]),
       ...rows(Object.keys(topics),key=>['d'+key,['[data-dd="'+key+'"],[data-dd-next="'+key+'"],[data-open="'+key+'"]','อ่าน · '+topics[key]]]),
       ...rows([1,2,3,4,5,6,7,8],n=>['faq'+n,['.rx-faq details:nth-of-type('+n+') summary','คำถามที่ '+n]]),
-      info:['summary','ดูคำอธิบาย'], water:['[data-water]','ทดลองเติมน้ำ'], protein:['[data-grams]','ทดลองเพิ่มโปรตีน'],
-      ...rows([1,2,3,4],n=>['item'+n,['button[data-explain]:nth-of-type('+n+')','ส่วนผสมที่ '+n]]),
+      info:['summary','ดูคำอธิบาย'], water:['[data-water="0"]','ทดลอง · น้ำ 150 มล.'], light:['[data-water="1"]','ทดลอง · น้ำ 250–300 มล.'],
+      ...rows(['เวย์','ถั่วเหลือง','ถั่วลันเตา'],(name,j)=>['gram'+j,['button[data-grams]:nth-of-type('+(j+1)+')','ทดลองเพิ่ม · '+name]]),
+      protein:['[data-grams]','ทดลองเพิ่มโปรตีน'],
+      ...rows(page==='daily'?['AstaMega+','Vita Matrix']:['ใยอาหาร','กีวี','รสหวาน'],(name,j)=>['item'+(j+1),['button[data-explain]:nth-of-type('+(j+1)+')','สำรวจ · '+name]]),
       detail:['[data-explain]','สำรวจส่วนผสม'], demo:['a[href^="/xircle/#try"]','ลองใช้ Xircle'],
       ...lesson, ...common, external:['a[href^="https://"]','เปิดแหล่งข้อมูลภายนอก']
     }
