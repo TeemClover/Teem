@@ -8,10 +8,10 @@ import {buildHouse, CLOVER_ROOMS} from '../../tour/house.js';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 
-function house(t) {
+function house(t, mobile = false) {
   t.mock.method(THREE.TextureLoader.prototype, 'load', () => new THREE.Texture());
   const tex = new Proxy({canvasTex: () => new THREE.Texture()}, {get: (target, key) => target[key] ?? (target[key] = new THREE.Texture())});
-  return buildHouse({renderer: {}, hd: false, tex, found: new Set(), mobile: false});
+  return buildHouse({renderer: {}, hd: false, tex, found: new Set(), mobile});
 }
 const lit = h => { let n = 0; h.root.traverseVisible(o => { if (o.isLight) n++; }); return n; };
 
@@ -96,4 +96,36 @@ test('inspectable objects use the artwork already assigned to their surfaces', t
   assert.equal(picture('teem-photo'),'/meet/img/teem.jpg');
   assert.equal(picture('house3d'),undefined);
   assert.ok(h.batchedMeshes > 220);
+});
+
+
+test('the garden uses a fixed number of batches and lighter planting on phones', t => {
+  const inspect = mobile => {
+    const h = house(t, mobile);
+    const batches = h.flowers.children;
+    assert.ok(batches.length > 0 && batches.length <= 20);
+    for (const m of batches) {
+      assert.ok(m.isInstancedMesh && m.userData.scenery, m.name);
+      assert.equal(m.userData.item, undefined);
+    }
+    assert.equal(h.flowers.getObjectByName('garden-light').material, h.pathLight);
+    assert.ok(h.flowers.getObjectByName('lily-pond'));
+    const n = batches.reduce((sum, m) => sum + m.count *
+      (m.geometry.index?.count ?? m.geometry.attributes.position.count) / 3, 0);
+    return {n, batches: batches.length};
+  };
+  const wide = inspect(false), phone = inspect(true);
+  assert.equal(wide.batches, phone.batches);
+  assert.ok(phone.n < wide.n && wide.n < 100000, JSON.stringify({wide, phone}));
+});
+
+test('each room has a local floor shadow layer that cannot intercept taps', t => {
+  const h = house(t);
+  for (const id of CLOVER_ROOMS) {
+    const [room] = h.areas.get(id);
+    const floor = room.children.find(m => m.userData.scenery && m.rotation.x === -Math.PI / 2 && m.position.y < .01);
+    assert.ok(floor?.material.transparent, id);
+    assert.equal(floor.material.depthWrite, false);
+    assert.equal(floor.receiveShadow, false);
+  }
 });

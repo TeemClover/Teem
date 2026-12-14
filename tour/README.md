@@ -9,6 +9,12 @@ loading intro), `house.js` (the house and its rooms), `share-tv.js` (the living-
 `portfolio.js` / `portfolio.css` (the accessible workbench gallery), `art/` (purpose-made pictures,
 WebP), `IMAGE-PROMPTS.md` (what they were generated from).
 
+`garden.js` builds the planting, lily pond, stone walk and path lights from a fixed seed.
+Each kind of scenery shares one instanced mesh and is excluded from picking. At dusk the
+lamps use a shared glow texture. The garden leaves the view when the house opens.
+`interiors.js` builds the room fittings and paints contact shadows in room coordinates.
+When moving furniture, update its footprint in `contacts` to keep it grounded on phones.
+
 The house is our real two-storey home from `/showcase/house/` (outside only: two orange hip
 roofs, big dark-framed windows, a glass balcony, a carport with the family car, solar panels),
 opened like a dollhouse. Inside are four rooms of the website, two per floor, plus a stair hall
@@ -34,7 +40,7 @@ Tapping one makes it float toward you and a panel offers its page.
 | Office | XIRCLE screen → `/xircle/` · CAIO profile screen → `/resume/` · Airova screen → `/airova/` · X-VISOR Quest tablet → `/xvisor/` · TeamBook notebook → `/teambook/` · house model → `/showcase/house/` · company frame → `https://www.cloverx.co.th/th` · depa placard → the primary announcement below |
 | Outside | the big clover / finale button → `/meet/` |
 
-Gold cursor badges mark every pickable object in the current room. Opened objects keep a silver check badge, remain pickable, and retain their status in `mc:tour:opened:v1` local storage. Inspecting an object or opening its destination records it; storage denial falls back to memory. Badges stay about 30 CSS pixels across SD/HD and phone views. The original object materials and image colours stay unchanged in both states.
+Gold plus badges mark every pickable object in the current room. Opened objects keep a silver check badge, remain pickable, and retain their status in `mc:tour:opened:v1` local storage. Inspecting an object or opening its destination records it; storage denial falls back to memory. Badges stay about 30 CSS pixels across SD/HD and phone views. The original object materials and image colours stay unchanged in both states.
 
 The paired living-room portraits reuse `/meet/img/teem.jpg` and `/meet/img/ako.jpg`, linking to `/resume/` and `/ako/`. Mediral is not a 3D object in the house; it stays a card in the office work folder (`#workbench`) and on `/work/`.
 

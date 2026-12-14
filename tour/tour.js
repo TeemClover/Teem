@@ -11,7 +11,7 @@ import {RoomEnvironment} from './vendor/RoomEnvironment.js';
 import Lenis from './vendor/lenis.mjs';
 import {createGovernor, updateGovernor, pixelRatio} from './quality.js';
 import {makeTextures, FONT} from './textures.js';
-import {buildHouse, H, F2, CLOVER_ROOMS, HERO_CLOVER} from './house.js?v=lucky1';
+import {buildHouse, H, F2, CLOVER_ROOMS, HERO_CLOVER} from './house.js?v=garden1';
 import {initGuide} from './guide.js';
 import {initOfficePortfolio} from './portfolio.js?v=20261109-caio';
 
@@ -238,7 +238,11 @@ function navigateRoom(id, {instant = false, focus = true, guided = false} = {}) 
   const finish = () => { if (focus && heading) { heading.tabIndex = -1; heading.focus({preventScroll: true}); } };
   if (lenis) lenis.scrollTo(top, {immediate: instant || reduced, duration: guided ? 2.1 : 1.6, ...(guided && {easing: t => t*t*(3-2*t)}), onComplete: finish});
   else { scrollTo({top, behavior: instant || reduced ? 'instant' : 'smooth'}); finish(); }
-  if (instant || reduced) finish();
+  if (instant || reduced) {
+    // A width change can arrive before the first frame after a gallery closes.
+    scene3d.rememberStop?.(id);
+    finish();
+  }
 }
 for (const link of $$('a[href^="#"]')) {
   const id = link.getAttribute('href').slice(1); if (!sections.some(s => s.id === id)) continue;
@@ -296,12 +300,12 @@ async function boot() {
   const sky = new THREE.Mesh(new THREE.SphereGeometry(320, 32, 16), new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false, uniforms: skyU,
     vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-    fragmentShader: 'uniform vec3 top; uniform vec3 mid; uniform vec3 bottom; varying vec3 vP; void main(){ vec3 dir = normalize(vP); float h = dir.y; vec3 c = h > 0.0 ? mix(mid, top, smoothstep(0.0, 0.36, h)) : mix(mid, bottom, smoothstep(0.0, 0.2, -h)); float sun = max(dot(dir, normalize(vec3(0.08,0.24,-1.0))),0.0); c += mid.r * vec3(1.0,.82,.53) * (pow(sun,24.0)*.27 + pow(sun,360.0)*.72); gl_FragColor = vec4(c,1.0);\n#include <colorspace_fragment>\n}',
+    fragmentShader: 'uniform vec3 top; uniform vec3 mid; uniform vec3 bottom; varying vec3 vP; void main(){ vec3 dir = normalize(vP); float h = dir.y; vec3 c = h > 0.0 ? mix(mid, top, smoothstep(0.0, 0.24, h)) : mix(mid, bottom, smoothstep(0.0, 0.2, -h)); float sun = max(dot(dir, normalize(vec3(0.08,0.24,-1.0))),0.0); c += mid.r * vec3(1.0,.82,.53) * (pow(sun,24.0)*.27 + pow(sun,360.0)*.72); gl_FragColor = vec4(c,1.0);\n#include <colorspace_fragment>\n}',
   }));
   scene.add(sky);
   const SKY = {
-    day: [new THREE.Color('#68b9ea'), new THREE.Color('#fff2d9'), new THREE.Color('#c7e3cc')],
-    warm: [new THREE.Color('#e9d2b0'), new THREE.Color('#f4e7d2'), new THREE.Color('#efe2cb')],
+    day: [new THREE.Color('#50abe6'), new THREE.Color('#fff1d6'), new THREE.Color('#a2d8c4')],
+    warm: [new THREE.Color('#d2e7e3'), new THREE.Color('#f5eddb'), new THREE.Color('#d5e3d6')],
     dusk: [new THREE.Color('#0f1733'), new THREE.Color('#40406a'), new THREE.Color('#2a3050')],
   };
   scene.fog = new THREE.Fog(new THREE.Color(), 50, 170);
@@ -415,6 +419,7 @@ async function boot() {
     }
     pathPos = new THREE.CatmullRomCurve3(P, false, 'centripetal'); pathLook = new THREE.CatmullRomCurve3(L, false, 'centripetal'); pathPortrait = portrait;
   }
+  const officeView = new THREE.Vector3(-2.46,F2+2.86,11.12);
   const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), wantPos = new THREE.Vector3(), wantLook = new THREE.Vector3();
   const velPos = new THREE.Vector3(), velLook = new THREE.Vector3();
   function targetFor(p, portrait) {
@@ -425,6 +430,14 @@ async function boot() {
     const s = n ? Math.min(i + f, n) / n : 0;
     pathPos.getPoint(s, wantPos); pathLook.getPoint(s, wantLook);
     const j = Math.min(i + 1, n);
+    if (portrait && guideBlend) {
+      // In the free tour, leave room for the large portfolio card. Lucky's
+      // small speech bubble gives us space for a closer view of the screens.
+      const office = idx('office');
+      const weight = guideBlend * (i === office ? 1-f : j === office ? f : 0);
+      wantPos.lerp(officeView,weight);
+      wantLook.y += .48 * weight;
+    }
     if (i !== j && order[i] !== 'hero' && order[j] !== 'finale') wantPos.z += Math.sin(f * Math.PI) * 0.9; // gentle dolly-out between rooms
   }
   // critically damped spring (no overshoot, no lag spikes when a frame is slow)
@@ -438,11 +451,12 @@ async function boot() {
 
   /* ----- sizing: follow the canvas' CSS box (100lvh), ignore mobile toolbar jitter ----- */
   let viewShift = 0, viewLift = 0, lastW = 0, lastH = 0, shadowSpan = 0, lastProgress = null;
+  scene3d.rememberStop = id => { lastProgress = idx(id); };
   function sizeCanvas(force) {
     const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
     if (!force && w === lastW && (Math.abs(h - lastH) < 1 || (touch && Math.abs(h - lastH) < 160))) { measure(); return; }
     // A rotation changes section heights. Keep the same point in the walk, including between rooms.
-    const preserve = !force && lastW && w !== lastW ? lastProgress : null;
+    const preserve = lastW && w !== lastW ? lastProgress : null;
     lastW = w; lastH = h;
     renderer.setPixelRatio(maxRatio());
     renderer.setSize(w, h, false); heldAt.redraw = true; // resizing empties the canvas: draw again even while the picture is held
@@ -504,7 +518,7 @@ async function boot() {
     // glowing beacons float above everything (drawn without depth), so they are checked first
     for (const h of house.hotspots) if (h.beacon?.visible && h.beacon.material.opacity > 0.05 && ray.intersectObject(h.beacon).length && inReach(h.id)) return {type: 'item', id: h.id};
     if (!house.pickList) { // every solid mesh, minus the big instanced crowds (meadow, books) that only cost time
-      house.pickList = []; house.root.traverse(o => { if (o.isMesh && o !== house.hills && !(o.isInstancedMesh && o.count > 60)) house.pickList.push(o); });
+      house.pickList = []; house.root.traverse(o => { if (o.isMesh && !o.userData.scenery && o !== house.hills && !(o.isInstancedMesh && o.count > 60)) house.pickList.push(o); });
     }
     visibleMeshes.length = 0;
     for (const mesh of house.pickList) if (shown(mesh)) visibleMeshes.push(mesh);
@@ -592,13 +606,14 @@ async function boot() {
     heldAt.redraw = false;
     const rawDt = clock.getDelta(), dt = Math.min(rawDt, 0.05), t = clock.elapsedTime, still = reduced;
     const p = progress(), fin = idx('finale'), portrait = camera.aspect < 1;
-    lastProgress = p;
+    if (lastW === canvas.clientWidth) lastProgress = p;
 
     const sceneId = order[Math.round(p)];
     if (sceneId !== currentScene) { currentScene = sceneId; setRail(sceneId); loadRoomsNear(p); if (inspecting && sceneOfItem(inspecting) !== sceneId) closeInspect(); }
     guide?.update(sceneId, Math.abs(p - Math.round(p)));
     hoverFrame();
 
+    guideBlend = lerp(guideBlend, guide?.guided ? 1 : 0, still ? 1 : 1 - Math.exp(-dt*6));
     // camera: spline target, critically damped follow; a slow breath while resting in a room
     targetFor(p, portrait);
     if (first || still) { camPos.copy(wantPos); camLook.copy(wantLook); velPos.set(0, 0, 0); velLook.set(0, 0, 0); }
@@ -616,10 +631,13 @@ async function boot() {
     // floor-1 front sinks into the ground; floor-2 front and the roofs lift away together
     house.facade.position.y = -inside * (H + 0.6); house.facade.visible = inside < 0.995;
     house.upper.position.y = house.roof.position.y = inside * 10; house.upper.visible = house.roof.visible = inside < 0.995;
-    house.flowers.visible = inside < 0.5;
+    house.flowers.visible = inside < .5;
+    // Continue the studio background below the cutaway instead of showing an
+    // empty grass plain through the open facade on narrow displays.
+    house.ground.visible = house.garden.visible = inside < .995;
+    house.pathLight.opacity = .11 + dusk*.86;
     if (house.webDesk) house.webDesk.visible = p < 0.8 || p > fin - 0.4;
     const shift = camera.aspect > 1.15 ? -0.17 * inside : 0; // desktop: room sits beside the card
-    guideBlend = lerp(guideBlend, guide?.guided ? 1 : 0, still ? 1 : 1 - Math.exp(-dt*6));
     const lift = portrait ? (0.15 - .14*guideBlend) * inside : 0; // phone: room sits above the card, not below an empty sky
     if (Number.isNaN(viewShift) || Math.abs(shift - viewShift) > 0.0005 || Math.abs(lift - viewLift) > 0.0005) {
       viewShift = shift; viewLift = lift;
@@ -630,15 +648,15 @@ async function boot() {
     // mood
     ['top', 'mid', 'bottom'].forEach((key, i) => skyU[key].value.copy(SKY.day[i]).lerp(SKY.warm[i], inside).lerp(SKY.dusk[i], dusk));
     scene.fog.color.copy(skyU.bottom.value);
-    hemi.intensity = lerp(1.04, 0.3, dusk); sun.intensity = lerp(2.14, 0.2, dusk);
+    hemi.intensity = lerp(1.04 - .32*inside, .3, dusk); sun.intensity = lerp(2.14 - .82*inside, .2, dusk);
     sun.color.lerpColors(sunDay, sunNight, dusk);
-    scene.environmentIntensity = lerp(0.5, 0.1, dusk);
+    scene.environmentIntensity = lerp(.5 - .2*inside, .1, dusk);
     starMat.opacity = dusk * 0.9;
-    const lampsOn = Math.max(inside * 0.8, dusk);
+    const lampsOn = Math.max(inside * .95, dusk);
     for (const l of house.lights) l.intensity = lampsOn * l.userData.max;
     house.porch.position.y = porchY + house.facade.position.y; if (!house.facade.visible) house.porch.intensity = 0;
     if (!first) showRooms(inside > 0 || doorOpen * (1 - dusk) > 0.001, t);
-    house.glassMat.emissiveIntensity = dusk * 1.6;
+    house.glassMat.emissiveIntensity = dusk * 1.48;
     house.cloverLight.intensity = (1 - inside) * (4 + dusk * 18);
     house.heroMat.emissiveIntensity = 0.35 + dusk * 0.9;
     renderer.toneMappingExposure = lerp(1.05, 1.2, dusk);
@@ -663,7 +681,7 @@ async function boot() {
     hc.position.x = house.halo.position.x = house.cloverLight.position.x = lerp(cloverAt[0],portrait ? 6.2 : 9.7,porch);
     if (house.hills) {
       house.hills.visible = inside < .98;
-      house.hills.material.color.setScalar(1-.84*dusk);
+      house.hills.material.color.setScalar(1-.94*dusk);
     }
     hc.visible = house.halo.visible = inside < 0.9; // outside views only: it would float into the upstairs rooms
     house.halo.position.y = hc.position.y; house.halo.lookAt(camera.position); house.halo.material.opacity = 0.45 * (1 - inside);
