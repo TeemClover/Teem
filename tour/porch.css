@@ -1,55 +1,92 @@
+/* The house supplies the colour. Float the controls on one quiet layer of glass. */
+.front-door {
+  --ink:#102e27; --ink-soft:#425953; --clover-deep:#116347; --clover:#087657;
+  --glass:linear-gradient(145deg,#fffffff2,#f5fbf7cc);
+  --edge:1px solid #ffffffde;
+  --lift:0 1px 3px #102c2510,0 12px 36px -12px #0a322d38,inset 0 1px 0 #fff9;
+  --space:clamp(20px,3vw,60px);
+  -webkit-font-smoothing:antialiased;
+}
 .front-door .scene-hero {
-  isolation: isolate;
-  min-height: 100vh;
-  min-height: max(520px, 100svh);
-  padding: clamp(76px, 11vh, 130px) 20px 0;
+  isolation:isolate;
+  min-height:max(520px,100svh);
+  padding:clamp(88px,12svh,154px) 18px 0;
 }
 .front-door .scene-hero::before {
-  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: linear-gradient(180deg, #e6f2e6d4 0%, #e6f2e67a 20%, transparent 39%, transparent 65%, #1838283d 100%);
+  content:''; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background:linear-gradient(180deg,#f9ffffd9,#f5fbff61 25%,transparent 46%,transparent 70%,#17483230);
 }
-.porch-welcome { text-align: center; }
-.porch-welcome p { margin: 0 0 5px; font-size: clamp(14px, 1.45vw, 18px); font-weight: 700; color: #1e553a; }
-.porch-welcome h1 { margin: 0; color: #14281d; font: 600 clamp(36px, 5.2vw, 78px)/1.25 var(--display); }
-.porch-welcome h1 span { color: #215f3d; }
-.porch-door { position: absolute; bottom: max(103px, 12svh); left: 50%; translate: -50% 0; display: grid; justify-items: center; gap: 8px; }
-.porch-door .btn { min-height: 54px; padding-inline: 26px; gap: 19px; background: #19543a; }
-.porch-door > span { white-space: nowrap; border-radius: 999px; padding: 3px 11px; color: #193a2b; background: #f9f6ebe8; font-size: 13px; font-weight: 600; }
+.front-door :is(.clover-count,.music,.card,.inspect), .porch-door, .guide-bubble {
+  border:var(--edge); background:var(--glass); box-shadow:var(--lift);
+  -webkit-backdrop-filter:blur(20px) saturate(145%); backdrop-filter:blur(20px) saturate(145%);
+}
+.front-door .topbar { padding:max(18px,env(safe-area-inset-top)) var(--space) 10px }
+.front-door .brand { padding:0; gap:9px; background:none; box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; font:600 22px/1.25 -apple-system,system-ui,sans-serif; letter-spacing:-.9px }
+.front-door .brand img { width:32px; height:32px }
+.front-door .brand em { color:inherit }
+.front-door .company-link { padding:8px 12px; gap:6px; color:var(--ink); font:500 14px/1.3 -apple-system,system-ui,sans-serif; border:0; background:transparent; backdrop-filter:none }
+.front-door .clover-count { padding:9px 15px; min-height:44px; font:600 14px/1.35 var(--font); color:var(--ink) }
+.front-door .leaves { width:20px; height:20px }
+.front-door .leaves g:not(.on) { fill:#8da9a0 }
+.front-door .clover-count.complete { background:linear-gradient(135deg,#fffcda,#ffe4ac) }
+.front-door.night :is(.brand,.company-link) { color:white; text-shadow:0 1px 6px #1238 }
+.front-door .music { left:var(--space); bottom:max(24px,env(safe-area-inset-bottom)); padding:7px 16px 7px 9px; gap:5px }
+.front-door .music-ico { color:var(--ink); background:none; animation:none; font-size:21px }
+.front-door .music-lbl { font:600 13px var(--font) }
+.front-door .music-lbl small { display:none }
+.front-door .music .eq i { background:var(--clover-deep) }
+.front-door .rail a::before { width:7px; height:7px; margin:-4.5px 0 0 -4.5px; border:1px solid #ffffffb3; background:#183b3266; box-shadow:0 1px 4px #10281918 }
+.front-door .rail a.active::before { background:var(--clover); box-shadow:0 0 0 3px #ffffff7a }
+.front-door .rail a span { border:var(--edge); background:#ffffffea; font-size:12px; padding:3px 12px }
+.front-door .rail a.active:not(:hover,:focus-visible) span { opacity:0 }
 .porch-links {
-  position: absolute; bottom: max(16px, env(safe-area-inset-bottom)); left: 50%; translate: -50% 0;
-  display: flex; justify-content: center; gap: 4px; padding: 3px; white-space: nowrap;
-  border: 1px solid #fff9; border-radius: 999px; background: #fcf8eedf; box-shadow: 0 5px 20px #18382824;
+  position:absolute; top:max(18px,env(safe-area-inset-top)); left:50%; translate:-50% 0;
+  display:flex; align-items:center; gap:6px; white-space:nowrap;
 }
-.porch-links a { padding: 9px 13px; min-height: 44px; border-radius: inherit; color: #1c4433; font-size: 14px; font-weight: 700; text-decoration: none; }
-.porch-links a:hover { background: #e5edde; }
-.web-desk-trigger {
-  position: absolute; right: clamp(46px, 10vw, 180px); bottom: max(112px, 13svh);
-  display: flex; align-items: center; gap: 11px; min-height: 62px; padding: 8px 14px 8px 9px;
-  border: 1px solid #ceae7a; border-radius: 13px; background: #fff3dd; color: #392b1d;
-  box-shadow: 0 7px 22px #32251730; text-align: left; text-decoration: none; transition: background .2s, translate .2s;
+.porch-links a { padding:10px 16px; min-height:44px; border-radius:30px; font:600 15px/1.6 var(--font); text-decoration:none; color:#183c34 }
+.porch-links a:hover, .front-door .company-link:hover { background:#ffffff94 }
+.porch-welcome { text-align:center }
+.porch-welcome p { margin:0 0 6px; font-size:clamp(14px,1.2vw,19px); font-weight:500; color:#355c54 }
+.porch-welcome h1 { margin:0; font:600 clamp(42px,min(5.35vw,8.4svh),88px)/1.2 var(--display); letter-spacing:-.02em; color:#122f2c; text-wrap:balance }
+.porch-welcome h1 span { color:#08765c }
+.porch-door {
+  position:absolute; bottom:max(22px,env(safe-area-inset-bottom)); left:50%; translate:-50% 0;
+  display:flex; align-items:center; padding:5px; gap:4px; border-radius:44px; white-space:nowrap;
 }
-.web-desk-trigger:visited { color: #392b1d; }
-.web-desk-trigger:hover { background: #fff9ee; translate: 0 -3px; }
-.web-desk-trigger small, .web-desk-trigger strong { display: block; line-height: 1.45; }
-.web-desk-trigger small { color: #694a29; font-size: 12px; font-weight: 600; }
-.web-desk-trigger strong { font-size: 16px; }
-.web-desk-trigger strong span { padding-left: 4px; }
-.desk-icon { width: 40px; height: 39px; position: relative; flex: none; border-radius: 8px; background: #e7c493; }
-.desk-icon i { position: absolute; inset: 7px 7px 11px; border: 3px solid #253d2e; border-radius: 3px; background: linear-gradient(135deg, #d9ebc8 43%, #78a27b 44%); }
-.desk-icon i::after { content: ''; position: absolute; width: 12px; height: 3px; top: 100%; left: 50%; translate: -50% 5px; border-radius: 2px; background: #253d2e; }
+.porch-door a { display:flex; align-items:center; gap:10px; min-height:48px; padding:10px 22px; font:600 16px/1.45 var(--font); border-radius:40px; text-decoration:none }
+.porch-door svg { width:20px; height:20px; flex:none }
+.porch-door .btn.primary, .front-door .card .btn.primary, .front-door .inspect .btn.primary, .guide-actions .guide-next {
+  color:white; background:linear-gradient(150deg,#08765b,#07513e); box-shadow:inset 0 1px 0 #ffffff42,0 4px 10px -4px #073c2a4d;
+}
+.web-desk-trigger { color:var(--ink) }
+.web-desk-trigger:hover { background:#ffffffa1 }
+.front-door :is(.card,.inspect) { border-radius:28px }
+.front-door .card .eyebrow, .front-door .inspect .eyebrow { color:var(--clover-deep) }
+.front-door .items a { border-color:#173c301f; background:#ffffffaa; color:var(--ink) }
+.front-door .card [data-item]::after { background:#d7eee5; border:0; color:#125d46; font-size:14px }
+.front-door .card .primary[data-item]::after { background:#ffffff2e; color:white }
+.front-door .card [data-item][data-opened="true"]::after { background:#d3dde3; color:#31434a }
+.front-door .card .find { border:0; background:#e0f0e7; color:#1f6348 }
+.front-door :is(.guide-actions button,.porch-door a,.company-link,.porch-links a,.clover-count,.guide-bot) {
+  transition:transform .26s var(--out),background-color .22s,box-shadow .22s;
+}
+.front-door :is(.guide-actions button,.porch-door a,.clover-count):active { transform:scale(.965) }
+.front-door :is(.guide-next,.porch-door .btn.primary):hover { background:#0b785d; box-shadow:0 6px 18px -5px #063a305c }
+.front-door :is(.porch-door,.porch-links) a:focus-visible { outline:3px solid #0d8060; outline-offset:2px }
 
-body:has(#web-desk[open]) { overflow: hidden; }
+body:has(#web-desk[open], #guide-map[open]) { overflow: hidden; }
 .web-desk {
   width: min(570px, calc(100% - 28px)); max-height: calc(100dvh - 28px); padding: clamp(14px, 4vw, 24px);
-  border: 1px solid #ded0ae; border-radius: 22px; background: #fbf6eb; color: #182d22;
+  border:var(--edge); border-radius:28px; background:var(--glass); color:var(--ink);
+  -webkit-backdrop-filter:blur(26px) saturate(130%); backdrop-filter:blur(26px) saturate(130%);
   box-shadow: 0 22px 70px #102b2260; overscroll-behavior: contain;
 }
-.web-desk::backdrop { background: #12271dc2; }
+.web-desk::backdrop { background:#102b27a1; backdrop-filter:blur(6px) }
 .web-desk-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .web-desk-head h2 { margin: 0; font: 600 clamp(25px, 5vw, 34px)/1.3 var(--display); }
 .web-desk-head p { margin: 5px 0 0; color: #415547; font-size: 15px; }
 .desk-close, .desk-choices button { cursor: pointer; color: #204732; font: 700 14px var(--font); }
-.desk-close { width: 44px; height: 44px; border: 0; border-radius: 50%; background: #e8ebdb; font-size: 24px; }
+.desk-close { width: 44px; height: 44px; border: 0; border-radius: 50%; background:#153d3310; font-size:24px; }
 .desk-choices { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 13px; }
 .desk-choices button { min-height: 44px; padding: 6px 13px; border: 1px solid #b5c2a9; border-radius: 999px; background: transparent; }
 .desk-choices button[aria-pressed="true"] { border-color: #23583d; background: #23583d; color: #fff; }
@@ -68,14 +105,130 @@ body:has(#web-desk[open]) { overflow: hidden; }
 .desk-sample { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 14px; font-weight: 700; color: #234b37; text-underline-offset: 4px; }
 .web-desk-trigger:focus-visible, .porch-links a:focus-visible, .web-desk :is(a, button):focus-visible { outline: 3px solid #a27422; outline-offset: 3px; }
 
-@media (max-width: 760px) {
-  .porch-welcome h1 { font-size: clamp(31px, 8.7vw, 57px); }
-  .porch-welcome h1 span { display: block; }
-  .porch-door { bottom: max(133px, 17svh); }
-  .porch-door .btn { min-height: 48px; }
-  .porch-door > span { display: none; }
-  .web-desk-trigger { right: auto; left: 50%; bottom: max(66px, calc(17svh - 67px)); translate: -50% 0; }
-  .web-desk-trigger:hover { translate: -50% -2px; }
-  .porch-links a { padding-inline: 10px; font-size: 13px; }
+/* The transparent button is also the screen-space target of the flying 3D figure. */
+.house-guide { position:fixed; z-index:16; left:clamp(24px,5vw,120px); top:28svh; width:clamp(280px,24vw,350px); pointer-events:none; }
+.house-guide[hidden], .house-guide [hidden] { display:none }
+.house-guide button, #guide-map [data-stop] { cursor:pointer; font:600 15px/1.35 var(--font); color:inherit; border:0; background:none; min-height:44px; pointer-events:auto; }
+.house-guide .guide-bot { display:block; width:clamp(116px,11vw,176px); height:clamp(134px,24svh,235px); margin:0 auto 8px; padding:0; border-radius:50%; }
+.guide-bubble { position:relative; pointer-events:auto; padding:20px; border-radius:27px; }
+.guide-bubble::before { content:''; position:absolute; top:-9px; left:calc(50% - 10px); width:20px; height:10px; clip-path:polygon(50% 0,100% 100%,0 100%); background:#f9fdfbdf }
+.guide-title { color:#136149; font:600 16px/1.45 var(--font) }
+.guide-line { font-size:17px; font-weight:400; line-height:1.55; margin:6px 0 16px; text-wrap:pretty }
+.guide-actions { display:flex; gap:4px; align-items:center; justify-content:space-between }
+.guide-actions button { padding:6px 8px; white-space:nowrap }
+.guide-actions .guide-next { padding-inline:19px; border-radius:32px }
+.guide-title::before { content:""; display:inline-block; margin:0 9px 2px 3px; width:7px; height:7px; border-radius:50%; background:#10ab73; box-shadow:0 0 0 4px #109c6721 }
+.guide-feature:hover { text-decoration:underline; text-underline-offset:4px }
+.guide-bubble .guide-close { position:absolute; right:1px; top:2px; width:44px; font-size:24px }
+.house-guide button:focus-visible { outline:3px solid #d79b22; outline-offset:2px }
+.guided .scene .card, .guided .scene-hero, body:has(.inspect.open) .house-guide { visibility:hidden }
+.guided .house-guide { top:auto; bottom:clamp(88px,14svh,170px); }
+.guided .guide-bot { height:clamp(110px,20svh,185px) }
+.guide-bubble { transition:opacity .2s }
+.travelling .guide-bubble { opacity:.75 }
+#guide-map { width:min(450px,94vw) }
+#guide-map .web-desk-head { align-items:center; margin-bottom:16px }
+#guide-map h2 { font-size:clamp(21px,5vw,28px) }
+#guide-map b { display:block; font:500 12px/1.6 var(--font); color:#506f65; margin-bottom:2px }
+#guide-map [data-stop] { display:flex; width:100%; align-items:center; justify-content:space-between; margin-top:10px; padding:12px 16px; border:1px solid #ffffffbc; border-radius:17px; background:#ffffffa8; text-align:left }
+#guide-map [data-stop]:hover { background:#e1f8ef; border-color:#12866145 }
+#guide-map small { color:#0b694e; font-weight:600 }
+@media (max-width:360px) { #guide-map [data-stop] { padding:10px; font-size:14px } }
+@media (max-width:960px), (orientation:portrait), (max-height:620px) {
+  .house-guide { width:min(409px,calc(100vw - 46px)); top:26svh; left:calc(50% - 8px); translate:-50% 0; display:flex; align-items:center; gap:6px }
+  .house-guide .guide-bot { flex:0 0 clamp(78px,25vw,128px); height:clamp(112px,17svh,170px); margin:0 }
+  .guide-bubble { flex:1; padding:14px; border-radius:23px }
+  .guide-bubble::before { top:46%; left:-14px; rotate:-90deg }
+  .guide-title { font-size:14px }
+  .guide-line { font-size:14px; margin:4px 0 6px }
+  .guide-actions button { font-size:13px; padding:4px }
+  .guide-actions .guide-next { padding-inline:10px }
+  .guided .house-guide { bottom:max(20px,env(safe-area-inset-bottom)); width:min(440px,calc(100vw - 32px)); left:50% }
+  .guided .guide-bot { flex-basis:clamp(70px,22vw,125px) }
 }
-@media (prefers-reduced-motion: reduce) { .web-desk-trigger { transition: none; } }
+@media (max-width:360px) {
+  .house-guide { width:calc(100vw - 32px) }
+  .house-guide .guide-bot { flex-basis:65px; height:100px }
+  .guide-bubble { padding:8px 7px 5px }
+  .guide-actions button { font-size:12px }
+  .guide-title { font-size:14px }
+  .guide-line { font-size:13px; line-height:1.35 }
+}
+.guide-fallback, .no-webgl .house-guide { display:none }
+.no-webgl .guide-fallback, html:not(.js) .guide-fallback {
+  display:flex; align-items:center; width:min(360px,90%); gap:12px; margin:5svh auto 0;
+  font-weight:700; text-decoration:none; text-align:left;
+}
+.guide-fallback img { object-fit:contain; height:min(22svh,150px) }
+.guide-fallback span { background:var(--cream); padding:12px 16px; border-radius:18px }
+@media (max-height:620px) and (orientation:landscape) {
+  .no-webgl .guide-fallback, html:not(.js) .guide-fallback { margin:0 auto 0 0; width:258px; font-size:14px }
+}
+@media (max-width:960px) {
+  .front-door .topbar { padding: max(12px,env(safe-area-inset-top)) 16px 8px }
+  .front-door .brand { gap:6px; font-size:18px }
+  .front-door .brand span { display:inline }
+  .front-door .brand img { width:28px; height:28px }
+  .front-door .company-link { font-size:12px; padding:6px 9px }
+  .front-door .music { left:auto; top:max(12px,env(safe-area-inset-top)); right:16px; bottom:auto; padding:4px; width:44px; height:44px; justify-content:center }
+  .front-door .music-lbl { display:none }
+  .front-door .tools { padding-right:50px; gap:6px }
+  .front-door .clover-count { padding:8px 12px; gap:5px; font-size:13px }
+  .front-door .leaves { width:18px }
+  .porch-links { top:auto; bottom:max(11px,env(safe-area-inset-bottom)); gap:4px }
+  .porch-links a { font-size:14px; font-weight:600; text-shadow:0 1px 5px #fff; padding-inline:14px }
+  .porch-door { bottom:max(68px,calc(57px + env(safe-area-inset-bottom))) }
+  .porch-door a { font-size:15px; min-height:46px; padding:8px 17px }
+}
+@media (orientation:portrait) {
+  .front-door .scene-hero { padding-top:clamp(68px,9.5svh,112px) }
+  .porch-welcome h1 { font-size:clamp(34px,min(10vw,5svh),60px); line-height:1.17 }
+  .porch-welcome h1 span { display:block }
+  .porch-welcome p { font-size:14px }
+  .house-guide { top:26svh }
+  .guided .house-guide { top:auto }
+}
+@media (max-width:375px) {
+  .front-door .brand span { display:none }
+  .front-door .topbar { padding-inline:14px }
+  .porch-door a { padding-inline:13px; font-size:14px }
+  .guide-actions button, .guide-actions .guide-next { padding-inline:7px }
+  .guide-title::before { margin-right:6px }
+}
+@media (max-height:740px) and (orientation:portrait) {
+  .front-door .scene-hero { padding-top:70px }
+  .porch-welcome h1 { font-size:clamp(26px,7.5vw,36px) }
+  .porch-welcome h1 span { display:inline }
+  .porch-welcome p { font-size:12px }
+  .house-guide { top:23svh }
+  .guided .house-guide { top:auto }
+}
+@media (max-width:960px) and (orientation:landscape), (max-height:620px) and (orientation:landscape) {
+  .house-guide, .guided .house-guide { top:33svh; bottom:auto; left:14px; translate:0; width:310px }
+  .house-guide .guide-bot { flex-basis:76px; height:110px }
+  .front-door .scene-hero { padding-top:62px; min-height:max(420px,100svh) }
+  .porch-welcome h1 { font-size:30px }
+  .porch-welcome h1 span { display:inline }
+  .porch-welcome p { display:none }
+  .guide-bubble { padding:12px }
+}
+@media (max-height:510px) and (orientation:landscape) {
+  .porch-links { top:12px; bottom:auto; gap:0 }
+  .porch-links a { font-size:13px; padding-inline:9px }
+  .front-door .brand span { display:none }
+  .front-door .company-link { display:none }
+  .porch-door { bottom:16px }
+  .front-door .scene-hero { min-height:max(360px,100svh) }
+  .guide-line { font-size:13px }
+}
+@media (prefers-reduced-motion:reduce) {
+  .front-door :is(.guide-actions button,.porch-door a,.company-link,.porch-links a,.clover-count,.guide-bot,.guide-bubble) { transition:none }
+}
+@media (max-width:1100px) {
+  .front-door .tools:has(.my-learning-entry) .company-link { display:none }
+}
+@media (max-width:600px) {
+  .front-door .tools .my-learning-entry { position:static; font-size:11px; min-height:40px; padding:7px 9px }
+  .front-door:has(.my-learning-entry) .brand span { display:none }
+  .front-door:has(.my-learning-entry) .music { top:max(12px,env(safe-area-inset-top)) }
+}
