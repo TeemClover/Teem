@@ -1,4 +1,5 @@
 import * as THREE from './vendor/three.module.min.js';
+import {makeFoliage} from './foliage.js';
 
 // Colour and occlusion are baked into a shared crown. One draw per kind of
 // planting, including on devices where the sun has no shadow map.
@@ -47,27 +48,29 @@ export function plantGarden(parent, {M, tex, shade, mobile, webDesk}) {
   const tau = 2 * Math.PI;
   const {instances, finish} = nursery(parent);
   const foliage = M('#ffffff', {vertexColors:true, roughness:.91});
-  const bush = instances('topiary', crown(new THREE.SphereGeometry(1,9,6)), foliage, true);
+  const plants = makeFoliage(tex,mobile);
+  const [canopy,blossoms,shrub,grass] = ['canopy','blossoms','shrub','grass'].map((name,i)=>
+    instances(name,plants.tiles[i],plants.material));
   const bud = instances('petals', crown(new THREE.OctahedronGeometry(1)), foliage);
-  const petal = [];
+  // A folded fan per petal with a honey-coloured centre. Vertex tint keeps
+  // the whole border in one draw, including the flowers along the path.
+  const petal=[], colours=[];
   for(let i=0;i<5;i++) {
     const a=i*tau/5;
-    petal.push(0,0,0, Math.cos(a+.58),.58,Math.sin(a+.58), 1.1*Math.cos(a),.84,1.1*Math.sin(a),
-      0,0,0, 1.1*Math.cos(a),.84,1.1*Math.sin(a), Math.cos(a-.58),.58,Math.sin(a-.58));
+    const point=(offset,rise,r)=>[r*Math.cos(a+offset),rise,r*Math.sin(a+offset)];
+    const centre=[0,.14,0], tip=point(0,.69,1.18);
+    for(const side of [-1,1]) {
+      const edge=point(side*.49,.46,.84);
+      petal.push(...centre,...tip,...edge);
+      colours.push(1,.46,.04, 1,1,1, .94,.91,.91);
+    }
   }
   const daisy = new THREE.BufferGeometry();
   daisy.setAttribute('position', new THREE.Float32BufferAttribute(petal,3));
+  daisy.setAttribute('color', new THREE.Float32BufferAttribute(colours,3));
   daisy.computeVertexNormals();
-  const bloom = instances('flowers',daisy,M('#ffffff',{side:THREE.DoubleSide}));
-  // Two folded triangles for a leaf. Keep the pointed tips close to the crown.
-  const blade = new THREE.BufferGeometry();
-  blade.setAttribute('position', new THREE.Float32BufferAttribute([
-    0,-1,0, 0,.1,-1, .41,1,0, 0,.1,1
-  ],3));
-  blade.setIndex([0,1,2,0,2,3]);
-  blade.computeVertexNormals();
-  const leaf = instances('leaves', blade, M('#ffffff',{side:THREE.DoubleSide}));
-  const post = instances('branches', new THREE.CylinderGeometry(.62,1,1,7), M('#ffffff'), true);
+  const bloom = instances('flowers',daisy,M('#ffffff',{side:THREE.DoubleSide,vertexColors:true}));
+  const post = instances('branches', new THREE.CylinderGeometry(.49,1,1,6,1,true), M('#ffffff'), true);
   const stone = instances('river-stones', new THREE.IcosahedronGeometry(1,0), M('#ffffff'));
   const path = instances('limestone', new THREE.BoxGeometry(), M('#ffffff',{map:tex.plaster}));
   const disk = instances('terraces', new THREE.CylinderGeometry(1,1,1,48), M('#ffffff'));
@@ -84,59 +87,79 @@ export function plantGarden(parent, {M, tex, shade, mobile, webDesk}) {
   });
   const halo = instances('garden-light',new THREE.PlaneGeometry(),pathLight);
   const globe = instances('lanterns', new THREE.SphereGeometry(1,10,7), lamp);
-  const greens = ['#37765b','#589247','#82ad50','#317554','#93b85d','#458d6f'];
+  const greens = ['#91d7ca','#cfe69e','#fff2b5','#8bbdb4','#f6ecb9','#b0d7ce'];
   const petals = ['#ffd9bf','#ef82a1','#fff4d6','#b9a7fa','#ffaf54'];
   const choose = list => list[Math.floor(random()*list.length)];
-  const grove = (x,z,s,blossom) => {
-    const base = blossom ? ['#e58b83','#fab5ad','#f39d99','#ffdfc1'] : greens;
-    const bark = '#67462e';
+  // All branches taper towards their tips. Place sprays in world space at
+  // the tips, so the open spaces remain visible as you walk up to the door.
+  function branch(from,to,radius) {
+    const [x,y,z]=from, dx=to[0]-x, dy=to[1]-y, dz=to[2]-z;
+    post(x+dx/2,y+dy/2,z+dz/2,radius,Math.hypot(dx,dy,dz),radius,'#654031',
+      0,-Math.atan2(dz,dx),-Math.atan2(Math.hypot(dx,dz),dy));
+  }
+  for (const [x,z,s,pink] of [
+    [-15.4,4,1.55,true],[-17,-3,1.67],[-12.7,-5,1.15],[-11.4,10.4,1.04],
+    [14.7,2.7,1.37,true],[16,-4,1.54],[14.8,10,1.11],[-3,-11,1.29],[8,-12,1.36]
+  ]) {
+    const point=(a,y,b)=>[x+a*s,y*s,z+b*s];
+    const fork=point(-.18,1.84,.07);
+    const centre=point(.16,3.38,-.18);
+    branch(point(0,-.1,0),fork,.221*s);
+    branch(fork,centre,.156*s);
     contact(x+.6*s,z-.4*s,7*s,5*s);
-    post(x,1.53*s,z,.21*s,3.22*s,.23*s,bark,0,0,.07);
-    const tint = choose(base);
-    for (let i=0;i<7;i++) {
-      const a = i*2.4, r = (i ? .92+random()*.73 : 0)*s;
-      const px = x+Math.cos(a)*r, pz = z+Math.sin(a)*r;
-      const y = (i ? 3.35+random()*1.15 : 4.99)*s;
-      const h = y-1.88*s;
-      post((px+x)/2, y-h/2, (pz+z)/2, .105*s, Math.hypot(r,h), .105*s, bark, 0,-a,-Math.atan2(r,h));
-      const col = i%2 ? choose(base) : tint;
-      bush(px,y,pz,1.38*s,1.16*s,1.25*s,col,0,a,.12);
-      for (let k=0;k<(mobile?3:6);k++) {
-        const b = k*2.4, size = (.42+random()*.36)*s;
-        bush(px+Math.cos(b)*s,y+(.58-random()*.84)*s,pz+Math.sin(b)*s,size,.93*size,size,k%3?col:choose(base),.13*i,b,.17*k);
-        if (blossom) {
-          const distance = s+size*.87;
-          bud(px+Math.cos(b)*distance,y+.21*s,pz+Math.sin(b)*distance,.14*s,.14*s,.14*s,'#fff1da');
-        }
+    const near = z>0;
+    for (let i=0;i<9;i++) {
+      const theta = 2.4*i+z, r=1.67-i*.147;
+      const mid = point(r*.7*Math.cos(theta),2.55+i*.27,r*.7*Math.sin(theta));
+      const tip = point(r*Math.cos(theta),3.07+i*.252+random()*.34,r*Math.sin(theta));
+      branch(i<4?fork:centre,mid,.084*s);
+      branch(mid,tip,.053*s);
+      const [px,py,pz]=tip;
+      const spray = pink && i!==2 ? blossoms : canopy;
+      const tint = pink ? '#ffece9' : choose(greens);
+      spray(px,py,pz,2.96*s,2.3*s,1.5*s,tint,-.19,.18+.62*Math.cos(theta),.28*Math.sin(i));
+      const count = near ? (mobile?4:7) : 2;
+      for(let j=0;j<count;j++) {
+        const a=j*2.4+i, dy=(random()-.43)*s, scale=(1.14+random()*.89)*s;
+        const tx=px+Math.cos(a)*s, tz=pz+Math.sin(a)*s;
+        const color = pink ? (dy>0?'#fff6df':'#ecacc4') : (dy>0?'#fffaca':choose(greens));
+        spray(tx,py+dy,tz,scale,scale*.91,scale*.64,color,-.3+random()*.6,.2+.94*Math.sin(a),Math.sin(a)*.66);
+        if (near && j%3===0) branch(tip,[tx,py+dy,tz],.03*s);
       }
     }
-  };
-  for (const [x,z,s,pink] of [
-    [-15.4,4,1.55,true],[-17,-3,1.7],[-12.7,-5,1.15],[-11.4,10.4,1.04],
-    [14.7,2.7,1.29,true],[16,-4,1.54],[14.8,10,1.05],[-3,-11,1.29],[8,-12,1.36]
-  ]) grove(x,z,s,pink);
-  // Staggered tree line all the way around the back garden.
-  for (let i=0;i<76;i++) {
-    const a = (i+.25)*Math.PI/76, r = 23+random()*17, h = 2+random()*5;
-    bush(Math.cos(a)*r,h*.23,4-Math.sin(a)*r,3.6,h,3.1,choose(greens));
   }
-  const bed = (x,z,size,flowers=true) => {
-    const s = size * (.68+random()*.52);
-    contact(x,z,s*3.6,s*2.8);
-    bush(x,.23*s,z,s,s*.73,s*.86,choose(greens),.15,z,.1);
-    // Fresh leaves and low rosettes soften the outline of each bed.
-    for(let i=0;i<(mobile?6:11);i++) {
-      const a=i*2.4, r=.84*s;
-      leaf(x+r*Math.cos(a),s*.37,z+r*Math.sin(a),.175*s,.4*s,.155*s,greens[i%6],0,-a,-.59);
+  // Hazy forest behind the house. A pair of cheap overlapping sprays per
+  // tree replaces the solid row of spheres on the horizon.
+  for (let i=0;i<57;i++) {
+    const a = (i+.25)*Math.PI/57, r = 23+random()*17, h = 2.8+random()*5;
+    const x=Math.cos(a)*r,z=4-Math.sin(a)*r;
+    canopy(x,h*.36,z,10,h*1.76,2,'#8ebaa8',0,a-1.57,.25*Math.sin(a*14));
+    canopy(x+1,h*.63,z-.4,6,h,2,'#cae6d1',0,a-1.87,-.39);
+  }
+  function bed(x,z,size,flowers=true) {
+    const s=size*(.73+random()*.48), near=z>4 && Math.abs(x)<13;
+    contact(x,z,s*3.8,s*2.91);
+    const tint = choose(greens);
+    shrub(x,.54*s,z,2.22*s,1.33*s,s,tint,-.37,.19,.15*Math.cos(z));
+    const count = near ? (mobile ? 4 : 7) : 3;
+    for(let i=0;i<count;i++) {
+      const a=i*2.4+x, r=.54*s;
+      const h=(.73+random()*.51)*s;
+      shrub(x+r*Math.cos(a),h*.396,z+r*Math.sin(a),s*1.28,h,s,choose(greens),
+        -.25+.49*Math.sin(a),.22+Math.sin(a)*.97,.69*Math.cos(a));
+    }
+    if(near) for (let i=0;i<3;i++) {
+      const a=2.4*i+z;
+      grass(x+.81*s*Math.cos(a),s*.26,z+.76*s*Math.sin(a),.85*s,.73*s,s,tint,0,.87*Math.cos(a),-.24);
     }
     if (!flowers) return;
-    const c = choose(petals);
-    for (let i=0;i<(mobile?5:9);i++) {
-      const a = i*2.4, r = (.22+random()*.58)*s, b = (.078+random()*.085)*s;
-      const y = (.23+.73*Math.sqrt(1-(r/s)**2))*s;
-      bloom(x+Math.cos(a)*r,y,z+Math.sin(a)*r,b,b*.84,b,i%4?c:'#fff6cd',.68,a,.13);
+    const c=choose(petals);
+    for (let i=0;i<(mobile?5:8);i++) {
+      const a=i*2.4, r=(.12+random()*.59)*s, b=(.07+random()*.067)*s;
+      const y=(.78+.22*random()-.43*r/s)*s;
+      bloom(x+Math.cos(a)*r,y,z+Math.sin(a)*r,b,b*.74,b,i%4?c:'#fff6cd',.83+.26*Math.sin(i),.67*Math.sin(a),.31*Math.cos(i));
     }
-  };
+  }
   for (const side of [-1,1]) {
     for (let i=0;i<28;i++) bed(side*(13.4+random()*3),i*.77-6,1.16,i%3===0);
     for (let i=0;i<14;i++) bed(-5.5+side*(1.88+random()*.55)+Math.max(i-4,0)*.45,5.6+i*.99,.38+random()*.52);
@@ -194,5 +217,19 @@ export function plantGarden(parent, {M, tex, shade, mobile, webDesk}) {
     for (let i=0;i<6;i++) bed(5.2+i*.67,7.78,.54);
   }
   finish();
-  return pathLight;
+  return {pathLight,plants};
+}
+
+// Balcony plants travel with the upper storey while the garden stays put.
+export function balconyPlants(parent,planters,plants) {
+  const {instances,finish}=nursery(parent);
+  const ivy=instances('ivy',plants.tiles[2],plants.material);
+  for(const [x,y,z,w] of planters) {
+    for(let k=0;k<11;k++) {
+      const xx=x+(k/10-.5)*(w-.23);
+      ivy(xx,y+.441,z+.058,.48,.37,.3,'#ebfcc9',-.31,Math.sin(k)*.79,.36*Math.sin(k));
+      if(k%3!==0) ivy(xx,y+.293,z+.218,.297,.38+.18*Math.cos(k),.2,'#d0ebbb',.03,0,Math.PI+.17*Math.cos(k));
+    }
+  }
+  finish();
 }

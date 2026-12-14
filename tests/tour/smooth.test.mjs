@@ -110,13 +110,25 @@ test('the garden uses a fixed number of batches and lighter planting on phones',
     }
     assert.equal(h.flowers.getObjectByName('garden-light').material, h.pathLight);
     assert.ok(h.flowers.getObjectByName('lily-pond'));
+    const {material,atlas,clock,dusk} = h.plants;
+    for(const name of ['canopy','blossoms','shrub','grass','ivy']) {
+      const mesh=h.root.getObjectByName(name);
+      assert.equal(mesh.parent, name==='ivy' ? h.upper : h.flowers);
+      assert.equal(mesh.material,material);
+      assert.ok(mesh.userData.scenery && !mesh.castShadow);
+      assert.equal(mesh.geometry.index.count,12,'each spray uses four triangles');
+    }
+    assert.equal(material.uniforms.atlas.value,atlas);
+    assert.equal(material.uniforms.clock,clock);
+    assert.equal(material.uniforms.dusk,dusk);
+    assert.equal(material.transparent,false,'no sorting pass for foliage');
     const n = batches.reduce((sum, m) => sum + m.count *
       (m.geometry.index?.count ?? m.geometry.attributes.position.count) / 3, 0);
     return {n, batches: batches.length};
   };
   const wide = inspect(false), phone = inspect(true);
   assert.equal(wide.batches, phone.batches);
-  assert.ok(phone.n < wide.n && wide.n < 100000, JSON.stringify({wide, phone}));
+  assert.ok(phone.n < wide.n && phone.n < 30000 && wide.n < 40000, JSON.stringify({wide, phone}));
 });
 
 test('each room has a local floor shadow layer that cannot intercept taps', t => {
@@ -128,4 +140,17 @@ test('each room has a local floor shadow layer that cannot intercept taps', t =>
     assert.equal(floor.material.depthWrite, false);
     assert.equal(floor.receiveShadow, false);
   }
+});
+
+test('the whole anatomy exhibit lifts as one object and fits the mobile kitchen', t => {
+  const h = house(t, true);
+  const exhibit = h.hotspots.find(item => item.id === 'absorb').root;
+  const bounds = new THREE.Box3().setFromObject(exhibit);
+  const [kitchen] = h.areas.get('kitchen');
+  assert.equal(exhibit.parent, kitchen);
+  assert.ok(bounds.min.x > .1 && bounds.max.x < 2.48, 'clear of partition and counter');
+  assert.ok(bounds.max.y < 3.2 && bounds.min.y > -.1);
+  exhibit.traverse(part => {
+    if (part.isMesh) assert.equal(part.userData.item,'absorb');
+  });
 });
