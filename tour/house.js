@@ -12,6 +12,7 @@
  */
 import * as THREE from './vendor/three.module.min.js';
 import {RoundedBoxGeometry} from './vendor/RoundedBoxGeometry.js';
+import {makeLucky} from './lucky.js';
 import {FONT, imageTex} from './textures.js';
 import {batchStaticSiblings} from './batching.js';
 import {centeredText} from './labels.js';
@@ -84,7 +85,13 @@ export function buildHouse({renderer, hd, tex, found, mobile, opened = new Set()
   const asMat = m => typeof m === 'string' ? M(m) : m;
   // rounded box sitting on y (bottom), centred on x/z
   const rb = (p, [w, h, d], [x, y, z], mat, rot, r = 0.04) => place(new THREE.Mesh(geo('rbox', [w, h, d, r]), asMat(mat)), p, x, y + h / 2, z, rot);
-  const bx = (p, [w, h, d], [x, y, z], mat, rot) => place(new THREE.Mesh(geo('box', [w, h, d]), asMat(mat)), p, x, y + h / 2, z, rot);
+  // A shared unit box lets rails, window frames and cabinetry of different sizes batch together.
+  const box = geo('box', [1,1,1]);
+  const bx = (p, [w, h, d], [x, y, z], mat, rot) => {
+    const mesh = place(new THREE.Mesh(box, asMat(mat)), p, x, y + h / 2, z, rot);
+    mesh.scale.set(w,h,d);
+    return mesh;
+  };
   const cy = (p, [rt, rb_, h], [x, y, z], mat) => place(new THREE.Mesh(geo('cyl', [rt, rb_, h]), asMat(mat)), p, x, y + h / 2, z);
   const sp = (p, r, [x, y, z], mat) => place(new THREE.Mesh(geo('sph', [r]), asMat(mat)), p, x, y, z);
   const blob = (p, r, [x, y, z], color, detail = 1) => place(new THREE.Mesh(geo('ico', [r, detail]), M(color, {flatShading: !hd, roughness: 0.8})), p, x, y, z);
@@ -96,13 +103,23 @@ export function buildHouse({renderer, hd, tex, found, mobile, opened = new Set()
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); if (rot) m.rotation.set(...rot); m.receiveShadow = true; p.add(m); return m;
   };
   const photo = (url, aspect, glow = false, tint = '#d9d2c4') => {
-    const m = new THREE.MeshStandardMaterial({color: tint, roughness: 0.45, map: blank});
-    if (glow) { m.emissive = new THREE.Color('#ffffff'); m.emissiveIntensity = 0; m.emissiveMap = blank; m.userData.glow = 0.75; } // dark until the picture loads
+    // A monitor already contains display-referred colour. Lighting it twice washes out text.
+    const m = glow ? new THREE.MeshBasicMaterial({map:blank, color:tint, toneMapped:false})
+      : new THREE.MeshStandardMaterial({map:blank, color:tint, roughness:.87});
+    m.userData.art = url;
     if (url) { if (!out.lazy.has(area)) out.lazy.set(area, []); out.lazy.get(area).push(() => imageTex(url, m, renderer, aspect)); }
     return m;
   };
   const artMat = (slot, glow = false, tint) => photo(artUrl(slot), ART[slot].aspect, glow, tint);
-  const hot = (obj, id) => { obj.traverse(o => { o.userData.item = id; }); out.hotspots.push({root: obj, id, base: obj.position.clone(), rot: obj.rotation.clone()}); return obj; };
+  const hot = (obj, id) => {
+    let art;
+    obj.traverse(o => {
+      o.userData.item = id;
+      art ||= o.material?.userData?.art;
+    });
+    out.hotspots.push({root:obj, id, art, base:obj.position.clone(), rot:obj.rotation.clone()});
+    return obj;
+  };
   const group = (p, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); p.add(g); return g; };
   function plant(p, x, z, s = 1, pot = '#e8dccb') {
     cy(p, [0.26 * s, 0.2 * s, 0.46 * s], [x, 0, z], M(pot, {roughness: 0.5}));
@@ -158,6 +175,22 @@ export function buildHouse({renderer, hd, tex, found, mobile, opened = new Set()
   const paving = M('#d6d1c6', {roughness: 0.95});
   bx(root, [4.4, 0.04, 14], [-9.9, -0.06, 3.2], paving); // driveway under the carport
   const garden = group(root);
+  // Ground contact without a second lighting pass. Shared texture for all trees.
+  const shade = new THREE.MeshBasicMaterial({transparent:true, depthWrite:false,
+    map:tex.canvasTex(128,128,(c,w,h) => {
+      const g = c.createRadialGradient(64,64,0,64,64,64);
+      g.addColorStop(0,'rgba(16,46,31,.50)'); g.addColorStop(.64,'rgba(21,53,34,.24)'); g.addColorStop(1,'rgba(21,53,34,0)');
+      c.fillStyle = g; c.fillRect(0,0,w,h);
+    })});
+  const shadeGeo = new THREE.PlaneGeometry(1,1);
+  function contact(x,z,w,d) {
+    const mesh = new THREE.Mesh(shadeGeo,shade);
+    mesh.rotation.x = -Math.PI/2; mesh.scale.set(w,d,1); mesh.position.set(x,-.055,z);
+    garden.add(mesh);
+  }
+  contact(.5,2,34,11);
+  if (webDesk) contact(6.3,9.8,5.5,3);
+
   for (let i = 0; i < 9; i++) place(new THREE.Mesh(geo('cyl', [0.42, 0.46, 0.06]), M('#dcd5c6', {roughness: 0.95})), garden, -5.5 + Math.sin(i * 0.8) * 0.25, -0.02, 4.5 + i * 1.05);
   if (webDesk) {
     const desk = out.webDesk = group(garden, 6.2, 0, 9.8);
@@ -180,7 +213,25 @@ export function buildHouse({renderer, hd, tex, found, mobile, opened = new Set()
     rb(desk, [0.7, 0.037, 0.27], [0, 1.4, 0.41], '#f0e5ce');
     hot(desk, 'web-desk');
   }
+  // Two layers of rolling hills soften the horizon in the wide exterior shots.
+  const hills = out.hills = new THREE.InstancedMesh(new THREE.SphereGeometry(1,10,6), new THREE.MeshBasicMaterial(), 26);
+  const hillTransform = new THREE.Matrix4();
+  for (let i=0;i<hills.count;i++) {
+    const far = i%2 === 0;
+    hillTransform.makeScale(16+i%5, (far?9:5)+Math.sin(i*2)*2,12);
+    hillTransform.setPosition((i-13)*8,-1,far?-61:-39);
+    hills.setMatrixAt(i,hillTransform);
+    hills.setColorAt(i,new THREE.Color(far?'#98bfac':'#82b392'));
+  }
+  garden.add(hills);
   const TREES = [[15.2, 5.5, 1.1], [16, -1.5, 1.3], [14.2, -6.5, 1.0], [-15, -5, 1.3], [-16.5, 3, 1.1], [3, -10, 1.4], [-5, -11, 1.2], [18, 9, 0.9]];
+  const treeShadows = new THREE.InstancedMesh(shadeGeo,shade,TREES.length);
+  const matrix = new THREE.Matrix4();
+  TREES.forEach(([x,z,s],i) => {
+    matrix.makeRotationX(-Math.PI/2).scale(new THREE.Vector3(5*s,3.8*s,1)).setPosition(x+.55*s,-.052,z-.35*s);
+    treeShadows.setMatrixAt(i,matrix);
+  });
+  garden.add(treeShadows);
   for (const [x, z, s] of TREES) {
     cy(garden, [0.16 * s, 0.26 * s, 1.7 * s], [x, 0, z], M('#7a5236', {roughness: 0.9}));
     blob(garden, 1.35 * s, [x, 2.4 * s, z], '#4f9a5c', hd ? 2 : 1); blob(garden, 1.0 * s, [x + 0.6 * s, 3.2 * s, z + 0.2], '#62b06c', hd ? 2 : 1); blob(garden, 0.85 * s, [x - 0.55 * s, 3.0 * s, z - 0.3], '#3f8a50', hd ? 2 : 1);
@@ -193,7 +244,7 @@ export function buildHouse({renderer, hd, tex, found, mobile, opened = new Set()
   }
   { // Ground cover is only a few pixels tall: reserve bevelled leaves for the hero and quest.
     const N = hd ? 900 : mobile ? 260 : 480, leafMat = M('#3f9a57', {roughness: 0.6, side: THREE.DoubleSide});
-    const meadowLeaf = new THREE.ShapeGeometry(leafShape, 4);
+    const meadowLeaf = new THREE.ShapeGeometry(leafShape, 3);
     const meshes = [0, 1, 2].map(() => new THREE.InstancedMesh(meadowLeaf, leafMat, N));
     const m4 = new THREE.Matrix4(), rot = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), sc = new THREE.Vector3();
     let seed = 3; const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
@@ -246,6 +297,7 @@ export function buildHouse({renderer, hd, tex, found, mobile, opened = new Set()
   // Slab front is z=D/2+0.15. Keep the fascia front 2 cm ahead of it;
   // coincident faces used to shimmer along the whole storey in exterior views.
   const storeyEdge = bx(root, [16.44, 0.12, 0.14], [0, H + 0.02, D / 2 + 0.10], grey);
+  storeySlab.userData.dynamic = storeyEdge.userData.dynamic = true; // individual seam measurements
   out.storey = {slab: storeySlab, edge: storeyEdge};
   // side walls (always visible; they frame the dollhouse), with window decals inside and out
   const sideWindow = canvasMat(256, 256, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#a9d8ef'); g.addColorStop(1, '#f4e6c3'); c.fillStyle = g; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(60,110,70,.5)'; for (let x = 0; x < w; x += 42) { c.beginPath(); c.arc(x + 20, h - 10, 34, Math.PI, 0); c.fill(); } c.strokeStyle = '#2b2f31'; c.lineWidth = 12; c.strokeRect(6, 6, w - 12, h - 12); c.beginPath(); c.moveTo(w / 2, 0); c.lineTo(w / 2, h); c.stroke(); }, 0.45);
@@ -275,7 +327,16 @@ export function buildHouse({renderer, hd, tex, found, mobile, opened = new Set()
 
   /* ================= FACADE: floor 1 sinks, floor 2 rises with the roof ================= */
   const FZ = D / 2 + 0.12;
-  const glassMat = out.glassMat = new THREE.MeshStandardMaterial({color: '#9fb9c4', roughness: 0.06, metalness: 0.4, emissive: '#ffcf7a', emissiveIntensity: 0});
+  // One shared reflection across the panes, also on phones without shadow maps.
+  const skyGlass = tex.canvasTex(256,256,(c,w,h) => {
+    const gradient = c.createLinearGradient(0,0,0,h);
+    for (const [k,colour] of [[0,'#426581'],[.46,'#99c4ce'],[.7,'#efdeb6'],[1,'#557666']]) gradient.addColorStop(k,colour);
+    c.fillStyle = gradient; c.fillRect(0,0,w,h);
+    c.transform(1,0,-.42,1,0,0);
+    c.fillStyle = 'rgba(255,255,255,.24)';
+    for (const [x,size] of [[44,12],[62,43],[230,21],[257,5]]) c.fillRect(x,0,size,h);
+  });
+  const glassMat = out.glassMat = new THREE.MeshStandardMaterial({map:skyGlass, roughness: .25, metalness: .24, emissive: '#ffcf7a', emissiveIntensity: 0});
   function frontWall(parent, fy, holes, xa = -8.24, xb = 8.24) { // holes: [x0, x1, y0, y1] in wall space, left to right
     const piece = (a, b, y0, y1) => { if (b - a > 0.01 && y1 - y0 > 0.01) bx(parent, [b - a, y1 - y0, 0.24], [(a + b) / 2, fy + y0, FZ], white); };
     const xs = [xa, ...holes.flatMap(h => [h[0], h[1]]), xb];
@@ -325,7 +386,15 @@ export function buildHouse({renderer, hd, tex, found, mobile, opened = new Set()
 
   /* ================= ROOFS: two hip roofs + solar panels (lift away when inside) ================= */
   const roof = out.roof = group(root);
-  const tile = M('#d2683f', {roughness: 0.62, side: THREE.DoubleSide, ...(hd ? {map: tex.canvasTex(256, 256, (c, w, h) => { c.fillStyle = '#d2683f'; c.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 32) { c.fillStyle = 'rgba(80,25,10,.35)'; c.fillRect(0, y, w, 4); for (let x = (y / 32 % 2) * 16; x < w; x += 32) { c.fillStyle = 'rgba(80,25,10,.2)'; c.fillRect(x, y, 2, 32); } } }, {repeat: [1, 1]})} : {})});
+  const roofTiles = tex.canvasTex(256,256,(c,w,h) => {
+    c.fillStyle = '#b74f2a'; c.fillRect(0,0,w,h);
+    for(let y=0;y<h;y+=32) {
+      c.fillStyle = '#d87844'; c.fillRect(0,y,w,3);
+      c.fillStyle = '#883619'; c.fillRect(0,y+28,w,4);
+      for(let x=y%64?0:16;x<w;x+=32) c.fillRect(x,y,2,32);
+    }
+  }, {repeat:[1,1]});
+  const tile = M('#ffffff', {roughness: .75, side: THREE.DoubleSide, map:roofTiles});
   function hipRoof(cx, cz, w, d, h, y) {
     y += 0.025; // soffit top must not share the wall-cap plane when the roof closes
     const hw = w / 2, hd2 = d / 2, rl = Math.max(0, hw - hd2); // ridge half-length along x
@@ -443,7 +512,7 @@ export function buildHouse({renderer, hd, tex, found, mobile, opened = new Set()
     const shelfTable = group(g, -2.55, 0, 1.2); shelfTable.rotation.y = 0.55;
     rb(shelfTable, [1.7, 0.72, 0.62], [0, 0, 0], wood('#a8744a'), null, 0.05);
     const featured = [
-      {id: 'aisauce-book', mat: photo('/book/ai-sauce/pages/p01-m.jpg', 0.34 / 0.6, false, '#1d6b3d'), x: -0.5, ry: 0.28, size: [0.34, 0.6]}, // real cover of the field guide
+      {id: 'aisauce-book', mat: photo('/book/ai-sauce/pages/p01.jpg', 0.34 / 0.6, false, '#1d6b3d'), x: -0.5, ry: 0.28, size: [0.34, 0.6]}, // real cover of the field guide
       {id: 'forge-book', mat: artMat('forge-cover'), x: 0, ry: 0, size: [0.4, 0.6]},
       {id: 'walkthrough-book', mat: artMat('walkthrough-cover'), x: 0.5, ry: -0.28, size: [0.4, 0.6]},
     ];
@@ -465,61 +534,10 @@ export function buildHouse({renderer, hd, tex, found, mobile, opened = new Set()
     const ls = cy(g, [0.19, 0.33, 0.4], [-1.95, 1.58, BW + 0.35], M('#fff1cf', {emissive: '#ffd58a', emissiveIntensity: 1})); ls.castShadow = false;
     plane(g, [1.3, 0.65], [-1.5, 0.013, 2.9], new THREE.MeshStandardMaterial({map: label('WELCOME HOME', 512, 256, '#8a5a3c', '#f3e3c4', 60), roughness: 1}), [-Math.PI / 2, 0, 0]);
     plant(g, 3.35, 2.4, 1.05);
-    { // LUCKY ลัคกี้, the X-VISOR AI companion (→ /xvisor/): a white rounded robot with a dark glass visor, mint eyes,
-      // an antenna and a glowing clover on the chest. It floats beside the game table, where the card leaves it visible on phones too.
-      const segs = mobile ? 20 : 32;
+    { // Lucky leaves the game table to fly alongside a visitor on the guided walk.
       const lucky = group(g, 1.75, 0, 0.25); lucky.rotation.y = -0.1;
-      const bot = group(lucky, 0, 0.24, 0);
-      const shell = new THREE.MeshPhysicalMaterial({color: '#f7f9fb', roughness: 0.3, metalness: 0, clearcoat: 0.9, clearcoatRoughness: 0.18});
-      const visorMat = new THREE.MeshStandardMaterial({color: '#070c14', roughness: 0.1, metalness: 0.55});
-      // lights are unlit and not tone-mapped, so they keep their colour like a real glow
-      const light = color => new THREE.MeshBasicMaterial({color, toneMapped: false});
-      const eyeMat = light('#54f2e6');
-      const mint = light('#4fe3c1');
-      const leaf = light('#2ccf5f');
-      const bulb = light('#6ff7ee'), bulbDim = new THREE.Color('#3fc9c0'), bulbLit = new THREE.Color('#b8fffa');
-      const ball = new THREE.SphereGeometry(1, segs, Math.round(segs * 0.75));
-      const add = (parent, geometry, material, [x, y, z], s = [1, 1, 1], rot) => { const m = place(new THREE.Mesh(geometry, material), parent, x, y, z, rot); m.scale.set(...s); m.userData.dynamic = true; return m; };
-      // egg-shaped body (fuller at the bottom) and a neck ring glowing clover green
-      const egg = []; for (let k = 0; k <= 16; k++) { const a = k / 16 * Math.PI; egg.push(new THREE.Vector2(Math.sin(a) * (1 + 0.1 * Math.cos(a)), -Math.cos(a))); }
-      add(bot, new THREE.LatheGeometry(egg, segs), shell, [0, 0.26, 0], [0.2, 0.235, 0.19]);
-      add(bot, new THREE.CylinderGeometry(0.105, 0.115, 0.06, segs), visorMat, [0, 0.515, 0]);
-      add(bot, new THREE.TorusGeometry(0.108, 0.011, 8, segs), leaf, [0, 0.5, 0], [1, 1, 1], [Math.PI / 2, 0, 0]);
-      const badge = group(bot, 0, 0.28, 0.199); badge.rotation.x = -0.06; // four heart leaves: the house's clover leaf
-      add(badge, ball, leaf, [0, 0, 0.002], [0.016, 0.016, 0.008]);
-      for (let i = 0; i < 4; i++) add(badge, leafGeo, leaf, [0, 0, 0], [0.058, 0.058, 0.058], [0, 0, i * Math.PI / 2 + Math.PI / 4]);
-      // arms: the right one waves (the robot's right is the viewer's left)
-      const arm = (side, rz) => { const pivot = group(bot, side * 0.19, 0.38, 0.01); pivot.rotation.z = rz; add(pivot, ball, shell, [0, -0.11, 0], [0.062, 0.115, 0.06]); return pivot; };
-      const wave = arm(-1, -2.35); arm(1, 0.32);
-      // head: a wide helmet, dark glass visor, glowing pill eyes and smile, mint ear lights, antenna
-      const head = group(bot, 0, 0.55, 0), HR = [0.33, 0.27, 0.29], hy = 0.25;
-      add(head, ball, shell, [0, hy, 0], HR);
-      add(head, new THREE.SphereGeometry(1, segs, 16, Math.PI / 2 - 0.98, 1.96, Math.PI / 2 - 0.62, 1.12), visorMat, [0, hy, 0.004], HR.map(r => r * 1.012));
-      const eyes = [-1, 1].map(s => add(head, new THREE.CapsuleGeometry(0.023, 0.05, 4, 10), eyeMat, [s * 0.088, hy + 0.012, 0.287], [1, 1, 1], [0, s * 0.24, 0]));
-      add(head, new THREE.TorusGeometry(0.034, 0.0075, 6, 16, Math.PI), eyeMat, [0, hy - 0.036, 0.29], [1, 1, 1], [-0.14, 0, Math.PI]);
-      for (const s of [-1, 1]) {
-        add(head, new THREE.CylinderGeometry(0.085, 0.085, 0.07, segs), shell, [s * 0.315, hy, 0], [1, 1, 1], [0, 0, Math.PI / 2]);
-        add(head, new THREE.CylinderGeometry(0.058, 0.058, 0.02, segs), mint, [s * 0.355, hy, 0], [1, 1, 1], [0, 0, Math.PI / 2]);
-      }
-      add(head, new THREE.CylinderGeometry(0.032, 0.04, 0.03, 16), shell, [0, hy + 0.27, 0]);
-      const stalk = group(head, 0, hy + 0.28, 0); stalk.rotation.z = -0.12;
-      add(stalk, new THREE.CylinderGeometry(0.007, 0.009, 0.15, 8), M('#dfe5ea', {roughness: 0.3, metalness: 0.4}), [0, 0.075, 0]);
-      add(stalk, ball, bulb, [0, 0.165, 0], [0.032, 0.032, 0.032]);
-      // a soft mint pool of light on the floor under it
-      const pool = new THREE.Mesh(new THREE.CircleGeometry(0.46, 32), new THREE.MeshBasicMaterial({transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, map: tex.canvasTex(128, 128, (c, w) => {
-        const r = c.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); r.addColorStop(0, 'rgba(90,255,220,.55)'); r.addColorStop(0.55, 'rgba(70,230,200,.16)'); r.addColorStop(1, 'rgba(70,230,200,0)'); c.fillStyle = r; c.fillRect(0, 0, w, w);
-      })}));
-      pool.rotation.x = -Math.PI / 2; pool.position.y = 0.006; pool.userData.dynamic = true; lucky.add(pool);
+      out.lucky = makeLucky(lucky, mobile);
       hot(lucky, 'lucky');
-      out.tickers.push(t => { // idle: bob, sway, a wave now and then, blink, antenna pulse (reduced motion: still, arm raised)
-        const bob = Math.sin(t * 1.7);
-        bot.position.y = 0.24 + bob * 0.035; bot.rotation.y = Math.sin(t * 0.55) * 0.14;
-        pool.material.opacity = 0.85 - bob * 0.15; pool.scale.setScalar(1 - bob * 0.06);
-        head.rotation.z = Math.sin(t * 0.9) * 0.05; head.rotation.x = Math.sin(t * 0.7 + 1) * 0.04;
-        wave.rotation.z = -2.35 + Math.sin(t * 6) * 0.3 * Math.max(0, Math.sin(t * 0.9));
-        const open = (t % 4.3) < 0.14 ? 0.12 : 1; for (const e of eyes) e.scale.y = open;
-        bulb.color.lerpColors(bulbDim, bulbLit, 0.5 + Math.sin(t * 3) * 0.5);
-      });
     }
     { // TV over the audio console: the four /share cards play on their own (share-tv.js) → /share/?ref=O5F3LN
       const tv = group(g, 2.42, 2.12, BW);
@@ -657,8 +675,7 @@ export function buildHouse({renderer, hd, tex, found, mobile, opened = new Set()
     rb(rbk, [0.66, 0.46, 0.035], [0, 0, 0], M('#ab6449'), null, 0.01);
     rb(rbk, [0.63, 0.43, 0.012], [0.004, 0.014, 0.026], M('#eee3d0'), null, 0.004);
     // Preserve the illustration and title contrast under the kitchen's warm lights.
-    const recipeCover = new THREE.MeshBasicMaterial({map: blank});
-    out.lazy.get(area).push(() => imageTex(artUrl('ako-cookbook'), recipeCover, renderer, ART['ako-cookbook'].aspect));
+    const recipeCover = artMat('ako-cookbook', true);
     plane(rbk, [0.6, 0.4], [0, 0.235, 0.037], recipeCover);
     const recipeTitle = new THREE.MeshBasicMaterial({map: tex.canvasTex(768, 144, c => {
       c.fillStyle = '#38513a'; c.font = `800 94px ${FONT}`;
@@ -1006,6 +1023,14 @@ export function buildHouse({renderer, hd, tex, found, mobile, opened = new Set()
     };
     h.setOpened(opened.has(h.id));
   }
+  for (const {root} of out.hotspots) root.userData.dynamic = true;
   out.batchedMeshes = batchStaticSiblings(root);
+  // Static leaf meshes still inherit the moving door, roof and object transforms.
+  root.traverse(o => {
+    if (!o.isMesh || o.userData.dynamic || o.userData.collect || o === out.halo || o.userData.phase != null) return;
+    if (!o.children.length) {
+      o.updateMatrix(); o.matrixAutoUpdate = false;
+    }
+  });
   return out;
 }

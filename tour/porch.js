@@ -19,6 +19,8 @@
   function showDemo(key) {
     const demo = demos[key];
     preview.dataset.deskPreview = key;
+    photo.sizes = "(max-width: 600px) 90vw, 520px";
+    photo.srcset = `/entry/media/v4/hero/${demo.image}-640.webp 640w, /entry/media/v4/hero/${demo.image}-1280.webp 1280w`;
     photo.src = `/entry/media/v4/hero/${demo.image}-640.webp`;
     address.textContent = demo.address;
     brand.textContent = demo.brand;

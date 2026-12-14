@@ -297,3 +297,7 @@ body:not(.is-loading) .loader:not(.intro-on){opacity:0;visibility:hidden}
 }
 .office-sources>a{position:relative;padding-right:32px}.office-sources>a::after{position:absolute;right:3px;top:50%;transform:translateY(-50%);margin-left:0}
 .office-gallery-open[hidden]{display:none!important}
+
+/* Keep the native source legible even when the 3D drawing buffer scales down. */
+.inspect { max-height:calc(100dvh - 32px); overflow:auto; overscroll-behavior:contain }
+#inspect-art { width:100%; height:auto; max-height:min(36dvh,330px); object-fit:contain; border-radius:10px; margin-bottom:6px }

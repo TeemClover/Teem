@@ -44,13 +44,22 @@ All destination links, including the inspect panel and fallback HTML, use a new 
 
 A static anatomical torso stands by the kitchen's left wall and opens `/routinex/absorb/` for the nutrition/body learning journey. The stylized teaching model uses shared native geometry and materials, without another image download or animation. The upper-storey fascia sits 2 cm ahead of the slab face to prevent the coplanar shimmer seen from outside; the SD/HD browser checks verify the actual geometry clearance.
 
-LUCKY ลัคกี้, the X-VISOR AI companion, floats beside the living-room game table: a procedural white robot (egg body, wide helmet, dark glass visor, glowing pill eyes and smile, mint ear lights, antenna, a four-leaf clover on the chest made from the house's clover leaf). Its glowing parts are unlit, so they keep their colour. It bobs, sways, waves now and then and blinks through `tickers`, so reduced motion leaves it still with its arm raised. The TV above the audio console plays the four /share cards (รูทีน, เซอเคิล, รวมรีวิว, สั่งซื้อ) with the real `/share/assets/` pictures, about three seconds each, pushed aside by the next with a little parallax. `share-tv.js` repaints its canvas only while a card moves (at most 30 times a second) and once when it lands; the light sweep across the glass moves a texture offset, not the picture. Its clock runs through `live` (called every drawn frame, also with reduced motion, when cards change by a cut) and only while the walk is at the door, living room or kitchen; a hidden tab stops the render loop and so the TV.
+**Lucky** is the robot host of myClover. The homepage uses one articulated figure
+(`lucky.js`) both in the living room and beside a keyboard-accessible button on the porch.
+The host waves, looks toward the pointer and flies beside the visitor. Reduced motion leaves
+it in a fixed pose. Touching Lucky reveals a clover hint. Visitors can choose a room, take
+the four-stop walk, or use the normal page independently. Each stop recommends an existing
+item with its original destination. The tour ends with the lucky card. The close button or
+Escape returns to independent browsing. `guide.js` uses local Thai copy and room state.
+No chat service or visitor account is required. The fallback uses the original X-VISOR portrait.
+
+The TV above the audio console plays the four /share cards (รูทีน, เซอเคิล, รวมรีวิว, สั่งซื้อ) with the real `/share/assets/` pictures, about three seconds each, pushed aside by the next with a little parallax. `share-tv.js` repaints its canvas only while a card moves (at most 30 times a second) and once when it lands; the light sweep across the glass moves a texture offset, not the picture. Its clock runs through `live` (called every drawn frame, also with reduced motion, when cards change by a cut) and only while the walk is at the door, living room or kitchen; a hidden tab stops the render loop and so the TV.
 
 Picking follows the first surface the ray meets, so walls, floors and furniture block objects behind them; only the current room responds. The Airova screen uses a generated cinema illustration with a film preview and shot sequence, documented in `art/AIROVA-CINEMA.md`. It adds no video playback or animated light.
 
 **Motion:** wheel/trackpad scrolling is smoothed by Lenis (self-hosted, MIT,
 `vendor/LENIS-LICENSE.txt`; touch keeps the phone's native scroll). The camera follows one
-centripetal Catmull-Rom spline through every shot with a quint ease between rooms and a
+centripetal Catmull-Rom spline through every shot with a cubic ease between rooms and a
 critically damped spring (no overshoot), plus a slow breath while resting. Cards lift in, their
 headline rises out of a mask, and chips follow one by one. Reduced motion turns all of it off.
 
@@ -74,11 +83,10 @@ screens, because browsers drop a layer that passes their size limit. Of the per-
 draw it, only a CPU-backed canvas of bounded size held 60 fps on a 5K display.) Reduced motion
 keeps the stages and the words, without movement, and fades out.
 
-**Loading order:** the Google Fonts stylesheet does not block the first paint
-(`media="print"` until loaded; `tour.js` waits for its faces before drawing canvas labels), and
-every module in the house's import graph has a `modulepreload` link, so they download together
-instead of one import level at a time. Adding an import means adding its matching link in
-`/tour/index.html`; versioned import and preload URLs must agree. The root homepage has its own module graph.
+**Loading order** — Both entrances use self-hosted Anuphan and Kanit from
+`/assets/fonts/site/fonts.css`. The Thai faces preload for labels and headings.
+Each static import needs a matching `modulepreload` in `tour/index.html`, including
+its version query. Regenerate the root after changing the tour markup.
 
 **Smooth walk:** three things used to cost frames between the garden and the rooms, and each has
 a guard in `tests/tour/smooth.test.mjs`.
@@ -103,14 +111,14 @@ the map covers, and otherwise four times a second.
 **Music:** the myClover Instrument (the Clover Song instrumental, `/assets/audio/clover-song.mp3`,
 `preload="none"`) plays only when someone presses the music button or taps the record player.
 
-**Pictures:** each is cropped to fill its frame (never stretched). Pictures load room by room
+**Pictures:** Monitors use unlit textures to preserve contrast. Inspecting a picture shows the original asset in an HTML image independent of the WebGL pixel budget. Each 3D picture is cropped to fill its frame (never stretched). Pictures load room by room
 (the current room and the next two), without waiting for all artwork before entering the house. Every picture material starts with a 1×1 placeholder map, so a
 picture arriving mid-scroll never recompiles a shader. The six purpose-made pictures from
 `IMAGE-PROMPTS.md` are in `art/` as WebP (resized for their frames) and mapped in
 `art/manifest.json`; `art/dungeon-screen.webp` is a capture of the Dungeon's pixel field.
 
 **Rendering budget:** the visitor gets one light scene; earlier saved HD preferences are
-retired. The resolution governor adapts from 1.25 down to 0.75 DPR without rebuilding the
+retired. The resolution governor adapts from 1.25 on desktop or 1.6 on phones down to 0.75 DPR without rebuilding the
 house or adding post-processing. Total frame buffers stay below 1.8 million pixels on desktop
 and 1 million on phones. Desktop shadows are enabled; mobile shadows are off. SD/HD geometry
 variants remain covered by unit surface tests, but there is no public quality switch.
@@ -207,8 +215,10 @@ is offered because no public PDF source was supplied with this change.
 ## Status
 
 `/tour/` is an independent indexed page with canonical `https://www.myclover.com/tour/`.
-The root homepage is generated from `entry/home.html`; this change does not regenerate it or
-change `/compass/`. Edit `tour/index.html` directly for Tour content.
+The public homepage uses `renderTourRoot` from `tools/sync-frontdoor-root.mjs` with
+`tour/index.html` and `tools/house-porch.html`. Only the homepage mounts the guide.
+In a full checkout, run `npm run sync:frontdoor-root` after editing these source documents.
+The same command also builds `/builder/` from `entry/home.html` and publishes `/compass/`.
 
 ## Tests
 

@@ -65,3 +65,35 @@ test('the house holds still while the loading intro opens onto it, and no longer
   assert.doesNotMatch(css, /intro-iris|\.intro-veil\{[^}]*will-change/);
   assert.match(intro, /setTimeout\(end, calm \? 500 : 1500\)/, 'ends by itself when a hidden tab sends no frames');
 });
+
+test('Lucky flies in the same scene, holds still for reduced motion and returns to the original hit target', t => {
+  const h = house(t), camera = new THREE.PerspectiveCamera(80, 390/844, .3, 500);
+  const home = h.hotspots.find(spot => spot.id === 'lucky').root;
+  const bot = home.children.find(o => o.isGroup);
+  const box = {x:62, y:750, width:90, height:132};
+  const draw = (seconds, target, still) => {
+    h.lucky.fly(camera,target,390,844,seconds,1/60,still,{x:.2,y:-.3});
+    camera.updateMatrixWorld(true);
+    return bot.matrixWorld.toArray();
+  };
+  const before = draw(0,box,true);
+  assert.equal(h.lucky.airborne,true);
+  assert.equal(bot.parent.parent,camera);
+  h.lucky.greet();
+  assert.deepEqual(draw(.5,box,true),before);
+  assert.notDeepEqual(draw(.6,box,false),before);
+  draw(2,null,false);
+  assert.equal(bot.parent,home);
+  assert.equal(camera.children.length,0);
+  assert.equal(h.lucky.airborne,false);
+});
+
+test('inspectable objects use the artwork already assigned to their surfaces', t => {
+  const h = house(t);
+  const picture = id => h.hotspots.find(hot => hot.id === id).art;
+  assert.equal(picture('aisauce-book'),'/book/ai-sauce/pages/p01.jpg');
+  assert.equal(picture('ako'),'/tour/art/ako-cookbook-v1.webp');
+  assert.equal(picture('teem-photo'),'/meet/img/teem.jpg');
+  assert.equal(picture('house3d'),undefined);
+  assert.ok(h.batchedMeshes > 220);
+});

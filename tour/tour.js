@@ -11,7 +11,8 @@ import {RoomEnvironment} from './vendor/RoomEnvironment.js';
 import Lenis from './vendor/lenis.mjs';
 import {createGovernor, updateGovernor, pixelRatio} from './quality.js';
 import {makeTextures, FONT} from './textures.js';
-import {buildHouse, H, F2, CLOVER_ROOMS, HERO_CLOVER} from './house.js?v=porch1';
+import {buildHouse, H, F2, CLOVER_ROOMS, HERO_CLOVER} from './house.js?v=lucky1';
+import {initGuide} from './guide.js';
 import {initOfficePortfolio} from './portfolio.js?v=20261109-caio';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -186,6 +187,12 @@ function openInspect(id) {
   $('#inspect-title').textContent = a.textContent.replace('→', '').trim();
   $('#inspect-desc').textContent = a.dataset.desc || '';
   $('#inspect-go').href = a.getAttribute('href');
+  const art = $('#inspect-art'), src = scene3d.art?.(id);
+  if (art) {
+    art.hidden = true;
+    art.onload = () => { if (inspecting === id) art.hidden = false; };
+    if (src) art.src = src; else art.removeAttribute('src');
+  }
   panel.hidden = false; requestAnimationFrame(() => panel.classList.add('open'));
   if (inspecting && inspecting !== id) scene3d.drop?.(inspecting);
   inspecting = id; scene3d.pick?.(id); hideTip();
@@ -193,6 +200,9 @@ function openInspect(id) {
 function closeInspect() {
   const panel = $('#inspect'); if (!inspecting) return;
   scene3d.drop?.(inspecting); inspecting = null;
+  if (panel.contains(document.activeElement) && document.body.classList.contains('guided')) {
+    requestAnimationFrame(() => $('.guide-feature')?.focus({preventScroll:true}));
+  }
   panel.classList.remove('open'); setTimeout(() => { if (!inspecting) panel.hidden = true; }, 250);
 }
 $('.inspect-close')?.addEventListener('click', closeInspect);
@@ -221,12 +231,12 @@ sections.forEach(s => io.observe(s));
 function setRail(id) { for (const a of $$('[data-rail]')) { const on = a.dataset.rail === id || (id === 'door' && a.dataset.rail === 'hero') || (id === 'stairs' && a.dataset.rail === 'classroom'); a.classList.toggle('active', on); if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); } }
 // Room links land at the camera's resting position, rather than the start of a tall section.
 let lastRoomHash = location.hash;
-function navigateRoom(id, {instant = false, focus = true} = {}) {
+function navigateRoom(id, {instant = false, focus = true, guided = false} = {}) {
   const section = sections.find(s => s.id === id); if (!section) return;
   const top = id === 'hero' ? 0 : Math.max(0, section.offsetTop + section.offsetHeight / 2 - innerHeight / 2);
   const heading = section.querySelector('h1,h2');
   const finish = () => { if (focus && heading) { heading.tabIndex = -1; heading.focus({preventScroll: true}); } };
-  if (lenis) lenis.scrollTo(top, {immediate: instant || reduced, duration: 1.6, onComplete: finish});
+  if (lenis) lenis.scrollTo(top, {immediate: instant || reduced, duration: guided ? 2.1 : 1.6, ...(guided && {easing: t => t*t*(3-2*t)}), onComplete: finish});
   else { scrollTo({top, behavior: instant || reduced ? 'instant' : 'smooth'}); finish(); }
   if (instant || reduced) finish();
 }
@@ -276,18 +286,21 @@ async function boot() {
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  let guide, guideBlend = 0;
   const camera = new THREE.PerspectiveCamera(45, 1, 0.3, 500); // near 0.3 m: more depth precision on phones (less z-flicker)
+
+  scene.add(camera);
 
   /* sky dome: smooth gradient, no flat colour flips */
   const skyU = {top: {value: new THREE.Color()}, mid: {value: new THREE.Color()}, bottom: {value: new THREE.Color()}};
   const sky = new THREE.Mesh(new THREE.SphereGeometry(320, 32, 16), new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false, uniforms: skyU,
     vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-    fragmentShader: 'uniform vec3 top; uniform vec3 mid; uniform vec3 bottom; varying vec3 vP; void main(){ float h = vP.y; vec3 c = h > 0.0 ? mix(mid, top, smoothstep(0.0, 0.55, h)) : mix(mid, bottom, smoothstep(0.0, 0.2, -h)); gl_FragColor = vec4(c,1.0);\n#include <colorspace_fragment>\n}',
+    fragmentShader: 'uniform vec3 top; uniform vec3 mid; uniform vec3 bottom; varying vec3 vP; void main(){ vec3 dir = normalize(vP); float h = dir.y; vec3 c = h > 0.0 ? mix(mid, top, smoothstep(0.0, 0.36, h)) : mix(mid, bottom, smoothstep(0.0, 0.2, -h)); float sun = max(dot(dir, normalize(vec3(0.08,0.24,-1.0))),0.0); c += mid.r * vec3(1.0,.82,.53) * (pow(sun,24.0)*.27 + pow(sun,360.0)*.72); gl_FragColor = vec4(c,1.0);\n#include <colorspace_fragment>\n}',
   }));
   scene.add(sky);
   const SKY = {
-    day: [new THREE.Color('#8fcbe8'), new THREE.Color('#e3f1e6'), new THREE.Color('#cfe6dc')],
+    day: [new THREE.Color('#68b9ea'), new THREE.Color('#fff2d9'), new THREE.Color('#c7e3cc')],
     warm: [new THREE.Color('#e9d2b0'), new THREE.Color('#f4e7d2'), new THREE.Color('#efe2cb')],
     dusk: [new THREE.Color('#0f1733'), new THREE.Color('#40406a'), new THREE.Color('#2a3050')],
   };
@@ -309,7 +322,7 @@ async function boot() {
   const hemi = new THREE.HemisphereLight('#e8f6ff', '#6b8f5e', 1.35); scene.add(hemi);
   const sun = new THREE.DirectionalLight('#fff1d6', 2.4); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.02; scene.add(sun, sun.target);
   const sunDay = new THREE.Color('#fff1d6'), sunNight = new THREE.Color('#9fb4ff');
-  const sunOffset = new THREE.Vector3(14, 22, 16), lightDist = sunOffset.length();
+  const sunOffset = new THREE.Vector3(-16, 21, 12), lightDist = sunOffset.length();
   const lightDir = sunOffset.clone().normalize().negate(); // direction the light travels
   const lightRight = new THREE.Vector3().crossVectors(lightDir, new THREE.Vector3(0, 1, 0)).normalize();
   const lightUp = new THREE.Vector3().crossVectors(lightRight, lightDir).normalize(), snapCenter = new THREE.Vector3();
@@ -327,7 +340,19 @@ async function boot() {
     sun.shadow.mapSize.set(1024, 1024);
     tex = makeTextures(renderer, false);
     house = buildHouse({renderer, hd: false, tex, found, mobile, opened, art, webDesk: Boolean(webDeskTrigger)});
-    scene.add(house.root); porchY = house.porch.position.y;
+    scene.add(house.root);
+    const host = $('#house-guide');
+    if (host && house.lucky) guide = initGuide({
+      host, lucky:house.lucky, card:openLucky,
+      jump(id) {
+        loadRoomsNear(idx(id));
+        try { history.pushState({...history.state, tourRoom:id}, '', '#'+id); } catch {}
+        lastRoomHash = location.hash;
+        navigateRoom(id, {guided:true, focus:false});
+      },
+      inspect(id) { openInspect(id); $('.inspect-close').focus({preventScroll:true}); },
+    });
+    porchY = house.porch.position.y;
     intro(3); await paint();
     loadRoomsNear(progress());
     shadowSpan = 0; sizeCanvas(true);
@@ -354,7 +379,9 @@ async function boot() {
   const SHOTS = {
     // phone: [distance scale, look-height shift] for portrait screens where the card sits below
     // phoneShot: absolute framing for portrait exteriors
-    hero: {pos: [1.0, 7.8, 31.5], look: [1.0, 8.3, 0], phoneShot: {pos: [-0.4, 5.6, 33], look: [-0.4, 10.6, 0]}},
+    hero: webDeskTrigger
+      ? {pos: [12, 10.7, 31.4], look: [-3.7, 6.1, 0], phoneShot: {pos: [8, 9, 35], look: [.4, 11, 0]}}
+      : {pos: [1.0, 7.8, 31.5], look: [1.0, 8.3, 0], phoneShot: {pos: [-0.4, 5.6, 33], look: [-0.4, 10.6, 0]}},
     door: {pos: [-4.7, 2.2, 11.5], look: [-5.5, 1.6, 3.6], phone: [1.3, -0.8]},
     // rooms: eye level just under the ceiling, so the floor above stays out of frame
     living: {pos: [-2.6, 2.65, 7.4], look: [-4.1, 0.85, -1]},
@@ -393,7 +420,8 @@ async function boot() {
   function targetFor(p, portrait) {
     if (pathPortrait !== portrait) buildPath(portrait);
     const n = order.length - 1, i = Math.min(Math.floor(p), n), u = p - i;
-    const f = ease(clamp((u - 0.12) / 0.76)); // hold at each room, glide in between
+    const u1 = clamp((u - .065) / .87);
+    const f = u1*u1*(3-2*u1); // hold at each room, glide in between
     const s = n ? Math.min(i + f, n) / n : 0;
     pathPos.getPoint(s, wantPos); pathLook.getPoint(s, wantLook);
     const j = Math.min(i + 1, n);
@@ -437,6 +465,8 @@ async function boot() {
   function loadRoomsNear(p) {
     if (!house) return;
     const i = Math.round(p), want = new Set(['outside']);
+    // With the guide docked low, a phone can see the desk upstairs above the sofa.
+    if (guide?.guided && camera.aspect < 1 && i >= idx('living')) want.add('office');
     for (let k = i - 1; k <= i + 2; k++) { const id = order[k]; if (id === 'door' || id === 'hero') want.add('living'); if (id) want.add(id); }
     for (const id of want) if (!loadedRooms.has(id)) {
       loadedRooms.add(id);
@@ -466,6 +496,7 @@ async function boot() {
   let hovered = null, downAt = null, currentScene = '';
   const glowing = new Set();
   const shown = o => { for (let n = o; n; n = n.parent) if (!n.visible) return false; return true; };
+  const visibleMeshes = [];
   const seeThrough = o => [].concat(o.material).every(m => m?.transparent && m.opacity < 0.5);
   function pick(x, y) {
     if (!house) return null;
@@ -473,11 +504,13 @@ async function boot() {
     // glowing beacons float above everything (drawn without depth), so they are checked first
     for (const h of house.hotspots) if (h.beacon?.visible && h.beacon.material.opacity > 0.05 && ray.intersectObject(h.beacon).length && inReach(h.id)) return {type: 'item', id: h.id};
     if (!house.pickList) { // every solid mesh, minus the big instanced crowds (meadow, books) that only cost time
-      house.pickList = []; house.root.traverse(o => { if (o.isMesh && !(o.isInstancedMesh && o.count > 60)) house.pickList.push(o); });
+      house.pickList = []; house.root.traverse(o => { if (o.isMesh && o !== house.hills && !(o.isInstancedMesh && o.count > 60)) house.pickList.push(o); });
     }
-    for (const hit of ray.intersectObjects(house.pickList, false)) {
+    visibleMeshes.length = 0;
+    for (const mesh of house.pickList) if (shown(mesh)) visibleMeshes.push(mesh);
+    for (const hit of ray.intersectObjects(visibleMeshes, false)) {
       const o = hit.object, u = o.userData;
-      if (!shown(o) || o.isSprite || o.isPoints) continue;
+      if (o.isSprite || o.isPoints || (u.item === 'lucky' && house.lucky?.airborne)) continue;
       if (u.collect) { if (house.collectibles.get(u.collect)?.userData.gone) continue; return currentScene === u.collect ? {type: 'clover', id: u.collect} : null; }
       if (u.item) return inReach(u.item) ? {type: 'item', id: u.item} : null;
       if (u.music) return {type: 'music'};
@@ -488,6 +521,7 @@ async function boot() {
   }
   // only what belongs to the room you are standing in (the big clover belongs to the outside views)
   const inReach = id => {
+    if (id === 'lucky' && house.lucky?.airborne) return false;
     if (id === 'web-desk') return currentScene === 'hero';
     if (id === 'meet') return ['hero', 'door', 'finale'].includes(currentScene);
     return sceneOfItem(id) === currentScene;
@@ -536,7 +570,8 @@ async function boot() {
   const hotById = id => house?.hotspots.find(h => h.id === id);
   scene3d.collect = flyAway;
   scene3d.hint = id => { const c = house?.collectibles.get(id); if (c) c.userData.hint = 1; };
-  scene3d.pick = id => { const h = hotById(id); if (h) h.picked = true; };
+  scene3d.art = id => hotById(id)?.art;
+  scene3d.pick = id => { if (id === 'lucky') house.lucky?.greet(); const h = hotById(id); if (h) h.picked = true; };
   scene3d.drop = id => { const h = hotById(id); if (h) h.picked = false; };
   scene3d.glow = (id, on) => { if (on) glowing.add(id); else glowing.delete(id); };
   scene3d.visit = (id, seen) => hotById(id)?.setOpened?.(seen);
@@ -561,12 +596,13 @@ async function boot() {
 
     const sceneId = order[Math.round(p)];
     if (sceneId !== currentScene) { currentScene = sceneId; setRail(sceneId); loadRoomsNear(p); if (inspecting && sceneOfItem(inspecting) !== sceneId) closeInspect(); }
+    guide?.update(sceneId, Math.abs(p - Math.round(p)));
     hoverFrame();
 
     // camera: spline target, critically damped follow; a slow breath while resting in a room
     targetFor(p, portrait);
     if (first || still) { camPos.copy(wantPos); camLook.copy(wantLook); velPos.set(0, 0, 0); velLook.set(0, 0, 0); }
-    else { const k = lenis ? 0.32 : 0.45; smoothDamp(camPos, wantPos, velPos, k, dt); smoothDamp(camLook, wantLook, velLook, k * 0.9, dt); }
+    else { const k = lenis ? 0.24 : 0.31; smoothDamp(camPos, wantPos, velPos, k, dt); smoothDamp(camLook, wantLook, velLook, k * 0.9, dt); }
     mouse.x = lerp(mouse.x, still ? 0 : mouse.tx, 1 - Math.exp(-dt * 2)); mouse.y = lerp(mouse.y, still ? 0 : mouse.ty, 1 - Math.exp(-dt * 2));
     camera.position.copy(camPos); camera.position.x += mouse.x * 0.3; camera.position.y -= mouse.y * 0.15;
     if (!still) { camera.position.x += Math.sin(t * 0.21) * 0.12; camera.position.y += Math.sin(t * 0.29) * 0.05; }
@@ -583,16 +619,18 @@ async function boot() {
     house.flowers.visible = inside < 0.5;
     if (house.webDesk) house.webDesk.visible = p < 0.8 || p > fin - 0.4;
     const shift = camera.aspect > 1.15 ? -0.17 * inside : 0; // desktop: room sits beside the card
-    const lift = portrait ? 0.15 * inside : 0; // phone: room sits above the card, not below an empty sky
+    guideBlend = lerp(guideBlend, guide?.guided ? 1 : 0, still ? 1 : 1 - Math.exp(-dt*6));
+    const lift = portrait ? (0.15 - .14*guideBlend) * inside : 0; // phone: room sits above the card, not below an empty sky
     if (Number.isNaN(viewShift) || Math.abs(shift - viewShift) > 0.0005 || Math.abs(lift - viewLift) > 0.0005) {
       viewShift = shift; viewLift = lift;
       if (shift || lift) camera.setViewOffset(lastW, lastH, shift * lastW, lift * lastH, lastW, lastH); else camera.clearViewOffset();
     }
 
+    house.lucky?.fly(camera, guide?.box, lastW, lastH, t, dt, still, mouse);
     // mood
     ['top', 'mid', 'bottom'].forEach((key, i) => skyU[key].value.copy(SKY.day[i]).lerp(SKY.warm[i], inside).lerp(SKY.dusk[i], dusk));
     scene.fog.color.copy(skyU.bottom.value);
-    hemi.intensity = lerp(1.35, 0.3, dusk); sun.intensity = lerp(2.4, 0.2, dusk);
+    hemi.intensity = lerp(1.04, 0.3, dusk); sun.intensity = lerp(2.14, 0.2, dusk);
     sun.color.lerpColors(sunDay, sunNight, dusk);
     scene.environmentIntensity = lerp(0.5, 0.1, dusk);
     starMat.opacity = dusk * 0.9;
@@ -617,8 +655,16 @@ async function boot() {
     // hero clover
     const hc = house.heroClover;
     const cloverAt = portrait ? HERO_CLOVER.tall : HERO_CLOVER.wide; // keep it inside a phone's narrow frame
-    hc.rotation.y = still ? 0.3 : t * 0.45; hc.position.y = cloverAt[1] + (still ? 0 : Math.sin(t * 1.2) * 0.25);
-    hc.position.x = house.halo.position.x = house.cloverLight.position.x = cloverAt[0];
+    hc.rotation.y = still ? 0.3 : .18 + Math.sin(t*.73)*.48; hc.position.y = cloverAt[1] + (still ? 0 : Math.sin(t * 1.2) * 0.25);
+    const porch = webDeskTrigger ? 1-ease(clamp(p)) : 0;
+    hc.position.y += porch * (portrait ? .96 : 1.35);
+    const heroSize = portrait ? lerp(1, lastH < 750 ? .7 : .87, porch) : 1;
+    hc.scale.setScalar(2.1 * heroSize); house.halo.scale.setScalar(heroSize);
+    hc.position.x = house.halo.position.x = house.cloverLight.position.x = lerp(cloverAt[0],portrait ? 6.2 : 9.7,porch);
+    if (house.hills) {
+      house.hills.visible = inside < .98;
+      house.hills.material.color.setScalar(1-.84*dusk);
+    }
     hc.visible = house.halo.visible = inside < 0.9; // outside views only: it would float into the upstairs rooms
     house.halo.position.y = hc.position.y; house.halo.lookAt(camera.position); house.halo.material.opacity = 0.45 * (1 - inside);
 
@@ -680,8 +726,8 @@ async function boot() {
     // a few times a second for the small things that turn. A camera gliding past still furniture needs none.
     const casting = inside !== shadowAt.inside || doorOpen !== shadowAt.door || bursts.length || inspecting || hovered || glowing.size;
     const wait = still ? (p !== lastShadowProgress || casting ? 1 / 24 : Infinity)
-      : casting || hc.visible ? 1 / 24 : snapCenter.distanceTo(shadowAt.center) > shadowSpan * 0.25 ? 0 : 1 / 4;
-    if (first || t - lastShadow >= wait) {
+      : casting ? 1 / 24 : hc.visible ? 1 / 8 : snapCenter.distanceTo(shadowAt.center) > shadowSpan * 0.25 ? 0 : 1 / 4;
+    if (renderer.shadowMap.enabled && (first || t - lastShadow >= wait)) {
       renderer.shadowMap.needsUpdate = true; lastShadow = t; lastShadowProgress = p;
       shadowAt.inside = inside; shadowAt.door = doorOpen; shadowAt.center.copy(snapCenter);
     }

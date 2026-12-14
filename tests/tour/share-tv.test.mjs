@@ -59,7 +59,7 @@ test('LUCKY and the TV stand in the living room and open X-VISOR and the team /s
   assert.equal(house.live.length, 1, 'the TV keeps its own clock');
   assert.equal(SHARE_TV_HREF, '/share/?ref=O5F3LN');
   const living = html.split('data-scene="living"')[1].split('</section>')[0];
-  assert.match(living, /data-item="lucky" href="\/xvisor\/"[^>]*>🤖 ลัคกี้ AI ผู้ช่วย X-Visor</);
+  assert.match(living, /data-item="lucky" href="\/xvisor\/"[^>]*>🤖 ลัคกี้ หุ่นประจำบ้าน myClover</);
   assert.match(living, /data-item="share-tv" href="\/share\/\?ref=O5F3LN"[^>]*>📺 แชร์ให้ลูกค้า · \/share</);
   for (const url of Object.values(SHARE_ASSETS)) assert.match(url, /^\/share\/assets\/[\w.-]+$/);
 });
