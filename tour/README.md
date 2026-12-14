@@ -12,6 +12,13 @@ WebP), `IMAGE-PROMPTS.md` (what they were generated from).
 `garden.js` builds the planting, lily pond, stone walk and path lights from a fixed seed.
 Each kind of scenery shares one instanced mesh and is excluded from picking. At dusk the
 lamps use a shared glow texture. The garden leaves the view when the house opens.
+
+`foliage.js` draws four sprays on one in-memory atlas at startup (512 px, 384 px on phones).
+The garden, balcony ivy and window reflections reuse the atlas. Each folded spray has four
+triangles. Near trees use more sprays than distant trees. The vertex shader moves the tips
+from one shared clock, which pauses inside the house and with reduced motion. The garden
+test limits the total geometry and checks that planting stays outside the tap targets.
+
 `interiors.js` builds the room fittings and paints contact shadows in room coordinates.
 When moving furniture, update its footprint in `contacts` to keep it grounded on phones.
 

@@ -14,7 +14,7 @@ import * as THREE from './vendor/three.module.min.js';
 import {RoundedBoxGeometry} from './vendor/RoundedBoxGeometry.js';
 import {buildExhibit} from './exhibit.js';
 import {interiorDetails} from './interiors.js';
-import {plantGarden} from './garden.js';
+import {plantGarden, balconyPlants} from './garden.js?v=leaves1';
 import {makeLucky} from './lucky.js';
 import {FONT, imageTex} from './textures.js';
 import {batchStaticSiblings} from './batching.js';
@@ -231,7 +231,9 @@ export function buildHouse({renderer, hd, tex, found, mobile, opened = new Set()
   }
   garden.add(hills);
   const flowers = out.flowers = group(garden);
-  out.pathLight = plantGarden(flowers, {M, tex, shade, mobile, webDesk});
+  const {pathLight,plants} = plantGarden(flowers, {M, tex, shade, mobile, webDesk});
+  out.pathLight = pathLight;
+  out.plants = plants;
   { // Ground cover is only a few pixels tall: reserve bevelled leaves for the hero and quest.
     const N = hd ? 900 : mobile ? 260 : 480, leafMat = M('#3f9a57', {roughness: 0.6, side: THREE.DoubleSide});
     const meadowLeaf = new THREE.ShapeGeometry(leafShape, 3);
@@ -324,11 +326,18 @@ export function buildHouse({renderer, hd, tex, found, mobile, opened = new Set()
     const gradient = c.createLinearGradient(0,0,0,h);
     for (const [k,colour] of [[0,'#142d35'],[.41,'#397480'],[.82,'#91b4a3'],[1,'#476150']]) gradient.addColorStop(k,colour);
     c.fillStyle = gradient; c.fillRect(0,0,w,h);
-    for (let i = 0; i < 42; i++) {
-      c.fillStyle = i%2 ? 'rgba(11,52,50,.49)' : 'rgba(28,72,58,.45)';
-      c.beginPath();
-      c.ellipse(i*13,242+Math.cos(i*.23)*28,26,38+Math.sin(i*8)*24,0,0,7); c.fill();
+    // Reuse the tree silhouette in the glazing without another scene render.
+    const atlas=plants.atlas.image, half=atlas.width/2;
+    c.save(); c.globalAlpha=.63;
+    for(let i=0;i<12;i++) {
+      const y=138+Math.cos(i*.91)*26;
+      c.drawImage(atlas,0,0,half,half,i*46-50,y,136,153);
     }
+    c.restore();
+    const shade=c.createLinearGradient(0,145,0,h);
+    shade.addColorStop(0,'rgba(13,50,55,0)');
+    shade.addColorStop(1,'rgba(10,43,47,.9)');
+    c.fillStyle=shade; c.fillRect(0,145,w,h-145);
     for (const side of [1,-1]) {
       c.save();
       if (side < 0) { c.translate(w,0); c.scale(-1,1); }
@@ -420,19 +429,13 @@ export function buildHouse({renderer, hd, tex, found, mobile, opened = new Set()
   bx(upper,[9.31,.028,.064],[3.85,3.17,FZ+.57],strip);
   bx(upper,[6.73,.154,.16],[-4.2,3.244,FZ+1.37],cedar);
   for (let i=0;i<6;i++) bx(upper,[.046,.922,.062],[-7.41+i*1.284,3.408,FZ+1.325],bronze);
-  const ivy = M('#397a46'), tips = M('#78aa42');
-  const ivyLeaf = geo('ico',[.145,0]);
-  const sprig = (x,y,z,mat) => place(new THREE.Mesh(ivyLeaf,mat),upper,x,y,z);
-  for (const [x,y,z,w] of [[-6.1,3.405,FZ+1.47,2.27],[-2.25,3.405,FZ+1.47,1.98],[2.6,3.797,FZ+.38,2.55],[5.8,3.797,FZ+.38,2.55]]) {
+  const planters = [[-6.1,3.405,FZ+1.47,2.27],[-2.25,3.405,FZ+1.47,1.98],
+    [2.6,3.797,FZ+.38,2.55],[5.8,3.797,FZ+.38,2.55]];
+  for (const [x,y,z,w] of planters) {
     bx(upper,[w,.29,.378],[x,y,z],walnut);
     bx(upper,[w+.06,.06,.41],[x,y+.29,z],cedar);
-    for(let k=0;k<12;k++){
-      const xx=x+(k/11-.5)*(w-.21);
-      const vine=sprig(xx,y+.356,z+.09,k%3?ivy:tips);
-      vine.scale.set(1.2,1+Math.sin(k*4)*.42,1.14);
-      if(k%3===1) sprig(xx,y+.25,z+.196,ivy).scale.set(.59,1.62,.52);
-    }
   }
+  balconyPlants(upper,planters,plants);
 
   /* ================= ROOFS: two hip roofs + solar panels (lift away when inside) ================= */
   const roof = out.roof = group(root);

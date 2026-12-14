@@ -11,7 +11,7 @@ import {RoomEnvironment} from './vendor/RoomEnvironment.js';
 import Lenis from './vendor/lenis.mjs';
 import {createGovernor, updateGovernor, pixelRatio} from './quality.js';
 import {makeTextures, FONT} from './textures.js';
-import {buildHouse, H, F2, CLOVER_ROOMS, HERO_CLOVER} from './house.js?v=interior2';
+import {buildHouse, H, F2, CLOVER_ROOMS, HERO_CLOVER} from './house.js?v=leaves1';
 import {initGuide} from './guide.js';
 import {initOfficePortfolio} from './portfolio.js?v=20261109-caio';
 
@@ -636,6 +636,8 @@ async function boot() {
     // empty grass plain through the open facade on narrow displays.
     house.ground.visible = house.garden.visible = inside < .995;
     house.pathLight.opacity = .11 + dusk*.86;
+    house.plants.dusk.value = dusk;
+    if (!still && house.flowers.visible) house.plants.clock.value += dt;
     if (house.webDesk) house.webDesk.visible = p < 0.8 || p > fin - 0.4;
     const shift = camera.aspect > 1.15 ? -0.17 * inside : 0; // desktop: room sits beside the card
     const lift = portrait ? (0.15 - .14*guideBlend) * inside : 0; // phone: room sits above the card, not below an empty sky
