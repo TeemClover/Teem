@@ -48,7 +48,7 @@ The office centre stays empty for circulation. Two chairs tuck under the rear wo
 
 All destination links, including the inspect panel and fallback HTML, use a new tab with `noopener noreferrer`. In-page room navigation stays in the house. Arrows/checkmarks and link titles distinguish states without relying only on colour.
 
-A static anatomical torso stands by the kitchen's left wall and opens `/routinex/absorb/` for the nutrition/body learning journey. The stylized teaching model uses shared native geometry and materials, without another image download or animation. The upper-storey fascia sits 2 cm ahead of the slab face to prevent the coplanar shimmer seen from outside; the SD/HD browser checks verify the actual geometry clearance.
+A static anatomical torso stands by the kitchen's left wall and opens `/routinex/absorb/` for the nutrition/body learning journey. The stylized teaching model in `exhibit.js` combines a contoured bust, raised enamel pieces and a turned stand in one pickable group. It uses native Three.js geometry and adds no image downloads. The upper-storey fascia sits 2 cm ahead of the slab face to prevent the coplanar shimmer seen from outside; the SD/HD browser checks verify the actual geometry clearance.
 
 **Lucky** is the robot host of myClover. The homepage uses one articulated figure
 (`lucky.js`) both in the living room and beside a keyboard-accessible button on the porch.

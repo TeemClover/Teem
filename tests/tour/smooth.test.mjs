@@ -129,3 +129,16 @@ test('each room has a local floor shadow layer that cannot intercept taps', t =>
     assert.equal(floor.receiveShadow, false);
   }
 });
+
+test('the whole anatomy exhibit lifts as one object and fits the mobile kitchen', t => {
+  const h = house(t, true);
+  const exhibit = h.hotspots.find(item => item.id === 'absorb').root;
+  const bounds = new THREE.Box3().setFromObject(exhibit);
+  const [kitchen] = h.areas.get('kitchen');
+  assert.equal(exhibit.parent, kitchen);
+  assert.ok(bounds.min.x > .1 && bounds.max.x < 2.48, 'clear of partition and counter');
+  assert.ok(bounds.max.y < 3.2 && bounds.min.y > -.1);
+  exhibit.traverse(part => {
+    if (part.isMesh) assert.equal(part.userData.item,'absorb');
+  });
+});
