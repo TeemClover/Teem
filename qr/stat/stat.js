@@ -9,8 +9,8 @@
     if (saved !== null && [1, 7, 30, 90, 0].indexOf(Number(saved)) >= 0) days = Number(saved);
   } catch (e) {}
 
-  var TARGETS = { routinex: 'RoutineX', video: 'คลิปเปิดกล่อง', instagram: 'Instagram', tiktok: 'TikTok', facebook: 'Facebook' };
-  var ORDER = ['routinex', 'video', 'instagram', 'tiktok', 'facebook'];
+  var TARGETS = { intro: 'ทำความรู้จัก (คลิปพี่นุ่น)', routinex: 'RoutineX', video: 'คลิปเปิดกล่อง', instagram: 'Instagram', tiktok: 'TikTok', facebook: 'Facebook' };
+  var ORDER = ['intro', 'routinex', 'video', 'instagram', 'tiktok', 'facebook'];
   var OS = { ios: 'iPhone', android: 'Android', mobile: 'มือถืออื่น', desktop: 'คอมพิวเตอร์' };
   var APP = { line: 'ใน LINE', facebook: 'ใน Facebook', instagram: 'ใน Instagram', tiktok: 'ใน TikTok' };
   var METRICS = { visitors: 'เครื่องไม่ซ้ำ', views: 'เปิดหน้า', clicks: 'กดต่อ' };

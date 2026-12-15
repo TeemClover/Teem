@@ -1,6 +1,6 @@
 /* /qr/1216/ · หน้าที่คนสแกน QR จากซอง RoutineX มาเจอ
    หน้าเต็มจอพอดีทุกทรงมือถือ ไม่ต้องเลื่อน: แผงปุ่มชิดล่าง ขนาดตามความสูงจอ
-   โปสเตอร์ HabiX ด้านบนย่อ/ขยายให้ซองไม่โดนแผงบัง (/qr/qr.js ตั้ง --pw) ด้านข้างที่เหลือเติมด้วยโปสเตอร์เบลอ
+   โปสเตอร์ HabiX ด้านบนเต็มความกว้างคอลัมน์ (/qr/qr.js ตั้ง --pw) จอกว้างกว่า 480px ด้านข้างเติมด้วยโปสเตอร์เบลอ
    เขียว HabiX #3FA834 · กรม RoutineX #17205c · ตัวอักษรชุดเดียวกับ /share (IBM Plex Sans Thai + Manrope, OFL) */
 @font-face{font-family:"IBM Plex Sans Thai";src:url('/xircle/assets/fonts/ibm-plex-sans-thai-thai-400.woff2') format('woff2');font-weight:400;font-display:swap;unicode-range:U+0E00-0E7F}
 @font-face{font-family:"IBM Plex Sans Thai";src:url('/xircle/assets/fonts/ibm-plex-sans-thai-thai-600.woff2') format('woff2');font-weight:600;font-display:swap;unicode-range:U+0E00-0E7F}
@@ -33,14 +33,9 @@ a{color:inherit;-webkit-tap-highlight-color:transparent}
 .backdrop{position:fixed;inset:-40px;z-index:0;background:url('/qr/1216/assets/bg.jpg') center 30%/cover no-repeat;filter:blur(26px) saturate(1.15);opacity:.6;pointer-events:none}
 .backdrop::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#e8f8eb66 0%,#d9f5dfcc 62%,var(--mint2) 100%)}
 
-/* ---------- โปสเตอร์: ชิดบน กว้าง --pw ค่อย ๆ จางลงด้านล่าง ---------- */
+/* ---------- โปสเตอร์: ชิดบน เต็มความกว้างคอลัมน์เสมอ (15 ธ.ค. Teem: ไม่ย่อ ไม่จางขอบซ้ายขวา) ค่อย ๆ จางลงด้านล่าง ---------- */
 .poster{position:absolute;z-index:0;left:50%;top:0;width:var(--pw,var(--w));translate:-50% 0;pointer-events:none;
   -webkit-mask-image:linear-gradient(180deg,#000 80%,#0000 98%);mask-image:linear-gradient(180deg,#000 80%,#0000 98%)}
-.is-narrow .poster{
-  -webkit-mask-image:linear-gradient(90deg,#0000,#000 9%,#000 91%,#0000),linear-gradient(180deg,#000 80%,#0000 98%);
-  -webkit-mask-composite:source-in;
-  mask-image:linear-gradient(90deg,#0000,#000 9%,#000 91%,#0000),linear-gradient(180deg,#000 80%,#0000 98%);
-  mask-composite:intersect}
 .poster img{width:100%;height:auto;animation:settle 1.4s var(--ease) both}
 @keyframes settle{from{opacity:0;transform:scale(1.05)}to{opacity:1;transform:none}}
 
@@ -56,6 +51,29 @@ a{color:inherit;-webkit-tap-highlight-color:transparent}
 .panel{flex:none;position:relative;display:grid;gap:clamp(7px,calc(var(--vh)*1.2),11px);padding:clamp(9px,calc(var(--vh)*1.4),13px);border-radius:30px;
   background:#ffffffb8;border:1px solid #ffffffcc;backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);
   box-shadow:0 30px 60px -30px #1b5e2699,0 1px 0 #fff inset}
+
+/* 0 · ทำความรู้จัก: คลิปพี่นุ่น เล่นในหน้า (บนสุด) */
+.intro{appearance:none;border:0;font:inherit;cursor:pointer;width:100%;text-align:left;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;
+  padding:clamp(7px,calc(var(--vh)*1.1),10px) 12px clamp(7px,calc(var(--vh)*1.1),10px) 8px;border-radius:22px;color:#fff;
+  background:linear-gradient(115deg,#4fc243 0%,var(--green) 45%,var(--deep) 100%);
+  box-shadow:0 16px 30px -16px #1b5e26cc,0 1px 0 #ffffff55 inset;touch-action:manipulation;transition:transform .25s var(--ease);animation:rise .8s var(--ease) .16s both}
+.intro:active{transform:scale(.97)}
+@media (hover:hover){.intro:hover{transform:translateY(-2px)}}
+.intro__thumb{position:relative;width:clamp(40px,calc(var(--vh)*6.6),58px);aspect-ratio:9/16;border-radius:11px;overflow:hidden;background:#ffffff33;box-shadow:0 0 0 2px #ffffffb3,0 8px 14px -8px #0008}
+.intro__thumb img{width:100%;height:100%;object-fit:cover}
+.intro__play{position:absolute;left:50%;top:50%;translate:-50% -50%;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;padding-left:2px;background:#fff;color:var(--green2);box-shadow:0 2px 8px #0005;animation:pulse 2.4s ease-in-out infinite}
+.intro__title{display:block;font-size:clamp(17px,calc(var(--vh)*2.4),20px);font-weight:700;line-height:1.25}
+.intro__sub{display:block;font-size:13px;line-height:1.35;color:#ffffffd9}
+.intro__cta{padding:7px 14px;border-radius:999px;background:#fff;color:var(--deep);font-size:14px;font-weight:700;box-shadow:0 6px 14px -8px #0006}
+
+/* เล่นคลิปในหน้า: แนวตั้ง 9:16 สูงพอดีจอ */
+.player{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));background:#0b1a10e6;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:fade .25s ease both}
+.player[hidden]{display:none}
+.player__box{position:relative;margin-top:48px;height:min(calc(var(--vh)*100 - 96px),calc((100vw - 28px)*16/9));aspect-ratio:9/16;box-shadow:0 30px 60px -20px #000c}
+.player__frame{width:100%;height:100%;border-radius:20px;overflow:hidden;background:#000}
+.player__frame iframe{width:100%;height:100%;border:0;display:block}
+.player__x{position:absolute;z-index:2;top:-48px;right:0;width:40px;height:40px;border:0;border-radius:50%;display:grid;place-items:center;background:#ffffff26;color:#fff;cursor:pointer}
+@keyframes fade{from{opacity:0}to{opacity:1}}
 
 /* 1 · Social */
 .social{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;animation:rise .8s var(--ease) .22s both}

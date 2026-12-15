@@ -131,8 +131,10 @@ test('หน้า /qr/1216/ ส่งสถิติ และปุ่มท�
   assert.match(html, /<script src="\/qr\/qr\.js/);
   assert.match(js, /\/api\/qr-stat/);
   const goes = [...html.matchAll(/data-go="([a-z]+)"/g)].map(m => m[1]);
-  assert.deepEqual(goes.sort(), ['facebook', 'instagram', 'routinex', 'tiktok', 'video']);
+  assert.deepEqual(goes.sort(), ['facebook', 'instagram', 'intro', 'routinex', 'tiktok', 'video']);
   for (const g of goes) assert.ok(lib.TARGETS.includes(g), g);
+  assert.ok(html.indexOf('class="intro"') < html.indexOf('class="social"'), 'ปุ่มทำความรู้จักอยู่บนสุด');
   assert.ok(html.indexOf('class="social"') < html.indexOf('class="hero"'), 'social อยู่ก่อนรายละเอียดสินค้า');
+  assert.match(html, /data-yt="[\w-]{6,20}"/, 'ปุ่มทำความรู้จักมีรหัสคลิป YouTube');
   assert.match(html, /instagram\.com\/habix\.official\//);
 });
