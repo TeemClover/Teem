@@ -191,7 +191,8 @@ h2{font:800 calc(36 * var(--fs))/1.15 var(--thai);text-align:center;color:#fff}
 .play::before{content:"";margin-left:calc(5 * var(--u));border-left:calc(20 * var(--u)) solid #fff;border-top:calc(12 * var(--u)) solid transparent;border-bottom:calc(12 * var(--u)) solid transparent}
 .vid-label{position:absolute;z-index:1;left:calc(16 * var(--u));right:calc(16 * var(--u));bottom:calc(14 * var(--u));color:#fff;text-align:left;font-weight:700;font-size:calc(24 * var(--fs))}
 .vid-label small{display:block;font:700 calc(15 * var(--fs))/1.4 var(--display);letter-spacing:.2em;color:var(--lime)}
-.vid.live{aspect-ratio:9/16;cursor:default;background:#000}
+/* 9:16 counts the inside only (not the lime border) so the YouTube clip fills it with no black bars */
+.vid.live{box-sizing:content-box;width:calc(100% - 12 * var(--u));margin-inline:auto;aspect-ratio:9/16;cursor:default;background:var(--lime)}
 .vid.live::after{display:none}
 .vid.live .yt,.vid.live iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
 .vid.live .poster{position:absolute;inset:0;z-index:1;border:0;margin:0;padding:0;background:#000;cursor:pointer;transition:opacity .45s ease}
