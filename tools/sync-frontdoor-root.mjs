@@ -67,7 +67,7 @@ export function renderTourRoot(source, porch) {
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${description}">`)
     .replace('<meta name="theme-color" content="#14281d">', `<meta name="theme-color" content="#14281d">\n${legacy}`)
-    .replace('</head>', `<link rel="stylesheet" href="/tour/porch.css?v=3">\n<script src="/tour/porch.js?v=2" defer></script>\n${entryJsonLd(porch)}\n</head>`)
+    .replace('</head>', `<link rel="stylesheet" href="/tour/porch.css?v=4">\n<script src="/tour/porch.js?v=2" defer></script>\n${entryJsonLd(porch)}\n</head>`)
     .replace('<body>', '<body class="front-door">')
     .replace('aria-label="myClover หน้าแรก" target="_blank" rel="noopener noreferrer"', 'aria-label="myClover หน้าแรก"')
     .replace(hero, () => porch.trim())

@@ -119,6 +119,8 @@ body:has(#web-desk[open], #guide-map[open]) { overflow: hidden; }
 .guide-actions .guide-next { padding-inline:19px; border-radius:32px }
 .guide-title::before { content:""; display:inline-block; margin:0 9px 2px 3px; width:7px; height:7px; border-radius:50%; background:#10ab73; box-shadow:0 0 0 4px #109c6721 }
 .guide-feature:hover { text-decoration:underline; text-underline-offset:4px }
+.guide-line .guide-xvisor { pointer-events:auto; color:#0b6a4e; font-weight:700; text-underline-offset:3px }
+.guide-line .guide-xvisor:focus-visible { outline:3px solid #d79b22; outline-offset:2px }
 .guide-bubble .guide-close { position:absolute; right:1px; top:2px; width:44px; font-size:24px }
 .house-guide button:focus-visible { outline:3px solid #d79b22; outline-offset:2px }
 .guided .scene .card, .guided .scene-hero, body:has(.inspect.open) .house-guide { visibility:hidden }
@@ -133,7 +135,10 @@ body:has(#web-desk[open], #guide-map[open]) { overflow: hidden; }
 #guide-map [data-stop] { display:flex; width:100%; align-items:center; justify-content:space-between; margin-top:10px; padding:12px 16px; border:1px solid #ffffffbc; border-radius:17px; background:#ffffffa8; text-align:left }
 #guide-map [data-stop]:hover { background:#e1f8ef; border-color:#12866145 }
 #guide-map small { color:#0b694e; font-weight:600 }
-@media (max-width:360px) { #guide-map [data-stop] { padding:10px; font-size:14px } }
+#guide-map .guide-map-xvisor { display:flex; align-items:center; justify-content:space-between; min-height:44px; margin-top:10px; padding:12px 16px; border:1px solid #e7c96a; border-radius:17px; background:linear-gradient(135deg,#fffbea,#f6e7b0); color:inherit; font:600 15px/1.35 var(--font); text-decoration:none }
+#guide-map .guide-map-xvisor:hover { background:#fff3c4 }
+#guide-map .guide-map-xvisor small { color:#7a5a0c }
+@media (max-width:360px) { #guide-map :is([data-stop],.guide-map-xvisor) { padding:10px; font-size:14px } }
 @media (max-width:960px), (orientation:portrait), (max-height:620px) {
   .house-guide { width:min(409px,calc(100vw - 46px)); top:26svh; left:calc(50% - 8px); translate:-50% 0; display:flex; align-items:center; gap:6px }
   .house-guide .guide-bot { flex:0 0 clamp(78px,25vw,128px); height:clamp(112px,17svh,170px); margin:0 }
