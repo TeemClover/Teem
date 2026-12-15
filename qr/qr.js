@@ -1,5 +1,5 @@
 /* /qr/<code>/ · สคริปต์ร่วมของหน้าที่ QR บนสินค้าชี้มา
-   1) จัดโปสเตอร์ให้พอดีจอ: ซองต้องไม่โดนแผงปุ่มบัง จอเตี้ยย่อโปสเตอร์ จอสูงเต็มความกว้าง
+   1) โปสเตอร์เต็มความกว้างคอลัมน์เสมอ (15 ธ.ค. 2569 Teem: ไม่ย่อ ไม่จางขอบซ้ายขวา)
    2) เก็บสถิติ: เปิดหน้า (view) และกดปุ่มไหนต่อ (click) ส่งไป /api/qr-stat
       รหัสเครื่องสุ่มเก็บใน localStorage ใช้นับเครื่องไม่ซ้ำเท่านั้น ไม่มีข้อมูลส่วนตัว */
 (function () {
@@ -7,26 +7,44 @@
   var body = document.body;
   var code = body.getAttribute('data-qr') || '';
 
-  /* ---------- 1 · พอดีจอ ---------- */
-  var RATIO = 1672 / 941;   // สูง/กว้าง ของโปสเตอร์
-  var SHOW = 0.665;         // ต้องเห็นถึงก้นซอง (66% ของความสูงโปสเตอร์)
-  var OVERLAP = 30;         // ให้แผงทับขอบล่างซองได้นิดหน่อย
-  var panel = document.getElementById('panel');
+  /* ---------- 1 · โปสเตอร์เต็มความกว้าง ---------- */
   function fit() {
-    if (!panel) return;
-    var vw = document.documentElement.clientWidth;
-    var col = Math.min(vw, 480);
-    var avail = panel.getBoundingClientRect().top + OVERLAP;
-    var h = Math.min(col * RATIO, Math.max(avail, 200) / SHOW);
-    var w = Math.round(h / RATIO);
-    body.style.setProperty('--pw', w + 'px');
-    body.classList.toggle('is-narrow', w < vw - 2);
+    var col = Math.min(document.documentElement.clientWidth, 480);
+    body.style.setProperty('--pw', col + 'px');
   }
   fit();
   var t = 0;
   window.addEventListener('resize', function () { cancelAnimationFrame(t); t = requestAnimationFrame(fit); });
-  if (window.ResizeObserver && panel) new ResizeObserver(fit).observe(panel);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+
+  /* ---------- 1b · เล่นคลิป YouTube ในหน้า (ปุ่ม data-yt) ---------- */
+  var player = document.getElementById('player');
+  var frame = player && player.querySelector('.player__frame');
+  var opener = null;
+  function openClip(id, from) {
+    if (!player || !/^[\w-]{6,20}$/.test(id)) return;
+    opener = from || null;
+    frame.innerHTML = '';
+    var f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&playsinline=1&rel=0&modestbranding=1';
+    f.title = player.getAttribute('aria-label') || 'YouTube';
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    f.allowFullscreen = true;
+    frame.appendChild(f);
+    player.hidden = false;
+    var x = player.querySelector('.player__x'); if (x) x.focus();
+  }
+  function closeClip() {
+    if (!player || player.hidden) return;
+    player.hidden = true;
+    frame.innerHTML = '';                       // หยุดเสียงทันที
+    if (opener) opener.focus();
+  }
+  document.addEventListener('click', function (event) {
+    var b = event.target.closest && event.target.closest('[data-yt]');
+    if (b) { event.preventDefault(); openClip(b.getAttribute('data-yt'), b); return; }
+    if (player && !player.hidden && (event.target === player || (event.target.closest && event.target.closest('.player__x')))) closeClip();
+  });
+  document.addEventListener('keydown', function (event) { if (event.key === 'Escape') closeClip(); });
 
   /* ---------- 2 · สถิติ ---------- */
   function visitor() {
