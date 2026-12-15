@@ -296,7 +296,7 @@ h2{font:800 calc(36 * var(--fs))/1.15 var(--thai);text-align:center;color:#fff}
 
 <main class="page">
   <!-- Hero -->
-  <section class="hero">
+  <section class="hero" data-reach="hero">
     <span class="pill reveal"><img src="assets/habix-logo-green.webp" alt="HabiX"></span>
     <div class="hello reveal"><h1>Better Habits,<br><em>Better you.</em></h1></div>
     <div class="box-wrap reveal"><img src="assets/routinex-sachets.webp" alt="ซอง RoutineX Daily Routine Pack"></div>
@@ -305,7 +305,7 @@ h2{font:800 calc(36 * var(--fs))/1.15 var(--thai);text-align:center;color:#fff}
   </section>
 
   <!-- Intro video -->
-  <section class="reveal">
+  <section class="reveal" data-reach="video">
     <div class="eyebrow">Chapter 01</div>
     <h2>รู้จัก RoutineX ใน 3 นาที</h2>
     <div class="divider"><i></i></div>
@@ -317,7 +317,7 @@ h2{font:800 calc(36 * var(--fs))/1.15 var(--thai);text-align:center;color:#fff}
   </section>
 
   <!-- Product -->
-  <section class="reveal">
+  <section class="reveal" data-reach="product">
     <div class="eyebrow">Chapter 02</div>
     <div class="product">
       <img class="logo" src="assets/routinex-logo.webp" alt="RoutineX">
@@ -329,7 +329,7 @@ h2{font:800 calc(36 * var(--fs))/1.15 var(--thai);text-align:center;color:#fff}
   </section>
 
   <!-- Order / ask via LINE -->
-  <section class="reveal">
+  <section class="reveal" data-reach="order">
     <a class="order" href="https://lin.ee/UDHgPkZ" target="_blank" rel="noopener" data-go="line">
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3C6.5 3 2 6.6 2 11c0 3.9 3.5 7.2 8.3 7.9.3.1.8.2.9.5.1.3.1.7 0 1l-.1.9c0 .3-.2 1 .9.5s5.9-3.5 8-6c1.5-1.6 2-3.2 2-4.8C22 6.6 17.5 3 12 3zM8.3 13.4H6.4c-.3 0-.5-.2-.5-.5V9.1c0-.3.2-.5.5-.5s.5.2.5.5v3.3h1.4c.3 0 .5.2.5.5s-.2.5-.5.5zm2-.5c0 .3-.2.5-.5.5s-.5-.2-.5-.5V9.1c0-.3.2-.5.5-.5s.5.2.5.5v3.8zm4.6 0c0 .2-.1.4-.3.5h-.2c-.2 0-.3-.1-.4-.2l-2-2.6v2.3c0 .3-.2.5-.5.5s-.5-.2-.5-.5V9.1c0-.2.1-.4.3-.5h.2c.2 0 .3.1.4.2l2 2.6V9.1c0-.3.2-.5.5-.5s.5.2.5.5v3.8zm3.1-2.4c.3 0 .5.2.5.5s-.2.5-.5.5h-1.4v.9h1.4c.3 0 .5.2.5.5s-.2.5-.5.5h-1.9c-.3 0-.5-.2-.5-.5V9.1c0-.3.2-.5.5-.5H18c.3 0 .5.2.5.5s-.2.5-.5.5h-1.4v.9H18z"/></svg>
       <span>สั่งซื้อสินค้า/สอบถามเพิ่มเติม</span>
@@ -337,7 +337,7 @@ h2{font:800 calc(36 * var(--fs))/1.15 var(--thai);text-align:center;color:#fff}
   </section>
 
   <!-- Social -->
-  <section class="reveal">
+  <section class="reveal" data-reach="social">
     <div class="eyebrow">Stay connected</div>
     <h2>ติดตาม HabiX</h2>
     <div class="divider"><i></i></div>
@@ -352,7 +352,7 @@ h2{font:800 calc(36 * var(--fs))/1.15 var(--thai);text-align:center;color:#fff}
   </section>
 
   <!-- Closing -->
-  <section class="closing reveal">
+  <section class="closing reveal" data-reach="end">
     <div class="divider"><i></i></div>
     <b>Better Habits.<br><em>Better You.</em></b>
     <span class="pill"><img src="assets/habix-logo-green.webp" alt="HabiX"></span>
@@ -409,6 +409,10 @@ document.querySelectorAll('[data-yt]').forEach(b=>b.addEventListener('click',e=>
 const box=document.getElementById('introBox'),poster=document.getElementById('introPoster');
 const ytId=box.dataset.ytId,ytUrl='https://www.youtube.com/watch?v='+ytId;
 let yt=null,ytReady=false,ytLoading=false,wantPlay=false;
+/* สถิติ "ดูคลิปถึงไหน": play ตอนเริ่มเล่น แล้ว 10/25/50/75/90/100% ครั้งเดียวต่อการเปิดหน้า (ส่งผ่าน /qr/qr.js) */
+const MARKS=[10,25,50,75,90,100],marked={};let tick=0;
+function mark(m){if(marked[m])return;marked[m]=1;if(window.qrTrack)window.qrTrack('watch',String(m))}
+function progress(){try{const d=yt.getDuration(),p=d?yt.getCurrentTime()/d*100:0;MARKS.forEach(m=>{if(p>=(m===100?98:m))mark(m)})}catch(e){}}
 function ytState(){try{return yt.getPlayerState()}catch(e){return -1}}
 function startClip(){
   wantPlay=true;yt.unMute();yt.setVolume(100);yt.playVideo();
@@ -422,7 +426,10 @@ function loadYT(){
       playerVars:{autoplay:0,playsinline:1,controls:1,rel:0,modestbranding:1,loop:1,playlist:ytId,iv_load_policy:3,fs:1},
       events:{
         onReady:()=>{ytReady=true;if(wantPlay)startClip()},
-        onStateChange:e=>{if(e.data===1)box.classList.add('playing')}
+        onStateChange:e=>{
+          if(e.data===1){box.classList.add('playing');mark('play');if(!tick)tick=setInterval(progress,1000)}
+          else{clearInterval(tick);tick=0;if(e.data===0)mark(100)}
+        }
       }});
   };
   const t=document.createElement('script');t.src='https://www.youtube.com/iframe_api';t.async=true;
@@ -442,6 +449,6 @@ document.getElementById('playerX').addEventListener('click',closePlayer);
 player.addEventListener('click',e=>{if(e.target===player)closePlayer()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closePlayer()});
 </script>
-<script src="/qr/qr.js?v=20261215c"></script>
+<script src="/qr/qr.js?v=20261215d"></script>
 </body>
 </html>
