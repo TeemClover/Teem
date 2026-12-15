@@ -124,17 +124,20 @@ test('ฐานข้อมูลจริง: นับเปิด เคร�
   await db.close();
 });
 
-test('หน้า /qr/1216/ ส่งสถิติ และปุ่มทุกตัวมี data-go ที่ API รับ', async () => {
+test('หน้า /qr/1216/ (Digital Card) ส่งสถิติ และปุ่มทุกตัวมี data-go ที่ API รับ', async () => {
   const html = await read('qr/1216/index.html');
   const js = await read('qr/qr.js');
   assert.match(html, /data-qr="1216"/);
   assert.match(html, /<script src="\/qr\/qr\.js/);
   assert.match(js, /\/api\/qr-stat/);
   const goes = [...html.matchAll(/data-go="([a-z]+)"/g)].map(m => m[1]);
-  assert.deepEqual(goes.sort(), ['facebook', 'instagram', 'intro', 'routinex', 'tiktok', 'video']);
+  assert.deepEqual([...new Set(goes)].sort(), ['facebook', 'instagram', 'intro', 'line', 'open', 'routinex', 'tiktok']);
   for (const g of goes) assert.ok(lib.TARGETS.includes(g), g);
-  assert.ok(html.indexOf('class="intro"') < html.indexOf('class="social"'), 'ปุ่มทำความรู้จักอยู่บนสุด');
-  assert.ok(html.indexOf('class="social"') < html.indexOf('class="hero"'), 'social อยู่ก่อนรายละเอียดสินค้า');
-  assert.match(html, /data-yt="[\w-]{6,20}"/, 'ปุ่มทำความรู้จักมีรหัสคลิป YouTube');
-  assert.match(html, /instagram\.com\/habix\.official\//);
+  assert.ok(lib.TARGETS.includes('video'), 'ยังรับปุ่มของหน้าเดิมไว้ดูย้อนหลัง');
+  assert.match(html, /data-yt-id="[\w-]{11}"/, 'คลิปพี่นุ่นเป็น YouTube ที่เปลี่ยนรหัสได้ที่เดียว');
+  assert.match(html, /<link rel="canonical" href="https:\/\/www\.myclover\.com\/qr\/1216\/">/);
+  assert.match(html, /og:image" content="https:\/\/www\.myclover\.com\/qr\/1216\/assets\/og\.jpg/);
+  for (const [, src] of html.matchAll(/src="(assets\/[^"?]+)/g)) {
+    await readFile(new URL(`qr/1216/${src}`, root));   // ไฟล์ที่หน้าใช้ต้องมีอยู่จริง
+  }
 });

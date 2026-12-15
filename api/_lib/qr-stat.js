@@ -5,7 +5,8 @@ import { createHash } from 'node:crypto';
 
 export const KINDS = ['view', 'click'];
 export const CODES = ['1216'];
-export const TARGETS = ['', 'intro', 'routinex', 'video', 'instagram', 'tiktok', 'facebook'];
+// open = แตะเปิดการ์ด · line = ปุ่มสั่งซื้อ LINE (Digital Card 15 ธ.ค. 2569) · video = ปุ่มคลิปเปิดกล่องของหน้าเดิม ยังรับไว้
+export const TARGETS = ['', 'open', 'intro', 'routinex', 'line', 'video', 'instagram', 'tiktok', 'facebook'];
 export const RANGES = [1, 7, 30, 90, 0];
 
 const kinds = new Set(KINDS);

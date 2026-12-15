@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 735 919" preserveAspectRatio="xMidYMid slice">
+  <rect width="735" height="919" fill="#1c50c8"/>
+  <g fill="none" stroke-width="40" stroke-linecap="round">
+    <!-- sky ribbon: from the top, down the left, round the bottom-left loop, over the big arc, out the right -->
+    <path stroke="#45a4de" d="M128 -30 C 230 60 280 230 245 380 C 225 470 175 560 130 605 C 90 640 30 625 18 560 C -5 450 60 330 170 265 C 300 190 470 200 590 270 C 670 315 720 370 760 440"/>
+    <!-- periwinkle ribbon: from the top, down the left, along the bottom, up into the loop, down the bottom edge -->
+    <path stroke="#4268f4" d="M215 -30 C 140 90 100 230 108 380 C 115 520 190 650 320 720 C 420 770 540 760 620 690 C 700 615 700 500 630 485 C 560 470 480 540 445 610 C 405 690 395 800 392 950"/>
+    <!-- pale arc, top right -->
+    <path stroke="#c7eff1" stroke-width="42" d="M528 -40 C 540 110 630 215 770 240"/>
+  </g>
+</svg>
