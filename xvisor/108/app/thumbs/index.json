@@ -279,6 +279,10 @@
   "cut-none": {
    "jpg": "thumbs/cut-none.jpg",
    "at": 3.5
+  },
+  "title-card": {
+   "jpg": "thumbs/title-card.jpg",
+   "at": 1.4
   }
  },
  "moods": {
@@ -295,22 +299,27 @@
   "calm": {
    "jpg": "thumbs/mood-calm.jpg",
    "at": 5.73,
-   "seed": 2
+   "seed": 6
   },
   "fun": {
    "jpg": "thumbs/mood-fun.jpg",
    "at": 5.73,
-   "seed": 7
+   "seed": 4
   },
   "news": {
    "jpg": "thumbs/mood-news.jpg",
    "at": 5.73,
-   "seed": 12
+   "seed": 6
   },
   "minimal": {
    "jpg": "thumbs/mood-minimal.jpg",
    "at": 5.73,
-   "seed": 45
+   "seed": 40
+  },
+  "interview": {
+   "jpg": "thumbs/mood-interview.jpg",
+   "at": 5.73,
+   "seed": 4
   }
  }
 }
