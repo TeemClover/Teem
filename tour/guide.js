@@ -58,7 +58,10 @@ export function initGuide({host, jump, inspect, card, lucky}) {
     lucky.greet();
     if (target) return;
     tapped = !tapped;
-    line.textContent = tapped ? 'ดีใจที่ได้เจอคุณครับ! ในบ้านมีโคลเวอร์ซ่อนอยู่ 4 ใบ ลองหาดูนะครับ' : stops[room][1];
+    if (!tapped) { line.textContent = stops[room][1]; return; }
+    // Lucky is the X-VISOR companion: tapping him always offers the way to his own house.
+    const xvisor = Object.assign(document.createElement('a'), {className:'guide-xvisor', href:'/xvisor/', target:'_blank', rel:'noopener noreferrer', textContent:'ไปทำคลิปกับผมที่ X-VISOR ↗'});
+    line.replaceChildren('ดีใจที่ได้เจอคุณครับ! ', xvisor, ' · ในบ้านยังมีโคลเวอร์ซ่อนอยู่ 4 ใบนะครับ');
   });
   next.addEventListener('click', () => {
     if (target) return;
