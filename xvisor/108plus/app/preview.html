@@ -58,7 +58,7 @@ import { isolate } from './lib/settings.mjs';
 import { applyEdits, timelineOf } from './lib/edits.mjs';
 import { cssFilter } from './lib/grade.mjs';
 
-const W = 1080, H = 1920, PRODUCTS = 'products/';
+const W = 1080, H = 1920, PRODUCTS = 'products/', LOGOS = 'logos/';
 const q = new URLSearchParams(location.search);
 const J = f => fetch(f).then(r => (r.ok ? r.json() : null)).catch(() => null);
 const [looks, presets, keywords, settings, lines, heads, source, thumbs] = await Promise.all(['looks.json', 'presets.json', 'keywords.json', 'settings.default.json', 'demo/lines.json', 'demo/heads.json', 'demo/source.json', 'thumbs/index.json'].map(J));
@@ -71,7 +71,7 @@ function fit() {
 addEventListener('resize', fit); fit();
 
 // the clip as a DK-108 Plus job (same as a DK-103 episode, only shorter); one made-up cut so the cut looks have something to do
-const job = { width: W, height: H, fps: 30, duration: source?.duration ?? 7, brand: source?.brand ?? 'habix', cutout: true, heads: heads ?? [], assetBase: PRODUCTS,
+const job = { width: W, height: H, fps: 30, duration: source?.duration ?? 7, brand: source?.brand ?? 'habix', cutout: true, heads: heads ?? [], assetBase: PRODUCTS, logoBase: LOGOS,
   // the demo clip is a locked-off shot: with background = check the looks that play with the background pass here
   bg: { v: 1, shots: [{ t0: 0, t1: source?.duration ?? 7, n: 1, flick: 0.04, soft: 0.12, move: 0.004 }] },
   title: { lead: '6 เดือน', key: 'ผม*กินอะไร*บ้าง', sub: 'เจ้าของแบรนด์เล่าเอง' }, nameTag: source?.nameTag ?? null, cuts: [3.45], lines: lines ?? [] };
