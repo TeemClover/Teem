@@ -9,8 +9,9 @@
     if (saved !== null && [1, 7, 30, 90, 0].indexOf(Number(saved)) >= 0) days = Number(saved);
   } catch (e) {}
 
-  var TARGETS = { intro: 'ทำความรู้จัก (คลิปพี่นุ่น)', routinex: 'RoutineX', video: 'คลิปเปิดกล่อง', instagram: 'Instagram', tiktok: 'TikTok', facebook: 'Facebook' };
-  var ORDER = ['intro', 'routinex', 'video', 'instagram', 'tiktok', 'facebook'];
+  // 15 ธ.ค. 2569 หน้าเป็น Digital Card: open = แตะเปิดการ์ด, intro = แตะคลิปพี่นุ่น/เปิดเสียง, line = ปุ่มสั่งซื้อ LINE · video = ปุ่มคลิปเปิดกล่องของหน้าเดิม (เก็บไว้ดูย้อนหลัง)
+  var TARGETS = { open: 'แตะเปิดการ์ด', intro: 'คลิปพี่นุ่น (เล่น/เปิดเสียง)', routinex: 'RoutineX', line: 'สั่งซื้อ/สอบถาม LINE', instagram: 'Instagram', tiktok: 'TikTok', facebook: 'Facebook', video: 'คลิปเปิดกล่อง (หน้าเดิม)' };
+  var ORDER = ['open', 'intro', 'routinex', 'line', 'instagram', 'tiktok', 'facebook', 'video'];
   var OS = { ios: 'iPhone', android: 'Android', mobile: 'มือถืออื่น', desktop: 'คอมพิวเตอร์' };
   var APP = { line: 'ใน LINE', facebook: 'ใน Facebook', instagram: 'ใน Instagram', tiktok: 'ใน TikTok' };
   var METRICS = { visitors: 'เครื่องไม่ซ้ำ', views: 'เปิดหน้า', clicks: 'กดต่อ' };
