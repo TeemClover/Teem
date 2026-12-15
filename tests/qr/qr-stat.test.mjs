@@ -21,6 +21,15 @@ test('รับเฉพาะเหตุการณ์ที่รู้จ�
   assert.equal(validateEvent({ kind: 'gen', code: '1216' }), null);
   assert.equal(validateEvent([]), null);
   assert.equal(validateEvent({ kind: 'view', code: '1216', vid: 'x' }).visitor, '', 'รหัสเครื่องรูปแบบผิดไม่นับ');
+  // ดูคลิปถึงไหน / เลื่อนถึงไหน / อยู่นานแค่ไหน
+  assert.equal(validateEvent({ kind: 'watch', code: '1216', target: 'play' }).target, 'play');
+  assert.equal(validateEvent({ kind: 'watch', code: '1216', target: '50' }).target, '50');
+  assert.equal(validateEvent({ kind: 'watch', code: '1216', target: '33' }), null);
+  assert.equal(validateEvent({ kind: 'reach', code: '1216', target: 'product' }).kind, 'reach');
+  assert.equal(validateEvent({ kind: 'reach', code: '1216', target: 'routinex' }), null, 'reach ใช้ชื่อส่วนของหน้า ไม่ใช่ปุ่ม');
+  assert.equal(validateEvent({ kind: 'stay', code: '1216', target: '60' }).target, '60');
+  assert.equal(validateEvent({ kind: 'stay', code: '1216' }), null);
+  assert.equal(validateEvent({ kind: 'toString', code: '1216', target: '' }), null, 'ชื่อ kind แปลก ๆ ไม่ผ่าน');
 });
 
 test('แยกชนิดเครื่อง ระบบ + แอป', () => {
@@ -116,7 +125,33 @@ test('ฐานข้อมูลจริง: นับเปิด เคร�
   assert.equal(week.devices[0].device, 'ios');
   assert.equal(week.daily.length, 1);
 
+  // เครื่อง newdevice2 เปิดจดหมาย ดูคลิปถึงครึ่ง เลื่อนถึงสินค้า อยู่ 1–3 นาที
+  await store.accept(req('3.3.3.3'), ev('click', 'newdevice2', 'open'));
+  await store.accept(req('3.3.3.3'), ev('watch', 'newdevice2', 'play'));
+  await store.accept(req('3.3.3.3'), ev('watch', 'newdevice2', '25'));
+  await store.accept(req('3.3.3.3'), ev('watch', 'newdevice2', '50'));
+  await store.accept(req('3.3.3.3'), ev('reach', 'newdevice2', 'video'));
+  await store.accept(req('3.3.3.3'), ev('reach', 'newdevice2', 'product'));
+  await store.accept(req('3.3.3.3'), ev('stay', 'newdevice2', '60'));
+  const more = await store.report(7, '1216');
+  assert.equal(more.summary.clicks, 3, 'แตะเปิดจดหมายไม่นับเป็นกดไปหน้าอื่น');
+  const step = (k, t) => more.steps.find(r => r.kind === k && r.target === t);
+  assert.equal(step('click', 'open').visitors, 1);
+  assert.equal(step('watch', '50').visitors, 1);
+  assert.equal(step('stay', '60').events, 1);
+  assert.ok(more.targets.find(t => t.target === 'open'), 'ตารางปุ่มยังเห็นการแตะเปิดจดหมาย');
+  const p2 = more.people.find(r => r.went === 'instagram,routinex');
+  assert.ok(p2, JSON.stringify(more.people));
+  assert.deepEqual([p2.opened, p2.played, p2.watched, p2.stayed, p2.views, p2.days], [true, true, 50, 60, 1, 1]);
+  assert.equal(p2.reached, 'product,video');
+  assert.equal(p2.id.length, 6);
+
   const all = await store.report(0, '1216');
+  const old = all.people.find(r => r.views === 2 && r.days === 2);
+  assert.ok(old, 'เครื่องเก่าเข้า 2 วัน');
+  assert.equal(old.day_list.split(',').length, 2);
+  assert.equal(all.summary.returning, 1, 'เครื่องที่กลับมาวันอื่น');
+  assert.deepEqual(all.repeat.map(r => [r.days, r.visitors]), [[1, 2], [2, 1]]);
   assert.equal(all.summary.views, 5);
   assert.equal(all.summary.visitors, 3);
   assert.equal(all.summary.fresh, 3);
@@ -136,6 +171,10 @@ test('หน้า /qr/1216/ (Digital Card) ส่งสถิติ และ�
   assert.ok(lib.TARGETS.includes('video'), 'ยังรับปุ่มของหน้าเดิมไว้ดูย้อนหลัง');
   assert.match(html, /data-yt-id="[\w-]{11}"/, 'คลิปพี่นุ่นเป็น YouTube ที่เปลี่ยนรหัสได้ที่เดียว');
   assert.match(html, /<link rel="canonical" href="https:\/\/www\.myclover\.com\/qr\/1216\/">/);
+  const reach = [...html.matchAll(/data-reach="([a-z]+)"/g)].map(m => m[1]);
+  assert.deepEqual(reach, lib.REACH, 'ทุกส่วนของหน้ามี data-reach ตามลำดับ');
+  assert.match(js, /window\.qrTrack = track/);
+  assert.match(html, /qrTrack\('watch'/, 'คลิปส่งสถิติดูถึงไหน');
   assert.match(html, /og:image" content="https:\/\/www\.myclover\.com\/qr\/1216\/assets\/og\.jpg/);
   for (const [, src] of html.matchAll(/src="(assets\/[^"?]+)/g)) {
     await readFile(new URL(`qr/1216/${src}`, root));   // ไฟล์ที่หน้าใช้ต้องมีอยู่จริง

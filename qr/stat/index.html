@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#f6f9ff">
 <link rel="stylesheet" href="/share/share.css?v=20261126d">
 <link rel="stylesheet" href="/share/stat/stat.css?v=20261127b">
-<link rel="stylesheet" href="/qr/stat/stat.css?v=20261209a">
-<script defer src="/qr/stat/stat.js?v=20261209a"></script>
+<link rel="stylesheet" href="/qr/stat/stat.css?v=20261215a">
+<script defer src="/qr/stat/stat.js?v=20261215a"></script>
 </head>
 <body class="stat qrstat">
 <div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -44,9 +44,32 @@
     <section class="kpis" aria-label="ภาพรวม">
       <article class="kpi"><p>เปิดหน้า (สแกน)</p><b id="k-views">0</b><span id="k-last">-</span></article>
       <article class="kpi kpi--buy"><p>เครื่องไม่ซ้ำ</p><b id="k-visitors">0</b><span id="k-fresh">0 เครื่องใหม่</span></article>
+      <article class="kpi"><p>เปิดจดหมาย</p><b id="k-open">0</b><span id="k-open-rate">0% ของเครื่อง</span></article>
+      <article class="kpi"><p>กดดูคลิป</p><b id="k-play">0</b><span id="k-play-rate">0 ดูจบ</span></article>
       <article class="kpi"><p>กดไปหน้าอื่นต่อ</p><b id="k-clicks">0</b><span id="k-clickers">0 เครื่อง</span></article>
       <article class="kpi"><p>อัตรากดต่อ</p><b id="k-rate">0%</b><span>ของเครื่องที่เปิด</span></article>
+      <article class="kpi"><p>กดสั่งซื้อ LINE</p><b id="k-line">0</b><span id="k-line-rate">0% ของเครื่อง</span></article>
+      <article class="kpi"><p>กลับมาซ้ำ</p><b id="k-return">0</b><span>เครื่องที่เข้ามากกว่า 1 วัน</span></article>
     </section>
+
+    <section class="card block">
+      <h2>คนเดินในหน้านี้ถึงไหน</h2>
+      <p class="hint">นับเป็นเครื่องไม่ซ้ำ · % เทียบกับเครื่องที่เปิดหน้า</p>
+      <div class="bars funnel" id="funnel"></div>
+    </section>
+
+    <div class="pair">
+      <section class="card block">
+        <h2>ดูคลิปพี่นุ่นถึงไหน</h2>
+        <p class="hint">เครื่องที่ดูถึงจุดนั้น (คลิป 2:17)</p>
+        <div class="bars funnel" id="watch"></div>
+      </section>
+      <section class="card block">
+        <h2>อยู่ในหน้านานแค่ไหน</h2>
+        <p class="hint">นับทุกครั้งที่เปิด จนออกหรือสลับไปแอปอื่น</p>
+        <div class="bars" id="stay"></div>
+      </section>
+    </div>
 
     <section class="card block trend">
       <div class="trend__head">
@@ -72,6 +95,20 @@
       <h2>กดไปหน้าไหนต่อ</h2>
       <div class="scroll"><table id="targets">
         <thead><tr><th>ไปที่</th><th>กด</th><th>เครื่อง</th><th>% เครื่อง</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </section>
+
+    <section class="card block">
+      <h2>เครื่องเดิมเข้ากี่วัน</h2>
+      <div class="bars" id="repeat"></div>
+    </section>
+
+    <section class="card block">
+      <h2>รายเครื่อง</h2>
+      <p class="hint">ล่าสุดก่อน 500 เครื่อง · รหัสเครื่องสุ่มจากเบราว์เซอร์ ไม่รู้ว่าเป็นใคร</p>
+      <div class="scroll"><table id="people" class="people">
+        <thead><tr><th>เครื่อง</th><th>เปิด</th><th>วันที่เข้า</th><th>จดหมาย</th><th>คลิปถึง</th><th>เลื่อนถึง</th><th>กดไป</th><th>อยู่นานสุด</th><th>ล่าสุด</th></tr></thead>
         <tbody></tbody>
       </table></div>
     </section>

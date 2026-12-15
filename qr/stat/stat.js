@@ -10,11 +10,17 @@
   } catch (e) {}
 
   // 15 ธ.ค. 2569 หน้าเป็น Digital Card: open = แตะเปิดการ์ด, intro = แตะคลิปพี่นุ่น/เปิดเสียง, line = ปุ่มสั่งซื้อ LINE · video = ปุ่มคลิปเปิดกล่องของหน้าเดิม (เก็บไว้ดูย้อนหลัง)
-  var TARGETS = { open: 'แตะเปิดการ์ด', intro: 'คลิปพี่นุ่น (เล่น/เปิดเสียง)', routinex: 'RoutineX', line: 'สั่งซื้อ/สอบถาม LINE', instagram: 'Instagram', tiktok: 'TikTok', facebook: 'Facebook', video: 'คลิปเปิดกล่อง (หน้าเดิม)' };
+  var TARGETS = { open: 'แตะเปิดจดหมาย', intro: 'คลิปพี่นุ่น (เล่น/เปิดเสียง)', routinex: 'RoutineX', line: 'สั่งซื้อ/สอบถาม LINE', instagram: 'Instagram', tiktok: 'TikTok', facebook: 'Facebook', video: 'คลิปเปิดกล่อง (หน้าเดิม)' };
   var ORDER = ['open', 'intro', 'routinex', 'line', 'instagram', 'tiktok', 'facebook', 'video'];
   var OS = { ios: 'iPhone', android: 'Android', mobile: 'มือถืออื่น', desktop: 'คอมพิวเตอร์' };
   var APP = { line: 'ใน LINE', facebook: 'ใน Facebook', instagram: 'ใน Instagram', tiktok: 'ใน TikTok' };
   var METRICS = { visitors: 'เครื่องไม่ซ้ำ', views: 'เปิดหน้า', clicks: 'กดต่อ' };
+  // 15 ธ.ค. 2569: ดูคลิปถึงไหน (watch) · เลื่อนถึงไหน (reach) · อยู่นานแค่ไหน (stay) จาก /qr/qr.js
+  var WATCH = [['play', 'เริ่มดู'], ['10', '10%'], ['25', '25%'], ['50', 'ครึ่งคลิป'], ['75', '75%'], ['90', '90%'], ['100', 'ดูจบ']];
+  var REACH = { hero: 'หน้าแรก', video: 'คลิป', product: 'สินค้า', order: 'ปุ่ม LINE', social: 'โซเชียล', end: 'ท้ายหน้า' };
+  var REACH_ORDER = ['hero', 'video', 'product', 'order', 'social', 'end'];
+  var STAY = [['0', 'ไม่ถึง 10 วิ'], ['10', '10–30 วิ'], ['30', '30 วิ – 1 นาที'], ['60', '1–3 นาที'], ['180', '3–5 นาที'], ['300', '5 นาทีขึ้นไป']];
+  var SHORT = { routinex: 'สินค้า', line: 'LINE', video: 'คลิปเปิดกล่อง', instagram: 'IG', tiktok: 'TikTok', facebook: 'FB' };
 
   function n(v) { return Number(v || 0).toLocaleString('th-TH'); }
   function pct(a, b) { return b ? Math.round(a / b * 100) + '%' : '0%'; }
@@ -63,6 +69,25 @@
       track.appendChild(fill);
       row.appendChild(track);
       row.appendChild(el('span', 'bar__num', n(r.value)));
+      box.appendChild(row);
+    });
+  }
+
+  /* แท่งแบบมี % เทียบฐาน (ใช้กับเส้นทางในหน้า) */
+  function stepBars(box, rows, base) {
+    box.textContent = '';
+    if (!base) { box.appendChild(el('p', 'empty', 'ยังไม่มีข้อมูลในช่วงนี้')); return; }
+    rows.forEach(function (r) {
+      var row = el('div', 'bar');
+      row.appendChild(el('span', 'bar__name', r.label));
+      var track = el('span', 'bar__track');
+      var fill = el('span', 'bar__fill');
+      fill.style.width = (r.value ? Math.max(2, Math.min(100, r.value / base * 100)) : 0) + '%';
+      track.appendChild(fill);
+      row.appendChild(track);
+      var num = el('span', 'bar__num', n(r.value));
+      num.appendChild(el('small', '', pct(r.value, base)));
+      row.appendChild(num);
       box.appendChild(row);
     });
   }
@@ -154,6 +179,48 @@
     $('k-last').textContent = s.last_at ? 'ล่าสุด ' + s.last_at.slice(8, 10) + '/' + s.last_at.slice(5, 7) + ' ' + s.last_at.slice(11) : 'ยังไม่มีคนเปิด';
     $('k-visitors').textContent = n(s.visitors);
     $('k-fresh').textContent = n(s.fresh) + ' เครื่องใหม่ในช่วงนี้';
+    var steps = {};
+    (d.steps || []).forEach(function (r) { steps[r.kind + ':' + r.target] = r; });
+    var got = function (key) { return (steps[key] || {}).visitors || 0; };
+    $('k-open').textContent = n(got('click:open'));
+    $('k-open-rate').textContent = pct(got('click:open'), s.visitors) + ' ของเครื่อง';
+    $('k-play').textContent = n(got('watch:play'));
+    $('k-play-rate').textContent = n(got('watch:100')) + ' เครื่องดูจบ';
+    $('k-line').textContent = n(got('click:line'));
+    $('k-line-rate').textContent = pct(got('click:line'), s.visitors) + ' ของเครื่อง';
+    $('k-return').textContent = n(s.returning);
+
+    stepBars($('funnel'), [
+      { label: 'สแกนเปิดหน้า', value: s.visitors || 0 },
+      { label: 'แตะเปิดจดหมาย', value: got('click:open') },
+      { label: 'เลื่อนถึงคลิป', value: got('reach:video') },
+      { label: 'กดดูคลิป', value: got('watch:play') },
+      { label: 'ดูถึงครึ่งคลิป', value: got('watch:50') },
+      { label: 'ดูคลิปจบ', value: got('watch:100') },
+      { label: 'เลื่อนถึงสินค้า', value: got('reach:product') },
+      { label: 'กดดูรายละเอียดสินค้า', value: got('click:routinex') },
+      { label: 'เลื่อนถึงปุ่ม LINE', value: got('reach:order') },
+      { label: 'กดสั่งซื้อ/สอบถาม LINE', value: got('click:line') },
+      { label: 'เลื่อนถึงท้ายหน้า', value: got('reach:end') },
+    ], s.visitors || 0);
+    stepBars($('watch'), WATCH.map(function (w) { return { label: w[1], value: got('watch:' + w[0]) }; }), s.visitors || 0);
+    bars($('stay'), STAY.map(function (st) { return { label: st[1], value: (steps['stay:' + st[0]] || {}).events || 0 }; }));
+    var rep = {};
+    (d.repeat || []).forEach(function (r) { var k = Math.min(r.days, 4); rep[k] = (rep[k] || 0) + r.visitors; });
+    bars($('repeat'), [[1, 'เข้า 1 วัน'], [2, 'เข้า 2 วัน'], [3, 'เข้า 3 วัน'], [4, '4 วันขึ้นไป']].map(function (x) { return { label: x[1], value: rep[x[0]] || 0 }; }));
+
+    table('people', d.people || [], function (r) {
+      var days = String(r.day_list || '').split(',').filter(Boolean).sort().map(dm).join(', ');
+      var reached = String(r.reached || '').split(',');
+      var far = REACH_ORDER.filter(function (k) { return reached.indexOf(k) >= 0; }).pop();
+      var went = String(r.went || '').split(',').filter(Boolean).map(function (t) { return SHORT[t] || t; }).join(', ');
+      var watched = r.watched == null ? (r.played ? 'เริ่มดู' : '-') : (r.watched >= 100 ? 'ดูจบ' : r.watched + '%');
+      var stayed = r.stayed == null ? '-' : (STAY.filter(function (st) { return Number(st[0]) === r.stayed; })[0] || [0, '-'])[1];
+      return [[r.id + ' · ' + deviceName(r.device)], [n(r.views) + ' ครั้ง'], [(r.days > 1 ? r.days + ' วัน: ' : '') + days, 'days'],
+        [r.opened ? 'เปิด' : '-', r.opened ? 'yes' : 'muted'], [watched, r.watched >= 100 ? 'yes' : ''], [far ? REACH[far] : '-'],
+        [went || '-'], [stayed], [r.last_at ? dm(r.last_at.slice(0, 10)) + ' ' + r.last_at.slice(11) : '-', 'muted']];
+    }, 9);
+
     $('k-clicks').textContent = n(s.clicks);
     $('k-clickers').textContent = n(s.clickers) + ' เครื่อง';
     $('k-rate').textContent = pct(s.clickers, s.visitors);
