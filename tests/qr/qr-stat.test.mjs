@@ -99,7 +99,7 @@ test('ฐานข้อมูลจริง: นับเปิด เคร�
   const db = new PGlite();
   const sql = { query: async (q, p) => (await db.query(q, p)).rows };
   await lib.ensureQrStatSchema(sql);
-  const store = lib.createQrStatStore(sql);
+  const store = lib.createQrStatStore(sql, {});
   const req = ip => ({ headers: { 'x-forwarded-for': ip, 'user-agent': 'Mozilla/5.0 (iPhone)' } });
   const ev = (kind, vid, target = '') => lib.validateEvent({ kind, code: '1216', vid, target });
 
@@ -156,6 +156,17 @@ test('ฐานข้อมูลจริง: นับเปิด เคร�
   assert.equal(all.summary.visitors, 3);
   assert.equal(all.summary.fresh, 3);
   assert.equal(all.daily.length, 2);
+
+  // ตัดช่วงทดลอง: ก่อนเวลาเริ่มไม่นับในทุกตัวเลข แต่แถวยังอยู่ในตาราง
+  const rows = async () => (await db.query('SELECT count(*)::int n FROM mc_qr_events')).rows[0].n;
+  const before = await rows();
+  const cut = await lib.createQrStatStore(sql, { 1216: new Date(Date.now() - 86400000).toISOString() }).report(0, '1216');
+  assert.deepEqual([cut.summary.views, cut.summary.visitors, cut.summary.fresh, cut.summary.returning], [4, 3, 3, 0]);
+  assert.equal(cut.daily.length, 1);
+  assert.ok(cut.people.every(r => r.days === 1));
+  assert.notEqual(cut.coverage.first_at, all.coverage.first_at);
+  assert.equal(await rows(), before, 'ไม่ได้ลบข้อมูลดิบ');
+  assert.equal(Date.parse(lib.STARTS['1216']), Date.parse('2026-12-16T13:00:00Z'), '2 ทุ่มเวลาไทย 16 ธ.ค. 2569');
   await db.close();
 });
 
