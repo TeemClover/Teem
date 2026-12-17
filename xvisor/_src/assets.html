@@ -31,14 +31,17 @@
 .fact p{margin:6px 0 4px;color:#cfdbe9;font-size:15.5px;line-height:1.55}
 .fact a{font-size:14.5px;font-weight:700}
 .agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
-.as{margin:0;display:grid;grid-template-rows:auto 1fr;border-radius:20px;overflow:hidden;background:var(--glass);border:1px solid var(--line)}
-.as-img{display:grid;place-items:center;aspect-ratio:4/3;padding:14px;background:repeating-conic-gradient(#f3f6fb 0 25%,#e6ecf5 0 50%) 0 0/18px 18px}
+.as{margin:0;min-width:0;display:grid;grid-template:auto 1fr/minmax(0,1fr);border-radius:20px;overflow:hidden;background:var(--glass);border:1px solid var(--line)}
+.as-img{position:relative;aspect-ratio:1;background:repeating-conic-gradient(#f3f6fb 0 25%,#e6ecf5 0 50%) 0 0/18px 18px}
 .as--dark .as-img{background:repeating-conic-gradient(#1b2a4a 0 25%,#13203a 0 50%) 0 0/18px 18px}
-.as-img img{max-width:100%;max-height:100%;object-fit:contain}
-.as figcaption{display:grid;gap:4px;padding:12px 14px 14px}
+/* the whole picture always shows: it fits the frame (square for packs and devices, wide for logos), never sets its size */
+.as:has([src*="-logo"],[src*="-symbol"]) .as-img{aspect-ratio:16/10}
+.as-img img{position:absolute;inset:7%;width:86%;height:86%;object-fit:contain}
+.as figcaption{display:grid;align-content:start;gap:4px;min-width:0;padding:12px 14px 14px}
 .as figcaption b{font-size:14.5px;line-height:1.45;color:#eef5ff;font-weight:600}
 .as code{font:500 12.5px/1.4 var(--mono);color:var(--muted);word-break:break-all}
 .as a{font-size:14px;font-weight:700}
+@media(max-width:520px){.agrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 .rules{margin:0;padding:18px 20px 18px 38px;border-radius:20px;background:rgba(255,209,102,.08);border:1px solid rgba(255,209,102,.4);color:#f3e3bd;font-size:16px;line-height:1.7}
 </style>
 </head>
@@ -199,7 +202,7 @@
           </figure>
           <figure class="as">
             <div class="as-img"><img src="/xvisor/img/assets/habix-astamega.webp" alt="" loading="lazy"></div>
-            <figcaption><b>HabiX AstaMega+ ซอง 14 แคปซูล 948×1115</b><code>habix-astamega.png</code><a href="https://raw.githubusercontent.com/TeemClover/xvisor/main/assets/products/habix-astamega.png" target="_blank" rel="noopener">เปิดไฟล์เต็ม ↗</a></figcaption>
+            <figcaption><b>HabiX AstaMega+ ซอง 14 แคปซูล 992×1159</b><code>habix-astamega.png</code><a href="https://raw.githubusercontent.com/TeemClover/xvisor/main/assets/products/habix-astamega.png" target="_blank" rel="noopener">เปิดไฟล์เต็ม ↗</a></figcaption>
           </figure>
           <figure class="as">
             <div class="as-img"><img src="/xvisor/img/assets/habix-flavor.webp" alt="" loading="lazy"></div>
@@ -219,11 +222,11 @@
           </figure>
           <figure class="as">
             <div class="as-img"><img src="/xvisor/img/assets/routinex-box-closed.webp" alt="" loading="lazy"></div>
-            <figcaption><b>กล่อง RoutineX ปิดฝา 924×918</b><code>routinex-box-closed.png</code><a href="https://raw.githubusercontent.com/TeemClover/xvisor/main/assets/products/routinex-box-closed.png" target="_blank" rel="noopener">เปิดไฟล์เต็ม ↗</a></figcaption>
+            <figcaption><b>กล่อง RoutineX ปิดฝา 960×954</b><code>routinex-box-closed.png</code><a href="https://raw.githubusercontent.com/TeemClover/xvisor/main/assets/products/routinex-box-closed.png" target="_blank" rel="noopener">เปิดไฟล์เต็ม ↗</a></figcaption>
           </figure>
           <figure class="as">
             <div class="as-img"><img src="/xvisor/img/assets/routinex-box-open.webp" alt="" loading="lazy"></div>
-            <figcaption><b>กล่อง RoutineX เปิดฝา เห็นซองเรียงในกล่อง 751×1042</b><code>routinex-box-open.png</code><a href="https://raw.githubusercontent.com/TeemClover/xvisor/main/assets/products/routinex-box-open.png" target="_blank" rel="noopener">เปิดไฟล์เต็ม ↗</a></figcaption>
+            <figcaption><b>กล่อง RoutineX เปิดฝา เห็นซองเรียงในกล่อง 793×1084</b><code>routinex-box-open.png</code><a href="https://raw.githubusercontent.com/TeemClover/xvisor/main/assets/products/routinex-box-open.png" target="_blank" rel="noopener">เปิดไฟล์เต็ม ↗</a></figcaption>
           </figure>
           <figure class="as">
             <div class="as-img"><img src="/xvisor/img/assets/routinex-daily-pack.webp?v=20261216" alt="" loading="lazy"></div>
@@ -258,7 +261,7 @@
           </figure>
           <figure class="as">
             <div class="as-img"><img src="/xvisor/img/assets/xircle-scale.webp" alt="" loading="lazy"></div>
-            <figcaption><b>เครื่องชั่ง XIRCLE Scale ตัวเครื่อง มองจากด้านบน 558×566</b><code>xircle-scale.png</code><a href="https://raw.githubusercontent.com/TeemClover/xvisor/main/assets/devices/xircle-scale.png" target="_blank" rel="noopener">เปิดไฟล์เต็ม ↗</a></figcaption>
+            <figcaption><b>เครื่องชั่ง XIRCLE Scale ตัวเครื่อง มองจากด้านบน 580×588</b><code>xircle-scale.png</code><a href="https://raw.githubusercontent.com/TeemClover/xvisor/main/assets/devices/xircle-scale.png" target="_blank" rel="noopener">เปิดไฟล์เต็ม ↗</a></figcaption>
           </figure>
           <figure class="as">
             <div class="as-img"><img src="/xvisor/img/assets/xircle-scale-box.webp" alt="" loading="lazy"></div>
