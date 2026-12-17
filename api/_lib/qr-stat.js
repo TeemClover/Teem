@@ -8,6 +8,9 @@ import { createHash } from 'node:crypto';
    reach = เลื่อนถึงส่วนไหนของหน้า · stay = อยู่ในหน้านานเท่าไรก่อนออก/สลับแอป (target = วินาทีขั้นต่ำของช่วง) */
 export const KINDS = ['view', 'click', 'watch', 'reach', 'stay'];
 export const CODES = ['1216'];
+/* เริ่มนับของแต่ละ QR: ก่อนเวลานี้ทีมทดลองสแกนกันเอง (16 ธ.ค. 2569 แจกของจริง 3 ทุ่ม Teem ให้นับตั้งแต่ 2 ทุ่ม)
+   รายงานไม่นับเหตุการณ์ก่อนหน้านี้ แต่แถวเดิมยังอยู่ในตาราง ไม่ได้ลบ */
+export const STARTS = { 1216: '2026-12-16T20:00:00+07:00' };
 // open = แตะเปิดการ์ด · line = ปุ่มสั่งซื้อ LINE (Digital Card 15 ธ.ค. 2569) · video = ปุ่มคลิปเปิดกล่องของหน้าเดิม ยังรับไว้
 export const TARGETS = ['', 'open', 'intro', 'routinex', 'line', 'video', 'instagram', 'tiktok', 'facebook'];
 // ปุ่มที่พาออกไปหน้าอื่น (ใช้นับ "กดไปหน้าอื่นต่อ") ไม่รวม open/intro ที่อยู่ในหน้าเดิม
@@ -72,7 +75,7 @@ export async function ensureQrStatSchema(sql) {
   return schemas.get(sql);
 }
 
-export function createQrStatStore(sql) {
+export function createQrStatStore(sql, starts = STARTS) {
   return {
     async accept(req, event) {
       // ถังกันยิงรัว หมุนทุกชั่วโมง เก็บแค่ hash ของ IP ไว้ 2 ชั่วโมง ไม่อยู่ในตารางสถิติ
@@ -93,8 +96,9 @@ export function createQrStatStore(sql) {
     },
 
     async report(days, code) {
+      const since = starts[code] || '2026-01-01T00:00:00+07:00';
       const range = `($1::int=0 OR at >= (date_trunc('day',now() AT TIME ZONE 'Asia/Bangkok') - ($1::int-1)*interval '1 day') AT TIME ZONE 'Asia/Bangkok')`;
-      const where = `code=$2 AND ${range}`;
+      const where = `code=$2 AND at >= $3::timestamptz AND ${range}`;
       const view = "kind='view'";
       const click = `kind='click' AND target IN (${OUT_SQL})`;
       const day = "to_char(at AT TIME ZONE 'Asia/Bangkok','YYYY-MM-DD')";
@@ -108,7 +112,7 @@ export function createQrStatStore(sql) {
           FROM mc_qr_events WHERE ${where}`,
         // เครื่องที่เปิดครั้งแรกในช่วงนี้ (ไม่เคยเปิดก่อนช่วงนี้) = คนใหม่
         fresh: `SELECT count(*)::int fresh FROM (
-            SELECT visitor FROM mc_qr_events WHERE code=$2 AND ${view} AND visitor<>'' GROUP BY visitor
+            SELECT visitor FROM mc_qr_events WHERE code=$2 AND at >= $3::timestamptz AND ${view} AND visitor<>'' GROUP BY visitor
             HAVING ($1::int=0 OR min(at) >= (date_trunc('day',now() AT TIME ZONE 'Asia/Bangkok') - ($1::int-1)*interval '1 day') AT TIME ZONE 'Asia/Bangkok')
           ) f`,
         targets: `SELECT target,count(*)::int clicks,count(DISTINCT visitor) FILTER(WHERE visitor<>'')::int visitors
@@ -146,12 +150,12 @@ export function createQrStatStore(sql) {
             string_agg(DISTINCT CASE WHEN kind='reach' THEN target END,',') AS reached,
             string_agg(DISTINCT CASE WHEN ${click} THEN target END,',') AS went
           FROM mc_qr_events WHERE ${where} AND visitor<>'' GROUP BY visitor ORDER BY max(at) DESC LIMIT 500`,
-        coverage: `SELECT to_char(min(at) AT TIME ZONE 'Asia/Bangkok','YYYY-MM-DD HH24:MI') first_at FROM mc_qr_events WHERE code=$2 AND $1::int>=0`,
+        coverage: `SELECT to_char(min(at) AT TIME ZONE 'Asia/Bangkok','YYYY-MM-DD HH24:MI') first_at FROM mc_qr_events WHERE code=$2 AND at >= $3::timestamptz AND $1::int>=0`,
       };
-      const entries = await Promise.all(Object.entries(queries).map(async ([key, query]) => [key, await sql.query(query, [days, code])]));
+      const entries = await Promise.all(Object.entries(queries).map(async ([key, query]) => [key, await sql.query(query, [days, code, since])]));
       const r = Object.fromEntries(entries);
       return {
-        code, days, timezone: 'Asia/Bangkok', generatedAt: new Date().toISOString(),
+        code, days, since, timezone: 'Asia/Bangkok', generatedAt: new Date().toISOString(),
         summary: { ...r.summary[0], fresh: r.fresh[0]?.fresh || 0, returning: r.repeat.reduce((sum, row) => sum + (row.days > 1 ? row.visitors : 0), 0) },
         targets: r.targets, devices: r.devices, daily: r.daily, hourly: r.hourly, coverage: r.coverage[0],
         steps: r.steps, repeat: r.repeat, people: r.people,

@@ -245,8 +245,8 @@
       return { label: sl[0], value: v };
     }));
 
-    var first = d.coverage && d.coverage.first_at;
-    $('foot').textContent = 'เวลาไทย · เริ่มเก็บ ' + (first || '-') + ' · อัปเดต ' + new Date(d.generatedAt || Date.now()).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + ' · เครื่องไม่ซ้ำนับจากเบราว์เซอร์ (ล้างข้อมูลเบราว์เซอร์ = นับเป็นเครื่องใหม่)';
+    var since = d.since ? new Date(d.since).toLocaleString('th-TH', { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '-';
+    $('foot').textContent = 'เวลาไทย · นับตั้งแต่ ' + since + ' (ไม่รวมช่วงทดลอง) · อัปเดต ' + new Date(d.generatedAt || Date.now()).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + ' · เครื่องไม่ซ้ำนับจากเบราว์เซอร์ (ล้างข้อมูลเบราว์เซอร์ = นับเป็นเครื่องใหม่)';
   }
 
   function load() {
