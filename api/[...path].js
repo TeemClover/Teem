@@ -1,3 +1,4 @@
+import { handleStudioBlueprint } from './_lib/lucky-studio.js';
 import { handleXtyMine } from './_lib/xty-mine.js';
 import { handleXtyStars } from './_lib/xty-stars.js';
 import { handleXtyPartyFinish } from './_lib/xty-party-finish.js';
@@ -34,6 +35,7 @@ export default function handler(req, res) {
   if (rawRoute === 'first-class/review' || rawRoute === 'first-class-review') return handleFirstClassReview(req, res);
   if (rawRoute === 'course-review') return handleCourseReview(req, res);
   if (rawRoute === 'course-reviews') return handleCourseReviews(req, res);
+  if (rawRoute === 'lucky-studio-blueprint') return handleStudioBlueprint(req, res);
   if (rawRoute === 'xvisor-feedback') return handleXvisorFeedback(req, res);
   if (route === 'xty-mine') return handleXtyMine(req, res);
   if (route === 'xty-stars') return handleXtyStars(req, res);
