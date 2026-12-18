@@ -332,6 +332,16 @@
       "permanent": false
     },
     {
+      "source": "/xvisor/studio",
+      "destination": "/xvisor/studio/",
+      "permanent": false
+    },
+    {
+      "source": "/xvisor/studio/blueprint",
+      "destination": "/xvisor/studio/blueprint/",
+      "permanent": false
+    },
+    {
       "source": "/xvisor/pocket",
       "destination": "/xvisor/pocket/",
       "permanent": false

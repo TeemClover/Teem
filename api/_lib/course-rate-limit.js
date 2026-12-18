@@ -66,7 +66,7 @@ export function createCourseRateLimiter({ env = process.env, query, now = () => 
   }
   return {
     async consume(req, project = 'thedent') {
-      if (project !== 'thedent') throw new Error('Course access unavailable');
+      if (project !== 'thedent' && project !== 'lucky-studio') throw new Error('Course access unavailable');
       const key = keyFor(req, project, env);
       if (localOnly) {
         const seconds = Math.floor(now() / 1000);
