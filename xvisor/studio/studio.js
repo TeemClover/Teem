@@ -32,9 +32,26 @@ let playing = false, playhead = 0, lastTick = 0, raf = 0;
 // ---------- demo video (no renderer needed) ----------
 const demoVideo = $('demoVideo');
 const DEMO = style => ({ src: `/xvisor/studio/demo/xvisor-studio-${style}.mp4`, poster: `/xvisor/studio/demo/xvisor-studio-${style}.jpg` });
-$('demoPlay').addEventListener('click', () => { demoVideo.controls = true; demoVideo.play().catch(() => {}); });
+$('demoPlay').addEventListener('click', () => { demoVideo.controls = true; if (demoVideo.error) recoverDemo(); else demoVideo.play().catch(() => recoverDemo()); });
 demoVideo.addEventListener('play', () => { $('demoPlay').hidden = true; demoVideo.controls = true; });
 demoVideo.addEventListener('ended', () => { $('demoPlay').hidden = false; });
+// Some hosts (e.g. preview deployments) ignore byte-range requests, which iPhone Safari needs for <video>.
+// If the file fails to load, fetch it whole and play it from memory instead (clips are ~2.5 MB).
+let demoRetry = '';
+async function recoverDemo() {
+  const src = demoVideo.currentSrc || demoVideo.src;
+  if (!src || src.startsWith('blob:') || demoRetry === src) return false;
+  demoRetry = src;
+  try {
+    const blob = await (await fetch(src)).blob();
+    demoVideo.src = URL.createObjectURL(new Blob([blob], { type: 'video/mp4' }));
+    await demoVideo.play();
+    return true;
+  } catch { $('demoPlay').hidden = false; return false; }
+}
+demoVideo.addEventListener('error', recoverDemo);
+// The element may already have failed while the HTML was parsing, before this module ran.
+if (demoVideo.error) recoverDemo();
 document.querySelectorAll('[data-demo]').forEach(btn => btn.addEventListener('click', () => {
   document.querySelectorAll('[data-demo]').forEach(b => b.setAttribute('aria-selected', String(b === btn)));
   const d = DEMO(btn.dataset.demo);

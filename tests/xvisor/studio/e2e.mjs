@@ -54,8 +54,8 @@ async function saveDataUrl(dataUrl, file) { await writeFile(file, Buffer.from(da
   const v = await page.evaluate(() => { const v = document.getElementById('demoVideo'); return { t: v.currentTime, d: v.duration, paused: v.paused, w: v.videoWidth, h: v.videoHeight }; });
   check('2 demo clip plays immediately', !v.paused && v.t > 1 && v.w === 1080 && v.h === 1920, JSON.stringify(v));
   await page.screenshot({ path: `${OUT}/m2-demo-playing.png` });
-  await page.evaluate(() => { const v = document.getElementById('demoVideo'); v.currentTime = v.duration - 1.2; });
-  await page.waitForFunction(() => document.getElementById('demoVideo').ended, { timeout: 8000 }).catch(() => {});
+  // Let it play through instead of seeking: some preview hosts ignore byte ranges, so seeking is not reliable there.
+  await page.waitForFunction(() => document.getElementById('demoVideo').ended, { timeout: 40000 }).catch(() => {});
   check('2 demo clip plays to the end', await page.evaluate(() => document.getElementById('demoVideo').ended));
   check('1 no console errors on landing', errors.length === 0, errors.join(' | '));
   await page.close();
