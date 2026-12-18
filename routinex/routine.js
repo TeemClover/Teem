@@ -81,7 +81,12 @@
     b.addEventListener('click', () => share({
       title: d.title,
       text: b.dataset.shareText || d.querySelector('meta[name="description"]')?.content || '',
-      url: b.dataset.shareUrl ? new URL(b.dataset.shareUrl, location.href).href : location.origin + location.pathname,
+      url: (() => {
+        const url = new URL(b.dataset.shareUrl || location.pathname, location.href);
+        const ref = window.MyCloverShare?.clean(new URLSearchParams(location.search).get('ref'));
+        if (ref && url.origin === location.origin) url.searchParams.set('ref', ref);
+        return url.href;
+      })(),
     }));
   }
 

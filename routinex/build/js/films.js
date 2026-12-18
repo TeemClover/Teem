@@ -36,6 +36,7 @@ export function createFilms({ compact }) {
     vid.addEventListener('error', () => { if (f.state === 'loading' || f.state === 'ready') fail(f); });
     img?.addEventListener('load', () => { f.posterOk = true; });
     img?.addEventListener('error', () => { f.posterOk = false; });
+    if (img?.complete && img.naturalWidth > 0) f.posterOk = true;   // poster already in the HTML and decoded before this ran
     list.push(f);
   }
 

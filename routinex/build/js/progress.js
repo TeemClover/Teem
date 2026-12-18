@@ -1,6 +1,6 @@
 // A checkpoint belongs to this history entry, never another visitor, tab, or fresh navigation.
 export function createProgress() {
-  const key = 'routinex.build.progress.v1';
+  const key = 'routinex.build.progress.v2';
   let entry = history.state?.buildEntry;
   if (!entry) {
     entry = Date.now().toString(36) + Math.random().toString(36).slice(2);
@@ -9,9 +9,9 @@ export function createProgress() {
   // Own restoration so a saved pixel offset cannot override chapter progress.
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   return {
-    save(T, flow) {
+    save(T, flow, y) {
       if (!Number.isFinite(T)) return;
-      try { sessionStorage.setItem(key, JSON.stringify({ entry, T, flow: !!flow, hash: location.hash, at: Date.now() })); } catch (e) { /* ignore */ }
+      try { sessionStorage.setItem(key, JSON.stringify({ entry, T, y: Number.isFinite(y) ? Math.round(y) : null, flow: !!flow, hash: location.hash, at: Date.now() })); } catch (e) { /* ignore */ }
     },
     restore() {
       try {

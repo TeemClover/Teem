@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>คำตอบหลังเรียน · ห้องเรียน X-VISOR</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#050913">
+<link rel="preload" href="/routinex/absorb/fonts/ibm-plex-sans-thai-thai-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/xvisor/launch.css?v=20261124p">
+<link rel="stylesheet" href="/xvisor/course.css?v=20261130b">
+<style>
+/* Instructor view of /api/xvisor-feedback?admin=1. Answers are drawn with textContent only. */
+.ad{padding:40px 0 70px}
+.ad h1{font-size:clamp(30px,5vw,46px);margin-bottom:6px}
+.ad .muted{color:var(--muted)}
+.login{max-width:460px;margin:40px auto;padding:26px;border-radius:24px;background:var(--glass);border:1px solid var(--line)}
+.login label{display:block;font-weight:700;margin-bottom:8px;color:#fff}
+.login .row{display:flex;gap:8px}
+.login input{flex:1;min-width:0;font:400 18px/1.4 var(--font);color:#fff;background:#020611;border:1px solid rgba(160,220,255,.3);border-radius:14px;padding:12px 14px}
+.login .err,.load-err{color:#ffb4b4;margin:10px 0 0;min-height:1.4em}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:10px 0 18px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+.tile{padding:18px;border-radius:20px;background:var(--glass);border:1px solid var(--line)}
+.tile small{display:block;color:var(--muted);font-size:14px}
+.tile b{display:block;font-size:34px;line-height:1.15;color:#fff}
+.tile span{color:var(--muted);font-size:14px}
+.bars{padding:18px;border-radius:20px;background:var(--glass);border:1px solid var(--line);margin-bottom:18px}
+.bars h2{font-size:20px;margin-bottom:10px}
+.tk-bar{display:grid;grid-template-columns:minmax(150px,240px) 1fr 44px;gap:10px;align-items:center;margin:8px 0;font-size:15px;color:#dbe7f5}
+.tk-bar i{display:block;height:14px;border-radius:7px;background:rgba(255,255,255,.08);overflow:hidden}
+.tk-bar i em{display:block;height:100%;border-radius:7px;background:linear-gradient(90deg,var(--cyan),var(--green))}
+.tk-bar b{text-align:right;color:#fff}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.filters button{appearance:none;border:1px solid rgba(160,220,255,.3);background:rgba(255,255,255,.06);color:#fff;border-radius:999px;padding:8px 14px;min-height:44px;font:600 15px/1 var(--font);cursor:pointer}
+.filters button[aria-pressed="true"]{background:linear-gradient(90deg,var(--cyan),var(--green));color:#04121a;border-color:transparent}
+.list{display:grid;gap:12px}
+.ans{padding:18px 20px;border-radius:20px;background:var(--glass);border:1px solid var(--line)}
+.ans-head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;margin-bottom:8px}
+.ans-head b{font-size:20px;color:#fff}
+.chip-s{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;background:rgba(255,255,255,.08);color:#dbe7f5}
+.chip-s.score{background:rgba(255,209,102,.18);color:#ffe9b8}
+.chip-s.up{background:rgba(60,240,160,.16);color:#c9f7e2}
+.chip-s.named{background:rgba(60,240,160,.18);color:#c9f7e2}
+.chip-s.anonymous{background:rgba(75,232,255,.16);color:#cfefff}
+.ans dl{margin:6px 0 0;display:grid;grid-template-columns:150px 1fr;gap:6px 12px;font-size:16px}
+.ans dt{color:var(--muted)}
+.ans dd{margin:0;color:#eef5ff;white-space:pre-wrap;word-break:break-word}
+.empty{padding:30px;text-align:center;border-radius:20px;border:1px dashed var(--line);color:var(--muted)}
+@media (max-width:640px){.ans dl{grid-template-columns:1fr}.ans dt{margin-top:6px}.tk-bar{grid-template-columns:1fr 40px}.tk-bar i{grid-column:1/-1;order:3}}
+</style>
+</head>
+<body class="lx">
+<div class="sky" aria-hidden="true"><i class="aur a1"></i><i class="aur a2"></i><i class="aur a3"></i></div>
+<main class="ad">
+  <div class="shell" style="max-width:1000px">
+    <p class="eyebrow">สำหรับผู้สอน · ห้องเรียน X-VISOR</p>
+    <h1>คำตอบหลังเรียน</h1>
+    <p class="muted">ใช้รหัสเดียวกับหน้าแอดมินรีวิวคอร์ส (/course/admin/reviews/) · ข้อความในช่อง "ฝากถึงเพื่อน" ใช้ได้ตามสิทธิ์ที่ผู้เรียนเลือกเท่านั้น</p>
+
+    <form class="login" id="login">
+      <label for="key">รหัสผู้ดูแล</label>
+      <div class="row"><input id="key" type="password" autocomplete="current-password" required><button class="btn btn--glow btn--small" type="submit">เปิดดู</button></div>
+      <p class="err" id="loginErr" role="alert"></p>
+    </form>
+
+    <section id="dash" hidden>
+      <div class="top">
+        <span class="muted" id="updated"></span>
+        <div class="btn-row" style="margin:0">
+          <button class="btn btn--line btn--small" type="button" id="reload">โหลดใหม่</button>
+          <button class="btn btn--line btn--small" type="button" id="csv">ดาวน์โหลด CSV</button>
+          <button class="btn btn--line btn--small" type="button" id="logout">ออก</button>
+        </div>
+      </div>
+      <p class="load-err" id="loadErr" role="alert"></p>
+      <div class="tiles" id="tiles"></div>
+      <div class="bars" id="bars"><h2>วันนี้ทำอะไรได้แล้ว</h2></div>
+      <div class="filters" role="group" aria-label="กรองคำตอบ">
+        <button type="button" data-f="all" aria-pressed="true">ทั้งหมด</button>
+        <button type="button" data-f="share" aria-pressed="false">เผยแพร่ข้อความได้</button>
+        <button type="button" data-f="feedback" aria-pressed="false">มีข้อเสนอแนะ</button>
+        <button type="button" data-f="low" aria-pressed="false">คะแนน 7 ลงไป</button>
+      </div>
+      <div class="list" id="list"></div>
+    </section>
+  </div>
+</main>
+<script>
+(() => {
+  const API = '/api/xvisor-feedback?admin=1';
+  const TAKE = { install: 'ติดตั้งแอปและสกิล', chat: 'เริ่มแชตกับคู่หู', folder: 'ตั้งโฟลเดอร์ใน Claude Code', sort: 'แยกไฟล์ด้วยพรอมต์', script: 'ได้บทคลิปแรก', edit: 'แก้งานด้วยคำของตัวเอง', cut: 'ตัดคลิปเป็นไฟล์' };
+  const CONSENT = { private: 'ใช้ภายในเท่านั้น', anonymous: 'เผยแพร่ได้ ไม่ระบุชื่อ', named: 'เผยแพร่ได้ พร้อมชื่อ' };
+  const $ = id => document.getElementById(id);
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  let key = ''; let answers = []; let filter = 'all';
+  try { key = sessionStorage.getItem('courseReviewAdminKey') || ''; } catch {}
+
+  async function load() {
+    $('loadErr').textContent = '';
+    try {
+      const res = await fetch(API, { cache: 'no-store', credentials: 'same-origin', headers: { 'x-admin-key': key } });
+      const body = await res.json().catch(() => ({}));
+      if (res.status === 401) { logout('รหัสไม่ถูกต้อง'); return; }
+      if (!res.ok || !body.ok) throw new Error(body.message || 'โหลดไม่สำเร็จ');
+      try { sessionStorage.setItem('courseReviewAdminKey', key); } catch {}
+      answers = body.answers || [];
+      $('login').hidden = true; $('dash').hidden = false;
+      $('updated').textContent = `ทั้งหมด ${answers.length} คำตอบ · อัปเดต ${new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}`;
+      paint();
+    } catch (error) { if ($('dash').hidden) $('loginErr').textContent = error.message; else $('loadErr').textContent = error.message; }
+  }
+  function logout(message = '') {
+    key = ''; answers = []; try { sessionStorage.removeItem('courseReviewAdminKey'); } catch {}
+    $('dash').hidden = true; $('login').hidden = false; $('loginErr').textContent = message; $('key').value = ''; $('key').focus();
+  }
+  const avg = k => answers.length ? Math.round(answers.reduce((s, a) => s + a[k], 0) / answers.length * 10) / 10 : '–';
+  function paint() {
+    const tiles = $('tiles'); tiles.replaceChildren();
+    const improved = answers.filter(a => a.after > a.before).length;
+    const share = answers.filter(a => a.consent !== 'private' && a.testimonial).length;
+    [['ผู้ตอบ', answers.length, 'คน'], ['คะแนนเฉลี่ย', avg('score'), 'จาก 10'], ['ความมั่นใจ', `${avg('before')} → ${avg('after')}`, 'จาก 5 ก่อน → หลัง'],
+     ['มั่นใจขึ้น', improved, `จาก ${answers.length} คน`], ['ข้อความเผยแพร่ได้', share, 'ตามสิทธิ์ที่เลือก']].forEach(([label, value, note]) => {
+      const t = el('div', 'tile'); t.append(el('small', '', label), el('b', '', String(value)), el('span', '', note)); tiles.append(t);
+    });
+    const bars = $('bars'); bars.querySelectorAll('.tk-bar').forEach(n => n.remove());
+    Object.entries(TAKE).forEach(([id, label]) => {
+      const n = answers.filter(a => a.takeaways.includes(id)).length, pct = answers.length ? n / answers.length * 100 : 0;
+      const row = el('div', 'tk-bar'); const track = el('i'); const fill = el('em'); fill.style.width = pct.toFixed(1) + '%'; track.append(fill);
+      row.append(el('span', '', label), track, el('b', '', String(n))); bars.append(row);
+    });
+    const list = $('list'); list.replaceChildren();
+    const shown = answers.filter(a => filter === 'all' || (filter === 'share' && a.consent !== 'private' && a.testimonial) || (filter === 'feedback' && a.feedback) || (filter === 'low' && a.score <= 7));
+    if (!shown.length) { list.append(el('div', 'empty', answers.length ? 'ไม่มีคำตอบในตัวกรองนี้' : 'ยังไม่มีคำตอบ')); return; }
+    shown.forEach(a => {
+      const card = el('article', 'ans'); const head = el('div', 'ans-head');
+      head.append(el('b', '', a.name), el('span', 'chip-s score', `${a.score}/10`), el('span', 'chip-s' + (a.after > a.before ? ' up' : ''), `มั่นใจ ${a.before} → ${a.after}`),
+        el('span', 'chip-s ' + a.consent, CONSENT[a.consent] || a.consent), el('span', 'chip-s', a.createdAt ? new Date(a.createdAt).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }) : ''));
+      const dl = el('dl');
+      const add = (k, v) => { if (!v) return; dl.append(el('dt', '', k), el('dd', '', v)); };
+      add('คลิปแรกที่จะทำ', a.firstClip);
+      add('ทำได้แล้ว', a.takeaways.map(t => TAKE[t] || t).join(' · '));
+      add('ติด / อยากให้ปรับ', a.feedback);
+      add('ฝากถึงเพื่อน', a.testimonial);
+      card.append(head, dl); list.append(card);
+    });
+  }
+  function csv() {
+    const cols = [['เวลา', a => a.createdAt], ['ชื่อเล่น', a => a.name], ['ก่อน', a => a.before], ['หลัง', a => a.after], ['คะแนน', a => a.score],
+      ['ทำได้แล้ว', a => a.takeaways.map(t => TAKE[t] || t).join(' / ')], ['คลิปแรก', a => a.firstClip], ['ข้อเสนอแนะ', a => a.feedback],
+      ['ฝากถึงเพื่อน', a => a.testimonial], ['สิทธิ์ใช้ข้อความ', a => CONSENT[a.consent] || a.consent]];
+    const cell = v => { let s = String(v ?? ''); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+    const text = '﻿' + [cols.map(c => cell(c[0])).join(','), ...answers.map(a => cols.map(c => cell(c[1](a))).join(','))].join('\r\n');
+    const link = document.createElement('a'); link.href = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
+    link.download = 'xvisor-feedback-2026-12-01.csv'; document.body.append(link); link.click(); link.remove();
+  }
+  $('login').addEventListener('submit', e => { e.preventDefault(); key = $('key').value; $('loginErr').textContent = ''; if (key) load(); });
+  $('reload').addEventListener('click', load);
+  $('csv').addEventListener('click', csv);
+  $('logout').addEventListener('click', () => logout());
+  document.querySelectorAll('.filters button').forEach(b => b.addEventListener('click', () => {
+    filter = b.dataset.f; document.querySelectorAll('.filters button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); paint();
+  }));
+  if (key) load(); else $('key').focus();
+})();
+</script>
+</body>
+</html>

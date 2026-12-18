@@ -1,6 +1,8 @@
 // One light renderer: adapt resolution only, without rebuilding the house or adding effects.
 export const PIXEL_LEVELS = [1.25, 1.1, 0.9, 0.75];
 
+const PHONE_LEVELS = [1.6, 1.25, 1, .75];
+
 export function createGovernor(mobile = false) {
   return {level: mobile ? 2 : 1, ema: 1 / 60, slow: 0, fast: 0, cooldown: 2};
 }
@@ -23,7 +25,7 @@ export function updateGovernor(g, seconds) {
 }
 
 export function pixelRatio({width, height, dpr, mobile, level = 1}) {
-  const cap = Math.min(PIXEL_LEVELS[level], mobile ? 1 : 1.25);
+  const cap = (mobile ? PHONE_LEVELS : PIXEL_LEVELS)[level];
   // Cap total pixels as well as DPR: large screens should not overwhelm the GPU.
   const budget = mobile ? 1_000_000 : 1_800_000;
   return Math.min(dpr || 1, cap, Math.sqrt(budget / Math.max(1, width * height)));

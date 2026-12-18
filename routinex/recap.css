@@ -1,0 +1,129 @@
+/* RoutineX · หน้าแรก — ตอนจบ
+   1) แถบสรุป 4 ห้อง (ตาราง .rx-bento ชุดเดียวกับท้ายห้อง ดู bento.css) ปัดวน A → B → C → D → A
+   2) ปุ่มสั่งกล่อง กับปุ่มคุย (.door) แบบชวนกด */
+
+/* ───────── 1 · แถบสรุป 4 ห้อง ───────── */
+.recap{--sw:min(1008px,88vw);--rx-ink:27 23 20;margin-top:clamp(52px,8vw,88px)}
+.recap__top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 24px}
+.recap__h3{font-size:clamp(24px,4.2vw,36px);line-height:1.25;font-weight:700;letter-spacing:-.01em;margin-top:10px;text-wrap:balance}
+.recap__nav{display:flex;align-items:center;gap:8px}
+.recap__tabs{display:flex;gap:4px;padding:5px;border-radius:999px;background:#fff;box-shadow:0 0 0 1px var(--line),0 12px 24px -18px #1c254299}
+.recap__tab{min-width:46px;min-height:42px;padding:4px 14px;border:0;border-radius:999px;background:transparent;font-weight:700;font-size:16px;color:var(--muted);transition:background .3s var(--ease),color .3s}
+.recap__tab[aria-selected=true]{background:var(--navy);color:#fff}
+.recap__arrow{display:none;width:46px;height:46px;border-radius:50%;border:1.5px solid var(--navy);background:transparent;color:var(--navy);font-size:18px;font-weight:700;line-height:1;transition:background .2s,color .2s,transform .2s var(--ease)}
+.recap__arrow:hover{background:var(--navy);color:#fff}
+.recap__arrow:active{transform:scale(.94)}
+@media (hover:hover) and (min-width:760px){.recap.is-js .recap__arrow{display:inline-grid;place-items:center}}
+
+/* ราง: กว้างเต็มจอ ใบที่ดูอยู่กลาง ใบข้าง ๆ โผล่ให้เห็นขอบ */
+.recap__track{display:flex;align-items:stretch;gap:clamp(10px,2vw,22px);margin:20px calc(50% - 50vw) 0;padding:8px calc((100vw - var(--sw)) / 2) 30px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.recap__track::-webkit-scrollbar{display:none}
+.recap__track:focus-visible{outline:none}
+.recap__track:focus-visible .recap__s.is-on{outline:3px solid var(--green);outline-offset:3px}
+.recap__s{flex:0 0 var(--sw);min-width:0;display:flex;flex-direction:column;gap:14px;padding:clamp(12px,2.2vw,24px);border-radius:clamp(24px,3vw,34px);background:var(--sbg,#fff);box-shadow:0 30px 56px -42px #1c2542cc;scroll-snap-align:center;scroll-snap-stop:always;transition:opacity .45s var(--ease),transform .45s var(--ease)}
+.recap.is-js .recap__s:not(.is-on){opacity:.5;transform:scale(.97)}
+.recap__s--a{--sbg:#e7f2cf;--accent-rgb:200 92 52}
+.recap__s--b{--sbg:#f7e8c9;--accent-rgb:176 92 44}
+.recap__s--c{--sbg:#dde5f8;--accent-rgb:22 128 66}
+.recap__s--d{--sbg:#fbe1cf;--accent-rgb:233 84 10}
+.recap__sh{display:flex;align-items:center;gap:12px;min-width:0}
+.recap__l{flex:none;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font-size:24px;font-weight:700;line-height:1;color:#fff;background:var(--navy)}
+.recap__sh p{min-width:0;line-height:1.3}
+.recap__sh b{display:block;font-size:clamp(16.5px,2.2vw,22px);font-weight:700}
+.recap__sh small{display:block;font-size:13px;font-weight:600;color:var(--muted)}
+.recap__go{flex:none;margin-left:auto;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 16px;border-radius:999px;background:var(--navy);color:#fff;font-size:14.5px;font-weight:700;text-decoration:none;white-space:nowrap;transition:background .2s,transform .2s var(--ease)}
+.recap__go:hover{background:var(--navy-3);transform:translateY(-2px)}
+.recap__go .arr{transition:transform .25s var(--ease)}
+.recap__go:hover .arr{transform:translateX(4px)}
+.recap .rx-bento{margin-top:0;flex:1 1 auto}
+.recap__s--c .bx--hero{color:#eaf0ff}
+.recap__s--c .bx--hero>img{max-width:46%;border-radius:18px;filter:drop-shadow(0 24px 30px rgb(0 0 0 / .6))}
+.recap__s--d .bx--hero{color:#fff}
+
+.recap__hint{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:-6px;font-size:13.5px;font-weight:600;color:var(--muted)}
+.recap__hint span{margin-right:6px}
+.recap__hint i{font-style:normal;font-weight:700;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:#fff;color:var(--navy);box-shadow:0 0 0 1px var(--line)}
+.recap__hint i+i::before{content:"›";position:absolute;margin-left:-30px;color:var(--muted);font-weight:600}
+.recap__hint i:last-child{background:var(--green);color:var(--navy-2);box-shadow:none}
+.recap__fine{margin-top:14px;max-width:62em;margin-inline:auto;text-align:center;font-size:12.5px}
+
+@media (max-width:760px){
+  .recap{--sw:86vw}
+  .recap__top{align-items:flex-start}
+  .recap__nav{width:100%}
+  .recap__tabs{flex:1}
+  .recap__tab{flex:1}
+  .recap__go{padding:8px 13px;font-size:13.5px}
+  .recap .rx-bento{grid-auto-rows:minmax(100px,auto);gap:8px}
+  .recap .bx{padding:10px 8px;border-radius:16px}
+  .recap .bx b{font-size:17px}
+  .recap .bx span{font-size:12.5px}
+  .recap .bx small{font-size:10.5px}
+  .recap .bx--num b{font-size:34px}
+  .recap .bx--img{min-height:106px;padding-bottom:10px}
+  .recap .bx--hero{min-height:204px;padding:14px 12px 12px}
+  .recap .bx--hero b{font-size:22px}
+  .recap .bx--hero>img{max-height:122px;margin-bottom:8px}
+}
+
+/* ───────── 2 · ปุ่มสั่งกล่อง กับปุ่มคุย ───────── */
+.doors{margin-top:clamp(36px,6vw,56px)}
+.door{padding:clamp(26px,4vw,36px) clamp(22px,3.6vw,34px);border-radius:32px;isolation:isolate}
+.door small{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;padding:5px 12px;border-radius:999px;font-size:12.5px}
+.door h3{font-size:clamp(25px,4.6vw,34px);line-height:1.22;letter-spacing:-.01em;text-wrap:balance}
+
+/* สั่งกล่อง: กล่องจริงโผล่มุมขวา ปุ่มเข้มมีแสงวิ่ง */
+.door--go{background:radial-gradient(130% 100% at 100% 0%,#a6ecb0 0%,#56c768 38%,#35a84b 100%);box-shadow:0 30px 56px -30px #2f9a45,inset 0 1px 0 #ffffff80;min-height:300px}
+.door--go::before{content:"";position:absolute;z-index:-1;right:-14%;bottom:-30%;width:72%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,#ffffff70,#fff0)}
+.door--go small{background:#141b3320}
+.door--go small::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--navy-2);animation:doorBlink 1.8s ease-in-out infinite}
+.door--go h3,.door--go p,.door--go small{position:relative;z-index:1;max-width:min(64%,18em)}
+.door--go p{font-size:15.5px;opacity:1;color:#12301acc}
+.door__box{position:absolute;z-index:0;right:-4%;bottom:-6%;width:44%;max-width:230px;height:auto;transform:rotate(7deg);filter:drop-shadow(0 26px 26px #0e2a1699);transition:transform .6s var(--ease);pointer-events:none}
+.door--go:hover .door__box{transform:rotate(3deg) translateY(-10px) scale(1.04)}
+.door__cta{align-self:flex-start;margin-top:auto;display:inline-flex;align-items:center;gap:10px;min-height:56px;padding:12px 28px;border-radius:999px;font-size:17.5px;font-weight:700;color:#fff;background:linear-gradient(110deg,var(--navy-2) 38%,#3b4a82 50%,var(--navy-2) 62%) 100% 0 / 260% 100%;box-shadow:0 16px 30px -14px #0b1430,0 0 0 0 #141b3355;animation:doorShine 3.6s var(--ease) infinite,doorRing 3.6s ease-out infinite;transition:transform .25s var(--ease)}
+.door__cta .arr{transition:transform .3s var(--ease)}
+.door--go:hover .door__cta{transform:translateY(-2px) scale(1.03)}
+.door--go:hover .door__cta .arr{transform:translateX(6px)}
+.door--go:active .door__cta{transform:scale(.97)}
+.door--go>*:not(.door__box):not(.door__cta){pointer-events:none}
+
+/* คุยก่อน: ฟองแชตกำลังพิมพ์ ปุ่มสองปุ่มกดง่าย */
+.door--ask{background:radial-gradient(130% 100% at 0% 0%,#3a4878 0%,#1c2542 52%,#141b33 100%);box-shadow:0 30px 56px -34px #141b33,inset 0 1px 0 #ffffff26}
+.door--ask small{background:#ffffff1c;color:#cfe9d4}
+.door--ask h3{max-width:min(78%,16em)}
+.door--ask p{font-size:15.5px;color:#c9cfe2;opacity:1}
+.door__chat{position:absolute;z-index:-1;top:22px;right:20px;display:grid;justify-items:end;gap:8px;opacity:.95}
+.door__chat i{display:flex;align-items:center;gap:5px;height:34px;padding:0 14px;border-radius:18px 18px 6px 18px;background:#ffffff1f}
+.door__chat i:first-child{width:74px;border-radius:18px 18px 18px 6px;background:var(--green);opacity:.9;justify-self:start;margin-right:26px}
+.door__chat b{width:7px;height:7px;border-radius:50%;background:#fff;animation:doorType 1.3s ease-in-out infinite}
+.door__chat b:nth-child(2){animation-delay:.16s}
+.door__chat b:nth-child(3){animation-delay:.32s}
+.door__sub{gap:10px;margin-top:auto;padding-top:14px}
+.door__pill{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:10px 20px;border-radius:999px;border:1.5px solid #ffffff59;background:#ffffff12;color:#fff;font-size:15.5px;font-weight:700;text-decoration:none;transition:background .2s,color .2s,border-color .2s,transform .25s var(--ease)}
+.door__sub a.door__pill{color:#fff}
+.door__pill:hover{background:#fff;border-color:#fff;transform:translateY(-2px)}
+.door__sub a.door__pill:hover{color:var(--navy-2)}
+.door__pill .arr{transition:transform .25s var(--ease)}
+.door__pill:hover .arr{transform:translateX(4px)}
+.door__pill--line{background:#06c755;border-color:#06c755;box-shadow:0 14px 26px -14px #06c755}
+.door__sub a.door__pill--line{color:#06210f}
+.door__pill--line:hover{background:#3ddc7c;border-color:#3ddc7c}
+.door__sub a.door__pill--line:hover{color:#06210f}
+
+@keyframes doorShine{0%,55%{background-position:100% 0}100%{background-position:0 0}}
+@keyframes doorRing{0%,55%{box-shadow:0 16px 30px -14px #0b1430,0 0 0 0 #141b3350}100%{box-shadow:0 16px 30px -14px #0b1430,0 0 0 16px #141b3300}}
+@keyframes doorBlink{50%{opacity:.25}}
+@keyframes doorType{0%,60%,100%{transform:none;opacity:.5}30%{transform:translateY(-4px);opacity:1}}
+@media (max-width:520px){
+  .door--go{min-height:0}
+  .door--go h3,.door--go p,.door--go small{max-width:62%}
+  .door__box{width:42%;right:-6%;bottom:auto;top:18px}
+  .door__cta{align-self:stretch;justify-content:center;margin-top:16px}
+  .door__pill{flex:1 1 100%;justify-content:center}
+  .door__chat{top:16px;right:14px;transform:scale(.86);transform-origin:100% 0}
+}
+@media (prefers-reduced-motion:reduce){
+  .door__cta,.door--go small::before,.door__chat b{animation:none}
+  .recap__s{transition:none}
+}

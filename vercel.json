@@ -272,6 +272,121 @@
       "permanent": false
     },
     {
+      "source": "/xvisor/play",
+      "destination": "/xvisor/play/",
+      "permanent": false
+    },
+    {
+      "source": "/xvisor/play/classic",
+      "destination": "/xvisor/play/classic/",
+      "permanent": false
+    },
+    {
+      "source": "/xvisor/how",
+      "destination": "/xvisor/how/",
+      "permanent": false
+    },
+    {
+      "source": "/xvisor/send",
+      "destination": "/xvisor/send/",
+      "permanent": false
+    },
+    {
+      "source": "/xvisor/board",
+      "destination": "/xvisor/board/",
+      "permanent": false
+    },
+    {
+      "source": "/xvisor/learn",
+      "destination": "/xvisor/learn/",
+      "permanent": false
+    },
+    {
+      "source": "/xvisor/learn/start",
+      "destination": "/xvisor/learn/start/",
+      "permanent": false
+    },
+    {
+      "source": "/xvisor/learn/clip",
+      "destination": "/xvisor/learn/clip/",
+      "permanent": false
+    },
+    {
+      "source": "/xvisor/learn/edit",
+      "destination": "/xvisor/learn/edit/",
+      "permanent": false
+    },
+    {
+      "source": "/xvisor/slides",
+      "destination": "/xvisor/slides/",
+      "permanent": false
+    },
+    {
+      "source": "/xvisor/tools",
+      "destination": "/xvisor/tools/",
+      "permanent": false
+    },
+    {
+      "source": "/xvisor/code",
+      "destination": "/xvisor/code/",
+      "permanent": false
+    },
+    {
+      "source": "/xvisor/studio",
+      "destination": "/xvisor/studio/",
+      "permanent": false
+    },
+    {
+      "source": "/xvisor/studio/blueprint",
+      "destination": "/xvisor/studio/blueprint/",
+      "permanent": false
+    },
+    {
+      "source": "/xvisor/pocket",
+      "destination": "/xvisor/pocket/",
+      "permanent": false
+    },
+    {
+      "source": "/xvisor/prep",
+      "destination": "/xvisor/prep/",
+      "permanent": false
+    },
+    {
+      "source": "/xvisor/changelog",
+      "destination": "/xvisor/changelog/",
+      "permanent": false
+    },
+    {
+      "source": "/xvisor/feedback",
+      "destination": "/xvisor/feedback/",
+      "permanent": false
+    },
+    {
+      "source": "/xvisor/feedback/admin",
+      "destination": "/xvisor/feedback/admin/",
+      "permanent": false
+    },
+    {
+      "source": "/xvisor/story",
+      "destination": "/xvisor/story/",
+      "permanent": false
+    },
+    {
+      "source": "/xvisor/learn/voice",
+      "destination": "/xvisor/learn/voice/",
+      "permanent": false
+    },
+    {
+      "source": "/xvisor/learn/chrome",
+      "destination": "/xvisor/learn/chrome/",
+      "permanent": false
+    },
+    {
+      "source": "/xvisor/learn/airova",
+      "destination": "/xvisor/learn/airova/",
+      "permanent": false
+    },
+    {
       "source": "/xircle",
       "destination": "/xircle/",
       "permanent": false
@@ -472,13 +587,48 @@
       "permanent": false
     },
     {
+      "source": "/routinex/stat",
+      "destination": "/routinex/stat/",
+      "permanent": false
+    },
+    {
       "source": "/routinex/start",
       "destination": "/routinex/start/",
       "permanent": false
     },
     {
-      "source": "/xvisor/studio",
-      "destination": "/xvisor/studio/",
+      "source": "/qr/stat",
+      "destination": "/qr/stat/",
+      "permanent": false
+    },
+    {
+      "source": "/qr/1216",
+      "destination": "/qr/1216/",
+      "permanent": false
+    },
+    {
+      "source": "/share",
+      "destination": "/share/",
+      "permanent": false
+    },
+    {
+      "source": "/share/code",
+      "destination": "/share/code/",
+      "permanent": false
+    },
+    {
+      "source": "/share/slide",
+      "destination": "/share/slide/",
+      "permanent": false
+    },
+    {
+      "source": "/share/stat",
+      "destination": "/share/stat/",
+      "permanent": false
+    },
+    {
+      "source": "/welcome",
+      "destination": "/welcome/",
       "permanent": false
     },
     {
@@ -1475,6 +1625,42 @@
           "value": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'self'; worker-src 'self'; object-src 'none'; frame-ancestors 'self'; base-uri 'none'; form-action 'self'"
         }
       ]
+    },
+    {
+      "source": "/xvisor/img/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/xvisor/learn/voice/(.*)\\.webp",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/airova/assets/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/routinex/absorb/fonts/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000"
+        }
+      ]
     }
   ],
   "rewrites": [
@@ -1840,6 +2026,9 @@
     },
     "api/candidate.js": {
       "maxDuration": 120
+    },
+    "api/lucky-feed.js": {
+      "maxDuration": 30
     }
   }
 }

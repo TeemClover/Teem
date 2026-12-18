@@ -1,9 +1,9 @@
 // RoutineX · ห้อง A — runtime: native-scroll choreography, stage driver, small interactions.
 // Contract: all copy lives in the DOM. This file only reveals it in sequence and drives the canvas.
-import { createProgress } from './progress.js?v=steady1';
-import { createOpening } from './opening.js?v=touch2';
-import { createStage } from './stage.js?v=reveal1';
-import { clamp, lerp, sstep } from './gl.js?v=arrival3';
+import { createProgress } from './progress.js?v=short1';
+import { createOpening } from './opening.js?v=tract4';
+import { createStage, EXIT, SCENE_FROM } from './stage.js?v=tract4';
+import { clamp, lerp, sstep } from './gl.js?v=smooth1';
 
 const root = document.documentElement;
 const $ = (s, r = document) => r.querySelector(s);
@@ -14,14 +14,24 @@ const mqTouch = matchMedia('(pointer: coarse)');
 const compactView = () => mqStack.matches || mqTouch.matches || Math.min(innerWidth, innerHeight) < 520;
 
 const canvas = $('#stage');
-const chapters = $$('.chapter').map((el, i) => ({
-  el, i, dormant: false, beats: $$('.beat', el).map((b) => ({ el: b, pos: b.dataset.pos === 'l' ? -1 : b.dataset.pos === 'r' ? 1 : 0, o: -1 })),
-  top: 0, height: 0, travel: 1,
-}));
+// Each chapter plays a span of stage time: data-t="from,to" (defaults to its own index → index + 1).
+// A short chapter may fly through a long span; the stage only ever sees T, never the chapter number.
+const chapters = $$('.chapter').map((el, i) => {
+  const [a, b] = (el.dataset.t || '').split(',').map(Number);
+  const t0 = Number.isFinite(a) ? a : i, t1 = Number.isFinite(b) ? b : t0 + 1;
+  return {
+    el, i, t0, t1, dormant: false, land: parseFloat(el.dataset.land),
+    // data-until / data-from: story time by which a beat's text is gone, or from which it may appear.
+    beats: $$('.beat', el).map((b) => ({ el: b, pos: b.dataset.pos === 'l' ? -1 : b.dataset.pos === 'r' ? 1 : 0, o: -1, until: parseFloat(b.dataset.until), from: parseFloat(b.dataset.from) })),
+    top: 0, height: 0, travel: 1,
+  };
+});
+const tOf = (c, p) => c.t0 + clamp(p) * (c.t1 - c.t0);
+const chapterAt = (T) => { for (let i = chapters.length - 1; i > 0; i--) if (T >= chapters[i].t0) return chapters[i]; return chapters[0]; };
 
 const st = {
   flow: false, reduced: mqReduce.matches, userFlow: false,
-  vh: innerHeight, T: 0, Ts: 0, time: 0, last: 0,
+  vh: innerHeight, T: 0, Ts: 0, time: 0, last: 0, endY: Infinity, covered: false,
   lens: 0, lensV: [0, 0, 0], water: 0, waterV: 0,
   pointer: [0, 0], pointerT: [0, 0],
   stage: null, stageAttempted: false, tone: -1, layout: mqStack.matches ? 'stack' : 'side',
@@ -32,7 +42,7 @@ const progress = createProgress();
 let entered = false;
 let checkpointTimer = 0;
 function checkpoint() {
-  if (entered && rzT === null) progress.save(scrollT(), st.flow);
+  if (entered && rzT === null) progress.save(scrollT(), st.flow, scrollY);
 }
 
 // ───────────────────────── layout / scroll ─────────────────────────
@@ -70,8 +80,11 @@ function measure(resetViewport = false) {
   st.sides = [];
   for (const c of chapters) {
     const n = c.beats.length;
-    c.beats.forEach((b, j) => { st.sides.push([c.i + (j + 0.5) / n, b.pos]); });
+    c.beats.forEach((b, j) => { st.sides.push([tOf(c, (j + 0.5) / n), b.pos]); });
   }
+  // Past this scroll position the summary sheet fully covers the pinned scene.
+  const lastC = chapters[chapters.length - 1];
+  st.endY = lastC.top + lastC.travel;
   st.dirty = true;
 }
 function sideAt(T) {
@@ -94,12 +107,12 @@ function scrollT() {
     const mid = y + st.vh * 0.55;
     for (let i = chapters.length - 1; i >= 0; i--) {
       const c = chapters[i];
-      if (mid >= c.top || i === 0) return i + clamp((mid - c.top) / Math.max(c.height, 1));
+      if (mid >= c.top || i === 0) return tOf(c, (mid - c.top) / Math.max(c.height, 1));
     }
   }
   for (let i = chapters.length - 1; i >= 0; i--) {
     const c = chapters[i];
-    if (y >= c.top - 0.5 || i === 0) return i + clamp((y - c.top) / c.travel);
+    if (y >= c.top - 0.5 || i === 0) return tOf(c, (y - c.top) / c.travel);
   }
   return 0;
 }
@@ -123,6 +136,9 @@ function updateBeats(dt = 0.016) {
         if (c.i === 0 && j === 0) vin = 1;
         const vout = (c.i === chapters.length - 1 && j === n - 1) ? 1 : 1 - sstep(e - fadeP * 0.75, e + fadeP * 0.25, p);
         o = Math.min(vin, vout);
+        // the way out of the gut is left to the picture alone: no text over it
+        if (b.until) o *= 1 - sstep(b.until - .1, b.until, st.Ts);
+        if (b.from) o *= sstep(b.from, b.from + .12, st.Ts);
         ey = (1 - vin) * 34 - (1 - vout) * 34;
         bp = clamp((p - a) / (e - a));
         const es = c.i === 0 && j === 0 ? 1 : clamp((p - a + fadeP * 0.2) / (fadeP * 1.7));
@@ -152,9 +168,10 @@ function updateBeats(dt = 0.016) {
 }
 
 // ───────────────────────── tone & veil ─────────────────────────
+const veilEl = $('.veil'), progEl = $('.rail__bar') || root;
 const INK = [27, 23, 20], CREAM = [247, 238, 226], PAPER = [246, 239, 228], PLUM = [26, 15, 20];
 function applyTone(lum, side) {
-  if (st.flow) { const f = INK.join(' '), b = PAPER.join(' '); if (st.fg !== f) { root.style.setProperty('--fg-rgb', f); root.style.setProperty('--bg-rgb', b); st.fg = f; root.classList.remove('dark'); root.style.setProperty('--va', '0'); } return; }
+  if (st.flow) { const f = INK.join(' '), b = PAPER.join(' '); if (st.fg !== f) { root.style.setProperty('--fg-rgb', f); root.style.setProperty('--bg-rgb', b); st.fg = f; root.classList.remove('dark'); st.vaS = '0'; veilEl.style.setProperty('--va', '0'); } return; }
   const k = sstep(0.34, 0.5, lum); // 0 = dark scene, 1 = light
   const mix = (a, b) => a.map((v, i) => Math.round(lerp(v, b[i], k))).join(' ');
   const fg = mix(CREAM, INK), bg = mix(PLUM, PAPER);
@@ -164,8 +181,11 @@ function applyTone(lum, side) {
   const pres = st.flow ? 0.5 : (st.textPresence || 0);
   const dk = k < 0.5;
   const va = stack ? (dk ? 0.78 : 0.62) * pres : ((dk ? 0.86 : 0.55) * Math.abs(side) + 0.04) * pres;
-  root.style.setProperty('--va', va.toFixed(3));
-  root.style.setProperty('--vang', stack ? '0deg' : side < 0 ? '90deg' : '270deg');
+  // set on the veil itself, not on <html>: a variable changed at the root makes the browser
+  // re-style the whole page on every frame
+  const vaS = va.toFixed(3), vang = stack ? '0deg' : side < 0 ? '90deg' : '270deg';
+  if (vaS !== st.vaS) { st.vaS = vaS; veilEl.style.setProperty('--va', vaS); }
+  if (vang !== st.vang) { st.vang = vang; veilEl.style.setProperty('--vang', vang); }
   const meta = $('meta[name=theme-color]');
   if (meta && st.metaK !== Math.round(k)) { st.metaK = Math.round(k); meta.content = k > 0.5 ? '#f5efe6' : '#1a0f14'; }
 }
@@ -173,7 +193,8 @@ function applyTone(lum, side) {
 // Begin with the food scene; a poster covers loading without blocking scrolling.
 const opening = createOpening({ video: $('#mealVideo'), layer: $('#mealFilm'), isReading: () => st.flow || st.reduced });
 
-// Ritual film: plays once on entering the glass scene, resets when the reader leaves, replayable by button.
+// Glass film. It lives behind the canvas and is seen through the tunnel mouth, already playing,
+// so coming out of the gut is one continuous move: the opening grows until the film fills the screen.
 const film = $('#film'), vid = $('#filmVideo'), replayBtn = $('#filmReplay');
 // Film and canvas can have different CSS heights on mobile. Observe their display
 // boxes without resizing the GPU or changing the story's stable scroll distances.
@@ -184,69 +205,110 @@ const filmObserver = new ResizeObserver(entries => {
   }
 });
 filmObserver.observe(canvas); if (vid) filmObserver.observe(vid);
-const filmS = { started: false, ok: true, failed: false, blocked: false, playing: false, done: false, armed: true };
+// load: fetch early so the first frame is decoded before the mouth is in sight · show: the film is on
+// screen from here and always moving · far: while the opening is still small the film keeps to its
+// first seconds, so most of it is still to come at the exit · commit: no loop or rewind after this.
+const FILM = { load: 4.5, unload: 4.0, show: EXIT.see - .08, far: 5.9, commit: 5.98, loop: 2.6, depth: 30 };
+const HEVC = 'video/mp4; codecs="hvc1.2.4.L120.B0"';
+const filmS = { started: false, failed: false, blocked: false, playing: false, done: false, live: false, alt: false };
 function tryPlay() {
-  if (filmS.failed || filmS.blocked) return;
+  if (filmS.failed) return;
   const pr = vid.play();
-  if (pr) pr.catch(() => { filmS.blocked = true; });
+  if (pr) pr.then(() => { filmS.blocked = false; }).catch((e) => { if (e?.name === 'NotAllowedError') filmS.blocked = true; });
 }
 function loadFilm() {
   if (filmS.started || !vid || st.flow || st.reduced) return;
-  filmS.started = true; vid.src = 'assets/ritual.mp4'; vid.preload = 'auto'; vid.load();
+  filmS.started = true; filmS.alt = !vid.canPlayType(HEVC);
+  // modest phones and data-saver get a 720p copy: a third of the bytes and far less to decode
+  const net = navigator.connection;
+  const lite = compactView() && (navigator.deviceMemory <= 4 || net?.saveData || /2g|3g/.test(net?.effectiveType || ''));
+  vid.src = lite ? 'assets/ritual-720.mp4' : filmS.alt ? 'assets/ritual-h264.mp4' : 'assets/ritual.mp4'; vid.preload = 'auto'; vid.load();
 }
-function playFilm(fromStart) {
-  if (!vid || filmS.failed) return;
-  loadFilm();
-  if (fromStart) { try { vid.currentTime = 0; } catch (e) {} }
-  filmS.done = false; filmS.blocked = false;
-  tryPlay();
-}
+function rewind() { filmS.done = false; if (vid.currentTime > 0) { try { vid.currentTime = 0; } catch (e) {} } }
 function releaseFilm() {
   if (!vid || !filmS.started) return;
-  filmS.started = false; filmS.armed = true; filmS.playing = false; filmS.done = false;
+  filmS.started = false; filmS.playing = false; filmS.done = false; filmS.live = false;
   vid.pause(); vid.removeAttribute('src'); vid.load();
 }
 function updateFilm(T) {
   if (!film) return;
-  const fm = sstep(5.8, 6.1, T);
-  const fo = 1 - sstep(7.7, 8.7, T);
-  const lock = 1 - sstep(5.9, 6.01, T);
-  const portal = st.portal;
-  const dx = portal ? (portal[0] * filmGeometry.scene[0] - .62 * filmGeometry.video[0]) * lock : 0;
-  const dy = portal ? (portal[1] * filmGeometry.scene[1] - .52 * filmGeometry.video[1]) * lock : 0;
-  film.style.setProperty('--film-dx', dx.toFixed(2) + 'px');
-  film.style.setProperty('--film-dy', dy.toFixed(2) + 'px');
-  film.style.setProperty('--fm', fm.toFixed(3));
-  film.style.setProperty('--fo', (fo * Math.min(1, fm * 3)).toFixed(3));
-  film.style.setProperty('--fv', fm > 0.002 && fo > 0.002 ? 'visible' : 'hidden');
-  if (T > 5.2 && T < 8.7 && !st.hidden) loadFilm();
-  if (T < 4.9 || T > 8.9 || st.flow || st.reduced) releaseFilm();
-  const inScene = !st.reduced && !st.flow && !st.hidden && fm > 0.85 && T < 8.2;
-  if (inScene && filmS.armed) { filmS.armed = false; playFilm(true); }
-  if (!inScene && filmS.playing) vid.pause();
-  if (inScene && !filmS.playing && !filmS.done && !filmS.armed && vid.paused && !vid.ended) tryPlay();
-  // leaving the scene re-arms it, so coming back replays from the start
-  if (T < 5.6 || T > 8.6) { if (!filmS.armed) { filmS.armed = true; if (vid && vid.currentTime > 0) { try { vid.currentTime = 0; } catch (e) {} } } }
+  const active = !st.flow && !st.reduced;
+  // Without WebGL there is no tunnel to look through: the film simply appears where the glass scene starts.
+  const show = active && T > (st.stage ? FILM.show : EXIT.out - .1);
+  if (show !== filmS.shown) { filmS.shown = show; film.style.setProperty('--fv', show ? 'visible' : 'hidden'); }
+  if (active && T > FILM.load && !st.hidden) loadFilm();
+  if (!active || T < FILM.unload) releaseFilm();
+
+  // Where the film sits: the glass stays in the mouth while it is ahead, grows as it comes closer,
+  // fills the screen as the camera comes out, then eases back to its resting frame.
+  const [sw, sh] = filmGeometry.scene, [bw, bh] = filmGeometry.video;
+  const stack = st.layout === 'stack';
+  const fx = stack ? .6 : .62, fy = .52, oy = stack ? 0 : fy;       // focal point and scale origin, in film-box units
+  const burst = stack ? Math.max(1.2, sh / Math.max(bh, 1) * 1.02) : 1.24;
+  const portal = show ? st.portal : null;
+  let scale = 1, dx = 0, dy = 0;
+  if (portal && bw > 0 && bh > 0) {
+    const px = portal[0] * sw, py = portal[1] * sh, r = portal[2] * sh, dist = portal[3];
+    // far away the glass is small in the opening; never smaller than the opening itself
+    const cover = Math.max(Math.min(r, px) / (fx * bw), Math.min(r, sw - px) / ((1 - fx) * bw), Math.min(r, py) / (fy * bh));
+    // the last stretch is fast: ease the growth over story time so the film swells instead of popping
+    const swell = burst * lerp(.5, 1, sstep(5.86, 6.07, T));
+    scale = Math.min(burst, Math.max(burst * FILM.depth / (dist + FILM.depth), cover * 1.08, swell));
+    const lock = sstep(2.5, 11, dist);
+    dx = (px - fx * bw) * lock;
+    dy = (py - (oy + (fy - oy) * scale) * bh) * lock;
+  } else if (show) {
+    scale = lerp(burst, 1, sstep(EXIT.out, EXIT.settled, T));
+  }
+  const pose = dx.toFixed(1) + '|' + dy.toFixed(1) + '|' + scale.toFixed(4);
+  if (pose !== filmS.pose) {
+    filmS.pose = pose;
+    film.style.setProperty('--film-dx', dx.toFixed(1) + 'px');
+    film.style.setProperty('--film-dy', dy.toFixed(1) + 'px');
+    film.style.setProperty('--fs', scale.toFixed(4));
+  }
+
+  // Playback: one continuous run. Start once the opening is clearly in sight and keep going through
+  // the exit; rewind only while the mouth is still out of sight, where nobody sees it.
+  const live = show && !st.hidden && !st.covered;
+  if (live && filmS.done && T < FILM.far) rewind();
+  filmS.live = live;
+  if (filmS.started && !filmS.failed) {
+    if (live) { if (vid.paused && !filmS.done && !filmS.blocked) tryPlay(); }
+    else { if (!vid.paused) vid.pause(); if (T < FILM.show) rewind(); }
+  }
   if (replayBtn) {
-    replayBtn.hidden = filmS.failed || !(inScene && (filmS.done || filmS.blocked));
+    replayBtn.hidden = filmS.failed || !(live && T > EXIT.settled - .1 && (filmS.done || filmS.blocked));
     replayBtn.textContent = filmS.blocked && !filmS.done ? 'เล่นภาพ' : 'เล่นภาพอีกครั้ง';
   }
 }
 if (vid) {
   vid.addEventListener('playing', () => { filmS.playing = true; filmS.blocked = false; if (replayBtn) replayBtn.hidden = true; });
   vid.addEventListener('pause', () => { filmS.playing = false; });
-  vid.addEventListener('ended', () => { filmS.playing = false; filmS.done = true; });
-  vid.addEventListener('canplay', () => { if (!filmS.armed && !filmS.done && vid.paused && !st.flow && !st.reduced) tryPlay(); });
-  // on a failed load the poster stays in the scene (video element keeps showing its poster); only playback stops
-vid.addEventListener('error', () => { if (filmS.started) { filmS.failed = true; filmS.playing = false; if (replayBtn) replayBtn.hidden = true; } });
+  vid.addEventListener('ended', () => {
+    filmS.playing = false;
+    // Still inside the tunnel with the film far ahead: let it run again rather than wait on its last frame.
+    if (filmS.live && st.Ts < FILM.commit) { rewind(); tryPlay(); } else filmS.done = true;
+  });
+  vid.addEventListener('timeupdate', () => { if (filmS.live && st.Ts < FILM.far && vid.currentTime > FILM.loop) rewind(); });
+  vid.addEventListener('canplay', () => { if (filmS.live && !filmS.done && vid.paused) tryPlay(); });
+  // If this browser cannot decode the first file, try the H.264 copy once. After that the poster
+  // (the film's own first frame) stays in the scene and only playback stops.
+  vid.addEventListener('error', () => {
+    if (!filmS.started) return;
+    if (!filmS.alt) { filmS.alt = true; vid.src = 'assets/ritual-h264.mp4'; vid.load(); return; }
+    filmS.failed = true; filmS.playing = false; if (replayBtn) replayBtn.hidden = true;
+  });
+  // Autoplay refused (for example Low Power Mode): the next touch anywhere starts the film.
+  for (const type of ['pointerdown', 'touchend', 'click']) addEventListener(type, () => { if (filmS.blocked && filmS.live && !filmS.done) tryPlay(); }, { passive: true });
 }
-replayBtn?.addEventListener('click', () => playFilm(true));
+replayBtn?.addEventListener('click', () => { filmS.blocked = false; rewind(); loadFilm(); tryPlay(); });
 
 // ───────────────────────── stage loop ─────────────────────────
 function initStage() {
   const stage = createStage(canvas);
   if (!stage) { root.classList.add('no-gl'); return null; }
-  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); const ref = scrollT(); root.classList.add('no-gl'); st.stage = null; setFlow(true, true); requestAnimationFrame(() => seek(ref, false)); });
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); const ref = scrollT(), off = sheetOff(); root.classList.add('no-gl'); st.stage = null; setFlow(true, true); requestAnimationFrame(() => keepPlace(ref, off)); });
   return stage;
 }
 function ensureStage() {
@@ -256,6 +318,56 @@ function ensureStage() {
   const small = compactView();
   st.stage.S.dprCap = small ? 1 : 2;
   st.stage.S.qMax = small ? 0.66 : 1; st.stage.S.q = small ? 0.55 : 1;
+  resizeStage();
+  // Built ahead of time, while the opening film still covers the canvas: every scene gets drawn
+  // once out of sight, so no shader is used for the first time in the middle of a scroll.
+  warm.list = st.Ts < WARM_UNTIL ? [1.3, 1.95, 2.2, 2.5, 2.9, 3.4, 4.35, 5.35, 5.6, 5.95, 6.05] : null;
+}
+function dropStage() { root.classList.add('no-gl'); st.stage = null; }
+
+// ── warm-up and a first speed check, both hidden under the opening film ──
+const WARM_UNTIL = SCENE_FROM - 0.1;
+const warm = { list: null, sync: null, t0: 0, ticks: 0, step: 0, base: 0, done: false };
+const PROBE = 12;
+const warmArgs = (T) => ({ T, time: 3, sideAt, layout: st.layout, lens: st.lensV, pointer: [0, 0] });
+function warmStage() {
+  const stage = st.stage;
+  if (!stage || warm.done) return;
+  if (!stage.status.ready) { if (!stage.poll() && stage.status.failed) dropStage(); return; }
+  const gl = stage.gl;
+  if (!warm.list || st.Ts >= WARM_UNTIL) { if (warm.sync) gl.deleteSync(warm.sync); warm.sync = null; warm.done = true; return; }
+  if (warm.list.length) { stage.frame(warmArgs(warm.list.shift())); return; }
+  // Timing without ever making the page wait: the GPU raises a flag when it has finished what it was
+  // given. step 0 lets it finish the warm-up frames, step 1 times an empty hand-off (the browser's own
+  // delay), step 2 times a few frames of the heaviest scene. The difference is the cost of a frame.
+  const fence = () => { warm.sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); warm.t0 = performance.now(); warm.ticks = 0; };
+  if (!warm.sync) { fence(); return; }
+  const r = gl.clientWaitSync(warm.sync, 0, 0);
+  if (r === gl.TIMEOUT_EXPIRED && ++warm.ticks < 240) return;
+  const took = performance.now() - warm.t0;
+  gl.deleteSync(warm.sync); warm.sync = null;
+  if (r !== gl.ALREADY_SIGNALED && r !== gl.CONDITION_SATISFIED) { warm.done = true; return; }
+  if (warm.step === 0) { warm.step = 1; fence(); return; }
+  if (warm.step === 1) {
+    warm.step = 2; warm.base = took;
+    for (let i = 0; i < PROBE; i++) stage.frame(warmArgs(i % 2 ? 3.6 : 2.1));   // the two heaviest scenes
+    fence(); return;
+  }
+  warm.done = true;
+  fitQuality(Math.max(0, took - warm.base) / PROBE);
+}
+// Keep the GPU's work per frame inside what the frame rate allows by drawing fewer pixels.
+// The scene is soft tissue and blur, so a lower drawing size costs little to the eye.
+function fitQuality(ms) {
+  const S = st.stage.S, small = compactView();
+  const budget = small ? 20 : 8;                   // 30 fps on phones, 60 on desktop, with headroom
+  st.gpuMs = ms;
+  // a graphics chip this slow also struggles with blur-behind and grain: swap them for plain fills
+  if (ms > 6) root.classList.add('lite');
+  if (ms <= budget) return;
+  const cur = Math.min(devicePixelRatio || 1, S.dprCap);
+  S.dprCap = Math.max(small ? 0.6 : 1, cur * Math.max(0.5, Math.sqrt(budget / ms)));
+  S.q = Math.max(0.32, S.q - 0.16);
   resizeStage();
 }
 function resizeStage() {
@@ -272,8 +384,8 @@ function tick(now) {
   if (document.hidden) { st.hidden = true; st.last = now; return; }
   st.hidden = false;
   const target = scrollT();
-  const inOpening = target < 1.98;
-  const frameBudget = compactView() && target >= 1.62 ? 1000 / 30 : 1000 / 60;
+  const inOpening = target < SCENE_FROM;
+  const frameBudget = compactView() && target >= SCENE_FROM ? 1000 / 30 : 1000 / 60;
   if (st.last && now - st.last < frameBudget - 1) return;
   const dt = Math.min(0.1, (now - (st.last || now)) / 1000); st.last = now;
   const rate = st.reduced ? 3 : 7.5;
@@ -282,39 +394,56 @@ function tick(now) {
   // A fast swipe across chapters should not decode every scene skipped on the way.
   st.Ts = inOpening || Math.abs(diff) > 1.25 ? target : moving ? st.Ts + diff * (1 - Math.exp(-dt * rate)) : target;
   // Water selection belongs only to the later mixing scene.
-  const wd = st.water - st.waterV; if (Math.abs(wd) > 0.002) { st.waterV += wd * (1 - Math.exp(-dt * 5)); root.style.setProperty('--wash', st.waterV.toFixed(3)); }
+  const wd = st.water - st.waterV; if (Math.abs(wd) > 0.002) { st.waterV += wd * (1 - Math.exp(-dt * 5)); root.style.setProperty('--wash', st.waterV.toFixed(3)); film?.classList.toggle('washed', st.waterV > 0.004); }
   const pd = [st.pointerT[0] - st.pointer[0], st.pointerT[1] - st.pointer[1]];
   if (Math.abs(pd[0]) + Math.abs(pd[1]) > 0.001) { st.pointer[0] += pd[0] * (1 - Math.exp(-dt * 3)); st.pointer[1] += pd[1] * (1 - Math.exp(-dt * 3)); st.dirty = true; }
 
   updateBeats(dt);
-  opening.update(st.Ts);
+  opening.update(st.Ts, !!st.stage?.status.ready, dt);
+  // The summary sheet now hides the scene: stop drawing and decoding behind it.
+  const covered = !st.flow && scrollY >= st.endY - 1;
+  if (covered !== st.covered) {
+    st.covered = covered; root.classList.toggle('on-sheet', covered); st.dirty = true;
+    if (covered) { root.classList.remove('dark'); filmS.live = false; vid?.pause(); const meta = $('meta[name=theme-color]'); if (meta) { meta.content = '#f5efe6'; st.metaK = 1; } }
+  }
+  if (covered) { updateRail(st.Ts); return; }
   const idle = !st.reduced && !st.flow;
   if (idle) st.time += dt;
   if (!st.flow && chapters.some((c) => c.beats.some((b) => b.ae != null && b.ae !== (b.o > 0.45 ? 1 : 0)))) st.dirty = true;
   if (st.flow) { applyTone(1, 0); updateFilm(st.Ts); updateRail(st.Ts); return; }
   // The opaque opening film does not need a second renderer running behind it.
-  if (st.Ts < 1.62) { applyTone(1, sideAt(st.Ts)); updateFilm(st.Ts); updateRail(st.Ts); return; }
+  if (st.Ts < SCENE_FROM) { warmStage(); applyTone(1, sideAt(st.Ts)); updateFilm(st.Ts); updateRail(st.Ts); return; }
   ensureStage();
-  if (!st.stage) { updateFilm(st.Ts); updateRail(st.Ts); return; }
+  if (st.stage && !st.stage.status.ready && !st.stage.poll() && st.stage.status.failed) dropStage();
+  if (!st.stage || !st.stage.status.ready) { updateFilm(st.Ts); updateRail(st.Ts); return; }
+  warm.done = true;
   if (!(idle || moving || st.dirty || st.pointer[0] || st.pointer[1])) return;
   st.dirty = false;
 
   const time = st.reduced || st.flow ? st.Ts * 5 : st.time;
+  if (st.resizeNext) { st.resizeNext = false; resizeStage(); }
   const out = st.stage.frame({ T: st.Ts, time, sideAt, layout: st.layout, lens: st.lensV, pointer: st.pointer });
   st.portal = out.portal;
   applyTone(out.tone, sideAt(st.Ts));
   updateFilm(st.Ts);
   updateRail(st.Ts);
 
-  // quality governor
+  // quality governor: a ladder that only goes down, so quality never flickers back and forth.
+  // 1 plain fills instead of blur · 2 fewer particles and fewer pixels (phones may go below screen size)
   if (idle) {
     acc += dt; accN++;
-    if (accN >= 50) {
-      const ms = acc / accN * 1000;
-      const slowLimit = compactView() ? 46 : 26; acc = 0; accN = 0;
+    if (accN >= 30) {
+      const ms = acc / accN * 1000, small = compactView();
+      acc = 0; accN = 0;
       const S = st.stage.S;
-      if (ms > slowLimit && S.q > 0.32) { S.q = Math.max(0.32, S.q - 0.16); if (S.dprCap > 1.1) { S.dprCap = Math.max(1, S.dprCap - 0.25); resizeStage(); } }
-      else if (ms < 13 && S.q < S.qMax) S.q = Math.min(S.qMax, S.q + 0.08);
+      if (ms > (small ? 44 : 21)) {
+        const hadLite = root.classList.contains('lite'); root.classList.add('lite');
+        S.q = Math.max(0.32, S.q - 0.16);
+        const floor = small ? 0.6 : 1, cur = Math.min(devicePixelRatio || 1, S.dprCap);
+        // the new size is applied at the start of the next frame, right before it is drawn:
+        // resizing clears the canvas, and doing it here would show one empty frame
+        if ((hadLite || small) && cur > floor + 0.01) { S.dprCap = Math.max(floor, cur * 0.8); st.resizeNext = true; }
+      } else if (ms < 13 && S.q < S.qMax) S.q = Math.min(S.qMax, S.q + 0.08);
     }
   }
 }
@@ -323,24 +452,32 @@ function tick(now) {
 const railLinks = $$('#rail a');
 let railI = -1;
 function updateRail(T) {
-  const i = clamp(Math.floor(T + 0.001), 0, chapters.length - 1);
+  const i = st.covered ? chapters.length : chapterAt(T + 0.001).i;
   if (i !== railI) {
     railI = i;
     railLinks.forEach((a, j) => a.setAttribute('aria-current', j === i ? 'true' : 'false'));
   }
-  root.style.setProperty('--prog', (T / chapters.length).toFixed(4));
+  const y0 = chapters[0].top, span = st.endY - y0;
+  const prog = (Number.isFinite(span) && span > 0 ? clamp((scrollY - y0) / span) : 0).toFixed(3);
+  if (prog !== st.prog) { st.prog = prog; progEl.style.setProperty('--prog', prog); }
 }
 function seek(T, smoothScroll = true) {
-  const i = clamp(Math.floor(T), 0, chapters.length - 1), c = chapters[i];
-  const p = clamp(T - i, 0, 1);
+  const c = chapterAt(T);
+  const p = clamp((T - c.t0) / Math.max(c.t1 - c.t0, 1e-4));
   const y = st.flow ? Math.max(0, c.top + p * c.height - st.vh * 0.55) : c.top + p * c.travel;
   scrollTo({ top: y, behavior: smoothScroll && !st.reduced ? 'smooth' : 'auto' });
 }
+
+// Below the story the reader is on the summary sheet, where T no longer moves: keep their place by offset instead.
+const sheetEl = $('#more');
+const sheetTop = () => sheetEl.getBoundingClientRect().top + scrollY;
+const sheetOff = () => { const o = scrollY - sheetTop(); return o > 0 ? o : null; };
+const keepPlace = (T, off) => { if (off != null) scrollTo({ top: sheetTop() + off, behavior: 'auto' }); else seek(T, false); };
 function goChapter(i) {
   const c = chapters[i]; if (!c) return;
   const fadeP = clamp(0.42 * st.vh / c.travel, 0.03, 0.17);
   const off = i === 0 ? 0 : Math.min(fadeP * 1.25, 0.5 / c.beats.length);
-  seek(i + off);
+  seek(Number.isFinite(c.land) ? c.land : tOf(c, off));
   history.replaceState(history.state, '', '#ch' + i);
 }
 $$('a[href^="#ch"]').forEach((a) => {
@@ -350,6 +487,12 @@ $$('a[href^="#ch"]').forEach((a) => {
     e.preventDefault(); goChapter(+m[1]);
   });
 });
+// "#more" (rail, skip link) scrolls to the sheet without a new history entry, so the saved place still belongs to this entry.
+$$('a[href="#more"]').forEach((a) => a.addEventListener('click', (e) => {
+  e.preventDefault();
+  scrollTo({ top: sheetTop(), behavior: st.reduced ? 'auto' : 'smooth' });
+  if (a.classList.contains('skip')) { sheetEl.tabIndex = -1; sheetEl.focus({ preventScroll: true }); }
+}));
 
 // keep keyboard focus inside a visible beat
 chapters.forEach((c) => c.beats.forEach((b, j) => {
@@ -395,7 +538,7 @@ $$('#qa .qa__i button').forEach((b) => b.addEventListener('click', () => {
 const drawer = $('#sources');
 let lastFocus = null;
 function openDrawer(from) {
-  lastFocus = from || document.activeElement; drawer.hidden = false; st.drawer = true;
+  lastFocus = from || document.activeElement; if (lastFocus?.closest?.('dialog.rx-dd')) lastFocus = window.RoomUI?.opener || lastFocus; drawer.hidden = false; st.drawer = true;
   $('#srcOpen').setAttribute('aria-expanded', 'true');
   requestAnimationFrame(() => $('#srcClose').focus({ preventScroll: true }));
 }
@@ -405,7 +548,7 @@ function closeDrawer() {
 }
 $('#srcOpen').addEventListener('click', (e) => (drawer.hidden ? openDrawer(e.currentTarget) : closeDrawer()));
 $('#srcOpen2')?.addEventListener('click', (e) => openDrawer(e.currentTarget));
-$$('[data-src]').forEach((b) => b.addEventListener('click', (e) => openDrawer(e.currentTarget)));
+$$('button[data-src]').forEach((b) => b.addEventListener('click', (e) => openDrawer(e.currentTarget)));
 $('#srcClose').addEventListener('click', closeDrawer);
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && st.drawer) closeDrawer(); });
 
@@ -418,9 +561,9 @@ function setFlow(on, fromUser) {
   requestAnimationFrame(() => { measure(); st.dirty = true; });
 }
 readBtn.addEventListener('click', () => {
-  const y = scrollY, ref = scrollT();
+  const ref = scrollT(), off = sheetOff();
   setFlow(!st.flow, true);
-  requestAnimationFrame(() => requestAnimationFrame(() => seek(ref, false)));
+  requestAnimationFrame(() => requestAnimationFrame(() => keepPlace(ref, off)));
 });
 
 addEventListener('pointermove', (e) => {
@@ -433,24 +576,24 @@ addEventListener('scroll', () => {
 }, { passive: true });
 addEventListener('pagehide', checkpoint);
 let rz = 0;
-let rzT = null;
+let rzT = null, rzOff = null;
 addEventListener('resize', () => {
   fitReadingViewport();
   // Height-only events on phones are usually browser chrome, not a new layout.
   // Do not realloc the WebGL surface or scrollTo during an active swipe.
   if (compactView() && Math.abs(innerWidth - measuredWidth) < 4) return;
-  if (rzT == null) rzT = scrollT();
+  if (rzT == null) { rzT = scrollT(); rzOff = sheetOff(); }
   cancelAnimationFrame(rz);
   rz = requestAnimationFrame(() => {
-    measuredWidth = innerWidth; measure(true); resizeStage();
-    if (!st.flow) seek(rzT, false);
-    rzT = null;
+    measuredWidth = innerWidth; measure(true); st.resizeNext = true; st.dirty = true;
+    if (rzOff != null || !st.flow) keepPlace(rzT, rzOff);
+    rzT = null; rzOff = null;
   });
 });
 mqReduce.addEventListener?.('change', () => { st.reduced = mqReduce.matches; if (st.reduced) setFlow(true); });
 document.addEventListener('visibilitychange', () => {
   st.last = 0;
-  if (document.hidden) { checkpoint(); vid?.pause(); }
+  if (document.hidden) { checkpoint(); filmS.live = false; vid?.pause(); }
 });
 
 // ───────────────────────── boot ─────────────────────────
@@ -463,15 +606,23 @@ function boot() {
   measure();
   if (saved) {
     entered = true; st.Ts = saved.T;
-    requestAnimationFrame(() => { seek(saved.T, false); updateBeats(); });
+    // A reader who was already down on the summary sheet returns to that spot, not to the last scene.
+    requestAnimationFrame(() => {
+      if (saved.flow === st.flow && Number.isFinite(saved.y) && saved.y > sheetTop()) scrollTo({ top: saved.y, behavior: 'auto' });
+      else seek(saved.T, false);
+      updateBeats();
+    });
   }
   if (!saved && location.hash && /^#ch\d+$/.test(location.hash)) requestAnimationFrame(() => goChapter(+location.hash.slice(3)));
   root.classList.add('ready');
   entered = true;
   requestAnimationFrame(tick);
+  // Get the stage ready in a quiet moment after load, not at the moment the reader scrolls into it.
+  const quiet = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 3000 }) : (f) => setTimeout(f, 1200);
+  quiet(() => { if (st.Ts < WARM_UNTIL) ensureStage(); });
   if (document.fonts?.ready) document.fonts.ready.then(() => { measure(); });
   // late layout shifts (images) – re-measure a couple of times
   setTimeout(measure, 600); setTimeout(measure, 2000);
 }
-window.absorb = { seek: (T) => seek(T, false), get T() { return st.Ts; }, state: st, opening: opening.state };
+window.absorb = { seek: (T) => seek(T, false), get T() { return st.Ts; }, state: st, opening: opening.state, film: filmS };
 try { boot(); } catch (e) { console.error(e); root.classList.remove('js'); root.classList.add('flow'); }

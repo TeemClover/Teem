@@ -16,7 +16,7 @@
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://www.myclover.com/">
 <title>บ้าน myClover — ใครเจอเรา คนนั้นโชคดี</title>
-<meta name="description" content="เดินเข้าบ้าน myClover แบบ 3D สำรวจห้องเรียน AI และผลงาน ลองสร้างเว็บที่โต๊ะข้างรั้ว แล้วตามหาโคลเวอร์ที่ซ่อนอยู่ในบ้าน">
+<meta name="description" content="บินตามลัคกี้ หุ่นประจำบ้าน myClover ในทัวร์ 3D สำรวจห้องเรียน AI และผลงาน ลองสร้างเว็บที่โต๊ะข้างรั้ว แล้วตามหาโคลเวอร์ที่ซ่อนอยู่ในบ้าน">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="th_TH">
 <meta property="og:site_name" content="myClover">
@@ -30,15 +30,13 @@
 <meta name="twitter:image:alt" content="myClover — หน้าเว็บที่ออกแบบมาเพื่อให้คุณโชคดี พร้อมโคลเวอร์แก้วสีเขียวทรงสี่แฉกบนพื้นสีครีม">
 <meta property="og:url" content="https://www.myclover.com/">
 <meta property="og:title" content="บ้าน myClover — ใครเจอเรา คนนั้นโชคดี">
-<meta property="og:description" content="เดินเข้าบ้าน myClover แบบ 3D สำรวจห้องเรียน AI และผลงาน ลองสร้างเว็บที่โต๊ะข้างรั้ว แล้วตามหาโคลเวอร์ที่ซ่อนอยู่ในบ้าน">
+<meta property="og:description" content="บินตามลัคกี้ หุ่นประจำบ้าน myClover ในทัวร์ 3D สำรวจห้องเรียน AI และผลงาน ลองสร้างเว็บที่โต๊ะข้างรั้ว แล้วตามหาโคลเวอร์ที่ซ่อนอยู่ในบ้าน">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- the fonts never hold up the first paint: the loading intro draws from this page and tour.css alone -->
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Kanit:wght@300;500;600;700&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Kanit:wght@300;500;600;700&display=swap" media="print" onload="this.media='all'" data-fonts>
+<link rel="preload" href="/assets/fonts/site/anuphan-thai-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/site/kanit-thai-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fonts/site/fonts.css" data-fonts>
 <!-- every module the house imports, so they arrive together instead of one import level at a time (tests/tour/intro.test.mjs keeps this list complete) -->
 <link rel="modulepreload" href="/tour/vendor/three.core.min.js">
 <link rel="modulepreload" href="/tour/vendor/three.module.min.js">
@@ -46,25 +44,32 @@
 <link rel="modulepreload" href="/tour/vendor/RoundedBoxGeometry.js">
 <link rel="modulepreload" href="/tour/vendor/lenis.mjs">
 <link rel="modulepreload" href="/tour/quality.js">
+<link rel="modulepreload" href="/tour/lucky.js">
+<link rel="modulepreload" href="/tour/guide.js">
 <link rel="modulepreload" href="/tour/textures.js">
 <link rel="modulepreload" href="/tour/batching.js">
 <link rel="modulepreload" href="/tour/labels.js">
 <link rel="modulepreload" href="/tour/miniature-house.js">
-<link rel="modulepreload" href="/tour/house.js?v=porch1">
+<link rel="modulepreload" href="/tour/share-tv.js">
+<link rel="modulepreload" href="/tour/foliage.js">
+<link rel="modulepreload" href="/tour/garden.js?v=leaves1">
+<link rel="modulepreload" href="/tour/interiors.js">
+<link rel="modulepreload" href="/tour/exhibit.js">
+<link rel="modulepreload" href="/tour/house.js?v=leaves1">
 <link rel="modulepreload" href="/tour/portfolio.js?v=20261109-caio">
-<link rel="stylesheet" href="/tour/tour.css?v=20261109-caio">
+<link rel="stylesheet" href="/tour/tour.css?v=lucky2">
 <link rel="stylesheet" href="/tour/portfolio.css?v=20261109-caio">
 <script>document.documentElement.classList.add('js')</script>
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Kanit:wght@300;500;600;700&display=swap"><style>.loader{display:none}.card{opacity:1!important;transform:none!important}.stage{display:none}.stage-fallback{display:block}</style></noscript>
+<noscript><style>.loader{display:none}.card{opacity:1!important;transform:none!important}.stage{display:none}.stage-fallback{display:block}</style></noscript>
 <script src="/tour/intro.js" defer></script>
-<script type="module" src="/tour/tour.js?v=porch2"></script>
+<script type="module" src="/tour/tour.js?v=leaves1"></script>
 <script type="module" src="/assets/my-learning-entry.js"></script>
 <!-- clover-motion -->
 <link rel="stylesheet" href="/assets/motion/clover-motion.css?v=20260927">
 <script src="/assets/motion/clover-motion.js?v=20260927" defer data-profile="hub"></script>
 <!-- /clover-motion -->
-<link rel="stylesheet" href="/tour/porch.css?v=2">
-<script src="/tour/porch.js?v=1" defer></script>
+<link rel="stylesheet" href="/tour/porch.css?v=4">
+<script src="/tour/porch.js?v=2" defer></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.myclover.com/#org","name":"myClover","url":"https://www.myclover.com/","logo":"https://www.myclover.com/icons/icon-512.png","founder":{"@id":"https://www.myclover.com/#teem"}},{"@type":"WebSite","@id":"https://www.myclover.com/#site","name":"myClover","url":"https://www.myclover.com/","inLanguage":"th","publisher":{"@id":"https://www.myclover.com/#org"}},{"@type":"Person","@id":"https://www.myclover.com/#teem","name":"Teem Clover","alternateName":["นรินทร์ ลีลาภรณ์","Narin Leelaporn"],"jobTitle":"นักพัฒนาระบบและผู้สอน AI","url":"https://www.myclover.com/resume/","image":"https://www.myclover.com/entry/media/teem-portrait.webp","sameAs":["https://fastwork.com/user/teem"]}]}</script>
 </head>
 <body class="front-door">
@@ -81,6 +86,7 @@
   <a class="brand" href="/" aria-label="myClover หน้าแรก"><img src="/icons/icon-192.png" alt="" width="36" height="36"><span>my<em>Clover</em></span></a>
   <div class="tools" data-my-learning-mount>
     <a class="company-link" href="https://www.cloverx.co.th/th" target="_blank" rel="noopener noreferrer">Clover X <span aria-hidden="true">↗</span></a>
+    <a class="xvisor-entry" href="/xvisor/" target="_blank" rel="noopener noreferrer" aria-label="X-VISOR ทำคลิปกับลัคกี้"><img src="/xvisor/learn/voice/lucky-1.webp" alt="" width="30" height="30"><span>X-VISOR</span></a>
     <button id="clover-count" class="clover-count" type="button" aria-live="polite" aria-label="โคลเวอร์ที่เก็บได้ 0 จาก 4 ใบ">
       <svg class="leaves" viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(0 50 50)"><path d="M50 50C40 44 30 36 30 26c0-7 5-12 11-12 4 0 7 2 9 6 2-4 5-6 9-6 6 0 11 5 11 12 0 10-10 18-20 24z"/></g><g transform="rotate(90 50 50)"><path d="M50 50C40 44 30 36 30 26c0-7 5-12 11-12 4 0 7 2 9 6 2-4 5-6 9-6 6 0 11 5 11 12 0 10-10 18-20 24z"/></g><g transform="rotate(180 50 50)"><path d="M50 50C40 44 30 36 30 26c0-7 5-12 11-12 4 0 7 2 9 6 2-4 5-6 9-6 6 0 11 5 11 12 0 10-10 18-20 24z"/></g><g transform="rotate(270 50 50)"><path d="M50 50C40 44 30 36 30 26c0-7 5-12 11-12 4 0 7 2 9 6 2-4 5-6 9-6 6 0 11 5 11 12 0 10-10 18-20 24z"/></g></svg><span class="count-text">0/4</span>
     </button>
@@ -104,13 +110,14 @@
 
 <div id="loader" class="loader" aria-hidden="true">
   <div class="intro-core"><svg class="intro-clover" viewBox="10 10 80 80" aria-hidden="true"><defs><path id="intro-leaf" d="M50 50C40 44 30 36 30 26c0-7 5-12 11-12 4 0 7 2 9 6 2-4 5-6 9-6 6 0 11 5 11 12 0 10-10 18-20 24z"/></defs><g class="edge"><use href="#intro-leaf" transform="rotate(0 50 50)"/><use href="#intro-leaf" transform="rotate(90 50 50)"/><use href="#intro-leaf" transform="rotate(180 50 50)"/><use href="#intro-leaf" transform="rotate(270 50 50)"/></g><g class="fill"><use href="#intro-leaf" transform="rotate(0 50 50)"/><use href="#intro-leaf" transform="rotate(90 50 50)"/><use href="#intro-leaf" transform="rotate(180 50 50)"/><use href="#intro-leaf" transform="rotate(270 50 50)"/></g></svg></div>
-  <div class="intro-text"><p class="intro-msg"><span id="loader-text">กำลังปรับหน้าดิน…</span></p></div>
+  <div class="intro-text"><p class="intro-msg"><span id="loader-text">Lucky กำลังรอต้อนรับคุณ</span></p></div>
 </div>
 <p id="tip" class="tip" role="status" hidden></p>
 
 <aside id="inspect" class="inspect" aria-live="polite" hidden>
   <button type="button" class="inspect-close" aria-label="วางคืน">×</button>
   <p class="eyebrow" id="inspect-room"></p>
+  <img id="inspect-art" alt="" hidden>
   <h3 id="inspect-title"></h3>
   <p id="inspect-desc"></p>
   <a id="inspect-go" class="btn primary" href="/" target="_blank" rel="noopener noreferrer"><span id="inspect-go-label">เปิดในแท็บใหม่</span> <span aria-hidden="true">↗</span></a>
@@ -122,14 +129,19 @@
     <p>ยินดีต้อนรับสู่บ้าน myClover</p>
     <h1>ใครเจอเรา <span>คนนั้นโชคดี</span></h1>
   </div>
-  <div class="porch-door">
-    <a class="btn primary" href="#living">เข้าบ้าน <span aria-hidden="true">↓</span></a>
-    <span>เลื่อนลงเพื่อเดินเข้าบ้าน</span>
-  </div>
-  <a id="web-desk-trigger" class="web-desk-trigger" href="/builder/#play">
-    <span class="desk-icon" aria-hidden="true"><i></i></span>
-    <span><small>โต๊ะข้างรั้ว</small><strong>ลองสร้างเว็บ <span aria-hidden="true">↗</span></strong></span>
+  <a class="guide-fallback" href="#living">
+    <img src="/xvisor/learn/voice/lucky-1.webp" alt="" width="92" height="128" loading="lazy">
+    <span>ผมลัคกี้ครับ มาเดินดูบ้านด้วยกันนะครับ →</span>
   </a>
+  <div class="porch-door">
+    <a class="btn primary" href="#living">เข้าบ้าน
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16m-7-7 7 7 7-7"/></svg>
+    </a>
+    <a id="web-desk-trigger" class="web-desk-trigger" href="/builder/#play">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="19" height="14" rx="3"/><path d="M8 21h8m-4-3v3M3 8h18"/></svg>
+      ลองสร้างเว็บ
+    </a>
+  </div>
   <nav class="porch-links" aria-label="ทางลัดจากหน้าบ้าน">
     <a href="/work/">ดูผลงาน</a>
     <a href="/classroom/">เรียน AI</a>
@@ -163,6 +175,33 @@
   </div>
 </dialog>
 
+<aside id="house-guide" class="house-guide" aria-label="ลัคกี้ หุ่นประจำบ้าน myClover" hidden>
+  <button type="button" class="guide-bot" aria-label="ทักทายลัคกี้"></button>
+  <div class="guide-bubble">
+    <button type="button" class="guide-close" aria-label="ปิดทัวร์แล้วเดินเอง" hidden>×</button>
+    <div aria-live="polite" aria-atomic="true">
+      <strong class="guide-title"></strong>
+      <p class="guide-line"></p>
+    </div>
+    <div class="guide-actions">
+      <button type="button" class="guide-next"></button>
+      <button type="button" class="guide-feature"></button>
+    </div>
+  </div>
+</aside>
+
+<dialog id="guide-map" class="web-desk" aria-labelledby="guide-question" data-lenis-prevent>
+  <div class="web-desk-head">
+    <h2 id="guide-question">อยากลองอะไรครับ?</h2>
+    <form method="dialog"><button class="desk-close" aria-label="ปิดตัวเลือก">×</button></form>
+  </div>
+  <button type="button" data-stop="living"><span><b>01 · ห้องนั่งเล่น</b>หาไอเดียใหม่</span><small>หนังสือ AI ใส่ซอส →</small></button>
+  <button type="button" data-stop="kitchen"><span><b>02 · ห้องครัว</b>ลองทำอาหาร</span><small>สมุดสูตรเอโกะ →</small></button>
+  <button type="button" data-stop="classroom"><span><b>03 · ห้องเรียน</b>เริ่มใช้ AI</span><small>บทเรียนแรกฟรี →</small></button>
+  <button type="button" data-stop="office"><span><b>04 · ห้องทำงาน</b>สร้างผลงาน 3D</span><small>สำรวจโมเดลบ้าน →</small></button>
+  <a class="guide-map-xvisor" href="/xvisor/" target="_blank" rel="noopener noreferrer"><span><b>บ้านของลัคกี้ · X-VISOR</b>ทำคลิปกับผม</span><small>ไป X-VISOR ↗</small></a>
+</dialog>
+
   <section id="door" class="scene scene-door" data-scene="door">
     <div class="card card-small">
       <p class="eyebrow">A WALK THROUGH THE WORK</p>
@@ -176,15 +215,17 @@
     <article class="card">
       <p class="eyebrow"><b>01</b> ห้องนั่งเล่น · ชั้น 1</p>
       <h2>ห้องนั่งเล่นของบ้านเรา</h2>
-      <p>เข็มทิศ เกมการ์ด มุมหนังสือ และแผ่นเสียงเพลงประจำบ้าน</p>
+      <p>เข็มทิศ เกมการ์ด มุมหนังสือ แผ่นเสียง ทีวีหน้า /share และลัคกี้</p>
       <div class="actions"><a class="btn primary" data-primary data-item="compass" href="/compass/" data-desc="หน้าแรกเดิมของเรา ใต้แผนที่มีอะไรรออยู่" target="_blank" rel="noopener noreferrer">หยิบเข็มทิศ <span aria-hidden="true">→</span></a></div>
       <ul class="items">
         <li><a data-item="aisauce-book" href="/book/ai-sauce/" data-desc="คู่มือ AI ใส่ซอส อ่านฟรี 10 หน้าแรก" target="_blank" rel="noopener noreferrer">📗 ทดลองอ่าน AI ใส่ซอส</a></li>
         <li><a data-item="core7" href="/core7/" data-desc="เกมการ์ด 7 ใบ อ่านเกมและอ่านคน" target="_blank" rel="noopener noreferrer">🃏 CORE7 เกมการ์ด</a></li>
       </ul>
       <details class="more-items">
-        <summary>ของอีก 5 ชิ้นในห้องนี้</summary>
+        <summary>ของอีก 7 ชิ้นในห้องนี้</summary>
         <ul class="items">
+          <li><a data-item="lucky" href="/xvisor/" data-desc="หุ่นประจำบ้าน myClover พาเดินทัวร์และช่วยคุณเริ่มทำคลิปที่ X-VISOR" target="_blank" rel="noopener noreferrer">🤖 ลัคกี้ หุ่นประจำบ้าน myClover</a></li>
+          <li><a data-item="share-tv" href="/share/?ref=O5F3LN" data-desc="หน้าเดียวส่งให้ลูกค้า รูทีน เซอเคิล รวมรีวิว แล้วสั่งซื้อได้เลย" target="_blank" rel="noopener noreferrer">📺 แชร์ให้ลูกค้า · /share</a></li>
           <li><a data-item="hall" href="/hall.html" data-desc="รวม Main Quest, CORE7 และ XTY" target="_blank" rel="noopener noreferrer">🎲 Main Quest · Hall</a></li>
           <li><a data-item="forge-book" href="/forge/" data-desc="19 ปีของคนเล่นเกมที่เอาวิธีคิดมาทำงาน อ่านฟรี" target="_blank" rel="noopener noreferrer">📕 เรื่องเล่าจากโรงตีเหล็ก</a></li>
           <li><a data-item="walkthrough-book" href="/walkthrough/" data-desc="จากไอเดียในหัว ถึงเกมที่เล่นได้" target="_blank" rel="noopener noreferrer">📘 Walkthrough</a></li>
@@ -251,9 +292,8 @@
         <li><a data-item="resume" href="/resume/" data-desc="นรินทร์ ทีม ลีลาภรณ์ — CAIO · Clover X ประสบการณ์และบทบาทในการทำงาน" target="_blank" rel="noopener noreferrer">Profile · CAIO</a></li>
         <li><a data-item="airova" href="/airova/" data-desc="หน้าพาร์ทเนอร์ภาษาไทย สำหรับงานสร้างสื่อและวิดีโอด้วย AI" target="_blank" rel="noopener noreferrer">Airova · AI Creative</a></li>
         <li><a data-item="teambook" href="/teambook/" data-desc="สมุดกลุ่มมีชีวิต โครงงานระบบที่เปิดใช้ร่วมกันได้" target="_blank" rel="noopener noreferrer">TeamBook · Collaborative App</a></li>
-        <li><a data-item="xvisor" href="/xvisor/" data-desc="เกมเรียนรู้และจำลองธุรกิจ X-VISOR Quest ตัวเลขภายในเป็นข้อมูลจำลอง" target="_blank" rel="noopener noreferrer">X-VISOR Quest · Simulation</a></li>
+        <li><a data-item="xvisor" href="/xvisor/" data-desc="บ้านของลัคกี้ คู่หู AI ที่ช่วย X-VISOR ทำคลิปรีวิว เขียนบท แคปชัน และส่งงาน" target="_blank" rel="noopener noreferrer">X-VISOR · ทำคลิปกับลัคกี้</a></li>
         <li><a data-item="house3d" href="/showcase/house/" data-desc="โมเดลบ้านจริงที่หมุนดูทีละชั้นได้ — โครงงาน 3D และ interaction" target="_blank" rel="noopener noreferrer">House 3D · Interactive</a></li>
-        <li><a data-item="mediral" href="/mediral/" data-desc="Mediral · งานออกแบบเว็บแบรนด์และประสบการณ์ผลิตภัณฑ์ เปิดดูระบบและข้อมูลที่แสดงได้" target="_blank" rel="noopener noreferrer">Mediral · Brand & Commerce</a></li>
       </ul></details>
       <div class="office-sources"><a data-item="company-cloverx" href="https://www.cloverx.co.th/th" data-desc="เว็บไซต์ทางการ Clover X — รู้จักบริษัท แบรนด์ และผลิตภัณฑ์" target="_blank" rel="noopener noreferrer"><span>CLOVER X</span> เว็บไซต์บริษัท</a><a data-item="depa-news" href="https://www.depa.or.th/th/article-view/20260918_01" data-desc="ประกาศจาก depa ระบุ CloverX เป็น 1 ใน 8 ทีมตัวแทนไทยที่ได้รับคัดเลือกเข้าร่วม SLUSH 2026 ณ เฮลซิงกิ วันที่ 18–19 พฤศจิกายน 2026" target="_blank" rel="noopener noreferrer"><span>DEPA / NEWS</span> CloverX สู่ SLUSH 2026</a></div>
       <button class="find" type="button" data-find="office" data-hint="ข้างจอ Airova บนโต๊ะทำงาน">🍀 มุมเล็ก ๆ ของห้องทำงาน</button>

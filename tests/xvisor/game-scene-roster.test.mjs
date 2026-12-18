@@ -101,3 +101,14 @@ test('complete version-2 appearances remain byte-for-byte unchanged while newly 
   assert.ok(created.every(item => item.version === 3));
   for (const style of ['wavy', 'half-up', 'sidepart', 'pixie']) assert.ok(created.some(item => item.hairStyle === style));
 });
+
+test('monthly lineup stays distinct across saved runs while keeping the pinned person', () => {
+  const base = stateWithTeam();
+  for (let n = 0; n < 256; n++) {
+    const state = {...base,runId:'test'+n};
+    const before = selectSceneRoster({...state,month:5,monthStats:{playerActions:{total:2}}});
+    const after = selectSceneRoster({...state,month:6,monthStats:{playerActions:{total:0}},eventLog:[{month:6,event:EVENTS.START_NEXT_MONTH}]});
+    assert.equal(after[0],base.team[0]);
+    assert.notDeepEqual(ids(before),ids(after));
+  }
+});

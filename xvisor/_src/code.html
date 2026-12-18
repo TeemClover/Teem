@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ทำบนคอม · ให้ Claude ตัดคลิปรีวิวเป็นไฟล์จริง · X-VISOR</title>
+<meta name="description" content="วิธีตั้งเครื่องให้ Claude ตัดคลิปรีวิวตามสูตร DK-103 ของ CloverX ทีละขั้น ติดตั้งแอป โหลดชุดลัคกี้ ใส่คลิป แล้วสั่งด้วยข้อความเดียว">
+<meta name="theme-color" content="#04100b">
+<link rel="canonical" href="https://www.myclover.com/xvisor/code/">
+<meta property="og:locale" content="th_TH"><meta property="og:type" content="website"><meta property="og:site_name" content="myClover">
+<meta property="og:title" content="ทำบนคอม · ให้ Claude ตัดคลิปรีวิวเป็นไฟล์จริง">
+<meta property="og:description" content="ตั้งเครื่องครั้งเดียว แล้วสั่งตัดคลิปรีวิวด้วยข้อความเดียว">
+<meta property="og:url" content="https://www.myclover.com/xvisor/code/">
+<meta property="og:image" content="https://www.myclover.com/xvisor/img/course/computer.webp?v=1">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/routinex/absorb/fonts/ibm-plex-sans-thai-thai-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&text=XVISOR%C2%B7AICMPNLUKY%2D&display=swap">
+<link rel="stylesheet" href="/xvisor/launch.css?v={{ASSET_V}}">
+<link rel="stylesheet" href="/xvisor/course.css?v={{ASSET_V}}">
+<link rel="stylesheet" href="/xvisor/guide.css?v={{ASSET_V}}">
+<script defer src="/xvisor/site.js?v={{ASSET_V}}"></script>
+</head>
+<body class="lx">
+<a class="skip" href="#main">ข้ามไปที่เนื้อหา</a>
+<div class="sky" aria-hidden="true"><i class="aur a1"></i><i class="aur a2"></i><i class="aur a3"></i></div>
+
+{{BAR}}
+
+<main id="main" class="page">
+  <div class="shell">
+    <a class="crumb" href="/xvisor/#course">← กลับห้องเรียน</a>
+    <section class="page-hero" style="--pos:58% 40%">
+      <img src="/xvisor/img/course/computer.webp?v=1" alt="" width="1536" height="1024">
+      <div>
+        <p class="eyebrow">ขั้นที่ 4 · ทำบนคอม</p>
+        <h1>ให้ Claude ตัดคลิปรีวิว<br><span class="grad">เป็นไฟล์จริง</span></h1>
+      <p class="small">ให้ลัคกี้ตรวจว่าเปิดโฟลเดอร์และรันชุดตัดได้ก่อน ถ้าใช้ได้เพียงแชต ให้แนบคลิปและขอลำดับตัดพร้อมช่วงเวลา · <a href="/xvisor/send/#desk">งานของพี่ →</a></p>
+        <p class="lead">ตั้งเครื่องครั้งเดียว ครั้งต่อไปใส่คลิปแล้วสั่งด้วยข้อความเดียว</p>
+      </div>
+    </section>
+
+    <h2 style="font-size:clamp(26px,4.6vw,38px)">แชต หรือ ตัดเป็นไฟล์ ต่างกันตรงไหน</h2>
+    <div class="pick2">
+      <div class="glass">
+        <h3>💬 แชต · แอป Claude หรือ ChatGPT</h3>
+        <p>ได้บท ช็อต ข้อความบนจอ แคปชัน และลำดับตัดให้พี่กดตามในแอปตัดต่อ</p>
+        <p class="ok">ทุกคนใช้ได้ เริ่มได้เลย</p>
+        <a class="pocket-link" href="/xvisor/pocket/">ไม่มีคอม หรือคอมเก่า → เส้นทางฉบับกระเป๋า</a>
+      </div>
+      <div class="glass">
+        <h3>🖥️ ตัดเป็นไฟล์ · Cowork หรือ Claude Code</h3>
+        <p>Claude ตัดให้เป็นไฟล์คลิปแนวตั้ง ซับไล่คำ ป้ายชื่อ การ์ดสินค้า ตอนจบวนกลับไปที่ hook และหน้าตรวจงาน ตามสูตร DK-103</p>
+        <p class="ok">ต้องใช้ Claude แบบเสียเงิน (Pro ขึ้นไป)</p>
+      </div>
+    </div>
+
+    <h2 id="folder" style="font-size:clamp(26px,4.6vw,38px)">ตั้งโฟลเดอร์ แล้วเริ่มใน Claude Code</h2>
+    <p class="sub" style="margin-bottom:6px">ทำครั้งแรกประมาณ 20–30 นาที (รวมเวลาที่ลัคกี้ติดตั้งของให้) ขั้นนี้สำคัญที่สุด ไฟล์ต้องอยู่ในโฟลเดอร์ที่ Claude เปิด Claude ถึงจะเห็น</p>
+    <div class="fg">
+      <p class="fg-pre"><span><b>ก่อนเริ่ม:</b> ติดตั้งแอป Claude บนคอม (Mac หรือ Windows) และเข้าสู่ระบบ ไม่ต้องโหลดชุดลัคกี้เอง ลัคกี้โหลดและอัปเดตให้</span>
+        <a href="https://claude.ai/download" rel="noopener">โหลดแอป Claude</a></p>
+{{FOLDER_STEPS}}
+      <p class="fg-note">ภาพจำลองให้เห็นขั้นตอน หน้าจอจริงอาจต่างเล็กน้อย ใช้แท็บ Cowork แทน Code ได้ เลือกโฟลเดอร์เดียวกัน</p>
+    </div>
+    <div class="fg">
+{{SORT_PROMPT}}
+    </div>
+
+    <h2 style="font-size:clamp(24px,4vw,32px);margin-top:30px">สั่งตัดตามสูตร DK-103</h2>
+    <ol class="howto">
+      <li>
+        <b>คัดลอกข้อความนี้ไปวางในแท็บ Code แล้วกดส่ง</b>
+        <div class="cmd" id="cutText">พี่เป็น X-VISOR อยากตัดคลิปรีวิวในโฟลเดอร์ที่พี่เปิดให้ Claude ตามสูตร DK-103 ดูทุกไฟล์ในโฟลเดอร์นี้ ถ้าคลิปเยอะจะใช้เวลานาน ให้บอกพี่ก่อน แล้วให้พี่เลือกมา 1 งานก่อนเสมอ (ลูกค้า 1 คน) ถ้าเครื่องยังขาดอะไร บอกพี่ทีละขั้น</div>
+        <div class="btn-row"><button class="btn btn--line btn--small" type="button" data-copy="text" data-text="พี่เป็น X-VISOR อยากตัดคลิปรีวิวในโฟลเดอร์ที่พี่เปิดให้ Claude ตามสูตร DK-103 ดูทุกไฟล์ในโฟลเดอร์นี้ ถ้าคลิปเยอะจะใช้เวลานาน ให้บอกพี่ก่อน แล้วให้พี่เลือกมา 1 งานก่อนเสมอ (ลูกค้า 1 คน) ถ้าเครื่องยังขาดอะไร บอกพี่ทีละขั้น" data-status="#cutStatus">คัดลอกข้อความ</button></div>
+        <div class="status" id="cutStatus" role="status" aria-live="polite"></div>
+      </li>
+      <li>
+        <b>ครั้งแรก ลัคกี้จะตรวจเครื่องและขออนุญาตติดตั้งของที่ขาด</b>
+        <p>เช่น ตัวตัดวิดีโอ (ffmpeg) และตัวถอดเสียง อ่านแล้วกดอนุญาต ไม่ต้องพิมพ์คำสั่งเอง</p>
+      </li>
+      <li>
+        <b>ได้ไฟล์คลิป และหน้าตรวจงาน</b>
+        <p>เปิดดูและฟังทุกคลิปก่อนโพสต์ อยากแก้ตรงไหน พิมพ์บอกเป็นคำพูดธรรมดาได้เลย เช่น "ตอนที่ 2 สั้นลงอีกหน่อย"</p>
+      </li>
+      <li>
+        <b>ครั้งต่อไป</b>
+        <p>โยนไฟล์ของลูกค้าคนใหม่ลงโฟลเดอร์เดิม เปิดโฟลเดอร์นั้นใน Claude Code แล้วสั่งได้เลย ทำทีละ 1 คนจะเร็วกว่า</p>
+      </li>
+    </ol>
+
+    <p class="note warn-note">ภาพและแคปหน้าจอของลูกค้า ต้องได้รับอนุญาตจากลูกค้าก่อน และปิดชื่อกับรูปโปรไฟล์ทุกครั้ง · ภาพก่อน–หลัง (BF / AF) ระดับเสี่ยงสูง ใช้เมื่อทีมอนุญาตเท่านั้น</p>
+
+    <details class="glass" style="margin-top:30px">
+      <summary>ใช้ Claude Code ในหน้าต่างคำสั่ง (Terminal)</summary>
+      <div class="inner">
+        <p>สำหรับคนที่ติดตั้ง Claude Code ไว้แล้ว เข้าโฟลเดอร์ของพี่ (ชื่ออะไรก็ได้) แล้วเริ่ม Claude</p>
+        <div class="cmd">cd ~/Desktop/โฟลเดอร์ของพี่
+claude</div>
+        <p style="margin-top:12px">แล้ววางข้อความสั่งตัด DK-103 ข้างบนได้เลย</p>
+      </div>
+    </details>
+    <details class="glass">
+      <summary>เครื่องแบบไหนใช้ได้</summary>
+      <div class="inner">
+        <p>Mac ชิป Apple ทีมทดสอบแล้ว · Windows และ Mac รุ่น Intel ใช้ตัวถอดเสียงอีกแบบ ชุดตัดเลือกให้เอง แต่ทีมยังไม่ได้ทดสอบบนเครื่อง Windows จริง ถ้าติดตรงไหน ลัคกี้จะบอกทีละขั้นว่าต้องทำอะไร</p>
+      </div>
+    </details>
+    <details class="glass">
+      <summary>ยังไม่อยากตั้งเครื่องตัดคลิป</summary>
+      <div class="inner">
+        <p>ใช้แชตในแอป Claude บนคอมได้เลย ลัคกี้ทำลำดับตัดให้พี่กดตามในแอปตัดต่อ</p>
+        <a class="btn btn--line btn--small" href="/xvisor/learn/">ไปบทเรียน 3 บท</a>
+      </div>
+    </details>
+    <p class="sub" style="margin-top:24px">ติดตรงไหน ถามลัคกี้ก่อนเสมอ ลัคกี้เห็นเครื่องของพี่และตอบได้ตรงกว่า</p>
+  </div>
+</main>
+
+<footer>
+  <div class="shell">
+    <p>{{VERSION_LINE}} · สูตรตัด DK-103 โดย พิณ · ทีมผลิตสื่อ CloverX · <a href="https://github.com/TeemClover/xvisor" rel="noopener">github.com/TeemClover/xvisor</a></p>
+    {{PREV_LINE}}
+    <p>AI อาจผิดพลาดได้ ดูและฟังทุกคลิปก่อนโพสต์ · ภาพประกอบสร้างด้วย AI · Claude เป็นเครื่องหมายการค้าของ Anthropic</p>
+  </div>
+</footer>
+</body>
+</html>

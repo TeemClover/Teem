@@ -59,6 +59,55 @@ async function nativeRoomJumps(page){
 }
 
 try {
+  if (!portfolioOnly) for (const width of [390, 1280]) {
+    const phone = width === 390;
+    const {ctx,page,errors} = await open({
+      viewport:{width,height:phone?844:800}, isMobile:phone, hasTouch:phone,
+      deviceScaleFactor:phone?2:1, reducedMotion:phone?'reduce':'no-preference',
+    }, null, null, '/');
+    const click = selector => page.locator(selector).click();
+    const rest = async id => {
+      await page.waitForFunction(id => !document.querySelector('.travelling') &&
+        Math.abs(__tour.progress()-__tour.order.indexOf(id))<.05, id);
+      assert.equal(await page.locator('body.guided').count(),1);
+      assert.equal(await page.locator('.guide-next').isVisible(),true);
+    };
+    await page.waitForFunction(()=>window.__tour && !window.__introOpening);
+    await page.waitForTimeout(1800);
+    assert.equal(await page.locator('#house-guide').isVisible(),true);
+    await page.screenshot({path:out+'/porch-'+width+'.png',scale:'css'});
+    await click('.guide-bot');
+    assert.match(await page.textContent('.guide-line'),/โคลเวอร์/);
+    await click('.guide-next'); await rest('living');
+    await page.waitForTimeout(900);
+    await page.screenshot({path:out+'/living-'+width+'.png',scale:'css'});
+    await click('.guide-feature');
+    await page.locator('#inspect-art').waitFor({state:'visible'});
+    assert.equal(await page.getAttribute('#inspect-art','src'),'/book/ai-sauce/pages/p01.jpg');
+    assert.equal(await page.getAttribute('#inspect-go','href'),'/book/ai-sauce/');
+    await page.screenshot({path:out+'/book-'+width+'.png',scale:'css'});
+    await page.keyboard.press('Escape');
+    await page.locator('#inspect').waitFor({state:'hidden'});
+    assert.equal(await page.locator('body.guided').count(),1);
+    for (const id of ['kitchen','classroom','office','finale']) {
+      await click('.guide-next'); await rest(id);
+      if (id==='classroom') await page.screenshot({path:out+'/lesson-'+width+'.png',scale:'css'});
+    }
+    await click('.guide-next'); await page.locator('#lucky[open]').waitFor();
+    await click('#lucky-close'); await click('.guide-feature');
+    await click('[data-stop="classroom"]'); await rest('classroom');
+    await click('.guide-close');
+    assert.equal(await page.locator('#classroom .card').isVisible(),true);
+    assert.equal(await page.locator('#house-guide').isVisible(),false);
+    await click('[data-rail="hero"]');
+    await page.waitForFunction(()=>__tour.progress()<.05);
+    await click('.guide-feature'); await click('[data-stop="office"]'); await rest('office');
+    await click('.guide-feature');
+    assert.equal(await page.getAttribute('#inspect-go','href'),'/showcase/house/');
+    assert.equal(await page.locator('#inspect-art').isVisible(),false);
+    assert.deepEqual(errors,[]); await ctx.close();
+    pass(width+'px: Lucky greets, flies, recommends objects, opens a card, jumps and exits');
+  }
   if(!portfolioOnly) { // WebGL tour, reduced motion so camera and cards settle immediately
     const {ctx, page, errors, requests} = await open({viewport: {width: 1280, height: 800}, reducedMotion: 'reduce'}, () => localStorage.setItem('mc:tour:quality','hd'));
     assert.equal(await page.locator('[data-quality]').count(),0);
@@ -124,17 +173,6 @@ try {
     const blockedSpot=await settled('office-xircle');await page.locator('[data-open-workbench]').first().click();await page.mouse.click(blockedSpot.x,blockedSpot.y);assert.equal(await page.evaluate(()=>window.__tour.inspecting()),null);await page.keyboard.press('Escape');await tap('office-xircle',()=>window.__tour.inspecting()==='office-xircle');await page.click('.inspect-close');await page.waitForFunction(()=>document.querySelector('#inspect').hidden);
     pass('native portfolio blocks house picking while open and restores picking after Escape');
 
-    await tap('mediral', () => window.__tour.inspecting() === 'mediral');
-    assert.equal(await page.getAttribute('#inspect-go', 'href'), '/mediral/');
-    assert.match(await page.textContent('#inspect-title'), /Mediral/);
-    await page.waitForTimeout(800);
-    await page.screenshot({path: `${out}/desktop-mediral.png`});
-    const [mediralTab] = await Promise.all([page.waitForEvent('popup'), page.click('#inspect-go')]);
-    await mediralTab.waitForLoadState('domcontentloaded');
-    assert.equal(new URL(mediralTab.url()).pathname, '/mediral/');
-    await mediralTab.close();
-    await page.click('.inspect-close'); await page.waitForFunction(() => document.querySelector('#inspect').hidden);
-    pass('the skincare cabinet opens the Mediral brand project in a new tab');
 
     assert.equal(await page.evaluate(() => window.__tour.itemState('teambook').badge), 'gold');
     await tap('teambook', () => window.__tour.inspecting() === 'teambook');
@@ -245,7 +283,7 @@ try {
     await page.waitForFunction(() => !document.body.classList.contains('is-loading'));
     assert.equal(await page.textContent('#clover-count .count-text'), '4/4');
     pass('collected clovers persist for this viewer');
-    for (const id of ['teambook', 'airova', 'resume', 'teem-photo', 'ako-photo', 'mediral']) assert.equal(await page.evaluate(id => window.__tour.itemState(id).badge, id), 'silver');
+    for (const id of ['teambook', 'airova', 'resume', 'teem-photo', 'ako-photo']) assert.equal(await page.evaluate(id => window.__tour.itemState(id).badge, id), 'silver');
 
     assert.equal(await page.locator('[data-quality]').count(),0);
     // Warm every room and await the actual lazy-image GPU-upload promises, rather than treating cold assets as leaks.

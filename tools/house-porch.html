@@ -3,14 +3,19 @@
     <p>ยินดีต้อนรับสู่บ้าน myClover</p>
     <h1>ใครเจอเรา <span>คนนั้นโชคดี</span></h1>
   </div>
-  <div class="porch-door">
-    <a class="btn primary" href="#living">เข้าบ้าน <span aria-hidden="true">↓</span></a>
-    <span>เลื่อนลงเพื่อเดินเข้าบ้าน</span>
-  </div>
-  <a id="web-desk-trigger" class="web-desk-trigger" href="/builder/#play">
-    <span class="desk-icon" aria-hidden="true"><i></i></span>
-    <span><small>โต๊ะข้างรั้ว</small><strong>ลองสร้างเว็บ <span aria-hidden="true">↗</span></strong></span>
+  <a class="guide-fallback" href="#living">
+    <img src="/xvisor/learn/voice/lucky-1.webp" alt="" width="92" height="128" loading="lazy">
+    <span>ผมลัคกี้ครับ มาเดินดูบ้านด้วยกันนะครับ →</span>
   </a>
+  <div class="porch-door">
+    <a class="btn primary" href="#living">เข้าบ้าน
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16m-7-7 7 7 7-7"/></svg>
+    </a>
+    <a id="web-desk-trigger" class="web-desk-trigger" href="/builder/#play">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="19" height="14" rx="3"/><path d="M8 21h8m-4-3v3M3 8h18"/></svg>
+      ลองสร้างเว็บ
+    </a>
+  </div>
   <nav class="porch-links" aria-label="ทางลัดจากหน้าบ้าน">
     <a href="/work/">ดูผลงาน</a>
     <a href="/classroom/">เรียน AI</a>
@@ -42,4 +47,31 @@
     <a class="desk-sample" href="/builder/?r=cafe-booking-warm">ดูตัวอย่างเต็ม <span aria-hidden="true">↗</span></a>
     <a class="btn primary" href="/builder/#play">เปิดตัวสร้างเว็บ <span aria-hidden="true">→</span></a>
   </div>
+</dialog>
+
+<aside id="house-guide" class="house-guide" aria-label="ลัคกี้ หุ่นประจำบ้าน myClover" hidden>
+  <button type="button" class="guide-bot" aria-label="ทักทายลัคกี้"></button>
+  <div class="guide-bubble">
+    <button type="button" class="guide-close" aria-label="ปิดทัวร์แล้วเดินเอง" hidden>×</button>
+    <div aria-live="polite" aria-atomic="true">
+      <strong class="guide-title"></strong>
+      <p class="guide-line"></p>
+    </div>
+    <div class="guide-actions">
+      <button type="button" class="guide-next"></button>
+      <button type="button" class="guide-feature"></button>
+    </div>
+  </div>
+</aside>
+
+<dialog id="guide-map" class="web-desk" aria-labelledby="guide-question" data-lenis-prevent>
+  <div class="web-desk-head">
+    <h2 id="guide-question">อยากลองอะไรครับ?</h2>
+    <form method="dialog"><button class="desk-close" aria-label="ปิดตัวเลือก">×</button></form>
+  </div>
+  <button type="button" data-stop="living"><span><b>01 · ห้องนั่งเล่น</b>หาไอเดียใหม่</span><small>หนังสือ AI ใส่ซอส →</small></button>
+  <button type="button" data-stop="kitchen"><span><b>02 · ห้องครัว</b>ลองทำอาหาร</span><small>สมุดสูตรเอโกะ →</small></button>
+  <button type="button" data-stop="classroom"><span><b>03 · ห้องเรียน</b>เริ่มใช้ AI</span><small>บทเรียนแรกฟรี →</small></button>
+  <button type="button" data-stop="office"><span><b>04 · ห้องทำงาน</b>สร้างผลงาน 3D</span><small>สำรวจโมเดลบ้าน →</small></button>
+  <a class="guide-map-xvisor" href="/xvisor/" target="_blank" rel="noopener noreferrer"><span><b>บ้านของลัคกี้ · X-VISOR</b>ทำคลิปกับผม</span><small>ไป X-VISOR ↗</small></a>
 </dialog>

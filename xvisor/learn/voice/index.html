@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>อัปเกรดลัคกี้ ให้พูดแทนพี่ได้ · X-VISOR</title>
+  <meta name="description" content="ลัคกี้พาพี่เชื่อม ElevenLabs กับ Claude หรือ ChatGPT แล้วลองทำเสียงพากย์ภาษาไทย">
+  <meta name="theme-color" content="#04100b">
+  <link rel="canonical" href="https://www.myclover.com/xvisor/learn/voice/">
+  <link rel="stylesheet" href="/xvisor/launch.css?v=20261205lucky">
+  <link rel="stylesheet" href="/xvisor/learn/lucky-guide.css?v=20261205lucky">
+  <script defer src="/xvisor/learn/lucky-guide.js?v=20261205lucky"></script>
+  <script defer src="/xvisor/learn/upgrade.js?v=1301212"></script>
+</head>
+<body class="lx lucky-guide">
+  <a class="skip" href="#main">ข้ามไปที่เนื้อหา</a>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <defs>
+      <symbol id="voice-external" viewBox="0 0 24 24"><path d="M6 18 18 6m-9 0h9v9"/></symbol>
+      <symbol id="voice-down" viewBox="0 0 24 24"><path d="M12 4v15m-6-6 6 6 6-6"/></symbol>
+      <symbol id="voice-next" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+      <symbol id="voice-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v3m-4 0h8"/></symbol>
+      <symbol id="voice-cal" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="15" rx="2"/><path d="M7 3v6m10-6v6M3 11h18m-12 5 2 2 4-4"/></symbol>
+      <symbol id="voice-key" viewBox="0 0 24 24"><path d="M13.5 14.5a6 6 0 1 0-4-4L3 17v4h4l1.5-1.5V17H11Z"/><circle cx="15.5" cy="8.5" r=".7"/></symbol>
+      <symbol id="voice-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h1"/></symbol>
+      <symbol id="voice-claude" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M5 5l14 14m0-14L5 19M8 2l8 20m6-14L2 16m0-8 20 8M16 2 8 22"/></symbol>
+      <symbol id="voice-chat" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 1-8 8H5l1.3-4A8 8 0 1 1 20 11Z"/><path d="M8 11h0m4 0h0m4 0h0" stroke-width="3"/></symbol>
+    </defs>
+  </svg>
+  <header class="bar">
+    <div class="shell">
+      <a class="brand" href="/xvisor/" aria-label="ลัคกี้ · หน้าแรก X-VISOR"><span class="wordmark"><b>LUCKY 🍀</b><small>X-VISOR</small></span></a>
+      <nav aria-label="เมนู"><a href="/xvisor/#course">ห้องเรียน</a><a href="/xvisor/tools/">เครื่องมือ</a></nav>
+    </div>
+  </header>
+  <main id="main" class="shell" tabindex="-1">
+    <a class="crumb" href="/xvisor/tools/">← กลับกล่องเครื่องมือ</a>
+    <div class="intro">
+      <h1><span class="greeting">พี่ครับ!</span> <span class="grad">อัปเกรดให้ลัคกี้<br>พูดแทนพี่ได้</span></h1>
+      <p class="lead">พี่ส่งบทมา เดี๋ยวลัคกี้ช่วยพากย์ให้เอง 🍀</p>
+    </div>
+
+    <div class="lesson">
+      <aside class="guide" aria-label="ลัคกี้พาพี่ทำทีละขั้น">
+        <img id="pose" src="lucky-1.webp" width="229" height="320" alt="ลัคกี้ คู่หู AI" fetchpriority="high">
+        <p id="talk" class="talk">พี่สมัคร Starter รายเดือนให้ลัคกี้ก่อนนะครับ</p>
+        <div class="guide-progress">
+          <span class="count" id="count">ขั้นที่ 1 จาก 4</span>
+          <div class="meter" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+        </div>
+      </aside>
+
+      <div class="guide-steps">
+        <section id="s1" class="step offer-step" aria-labelledby="signup-title" data-pose="1" data-talk="พี่สมัคร Starter รายเดือนให้ลัคกี้ก่อนนะครับ">
+          <h2 id="signup-title">สมัคร ElevenLabs</h2>
+          <div class="price" id="offer" hidden>
+            <div class="offer"><span>เดือนแรก</span><b>$1</b><small>ประมาณ 34 บาท</small></div>
+            <div><span>เดือนถัดไป</span><b>$6</b><small>ประมาณ 190 บาท</small></div>
+          </div>
+          <div class="deadline" id="deadline" hidden>
+            <p class="small">X-VISOR นับถึง <time datetime="2026-12-15T23:00:00+07:00">15 ธ.ค. 2569 · 23:00 น. (ไทย)</time></p>
+            <div class="clock" role="timer" aria-label="เวลานับถอยหลังของ X-VISOR" aria-live="off">
+              <span><b id="days">00</b>วัน</span>
+              <span><b id="hours">00</b>ชั่วโมง</span>
+              <span><b id="minutes">00</b>นาที</span>
+              <span><b id="seconds">00</b>วินาที</span>
+            </div>
+          </div>
+          <p id="expired" class="small" role="status"></p>
+          <a class="action action-primary" href="https://try.elevenlabs.io/uq0axjj5o0gr" target="_blank" rel="noopener sponsored">
+            <span class="action-art" aria-hidden="true"><img src="lucky-1.webp" alt="" width="229" height="320"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#voice-mic"/></svg></span>
+            <span><strong>สมัครให้ลัคกี้</strong><small>เลือก Starter แบบรายเดือน</small></span><svg class="action-arrow" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#voice-external"/></svg>
+          </a>
+          <a class="next" href="#s2">สมัครแล้ว ไปตั้งเตือน →</a>
+        </section>
+
+        <section id="s2" class="step" aria-labelledby="reminder-title" data-pose="2" data-talk="พี่ตั้งเตือน 28 วันไว้ก่อน จะได้ทันเช็กวันต่ออายุครับ">
+          <p class="eyebrow">กันลืมต่ออายุ</p>
+          <h2 id="reminder-title">ตั้งเตือนอีก 28 วัน</h2>
+          <div class="date-field"><label for="start-date">พี่สมัครวันที่เท่าไร?</label><input id="start-date" type="date" aria-describedby="reminder-date"></div>
+          <p id="reminder-date" class="small" role="status"></p>
+          <button id="calendar" class="action action-primary" type="button" disabled>
+            <span class="action-art" aria-hidden="true"><img src="lucky-2.webp" alt="" width="250" height="320" loading="lazy" decoding="async"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#voice-cal"/></svg></span>
+            <span><strong>ตั้งเตือน 28 วัน</strong><small>ดาวน์โหลดไฟล์ปฏิทิน (.ics)</small></span><svg class="action-arrow" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#voice-down"/></svg>
+          </button>
+          <a id="gcal" class="action" href="https://calendar.google.com/" target="_blank" rel="noopener" hidden>
+            <span class="action-art" aria-hidden="true"><img src="lucky-2.webp" alt="" width="250" height="320" loading="lazy" decoding="async"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#voice-cal"/></svg></span>
+            <span><strong>ใช้ Google Calendar</strong><small>เปิดวันเตือนในปฏิทิน Google</small></span><svg class="action-arrow" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#voice-external"/></svg>
+          </a>
+          <p class="small">พี่ต้องกดบันทึกในปฏิทินเองครับ ถ้าวันตัดเงินมาก่อนวันเตือน ให้เลื่อนเตือนขึ้น การตั้งเตือนไม่ยกเลิกสมาชิกให้พี่</p>
+          <p class="small"><a href="https://elevenlabs.io/app/subscription" target="_blank" rel="noopener">ดูวันต่ออายุหรือยกเลิกสมาชิก ↗</a></p>
+          <a class="next" href="#s3">ตั้งเตือนแล้ว ไปเชื่อมบัญชี →</a>
+        </section>
+
+        <section id="s3" class="step" aria-labelledby="connect-title" data-pose="3" data-talk="พี่ใช้ Claude หรือ ChatGPT อยู่ครับ? เลือกแอปที่พี่ใช้ได้เลย">
+          <p class="eyebrow">เชื่อมพลังเสียง</p>
+          <h2 id="connect-title">เชื่อมกับลัคกี้</h2>
+          <div class="choice" role="group" aria-label="เลือกแอปที่พี่ใช้">
+            <button type="button" class="action" data-platform="claude" aria-pressed="false" aria-controls="claude-help">
+              <span class="action-art" aria-hidden="true"><img src="lucky-3.webp" alt="" width="242" height="320" loading="lazy" decoding="async"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><use href="#voice-claude"/></svg></span>
+              <span><small>ใช้กับ</small><strong>Claude</strong></span>
+            </button>
+            <button type="button" class="action" data-platform="chatgpt" aria-pressed="false" aria-controls="chatgpt-help">
+              <span class="action-art" aria-hidden="true"><img src="lucky-3.webp" alt="" width="242" height="320" loading="lazy" decoding="async"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#voice-chat"/></svg></span>
+              <span><small>ใช้กับ</small><strong>ChatGPT</strong></span>
+            </button>
+          </div>
+          <p id="platform-hint" class="small">แนะนำให้เชื่อมบัญชี ElevenLabs ทางการก่อนครับ พี่ไม่ต้องใช้ API Key</p>
+          <div id="claude-help" class="platform-help" hidden>
+            <h3>เปิด ElevenLabs ใน Claude</h3>
+            <p>ใน Claude ไปที่ Customize → Connectors ค้นหา ElevenLabs แล้วกด Connect ลงชื่อเข้าใช้ ElevenLabs และตรวจสิทธิ์ก่อนอนุญาต</p>
+            <a href="https://elevenlabs.io/mcp" target="_blank" rel="noopener">เปิดหน้าทางการ แล้วเลือก Claude ↗</a>
+          </div>
+          <div id="chatgpt-help" class="platform-help" hidden>
+            <h3>เปิด ElevenLabs ใน ChatGPT</h3>
+            <p>เปิดปลั๊กอิน ElevenLabs แล้วกด Connect หากบัญชีพี่รองรับ ลงชื่อเข้าใช้ ElevenLabs และตรวจสิทธิ์ก่อนอนุญาต</p>
+            <a href="https://chatgpt.com/plugins/plugin_asdk_app_6a8d784b60cc81919aeafbfaeda5fbcf" target="_blank" rel="noopener">เปิดปลั๊กอิน ElevenLabs ใน ChatGPT ↗</a>
+          </div>
+          <details>
+            <summary>เชื่อมบัญชีไม่ได้? ดูวิธีใช้ API Key</summary>
+            <div class="api-content">
+              <p class="warn"><b>พี่ครับ API Key เหมือนกุญแจเครดิตของพี่</b> คนที่มีรหัสนี้ใช้เครดิตของพี่ได้ ห้ามส่งให้ใคร ห้ามลงกลุ่ม LINE หรือแคปหน้าจอส่งต่อ หากรั่วให้ยกเลิกรหัสแล้วสร้างใหม่ทันที</p>
+              <p>1. สร้างรหัสชื่อ Lucky จำกัดให้ใช้ Text to Speech และอ่านรายการเสียงเท่าที่จำเป็น ตั้งเพดานเครดิต และตั้งวันหมดอายุถ้ามีตัวเลือกครับ</p>
+              <a class="action" href="https://elevenlabs.io/app/developers/api-keys" target="_blank" rel="noopener">
+                <span class="action-art" aria-hidden="true"><img src="lucky-3.webp" alt="" width="242" height="320" loading="lazy" decoding="async"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#voice-key"/></svg></span>
+                <span><strong>เปิดหน้าสร้าง API Key</strong><small>จัดการรหัสบน ElevenLabs</small></span><svg class="action-arrow" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#voice-external"/></svg>
+              </a>
+              <p>2. ใช้ Claude Code หรือ Codex ที่เปิดโฟลเดอร์งานได้ คัดลอกคำสั่งด้านล่างไปให้ลัคกี้ แล้วกรอกรหัสผ่านช่องลับบนเครื่องเมื่อเครื่องมือรองรับ</p>
+              <div>
+                <button class="action action-primary" type="button" data-copy="api-prompt">
+                  <span class="action-art" aria-hidden="true"><img src="lucky-3.webp" alt="" width="242" height="320" loading="lazy" decoding="async"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#voice-copy"/></svg></span>
+                  <span><strong>คัดลอกคำสั่งติดตั้ง</strong><small>สำหรับ Claude Code หรือ Codex</small></span><svg class="action-arrow" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#voice-next"/></svg>
+                </button>
+                <p class="small copy-status" role="status"></p>
+              </div>
+              <details>
+                <summary>อ่านข้อความที่จะคัดลอก</summary>
+                <pre id="api-prompt" tabindex="0">ลัคกี้ ช่วยตรวจว่าเครื่องมือนี้เชื่อม ElevenLabs เพื่อสร้างเสียงได้จริงไหม ถ้าเชื่อมได้ ให้พาพี่ตั้งค่าตาม https://elevenlabs.io/docs/eleven-api/quickstart/ ขอ API Key ผ่านช่องกรอกลับบนเครื่อง และเก็บในตัวจัดการรหัสลับของเครื่องมือหรือไฟล์ .env ที่อยู่ใน .gitignore ก่อนเขียนไฟล์ ใช้รหัสกับ ElevenLabs เท่านั้น ห้ามแสดงรหัสซ้ำหรือเก็บไว้ในเว็บ Git หรือ log ตรวจการเชื่อมแบบไม่ใช้เครดิต และขออนุญาตก่อนสร้างเสียง ถ้าทำไม่ได้ บอกพี่ตรง ๆ และพาไปเชื่อมบัญชีที่ https://elevenlabs.io/mcp</pre>
+              </details>
+              <p class="small">ถ้าไม่มีช่องกรอกลับ ให้เชื่อมบัญชีทางการก่อนครับ อย่าวางรหัสในแชตหรือส่งภาพหน้าจอที่มีรหัสให้ใคร</p>
+            </div>
+          </details>
+          <a class="next" href="#s4">เชื่อมแล้ว ไปลองเสียง →</a>
+        </section>
+
+        <section id="s4" class="step" aria-labelledby="test-title" data-pose="2" data-talk="เย้! พี่เลือกเสียงก่อน แล้วลองให้ลัคกี้พากย์ได้เลยครับ">
+          <p class="eyebrow">ลองใช้เสียงใหม่</p>
+          <h2 id="test-title">ให้ลัคกี้พูดแทนพี่</h2>
+          <pre id="test-prompt" tabindex="0">ลัคกี้ ลองพากย์ให้พี่หน่อย ด้วย ElevenLabs เสียงไทยอบอุ่น อ่านว่า “สวัสดีค่ะ วันนี้เรามาดูแลตัวเองไปด้วยกันนะคะ” ให้พี่เลือกเสียงก่อน แล้วสร้างไฟล์ MP3 หรือลิงก์เสียงให้พี่ฟัง</pre>
+          <div>
+            <button class="action action-primary" type="button" data-copy="test-prompt">
+              <span class="action-art" aria-hidden="true"><img src="lucky-2.webp" alt="" width="250" height="320" loading="lazy" decoding="async"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#voice-mic"/></svg></span>
+              <span><strong>คัดลอกคำสั่งทดลองเสียง</strong><small>วางในแชตลัคกี้ที่เชื่อมแล้ว</small></span><svg class="action-arrow" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#voice-next"/></svg>
+            </button>
+            <p class="small copy-status" role="status"></p>
+          </div>
+          <p class="small">ใช้เสียงตัวเองหรือเสียงที่ได้รับอนุญาตครับ ถ้าพี่ยังไม่ได้เลือกเสียงของพี่ ลัคกี้จะใช้เสียงที่พี่เลือกจากรายการ การสร้างเสียงใช้เครดิต</p>
+        </section>
+      </div>
+    </div>
+    <section class="more-ups" aria-labelledby="more-title">
+      <p class="eyebrow">ติดตั้งเสร็จแล้ว?</p>
+      <div class="done-row">
+        <button class="mark" type="button" data-upgrade-toggle="voice" data-off="ติดตั้งแล้ว กดบันทึกว่าลัคกี้พากย์เสียงได้" data-on="บันทึกแล้ว ลัคกี้พากย์เสียงได้ ✓">ติดตั้งแล้ว กดบันทึกว่าลัคกี้พากย์เสียงได้</button>
+      </div>
+      <h2 id="more-title">อยากให้ลัคกี้เก่งขึ้นกว่านี้?<br><span class="grad">กดติดตั้งอีกเครื่องมือได้เลย</span></h2>
+      <div class="rows two">
+        <a class="action" href="/xvisor/learn/chrome/" data-upgrade="chrome"><span class="action-art" aria-hidden="true"><img src="../voice/lucky-3.webp" alt="" width="240" height="320" loading="lazy" decoding="async"><span class="emo" style="position:absolute;bottom:0;right:0;font-size:18px">🌐</span></span><span><strong>เปิดเว็บไปกับพี่ · Chrome</strong><small>ฟรี ติดตั้ง 3 ขั้น</small></span><svg class="action-arrow" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+        <a class="action" href="/xvisor/learn/airova/" data-upgrade="airova"><span class="action-art" aria-hidden="true"><img src="../voice/lucky-2.webp" alt="" width="240" height="320" loading="lazy" decoding="async"><span class="emo" style="position:absolute;bottom:0;right:0;font-size:18px">🎨</span></span><span><strong>ทำภาพและวิดีโอ AI · Airova</strong><small>ฟรี 50 เครดิต · มี Seedance</small></span><svg class="action-arrow" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+      </div>
+      <a class="action action-gold" href="/xvisor/tools/#upgrade"><span class="action-art" aria-hidden="true"><span class="emo">🎮</span></span><span><strong>ดูสถานะลัคกี้ · Lv.<span data-upgrade-level>1</span></strong><small>ทำอะไรได้แล้ว อะไรรอพี่ติดตั้ง</small></span><svg class="action-arrow" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+    </section>
+    <noscript><p class="warn">เปิด JavaScript เพื่อดูเวลานับถอยหลัง ตั้งเตือน และเลือกแอปที่พี่ใช้ครับ</p></noscript>
+  </main>
+  <footer>
+    <div class="shell">
+      <p>LUCKY · X-VISOR · CloverX 🍀</p>
+      <p><a href="/xvisor/tools/">กลับกล่องเครื่องมือ</a> · <a href="https://elevenlabs.io/pricing">ราคาทางการ</a> · <a href="https://elevenlabs.io/docs/overview/administration/workspaces/api-keys">คู่มือ API Key</a></p>
+    </div>
+  </footer>
+  <script>
+    (() => {
+      const byId = id => document.getElementById(id);
+      const pad = value => String(value).padStart(2, '0');
+
+      const deadline = Date.parse(document.querySelector('#deadline time').dateTime);
+      const units = [
+        [byId('days'), 86400], [byId('hours'), 3600],
+        [byId('minutes'), 60], [byId('seconds'), 1],
+      ];
+      const offer = byId('offer');
+      const expired = byId('expired');
+      let timer;
+
+      function renderCountdown() {
+        const remaining = deadline - Date.now();
+        let seconds = Math.max(0, Math.ceil(remaining / 1000));
+        for (const [node, unit] of units) {
+          const text = pad(Math.floor(seconds / unit));
+          if (node.textContent !== text) node.textContent = text;
+          seconds %= unit;
+        }
+        offer.hidden = remaining <= 0;
+        if (remaining <= 0) {
+          if (!expired.textContent) expired.textContent = 'โปรนี้สิ้นสุดแล้วครับ ตรวจราคาล่าสุดก่อนสมัคร';
+          return;
+        }
+        if (expired.textContent) expired.textContent = '';
+        if (!document.hidden) timer = setTimeout(renderCountdown, remaining % 1000 || 1000);
+      }
+
+      function refreshCountdown() {
+        clearTimeout(timer);
+        renderCountdown();
+      }
+
+      byId('deadline').hidden = false;
+      refreshCountdown();
+      document.addEventListener('visibilitychange', refreshCountdown);
+      window.addEventListener('pageshow', refreshCountdown);
+
+      const platforms = [...document.querySelectorAll('[data-platform]')];
+      for (const button of platforms) {
+        button.addEventListener('click', () => {
+          for (const choice of platforms) {
+            const selected = choice === button;
+            choice.setAttribute('aria-pressed', String(selected));
+            byId(choice.getAttribute('aria-controls')).hidden = !selected;
+          }
+        });
+      }
+
+      const date = byId('start-date');
+      const calendar = byId('calendar');
+      const google = byId('gcal');
+      const reminderDate = byId('reminder-date');
+      const day = 86400000;
+      const calendarPage = 'https://elevenlabs.io/app/subscription';
+      const eventTitle = 'ลัคกี้เตือน ตรวจต่ออายุ ElevenLabs';
+      const eventDetails = 'ตรวจวันตัดเงินและยกเลิกก่อนต่ออายุหากไม่ใช้ต่อ';
+      const thaiDate = new Intl.DateTimeFormat('th-TH', { dateStyle: 'long', timeZone: 'UTC' });
+      let dates;
+      date.value = new Intl.DateTimeFormat('sv-SE', {
+        timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit',
+      }).format(new Date());
+
+      function compactDate(timestamp) {
+        return new Date(timestamp).toISOString().slice(0, 10).replace(/-/g, '');
+      }
+
+      function updateReminder() {
+        const start = Date.parse(date.value + 'T00:00:00Z');
+        calendar.disabled = google.hidden = !Number.isFinite(start);
+        if (calendar.disabled) {
+          dates = null;
+          reminderDate.textContent = 'เลือกวันสมัครก่อนนะครับ';
+          return;
+        }
+        const target = start + 28 * day;
+        dates = [compactDate(target), compactDate(target + day)];
+        reminderDate.textContent = 'วันเตือน ' + thaiDate.format(target);
+        const url = new URL('https://calendar.google.com/calendar/render');
+        url.search = new URLSearchParams({
+          action: 'TEMPLATE', text: eventTitle, dates: dates.join('/'),
+          details: eventDetails + ' ' + calendarPage,
+        });
+        google.href = url;
+      }
+
+      // iCalendar limits content lines to 75 bytes, including the continuation space.
+      const encoder = new TextEncoder();
+      function foldLine(line) {
+        let result = '';
+        let bytes = 0;
+        for (const character of line) {
+          const length = encoder.encode(character).length;
+          if (bytes + length > 75) {
+            result += '\r\n ';
+            bytes = 1;
+          }
+          result += character;
+          bytes += length;
+        }
+        return result;
+      }
+
+      date.addEventListener('input', updateReminder);
+      date.addEventListener('change', updateReminder);
+      updateReminder();
+      calendar.addEventListener('click', () => {
+        if (!dates) return;
+        const [start, end] = dates;
+        const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+        const contents = [
+          'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//CloverX//Lucky Voice//TH',
+          'CALSCALE:GREGORIAN', 'BEGIN:VEVENT', 'UID:lucky-voice-' + start + '@myclover.com',
+          'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + start, 'DTEND;VALUE=DATE:' + end,
+          'SUMMARY:' + eventTitle, 'DESCRIPTION:' + eventDetails, 'URL:' + calendarPage,
+          'BEGIN:VALARM', 'TRIGGER:PT9H', 'ACTION:DISPLAY', 'DESCRIPTION:' + eventTitle,
+          'END:VALARM', 'END:VEVENT', 'END:VCALENDAR', '',
+        ].map(foldLine).join('\r\n');
+        const url = URL.createObjectURL(new Blob([contents], { type: 'text/calendar;charset=utf-8' }));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'lucky-elevenlabs-reminder.ics';
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+      });
+    })();
+  </script>
+</body>
+</html>

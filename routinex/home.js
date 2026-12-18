@@ -1,4 +1,4 @@
-/* RoutineX · หน้าแรก: การ์ดพลิก, กลีบ ABCD, จุดแวะ 28 วัน */
+/* RoutineX · หน้าแรก: การ์ดพลิก, กลีบ ABCD, ช่องแอบดูในห้อง, สารบัญคลิป, จุดแวะ 28 วัน */
 (() => {
   const d = document;
   const $$ = (s, r = d) => [...r.querySelectorAll(s)];
@@ -40,6 +40,62 @@
       });
     });
   }
+
+  /* ช่องแอบดูในห้อง A / B: คลิปสั้นวนเงียบ ๆ เล่นเฉพาะตอนการ์ดนั้นอยู่บนจอ */
+  const calmPeek = matchMedia('(prefers-reduced-motion: reduce)');
+  const peeks = $$('[data-peek]').map((a) => ({ a, v: a.querySelector('video'), stage: a.closest('.stage'), seen: false }));
+  function peekSync() {
+    for (const p of peeks) {
+      if (!p.v) continue;
+      const pinned = !!p.a.closest('.pin');
+      const want = !calmPeek.matches && !d.hidden && (pinned ? p.stage?.classList.contains('is-on') : p.seen);
+      if (want) {
+        if (!p.v.src) p.v.src = p.v.dataset.src;
+        if (p.v.paused) p.v.play()?.catch?.(() => {});
+      } else if (!p.v.paused) p.v.pause();
+    }
+  }
+  if (peeks.length) {
+    if ('MutationObserver' in window) {
+      const mo = new MutationObserver(peekSync);
+      peeks.forEach((p) => p.stage && mo.observe(p.stage, { attributes: true, attributeFilter: ['class'] }));
+    }
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((es) => {
+        es.forEach((e) => { const p = peeks.find((x) => x.a === e.target); if (p) p.seen = e.isIntersecting; });
+        peekSync();
+      }, { threshold: 0.4 });
+      peeks.forEach((p) => io.observe(p.a));
+    }
+    d.addEventListener('visibilitychange', peekSync);
+    calmPeek.addEventListener?.('change', peekSync);
+    /* กดแล้วช่องเล็กขยายเป็นฉากเปิดของห้อง (View Transitions ข้ามหน้า) */
+    peeks.forEach((p) => p.a.addEventListener('click', (e) => {
+      if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      peeks.forEach((o) => o.a.querySelector('.peek__win')?.style.removeProperty('view-transition-name'));
+      const win = p.a.querySelector('.peek__win');
+      if (win) win.style.viewTransitionName = 'room-hero';
+    }));
+    addEventListener('pageshow', () => peeks.forEach((p) => p.a.querySelector('.peek__win')?.style.removeProperty('view-transition-name')));
+    peekSync();
+  }
+
+  /* สารบัญคลิปแนะนำสินค้า: กดหัวข้อ แล้วคลิปเริ่มเล่นที่ช่วงนั้น */
+  $$('[data-clip-at]').forEach((b) => b.addEventListener('click', () => {
+    const clip = d.getElementById(b.dataset.clipFor);
+    const id = clip?.dataset.yt;
+    const at = Math.max(0, parseInt(b.dataset.clipAt, 10) || 0);
+    if (!clip || !/^[\w-]{11}$/.test(id)) return;
+    const f = d.createElement('iframe');
+    f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0&modestbranding=1&start=${at}`;
+    f.title = clip.dataset.title || 'คลิป RoutineX';
+    f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    f.allowFullscreen = true;
+    f.referrerPolicy = 'strict-origin-when-cross-origin';
+    (clip.querySelector('.clip__btn, iframe') || clip.firstElementChild)?.replaceWith(f);
+    $$(`[data-clip-for="${b.dataset.clipFor}"]`).forEach((o) => o.setAttribute('aria-current', String(o === b)));
+    if (clip.getBoundingClientRect().top < 70 || clip.getBoundingClientRect().bottom > innerHeight) clip.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }));
 
   /* 28 วัน */
   const STOPS = [

@@ -5,9 +5,22 @@ room; each room sends the visitor to a real part of the site. The professional i
 second-floor workbench present Narin “Teem” Leelaporn as CAIO · Clover X.
 
 Files: `tour.js` (runtime: scroll, camera, picking, quest, quality, music), `intro.js` (the
-loading intro), `house.js` (the house and its rooms), `textures.js` (procedural canvas textures + cropped image textures),
+loading intro), `house.js` (the house and its rooms), `share-tv.js` (the living-room TV's /share cards), `textures.js` (procedural canvas textures + cropped image textures),
 `portfolio.js` / `portfolio.css` (the accessible workbench gallery), `art/` (purpose-made pictures,
 WebP), `IMAGE-PROMPTS.md` (what they were generated from).
+
+`garden.js` builds the planting, lily pond, stone walk and path lights from a fixed seed.
+Each kind of scenery shares one instanced mesh and is excluded from picking. At dusk the
+lamps use a shared glow texture. The garden leaves the view when the house opens.
+
+`foliage.js` draws four sprays on one in-memory atlas at startup (512 px, 384 px on phones).
+The garden, balcony ivy and window reflections reuse the atlas. Each folded spray has four
+triangles. Near trees use more sprays than distant trees. The vertex shader moves the tips
+from one shared clock, which pauses inside the house and with reduced motion. The garden
+test limits the total geometry and checks that planting stays outside the tap targets.
+
+`interiors.js` builds the room fittings and paints contact shadows in room coordinates.
+When moving furniture, update its footprint in `contacts` to keep it grounded on phones.
 
 The house is our real two-storey home from `/showcase/house/` (outside only: two orange hip
 roofs, big dark-framed windows, a glass balcony, a carport with the family car, solar panels),
@@ -27,28 +40,39 @@ Tapping one makes it float toward you and a panel offers its page.
 
 | Room | Objects → destination |
 |---|---|
-| Living room | compass on the map → `/compass/` (the old homepage) · AI ใส่ซอส book → `/book/ai-sauce/` · CORE7 cards → `/core7/` · Main Quest box → `/hall.html` · Forge → `/forge/` · Walkthrough → `/walkthrough/` · Teem's photo → `/resume/` · record player → plays the house music |
+| Living room | compass on the map → `/compass/` (the old homepage) · AI ใส่ซอส book → `/book/ai-sauce/` · CORE7 cards → `/core7/` · Main Quest box → `/hall.html` · Forge → `/forge/` · Walkthrough → `/walkthrough/` · Teem's photo → `/resume/` · record player → plays the house music · LUCKY ลัคกี้ (X-VISOR AI companion) → `/xvisor/` · TV over the audio console → `/share/?ref=O5F3LN` |
 | Kitchen | salad bowl → `/ako/kitchen/` · stove with a pot of simmering sauce → `/homechew/` · hamburg steak plate with a FOOD FAIR table sign on the island → `/hamburg/` · three framed dishes on the wall (pictures only, no links) · recipe book → `/ako/` · XIRCLE Scale → `/xircle/` |
 | Stair hall | floating oak stairs, fairy lights on the rail, a gallery of home photos (no links) |
 | Classroom | course easel → `/courses/` · whiteboard → `/classroom/` · four computers: บท 1 → `/classroom/free-ai.html`, บท 4 → `/classroom/notebooklm.html`, บท 5 → `/classroom/prompts.html`, one playing THE DUNGEON → `/classroom/dungeon/` |
-| Office | XIRCLE screen → `/xircle/` · CAIO profile screen → `/resume/` · Airova screen → `/airova/` · X-VISOR Quest tablet → `/xvisor/` · TeamBook notebook → `/teambook/` · house model → `/showcase/house/` · Mediral cabinet → `/mediral/` · company frame → `https://www.cloverx.co.th/th` · depa placard → the primary announcement below |
+| Office | XIRCLE screen → `/xircle/` · CAIO profile screen → `/resume/` · Airova screen → `/airova/` · X-VISOR Quest tablet → `/xvisor/` · TeamBook notebook → `/teambook/` · house model → `/showcase/house/` · company frame → `https://www.cloverx.co.th/th` · depa placard → the primary announcement below |
 | Outside | the big clover / finale button → `/meet/` |
 
-Gold cursor badges mark every pickable object in the current room. Opened objects keep a silver check badge, remain pickable, and retain their status in `mc:tour:opened:v1` local storage. Inspecting an object or opening its destination records it; storage denial falls back to memory. Badges stay about 30 CSS pixels across SD/HD and phone views. The original object materials and image colours stay unchanged in both states.
+Gold plus badges mark every pickable object in the current room. Opened objects keep a silver check badge, remain pickable, and retain their status in `mc:tour:opened:v1` local storage. Inspecting an object or opening its destination records it; storage denial falls back to memory. Badges stay about 30 CSS pixels across SD/HD and phone views. The original object materials and image colours stay unchanged in both states.
 
-The paired living-room portraits reuse `/meet/img/teem.jpg` and `/meet/img/ako.jpg`, linking to `/resume/` and `/ako/`. The upstairs office includes a forest-green and cream glass display cabinet marked **Mediral · Partner Project**, linking to `/mediral/`. Its five product images reuse `/mediral/assets/`. `art/mediral-wordmark.svg` copies the original brand wordmark paths, adding explicit dimensions so WebGL can upload it. These textures load with the office and add no lights or animation.
+The paired living-room portraits reuse `/meet/img/teem.jpg` and `/meet/img/ako.jpg`, linking to `/resume/` and `/ako/`. Mediral is not a 3D object in the house; it stays a card in the office work folder (`#workbench`) and on `/work/`.
 
 The office centre stays empty for circulation. Two chairs tuck under the rear worktop; the tower sits under it, and the house model no longer has a pedestal in the walkway. The wider office camera and narrower desktop card keep the side furnishings visible. The kitchen notebook uses the generated `art/ako-cookbook-v1.webp` illustration, documented in `art/AKO-COOKBOOK.md`; its Thai title is a separate font-rendered decal.
 
 All destination links, including the inspect panel and fallback HTML, use a new tab with `noopener noreferrer`. In-page room navigation stays in the house. Arrows/checkmarks and link titles distinguish states without relying only on colour.
 
-A static anatomical torso stands by the kitchen's left wall and opens `/routinex/absorb/` for the nutrition/body learning journey. The stylized teaching model uses shared native geometry and materials, without another image download or animation. The upper-storey fascia sits 2 cm ahead of the slab face to prevent the coplanar shimmer seen from outside; the SD/HD browser checks verify the actual geometry clearance.
+A static anatomical torso stands by the kitchen's left wall and opens `/routinex/absorb/` for the nutrition/body learning journey. The stylized teaching model in `exhibit.js` combines a contoured bust, raised enamel pieces and a turned stand in one pickable group. It uses native Three.js geometry and adds no image downloads. The upper-storey fascia sits 2 cm ahead of the slab face to prevent the coplanar shimmer seen from outside; the SD/HD browser checks verify the actual geometry clearance.
+
+**Lucky** is the robot host of myClover. The homepage uses one articulated figure
+(`lucky.js`) both in the living room and beside a keyboard-accessible button on the porch.
+The host waves, looks toward the pointer and flies beside the visitor. Reduced motion leaves
+it in a fixed pose. Touching Lucky reveals a clover hint. Visitors can choose a room, take
+the four-stop walk, or use the normal page independently. Each stop recommends an existing
+item with its original destination. The tour ends with the lucky card. The close button or
+Escape returns to independent browsing. `guide.js` uses local Thai copy and room state.
+No chat service or visitor account is required. The fallback uses the original X-VISOR portrait.
+
+The TV above the audio console plays the four /share cards (รูทีน, เซอเคิล, รวมรีวิว, สั่งซื้อ) with the real `/share/assets/` pictures, about three seconds each, pushed aside by the next with a little parallax. `share-tv.js` repaints its canvas only while a card moves (at most 30 times a second) and once when it lands; the light sweep across the glass moves a texture offset, not the picture. Its clock runs through `live` (called every drawn frame, also with reduced motion, when cards change by a cut) and only while the walk is at the door, living room or kitchen; a hidden tab stops the render loop and so the TV.
 
 Picking follows the first surface the ray meets, so walls, floors and furniture block objects behind them; only the current room responds. The Airova screen uses a generated cinema illustration with a film preview and shot sequence, documented in `art/AIROVA-CINEMA.md`. It adds no video playback or animated light.
 
 **Motion:** wheel/trackpad scrolling is smoothed by Lenis (self-hosted, MIT,
 `vendor/LENIS-LICENSE.txt`; touch keeps the phone's native scroll). The camera follows one
-centripetal Catmull-Rom spline through every shot with a quint ease between rooms and a
+centripetal Catmull-Rom spline through every shot with a cubic ease between rooms and a
 critically damped spring (no overshoot), plus a slow breath while resting. Cards lift in, their
 headline rises out of a mask, and chips follow one by one. Reduced motion turns all of it off.
 
@@ -72,11 +96,10 @@ screens, because browsers drop a layer that passes their size limit. Of the per-
 draw it, only a CPU-backed canvas of bounded size held 60 fps on a 5K display.) Reduced motion
 keeps the stages and the words, without movement, and fades out.
 
-**Loading order:** the Google Fonts stylesheet does not block the first paint
-(`media="print"` until loaded; `tour.js` waits for its faces before drawing canvas labels), and
-every module in the house's import graph has a `modulepreload` link, so they download together
-instead of one import level at a time. Adding an import means adding its matching link in
-`/tour/index.html`; versioned import and preload URLs must agree. The root homepage has its own module graph.
+**Loading order** — Both entrances use self-hosted Anuphan and Kanit from
+`/assets/fonts/site/fonts.css`. The Thai faces preload for labels and headings.
+Each static import needs a matching `modulepreload` in `tour/index.html`, including
+its version query. Regenerate the root after changing the tour markup.
 
 **Smooth walk:** three things used to cost frames between the garden and the rooms, and each has
 a guard in `tests/tour/smooth.test.mjs`.
@@ -101,14 +124,14 @@ the map covers, and otherwise four times a second.
 **Music:** the myClover Instrument (the Clover Song instrumental, `/assets/audio/clover-song.mp3`,
 `preload="none"`) plays only when someone presses the music button or taps the record player.
 
-**Pictures:** each is cropped to fill its frame (never stretched). Pictures load room by room
+**Pictures:** Monitors use unlit textures to preserve contrast. Inspecting a picture shows the original asset in an HTML image independent of the WebGL pixel budget. Each 3D picture is cropped to fill its frame (never stretched). Pictures load room by room
 (the current room and the next two), without waiting for all artwork before entering the house. Every picture material starts with a 1×1 placeholder map, so a
 picture arriving mid-scroll never recompiles a shader. The six purpose-made pictures from
 `IMAGE-PROMPTS.md` are in `art/` as WebP (resized for their frames) and mapped in
 `art/manifest.json`; `art/dungeon-screen.webp` is a capture of the Dungeon's pixel field.
 
 **Rendering budget:** the visitor gets one light scene; earlier saved HD preferences are
-retired. The resolution governor adapts from 1.25 down to 0.75 DPR without rebuilding the
+retired. The resolution governor adapts from 1.25 on desktop or 1.6 on phones down to 0.75 DPR without rebuilding the
 house or adding post-processing. Total frame buffers stay below 1.8 million pixels on desktop
 and 1 million on phones. Desktop shadows are enabled; mobile shadows are off. SD/HD geometry
 variants remain covered by unit surface tests, but there is no public quality switch.
@@ -205,8 +228,10 @@ is offered because no public PDF source was supplied with this change.
 ## Status
 
 `/tour/` is an independent indexed page with canonical `https://www.myclover.com/tour/`.
-The root homepage is generated from `entry/home.html`; this change does not regenerate it or
-change `/compass/`. Edit `tour/index.html` directly for Tour content.
+The public homepage uses `renderTourRoot` from `tools/sync-frontdoor-root.mjs` with
+`tour/index.html` and `tools/house-porch.html`. Only the homepage mounts the guide.
+In a full checkout, run `npm run sync:frontdoor-root` after editing these source documents.
+The same command also builds `/builder/` from `entry/home.html` and publishes `/compass/`.
 
 ## Tests
 

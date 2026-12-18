@@ -48,7 +48,7 @@ export function renderTourRoot(source, porch) {
     throw Error('Expected the house tour and porch markup');
   }
   const title = 'บ้าน myClover — ใครเจอเรา คนนั้นโชคดี';
-  const description = 'เดินเข้าบ้าน myClover แบบ 3D สำรวจห้องเรียน AI และผลงาน ลองสร้างเว็บที่โต๊ะข้างรั้ว แล้วตามหาโคลเวอร์ที่ซ่อนอยู่ในบ้าน';
+  const description = 'บินตามลัคกี้ หุ่นประจำบ้าน myClover ในทัวร์ 3D สำรวจห้องเรียน AI และผลงาน ลองสร้างเว็บที่โต๊ะข้างรั้ว แล้วตามหาโคลเวอร์ที่ซ่อนอยู่ในบ้าน';
   const legacy = `<script>(function () {
   const params = new URLSearchParams(location.search);
   const combo = params.get('r') || '';
@@ -67,7 +67,7 @@ export function renderTourRoot(source, porch) {
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${description}">`)
     .replace('<meta name="theme-color" content="#14281d">', `<meta name="theme-color" content="#14281d">\n${legacy}`)
-    .replace('</head>', `<link rel="stylesheet" href="/tour/porch.css?v=2">\n<script src="/tour/porch.js?v=1" defer></script>\n${entryJsonLd(porch)}\n</head>`)
+    .replace('</head>', `<link rel="stylesheet" href="/tour/porch.css?v=4">\n<script src="/tour/porch.js?v=2" defer></script>\n${entryJsonLd(porch)}\n</head>`)
     .replace('<body>', '<body class="front-door">')
     .replace('aria-label="myClover หน้าแรก" target="_blank" rel="noopener noreferrer"', 'aria-label="myClover หน้าแรก"')
     .replace(hero, () => porch.trim())

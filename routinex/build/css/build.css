@@ -288,7 +288,7 @@ html:not(.js) .bar{position:absolute}
 .flow .ph,.flow .scale li,html:not(.js) .ph,html:not(.js) .scale li{opacity:1!important}
 
 /* Keep the opening hierarchy inside shorter desktop frames. */
-@media (min-width:821px) and (min-aspect-ratio:1/1){.beat--hero .mega{font-size:clamp(44px,min(7.4vw,10svh),110px)}}
+@media (min-width:821px) and (min-aspect-ratio:1/1){.beat--hero .mega{font-size:clamp(44px,min(7.4vw,10svh),110px)}.big.small{font-size:clamp(28px,min(4.2vw,7svh),62px)}.formula dt{font-size:clamp(40px,min(6.4vw,12svh),104px)}}
 @media (max-aspect-ratio:1/1),(max-width:820px){
  .path{width:100%}.path ol{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%}
  .path li{padding:10px 2px;display:flex;flex-direction:column;gap:2px;min-width:0;align-items:center;text-align:center;border-radius:12px}

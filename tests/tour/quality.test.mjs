@@ -36,3 +36,11 @@ test('light mode lowers the pixel workload on sustained slow frames without rebu
   const after=pixelRatio({...device,level:g.level});
   assert.ok(after<before);assert.ok(before<=1.25);
 });
+
+test('phones gain detail at faster levels without exceeding the mobile pixel budget', () => {
+  const phone = {width:390, height:844, mobile:true, dpr:3};
+  const levels = [0,1,2,3].map(level => pixelRatio({...phone, level}));
+  assert.deepEqual(levels, [1.6,1.25,1,.75]);
+  assert.ok(levels[0]**2 * phone.width * phone.height <= 1_000_000);
+  assert.equal(pixelRatio({...phone,dpr:1,level:0}),1);
+});
