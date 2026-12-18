@@ -3,7 +3,8 @@ import {validateState,todayBangkok} from '../../../eggcycle/cycle.js';
 const COOKIE='eggcycle_session',TTL=30*86400;
 const hash=s=>createHash('sha256').update(String(s)).digest('hex');
 const equal=(a,b)=>timingSafeEqual(Buffer.from(hash(a)),Buffer.from(hash(b)));
-export const passwordFor=env=>env.EGGCYCLE_ADMIN_KEY||env.BACKOFFICE_ADMIN_KEY||env.MEDIRAL_ADMIN_KEY||env.MEET_ADMIN_KEY||'';
+// Use the same configured password as the Stat backoffice. Do not accept legacy overrides or public fallback hashes.
+export const passwordFor=env=>env.BACKOFFICE_ADMIN_KEY||'';
 function sign(value,secret){return createHmac('sha256',secret).update(`eggcycle:${value}`).digest('base64url');}
 function cookie(req){return String(req.headers.cookie||'').split(';').map(s=>s.trim()).find(s=>s.startsWith(COOKIE+'='))?.slice(COOKIE.length+1)||'';}
 export function authenticated(req,secret,now){
@@ -27,7 +28,7 @@ export function createHandler({store,env=process.env,clock=()=>new Date(),secure
         if(!String(req.headers['content-type']||'').startsWith('application/json'))return json({error:'JSON_REQUIRED'},415);
       }
       const secret=passwordFor(env);
-      if(!secret)return json({error:'ยังไม่ได้ตั้งรหัส admin ใน env'},503);
+      if(!secret)return json({error:'ยังไม่ได้ตั้งรหัสกลางของระบบ'},503);
       const authed=authenticated(req,secret,ms);
       if(action==='session'&&req.method==='GET')return json({authenticated:authed});
       const body=typeof req.body==='string'?JSON.parse(req.body):req.body||{};
