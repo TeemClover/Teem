@@ -344,6 +344,11 @@
       "permanent": false
     },
     {
+      "source": "/xvisor/advance",
+      "destination": "/xvisor/advance/",
+      "permanent": false
+    },
+    {
       "source": "/xvisor/tools",
       "destination": "/xvisor/tools/",
       "permanent": false
