@@ -122,6 +122,12 @@
 .p2-adv{margin:0 0 clamp(6px,1.2vh,14px);font:700 clamp(30px,5vw,84px)/1 Cinzel,var(--font);letter-spacing:.22em;background:linear-gradient(135deg,#fff6dc,#e6c27a 55%,#b8893e);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 26px rgba(230,194,122,.45))}
 .p2-quote{margin:clamp(14px,2.6vh,28px) 0 0;padding-left:.9em;border-left:4px solid var(--gold);font-size:clamp(19px,2.1vw,34px);line-height:1.45;color:#eafff3;max-width:26em}
 
+.p2-pow.p2-dim{font-size:clamp(26px,4.2vw,72px)!important;color:#9fb3a8;margin-top:clamp(8px,1.6vh,18px)}
+.p2-table .is-dice li::before{content:"🎲"}
+.p2-side.is-read{border-color:rgba(60,240,160,.55);box-shadow:0 0 40px -14px rgba(60,240,160,.8)}
+.deck-dots{gap:6px}
+.deck-dots a{width:8px;height:8px}
+
 /* agenda grids that fold on a phone */
 .agenda.p2-a3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .agenda.p2-a5{grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -216,9 +222,9 @@
       <ol class="agenda p2-a3 p2-tight">
         <li data-n="1" data-in style="--d:2"><b>Why</b><small>ทำไมต้องมีเครื่องมือ</small></li>
         <li data-n="2" data-in style="--d:3"><b>AI กับเงิน</b><small>ช่วยทำคลิป ช่วยสร้างเงินยังไง</small></li>
-        <li data-n="3" data-in style="--d:4"><b>ใช้ลัคกี้ให้งานดี</b><small>ก่อนสั่ง ตอนสั่ง หลังได้งาน</small></li>
+        <li data-n="3" data-in style="--d:4"><b>ใช้ลัคกี้ให้งานดี</b><small>อ่านเก่ง · ก่อนสั่ง · ตอนสั่ง · หลังได้งาน</small></li>
         <li data-n="4" data-in style="--d:5"><b>คอม กับ มือถือ</b><small>ต่างกันตรงไหน Google Drive ช่วยยังไง</small></li>
-        <li data-n="5" data-in style="--d:6"><b>Workshop</b><small>ลงมือจริง ใช้มือถือเท่านั้น</small></li>
+        <li data-n="5" data-in style="--d:6"><b>Workshop</b><small>ติดตั้งลัคกี้ แล้วลงมือ ใช้มือถือเท่านั้น</small></li>
         <li data-n="6" data-in style="--d:7"><b>สอนต่อ ให้ทีมโต</b><small>ให้คนเห็นโอกาสจากเครื่องมือ</small></li>
       </ol>
     </div>
@@ -292,6 +298,65 @@
         <div class="p2-card" data-in style="--d:4"><i aria-hidden="true">📤</i><b>ส่งรีวิวให้ทีมช่วยโปรโมต</b><small>ทีมพาคนมาที่ลิงก์ของพี่</small>
           <button class="p2-cmd" type="button" data-cmd="ส่งรีวิว">ส่งรีวิว</button></div>
       </div>
+    </div>
+  </section>
+
+  <section class="slide p2-power" aria-label="อ่านเก่ง เท่ากับ ใช้ AI เก่ง">
+    <div class="p2-duo"><div>
+      <p class="k" data-in>3 · ใช้ลัคกี้ให้งานออกมาดี · ข้อแรก</p>
+      <h2 class="p2-pow" data-in style="--d:1">อ่านเก่ง<br><span class="grad">= ใช้ AI เก่ง</span></h2>
+      <h2 class="p2-pow p2-dim" data-in style="--d:5">ไม่อ่าน = สุ่มดวง 🎲</h2>
+    </div><img class="p2-bot" src="/xvisor/img/bot-1.webp" alt="" width="372" height="520" loading="lazy" data-in style="--d:2"></div>
+  </section>
+
+  <section class="slide" aria-label="ทำไมต้องอ่าน">
+    <div style="width:100%">
+      <p class="k" data-in>3 · ทำไมต้องอ่าน</p>
+      <h2 class="p2-h" data-in style="--d:1">AI ทำงานให้พี่ <span class="grad">ผ่านตัวหนังสือทั้งหมด</span></h2>
+      <div class="p2-row">
+        <div class="p2-card" data-in style="--d:2"><i aria-hidden="true">🧭</i><b>ทางไปอยู่ในข้อความ</b><small>ทุกขั้น ทุกปุ่ม ลัคกี้เขียนบอกไว้แล้ว ไม่อ่านก็หลงเอง</small></div>
+        <div class="p2-card" data-in style="--d:3"><i aria-hidden="true">🔍</i><b>AI ผิดได้ คนอ่านคือคนจับ</b><small>ชื่อสินค้า ตัวเลข คำเสี่ยง พี่ต้องอ่านเจอก่อนโพสต์</small></div>
+        <div class="p2-card" data-in style="--d:4"><i aria-hidden="true">🎯</i><b>อ่านเจอจุด ถึงสั่งแก้ได้ตรง</b><small>คนไม่อ่าน สั่งได้คำเดียวว่า ทำใหม่</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" aria-label="คนอ่าน กับ คนไม่อ่าน">
+    <div style="width:100%">
+      <p class="k" data-in>3 · เครื่องมือเดียวกัน ผลไม่เท่ากัน</p>
+      <h2 class="p2-h" data-in style="--d:1">คนอ่าน <span class="grad">กับ คนสุ่มดวง</span></h2>
+      <div class="p2-table">
+        <div class="p2-side is-read" data-in style="--d:2">
+          <h3><span aria-hidden="true">📖</span>คนอ่าน</h3>
+          <ul>
+            <li>อ่านให้จบก่อนกด</li>
+            <li>ตอบตรงที่ลัคกี้ถาม</li>
+            <li>แก้เป็นจุด งานจบเร็ว</li>
+          </ul>
+        </div>
+        <div class="p2-side is-phone" data-in style="--d:3">
+          <h3><span aria-hidden="true">🎲</span>คนไม่อ่าน</h3>
+          <ul class="is-dice">
+            <li>กดไปก่อน แล้วค่อยถาม</li>
+            <li>ถามซ้ำสิ่งที่ลัคกี้เพิ่งบอก</li>
+            <li>สั่งทำใหม่ วนไปเรื่อย ๆ</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" aria-label="ฝึกอ่าน 3 จังหวะ" style="--shade:linear-gradient(180deg,rgba(4,16,11,.8),rgba(4,16,11,.94));--shade-p:linear-gradient(180deg,rgba(4,16,11,.86),rgba(4,16,11,.95))">
+    <img class="bg" src="/xvisor/img/course/phone.webp?v=1" alt="" loading="lazy">
+    <div class="shade"></div>
+    <div style="width:100%">
+      <p class="k" data-in>3 · ฝึกได้ ไม่ใช่พรสวรรค์</p>
+      <h2 class="p2-h" data-in style="--d:1">อ่านให้เก่ง <span class="grad">ใช้ 3 จังหวะ</span></h2>
+      <ol class="agenda p2-a3">
+        <li data-n="1" data-in style="--d:2"><b>อ่านให้จบก่อนกด</b><small>ลัคกี้ส่งข้อความละ 1 เรื่อง สั้นพอให้อ่านจบ</small></li>
+        <li data-n="2" data-in style="--d:3"><b>อ่านจอให้ลัคกี้ฟัง</b><small>บอกว่าบนจอเขียนว่าอะไร ลัคกี้พาต่อได้ทันที</small></li>
+        <li data-n="3" data-in style="--d:4"><b>ไม่เหมือนที่บอก แคปหน้าจอ</b><small>ส่งให้ลัคกี้อ่านให้ ไม่ต้องเดา ไม่ต้องกดสุ่ม</small></li>
+      </ol>
     </div>
   </section>
 
@@ -378,6 +443,7 @@
         <button class="p2-cmd" type="button" data-cmd="สรุปผลงาน" data-in style="--d:5">สรุปผลงาน</button>
         <button class="p2-cmd" type="button" data-cmd="เทคนิคใหม่" data-in style="--d:6">เทคนิคใหม่</button>
         <button class="p2-cmd" type="button" data-cmd="อัปเกรดลัคกี้" data-in style="--d:7">อัปเกรดลัคกี้</button>
+        <button class="p2-cmd" type="button" data-cmd="ติดตั้งบนมือถือ" data-in style="--d:7">ติดตั้งบนมือถือ</button>
         <button class="p2-cmd is-long" type="button" data-cmd="ลัคกี้ คิดปกแบบคำถามให้คลิปล่าสุดของพี่ 3 แบบ ไม่เฉลย" data-in style="--d:8">ลัคกี้ คิดปกแบบคำถามให้คลิปล่าสุดของพี่ 3 แบบ ไม่เฉลย</button>
         <button class="p2-cmd is-long" type="button" data-cmd="ลัคกี้ วางตารางโพสต์ 4 สัปดาห์ให้ช่องของพี่" data-in style="--d:9">ลัคกี้ วางตารางโพสต์ 4 สัปดาห์ให้ช่องของพี่</button>
       </div>
@@ -494,6 +560,22 @@
     </div><img class="p2-bot" src="/xvisor/img/bot-3.webp" alt="" width="400" height="520" loading="lazy" data-in style="--d:2"></div>
   </section>
 
+  <section class="slide" aria-label="Workshop ติดตั้งลัคกี้ไว้ในมือถือ">
+    <img class="bg" src="/xvisor/img/course/door.webp?v=1" alt="" style="--pos:60% 45%" loading="lazy">
+    <div class="shade"></div>
+    <div class="col">
+      <p class="k" data-in>5 · Workshop · เริ่มที่ตรงนี้</p>
+      <h2 class="p2-h" data-in style="--d:1">ติดตั้งลัคกี้ <span class="grad">ไว้ในมือถือ</span></h2>
+      <ol class="steps3">
+        <li data-in style="--d:2"><span>เปิดแอป AI วางข้อความเริ่มลัคกี้<small>คัดลอกจาก myclover.com/xvisor ครั้งนี้ครั้งสุดท้าย</small></span></li>
+        <li data-in style="--d:3"><span>พิมพ์ "ติดตั้งบนมือถือ"<small>ลัคกี้พาทำทีละขั้น ข้อความละ 1 เรื่อง</small></span></li>
+        <li data-in style="--d:4"><span>อ่านให้จบก่อนกด<small>จอไม่เหมือนที่บอก แคปหน้าจอส่งให้ลัคกี้</small></span></li>
+        <li data-in style="--d:5"><span>เปิดโปรเจกต์ ลัคกี้ แล้วพิมพ์ "ลัคกี้"<small>ลัคกี้ตอบ = ติดตั้งสำเร็จ ครั้งหน้าไม่ต้องวางข้อความอีก</small></span></li>
+      </ol>
+      <div class="p2-cmds"><button class="p2-cmd" type="button" data-cmd="ติดตั้งบนมือถือ" data-in style="--d:6">ติดตั้งบนมือถือ</button></div>
+    </div>
+  </section>
+
   <section class="slide" aria-label="Workshop 5 ขั้นบนมือถือ">
     <div style="width:100%">
       <p class="k" data-in>5 · Workshop · มือถือเท่านั้น</p>
@@ -501,7 +583,7 @@
       <ol class="agenda p2-a5">
         <li data-n="1" data-in style="--d:2"><b>เปิด Drive</b><small>สร้างโฟลเดอร์งาน ข้างในมี Before กับ After</small></li>
         <li data-n="2" data-in style="--d:3"><b>อัปไฟล์</b><small>รูป คลิป แคปจอ ของ 1 งาน</small></li>
-        <li data-n="3" data-in style="--d:4"><b>เรียกลัคกี้</b><small>เปิด myclover.com/xvisor กดคัดลอก วางในแอป AI</small></li>
+        <li data-n="3" data-in style="--d:4"><b>เรียกลัคกี้</b><small>เปิดโปรเจกต์ ลัคกี้ ที่ติดตั้งไว้ กดแชตใหม่</small></li>
         <li data-n="4" data-in style="--d:5"><b>เลือกไฟล์</b><small>กดแนบ เลือกจาก Google Drive แล้วบอก 3 อย่าง</small></li>
         <li data-n="5" data-in style="--d:6"><b>ตรวจ แล้วส่ง</b><small>ตรวจคำเสี่ยง แล้วพิมพ์ "ส่งรีวิว"</small></li>
       </ol>
@@ -649,7 +731,7 @@
 
 <nav class="deck-dots" id="deckDots" aria-label="ไปที่สไลด์"></nav>
 <div class="deck-ui">
-  <p class="count" aria-live="polite"><b id="deckNow">1</b> / <span id="deckAll">29</span></p>
+  <p class="count" aria-live="polite"><b id="deckNow">1</b> / <span id="deckAll">34</span></p>
   <div class="ctl">
     <button type="button" id="deckPrev" aria-label="สไลด์ก่อนหน้า">←</button>
     <button type="button" id="deckNext" aria-label="สไลด์ถัดไป">→</button>
