@@ -48,3 +48,44 @@
 .workbench .wb-cmd small{display:block;font-size:15px;margin-top:3px;opacity:.9;line-height:1.4}
 .workbench .wb-cmd i{font-style:normal;font-size:20px}
 .workbench .wb-cmd-new{font-size:13px;font-weight:700;color:#0e3626;background:#ffd166;padding:5px 10px;border-radius:999px}
+/* the one button, made loud, with pictures of the four steps */
+.hub .wb-actions.wb-one{grid-template-columns:1fr}
+.hub .wb-actions.wb-one .wb-main{padding:26px 22px;border-radius:24px;box-shadow:0 0 0 0 #c8f79599,0 18px 40px -18px #000c;animation:wbpulse 2.4s ease-out infinite}
+.hub .wb-actions.wb-one .wb-main b{font-size:clamp(22px,2.8vw,30px)}
+.hub .wb-actions.wb-one .wb-main small{font-size:16px}
+@keyframes wbpulse{0%{box-shadow:0 0 0 0 #c8f79599,0 18px 40px -18px #000c}70%,100%{box-shadow:0 0 0 18px #c8f79500,0 18px 40px -18px #000c}}
+.hub .wb-actions .wb-finger{font-size:30px;animation:wbfinger 1.3s ease-in-out infinite}
+@keyframes wbfinger{50%{transform:translateY(-7px)}}
+.workbench .wb-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0 0}
+.workbench .wb-steps li{display:grid;justify-items:center;gap:8px;padding:14px 8px;border-radius:18px;background:#09261e99;box-shadow:inset 0 0 0 1px #a8e8c430;text-align:center;font-size:15px;line-height:1.35;color:#e6f7ec;position:relative}
+.workbench .wb-steps li::before{position:absolute;left:10px;top:10px;width:22px;height:22px;font-size:12px}
+.workbench .wb-steps li svg{width:34px;height:34px;padding:9px;box-sizing:content-box;border-radius:50%;background:#8bffce1f;fill:none;stroke:#a3f6d3;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.workbench .wb-sub{margin:14px 0 0;font-size:15px;color:#cfe6d8}
+.workbench .wb-sub button{appearance:none;border:0;background:none;padding:0;font:inherit;font-weight:700;color:#ffd166;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+@media(max-width:700px){.workbench .wb-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.hub .wb-actions.wb-one .wb-main,.hub .wb-actions .wb-finger{animation:none}}
+
+/* three levels of clip making, drawn as stairs */
+.hub .lv{margin:0 0 28px;padding:26px 22px;border-radius:32px;border:1px solid #94ebbd33;background:linear-gradient(160deg,#0f3026,#0b2019)}
+.hub .lv .eyebrow{margin-bottom:8px}
+.hub .lv h2{font-size:clamp(26px,3.6vw,40px);line-height:1.2;margin:0 0 18px;color:#fff}
+.hub .lv h2 span{color:#c8f795}
+.lv-stairs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:end}
+.lv-stairs li{display:grid;gap:6px;align-content:start;padding:18px 16px;border-radius:22px;background:#09261ee8;box-shadow:inset 0 0 0 1px #a8e8c438;color:#f6fff9}
+.lv-stairs .lv-1{min-height:230px}
+.lv-stairs .lv-2{min-height:270px;box-shadow:inset 0 0 0 1px #c8f79566}
+.lv-stairs .lv-3{min-height:310px;box-shadow:inset 0 0 0 1px #ffd16688}
+.lv-stairs .lv-4{min-height:350px;background:repeating-linear-gradient(135deg,#0d2a21,#0d2a21 12px,#0f3026 12px,#0f3026 24px);box-shadow:inset 0 0 0 1px #ffffff26;color:#b9d2c4}
+.lv-no{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:22px;color:#0e3626;background:#c8f795}
+.lv-3 .lv-no{background:#ffd166}
+.lv-4 .lv-no{background:#ffffff26;color:#fff}
+.lv-stairs em{font-style:normal;font-size:15px;font-weight:700;letter-spacing:.04em;color:#a3f6d3}
+.lv-stairs b{font-size:clamp(20px,2.2vw,26px);line-height:1.2}
+.lv-stairs i{justify-self:start;font-style:normal;font-size:14px;font-weight:700;padding:4px 10px;border-radius:999px;background:#8bffce1f;color:#c8f795}
+.lv-3 i{background:#ffd16622;color:#ffd166}
+.lv-4 i{background:#ffffff1a;color:#fff}
+.lv-stairs small{font-size:15px;line-height:1.45;color:#d0ecdb}
+.lv-stairs :is(a,button){appearance:none;margin-top:6px;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 14px;border-radius:14px;font:700 16px/1.2 var(--font);text-decoration:none;color:#0e3626;background:#c8f795}
+.lv-3 a{background:#ffd166}
+.lv-note{margin:16px 0 0;font-size:15px;color:#cfe6d8}
+@media(max-width:860px){.lv-stairs{grid-template-columns:1fr}.lv-stairs li{min-height:0!important}.lv-stairs .lv-2{margin-left:10px}.lv-stairs .lv-3{margin-left:20px}.lv-stairs .lv-4{margin-left:30px}}

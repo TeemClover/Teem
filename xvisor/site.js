@@ -2,7 +2,6 @@
    No tracking, no accounts. Everything the page needs is on this origin, so a slow GitHub never blocks it. */
 (() => {
   'use strict';
-  const CLAUDE_URL = 'https://claude.ai/new';
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const el = (tag, attrs = {}, text = '') => {
@@ -54,15 +53,10 @@
     return box;
   }
 
-  function show(box, kind, message, withOpen) {
+  function show(box, kind, message) {
     box.replaceChildren();
     const line = el('p', { class: 'msg' + (kind === 'warn' ? ' warn' : '') }, message);
     box.appendChild(line);
-    if (withOpen) {
-      const open = el('a', { class: 'btn btn--open', href: CLAUDE_URL, target: '_blank', rel: 'noopener' }, 'เปิด Claude');
-      const gpt = el('a', { class: 'btn btn--open', href:'https://chatgpt.com/',target:'_blank',rel:'noopener noreferrer' },'เปิด ChatGPT');
-      box.append(gpt,open);
-    }
   }
 
   function showManual(box, text) {
@@ -114,7 +108,11 @@
         ? 'คัดลอกลิงก์แล้ว วางให้เพื่อนหรือในแชต AI ได้เลย'
         : kind === 'friend'
           ? 'คัดลอกแล้ว วางในไลน์ของเพื่อนได้เลย'
-          : 'คัดลอกแล้ว เลือกแอปแล้ววางในแชตใหม่ได้เลยครับ', kind !== 'link' && kind !== 'friend');
+          : kind === 'file'
+            ? 'คัดลอกคู่มือแล้ว กลับไปวางในแชตเดิมได้เลยครับ'
+            : kind === 'text'
+              ? 'คัดลอกแล้ว วางในแชตลัคกี้ได้เลยครับ'
+              : 'คัดลอกแล้ว เปิดแอป AI ที่พี่ใช้ แล้ววางในแชตใหม่ได้เลยครับ');
     } else {
       show(box, 'warn', 'เบราว์เซอร์นี้คัดลอกให้อัตโนมัติไม่ได้ (เจอบ่อยในแอป LINE) ข้อความอยู่ในช่องข้างล่างแล้ว คลิกที่ช่อง เลือกทั้งหมด แล้วกดคัดลอก', false);
       showManual(box, text);
