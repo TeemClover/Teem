@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>เส้นทางฉบับกระเป๋า · เรียนด้วยมือถือ · X-VISOR</title>
-<meta name="description" content="ไม่มีคอม หรือคอมเก่าอัปเดตไม่ได้ ก็เรียนได้ 6 ด่านฝึกบนมือถือ ทำเองไปพร้อมห้องเรียน จบแล้วมีคลิปรีวิวแรกของพี่">
+<title>ลัคกี้ในมือถือ · อ่านแล้วทำตาม จนได้วิดีโอ · X-VISOR</title>
+<meta name="description" content="อ่านเก่ง = ใช้ AI เก่ง ลัคกี้จับมือพี่ทำ 6 ขั้นบนมือถือ ติดตั้ง เก็บไฟล์ สั่งบท ถ่าย ตัด โพสต์ จนได้วิดีโอแรก ไม่ต้องใช้คอม">
 <meta name="theme-color" content="#04100b">
 <link rel="canonical" href="https://www.myclover.com/xvisor/pocket/">
 <meta property="og:locale" content="th_TH"><meta property="og:type" content="website"><meta property="og:site_name" content="myClover">
-<meta property="og:title" content="เส้นทางฉบับกระเป๋า · เรียนด้วยมือถือ">
-<meta property="og:description" content="6 ด่านฝึกบนมือถือ ทำเองไปพร้อมห้องเรียน จบแล้วมีคลิปรีวิวแรก">
+<meta property="og:title" content="ลัคกี้ในมือถือ · อ่านแล้วทำตาม จนได้วิดีโอ">
+<meta property="og:description" content="อ่านเก่ง = ใช้ AI เก่ง · 6 ขั้นบนมือถือ จนได้วิดีโอแรก">
 <meta property="og:url" content="https://www.myclover.com/xvisor/pocket/">
 <meta property="og:image" content="https://www.myclover.com/xvisor/img/course/phone.webp?v=1">
 <meta name="twitter:card" content="summary_large_image">
@@ -18,8 +18,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&text=XVISOR%C2%B7AICMPNLUKY%2D&display=swap">
 <link rel="stylesheet" href="/xvisor/launch.css?v={{ASSET_V}}">
 <link rel="stylesheet" href="/xvisor/course.css?v={{ASSET_V}}">
-<link rel="stylesheet" href="/xvisor/pocket.css?v=20261201a">
+<link rel="stylesheet" href="/xvisor/pocket.css?v=20261219a">
 <script defer src="/xvisor/site.js?v={{ASSET_V}}"></script>
+<script defer src="/xvisor/pocket.js?v=20261219a"></script>
 </head>
 <body class="lx">
 <a class="skip" href="#main">ข้ามไปที่เนื้อหา</a>
@@ -27,274 +28,327 @@
 
 {{BAR}}
 
-<main id="main" class="page">
+<div class="mg-meter" data-mg-meter role="status" aria-live="off"><span>อ่านแล้ว 0%</span><i aria-hidden="true"><b></b></i></div>
+
+<main id="main" class="page mg">
   <div class="shell">
-    <a class="crumb" href="/xvisor/#course">← กลับห้องเรียน</a>
-    <section class="page-hero" style="--pos:72% 30%">
-      <img src="/xvisor/img/course/phone.webp?v=1" alt="" width="1536" height="1024">
-      <div>
-        <p class="eyebrow">เส้นทางฉบับกระเป๋า</p>
-        <h1>เรียนไปพร้อมห้อง<br><span class="grad">ด้วยมือถือของพี่</span></h1>
-      <p class="small">มีคลิปในมือถือแล้วหรือยังครับ? แนบคลิปในแชตที่รองรับวิดีโอ พิมพ์ “ตรวจคลิป” ลัคกี้จะบอกจุดที่ควรแก้ให้พี่ · <a href="/xvisor/send/#desk">งานของพี่ →</a></p>
-        <p class="lead">6 ด่านฝึก ทำเองได้ทีละด่าน จบแล้วมีคลิปรีวิวแรกของพี่อยู่ในมือถือ</p>
-      </div>
+
+    <section class="mg-hero">
+      <p class="eyebrow">ลัคกี้ในมือถือ</p>
+      <img src="/xvisor/img/bot-1.webp" alt="" width="372" height="520">
+      <h1>อ่านเก่ง<br><span class="grad">= ใช้ AI เก่ง</span></h1>
+      <p class="mg-dice">ไม่อ่าน = สุ่มดวง 🎲</p>
+      <div class="mg-pills"><span>อ่านจบใน 3 นาที</span><span>ทำตาม 6 ขั้น</span><span>ได้วิดีโอแรก</span></div>
+      <p class="mg-down" aria-hidden="true">เลื่อนลง อ่านทีละจอ ↓</p>
     </section>
 
-    <div class="pk-listen">
-      <span class="pk-ear" aria-hidden="true">👂</span>
-      <div>
-        <b>ทำด่านของพี่ไป ฟังผู้สอนไปด้วยนะคะ</b>
-        <p>ทุกเรื่องที่ผู้สอนเล่าในห้อง เป็นไอเดียให้ด่านของพี่ได้หมด ได้ยินอะไรน่าใช้ พิมพ์บอกลัคกี้ในแชตได้เลย</p>
+    <section class="mg-why" aria-labelledby="whyT">
+      <h2 class="mg-ask" id="whyT">หน้านี้ยังอ่านไม่จบ<br><span>จะใช้ AI ให้เก่งได้ยังไง</span></h2>
+      <div class="mg-3">
+        <div><i aria-hidden="true">🧭</i><b>AI บอกทาง<br>เป็นตัวหนังสือ</b></div>
+        <div><i aria-hidden="true">🔍</i><b>AI ผิดได้<br>พี่ต้องอ่านเจอ</b></div>
+        <div><i aria-hidden="true">🎯</i><b>อ่านเจอจุด<br>สั่งแก้ได้ตรง</b></div>
       </div>
-    </div>
-
-    <h2 style="font-size:clamp(26px,4.6vw,38px)">เส้นทางนี้เหมาะกับใคร</h2>
-    <div class="pk-who">
-      <div class="glass"><b>📱 มีแต่มือถือ</b><p>มือถือเครื่องเดียวก็เรียนครบทุกด่าน</p></div>
-      <div class="glass"><b>💻 คอมเก่า อัปเดตไม่ได้แล้ว</b><p>เช่น Mac ที่ยังเป็น macOS Catalina ตั้งเครื่องตัดคลิปไม่ได้ ใช้เส้นทางนี้แทน</p></div>
-      <div class="glass"><b>⏸️ ทำตามห้องไม่ทัน</b><p>ติดตรงไหน มาเดินเส้นทางนี้ก่อน แล้วค่อยกลับไปทันห้องทีหลัง</p></div>
-    </div>
-
-    <div class="glass" style="padding:20px;margin:0 0 30px">
-      <h3 style="font-size:21px;margin:0 0 8px">เตรียมในมือถือ 2 อย่าง</h3>
-      <p style="color:var(--muted);margin:0 0 12px;font-size:16.5px">แอป Claude (หรือ ChatGPT) ที่เข้าสู่ระบบแล้ว · แอป CapCut ไว้ตัดคลิป ทั้งสองแอปโหลดฟรีจาก App Store หรือ Play Store</p>
-      <div class="btn-row">
-        <a class="btn btn--line btn--small" href="https://claude.ai/download" rel="noopener">โหลดแอป Claude</a>
-        <a class="btn btn--line btn--small" href="https://www.capcut.com/" rel="noopener">โหลด CapCut</a>
+      <div class="mg-lanes" role="img" aria-label="คนอ่านไปถึงวิดีโอ คนไม่อ่านวนอยู่ที่เดิม">
+        <div class="mg-lane is-read"><span>📖 คนอ่าน</span><i class="mg-trk"></i><em>🎬</em></div>
+        <div class="mg-lane is-dice"><span>🎲 คนไม่อ่าน</span><i class="mg-trk"></i><em>❓</em></div>
       </div>
-    </div>
-
-    <h2 style="font-size:clamp(26px,4.6vw,38px)">6 ด่าน ทำตามลำดับ</h2>
-    <ul class="pk-map" aria-label="ด่านทั้งหมด">
-      <li><a href="#d1" data-lesson-done="pocket-1" data-total="2"><span class="n">1</span>ตั้งลัคกี้<span data-lesson-count></span></a></li>
-      <li><a href="#d2" data-lesson-done="pocket-2" data-total="2"><span class="n">2</span>เขียนบท<span data-lesson-count></span></a></li>
-      <li><a href="#d3" data-lesson-done="pocket-3" data-total="2"><span class="n">3</span>ถ่ายคลิป<span data-lesson-count></span></a></li>
-      <li><a href="#d4" data-lesson-done="pocket-4" data-total="2"><span class="n">4</span>ตัดใน CapCut<span data-lesson-count></span></a></li>
-      <li><a href="#d5" data-lesson-done="pocket-5" data-total="2"><span class="n">5</span>แคปชัน<span data-lesson-count></span></a></li>
-      <li><a href="#d6" data-lesson-done="pocket-6" data-total="2"><span class="n">6</span>ส่งต่อหรือโพสต์<span data-lesson-count></span></a></li>
-    </ul>
-    <p class="pk-total" data-pocket-total></p>
-
-    <textarea id="promptText" hidden readonly>{{START}}</textarea>
-
-    <!-- ด่าน 1 -->
-    <section class="pk-ex" id="d1" data-check-scope>
-      <div class="pk-art" aria-hidden="true"><svg viewBox="0 0 180 320">
-        <rect x="6" y="4" width="168" height="312" rx="26" fill="#0d1424" stroke="#3a4a66" stroke-width="3"/>
-        <rect x="16" y="16" width="148" height="288" rx="18" fill="#f6f1ea"/>
-        <rect x="68" y="22" width="44" height="8" rx="4" fill="#0d1424"/>
-        <circle cx="38" cy="52" r="10" fill="#fdeee7"/><path d="M38 44 l2 6 6 2 -6 2 -2 6 -2-6 -6-2 6-2z" fill="#d97757"/>
-        <text x="54" y="56" font-size="11" font-weight="700" fill="#3b2f25">Claude</text>
-        <rect x="58" y="74" width="98" height="46" rx="12" fill="#d97757"/>
-        <rect x="66" y="84" width="80" height="6" rx="3" fill="#fff" opacity=".9"/><rect x="66" y="96" width="70" height="6" rx="3" fill="#fff" opacity=".9"/><rect x="66" y="108" width="50" height="6" rx="3" fill="#fff" opacity=".9"/>
-        <rect x="24" y="132" width="110" height="34" rx="12" fill="#e9e0d4"/>
-        <rect x="32" y="142" width="88" height="6" rx="3" fill="#a8998a"/><rect x="32" y="153" width="60" height="6" rx="3" fill="#a8998a"/>
-        <g font-size="12" font-weight="700" fill="#3b2f25">
-          <rect x="24" y="176" width="130" height="24" rx="12" fill="#fff" stroke="#d97757"/><text x="36" y="192">A) ทำคลิป</text>
-          <rect x="24" y="206" width="130" height="24" rx="12" fill="#fff" stroke="#e0d3c4"/><text x="36" y="222">B) เขียนบท</text>
-        </g>
-        <rect x="24" y="272" width="132" height="22" rx="11" fill="#fff" stroke="#e0d3c4"/><circle cx="144" cy="283" r="7" fill="#d97757"/>
-      </svg></div>
-      <div>
-        <div class="pk-head"><span class="pk-no">ด่าน 1</span><span class="pk-time">5 นาที</span><span class="pk-class">ในห้อง: บทที่ 1</span></div>
-        <h2>ตั้งลัคกี้ในมือถือ</h2>
-        <p class="pk-goal">ให้ลัคกี้ รู้จักพี่ และถามให้พี่เลือกแค่ A หรือ B</p>
-        <ol class="pk-do">
-          <li>เปิดแอป Claude แล้วกดแชตใหม่</li>
-          <li>กดปุ่มข้างล่าง แล้ววางในแชต กดส่ง</li>
-          <li>ตอบคำถามของลัคกี้ทีละข้อ</li>
-        </ol>
-        <div class="btn-row"><button class="btn btn--small" type="button" data-copy="start" data-context="พี่เรียนเส้นทางฉบับกระเป๋า ใช้มือถืออย่างเดียว ไม่มีคอมที่ตัดไฟล์ได้ ให้ทำทุกอย่างในแชตนี้ ถามพี่ทีละข้อ ให้เลือกแค่ A หรือ B ใช้ข้อความสั้นอ่านง่ายบนมือถือ เริ่มจากทำความรู้จักกันก่อน" data-status="#s1">คัดลอกข้อความเริ่มงาน</button></div>
-        <div class="status" id="s1" role="status" aria-live="polite"></div>
-        <ul class="pk-checks" data-lesson-check="pocket-1">
-          <li><label><input type="checkbox"> ลัคกี้ตอบกลับมาแล้ว</label></li>
-          <li><label><input type="checkbox"> พี่ตอบคำถามแบบ A หรือ B ได้</label></li>
-        </ul>
-        <p class="pk-count" data-check-count></p>
-        <p class="pk-tip">ใช้แชตเดิมนี้ไปจนจบทุกด่าน ลัคกี้จะจำเรื่องของพี่ได้ตลอดทาง</p>
-      </div>
+      <ul class="mg-how" aria-label="วิธีอ่านหน้านี้">
+        <li><i aria-hidden="true">1️⃣</i>1 จอ มี 1 เรื่อง</li>
+        <li><i aria-hidden="true">👀</i>อ่านให้จบ แล้วค่อยกด</li>
+        <li><i aria-hidden="true">📸</i>งงตรงไหน แคปจอ ถามลัคกี้</li>
+      </ul>
     </section>
 
-    <!-- ด่าน 2 -->
-    <section class="pk-ex" id="d2" data-check-scope>
-      <div class="pk-art" aria-hidden="true"><svg viewBox="0 0 180 320">
-        <rect x="6" y="4" width="168" height="312" rx="26" fill="#0d1424" stroke="#3a4a66" stroke-width="3"/>
-        <rect x="16" y="16" width="148" height="288" rx="18" fill="#fffdf8"/>
-        <rect x="68" y="22" width="44" height="8" rx="4" fill="#0d1424"/>
-        <text x="28" y="56" font-size="13" font-weight="700" fill="#1f2a3c">บทรีวิว 30 วิ</text>
-        <circle cx="140" cy="51" r="13" fill="none" stroke="#3a86ff" stroke-width="3"/><path d="M140 43 v8 l5 4" stroke="#3a86ff" stroke-width="3" fill="none" stroke-linecap="round"/>
-        <rect x="24" y="70" width="132" height="44" rx="10" fill="#fff3c4"/>
-        <text x="32" y="86" font-size="10.5" font-weight="700" fill="#b07d00">0–3 วิ · Hook</text>
-        <rect x="32" y="94" width="110" height="6" rx="3" fill="#e2c56a"/><rect x="32" y="104" width="80" height="6" rx="3" fill="#e2c56a"/>
-        <g fill="#c9d3e3"><rect x="28" y="126" width="120" height="6" rx="3"/><rect x="28" y="138" width="100" height="6" rx="3"/><rect x="28" y="150" width="114" height="6" rx="3"/>
-        <rect x="28" y="170" width="120" height="6" rx="3"/><rect x="28" y="182" width="90" height="6" rx="3"/><rect x="28" y="194" width="110" height="6" rx="3"/>
-        <rect x="28" y="214" width="104" height="6" rx="3"/><rect x="28" y="226" width="76" height="6" rx="3"/></g>
-        <rect x="24" y="250" width="132" height="40" rx="10" fill="#e8fff1" stroke="#33c27a"/>
-        <path d="M36 270 l6 6 12-13" stroke="#33c27a" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-        <text x="62" y="274" font-size="11" font-weight="700" fill="#1d7a4b">ตรวจคำเสี่ยงแล้ว</text>
-      </svg></div>
-      <div>
-        <div class="pk-head"><span class="pk-no">ด่าน 2</span><span class="pk-time">10 นาที</span><span class="pk-class">ในห้อง: บทที่ 2</span></div>
-        <h2>เขียนบทรีวิว 30 วินาที</h2>
-        <p class="pk-goal">จากสินค้าที่พี่ใช้จริง 3 วินาทีแรกต้องทำให้คนหยุดดู</p>
-        <details class="pk-peek"><summary>ดูข้อความก่อนคัดลอก</summary><div class="cmd">ด่าน 2 · ช่วยเขียนบทรีวิว 30 วินาที จากสินค้าที่พี่ใช้จริง ถามพี่ทีละข้อ ให้เลือก A หรือ B ก่อน (ใช้สินค้าอะไร ใช้มานานแค่ไหน ชอบตรงไหน) แล้วเขียนบทให้ 3 วินาทีแรกทำให้คนหยุดดู ห้ามแต่งผลลัพธ์หรือตัวเลข และตรวจคำเสี่ยงให้ด้วย</div></details>
-        <div class="btn-row"><button class="btn btn--line btn--small" type="button" data-copy="text" data-text="ด่าน 2 · ช่วยเขียนบทรีวิว 30 วินาที จากสินค้าที่พี่ใช้จริง ถามพี่ทีละข้อ ให้เลือก A หรือ B ก่อน (ใช้สินค้าอะไร ใช้มานานแค่ไหน ชอบตรงไหน) แล้วเขียนบทให้ 3 วินาทีแรกทำให้คนหยุดดู ห้ามแต่งผลลัพธ์หรือตัวเลข และตรวจคำเสี่ยงให้ด้วย" data-status="#s2">คัดลอกข้อความ</button></div>
-        <div class="status" id="s2" role="status" aria-live="polite"></div>
-        <ul class="pk-checks" data-lesson-check="pocket-2">
-          <li><label><input type="checkbox"> ได้บทที่พูดเป็นคำของพี่เอง</label></li>
-          <li><label><input type="checkbox"> ลองอ่านออกเสียงแล้ว ไม่เกิน 30 วินาที</label></li>
-        </ul>
-        <p class="pk-count" data-check-count></p>
-        <p class="pk-tip">ไม่ชอบตรงไหน พิมพ์บอกเหมือนคุยกับคน เช่น "ประโยคแรกตื่นเต้นอีกหน่อย"</p>
-      </div>
-    </section>
+    <h2 class="mg-title">6 ขั้น <span class="grad">ลัคกี้จับมือทำ</span></h2>
+    <ol class="mg-map" aria-label="6 ขั้น">
+      <li><a href="#d1" data-lesson-done="pocket-1" data-total="1"><span class="n"><b>1</b></span>ติดตั้ง<span data-lesson-count hidden></span></a></li>
+      <li><a href="#d2" data-lesson-done="pocket-2" data-total="1"><span class="n"><b>2</b></span>เก็บไฟล์<span data-lesson-count hidden></span></a></li>
+      <li><a href="#d3" data-lesson-done="pocket-3" data-total="1"><span class="n"><b>3</b></span>สั่งบท<span data-lesson-count hidden></span></a></li>
+      <li><a href="#d4" data-lesson-done="pocket-4" data-total="1"><span class="n"><b>4</b></span>ถ่าย<span data-lesson-count hidden></span></a></li>
+      <li><a href="#d5" data-lesson-done="pocket-5" data-total="1"><span class="n"><b>5</b></span>ตัด<span data-lesson-count hidden></span></a></li>
+      <li><a href="#d6" data-lesson-done="pocket-6" data-total="1"><span class="n"><b>6</b></span>โพสต์<span data-lesson-count hidden></span></a></li>
+    </ol>
+    <p class="mg-total" data-pocket-total></p>
 
-    <!-- ด่าน 3 -->
-    <section class="pk-ex" id="d3" data-check-scope>
-      <div class="pk-art" aria-hidden="true"><svg viewBox="0 0 180 320">
-        <rect x="6" y="4" width="168" height="312" rx="26" fill="#0d1424" stroke="#3a4a66" stroke-width="3"/>
-        <rect x="16" y="16" width="148" height="288" rx="18" fill="#2b3a4f"/>
-        <rect x="16" y="16" width="148" height="288" rx="18" fill="url(#pk3)"/>
-        <defs><linearGradient id="pk3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9a8"/><stop offset="1" stop-color="#6b7f99"/></linearGradient></defs>
-        <circle cx="140" cy="44" r="12" fill="#fff3b0"/><g stroke="#fff3b0" stroke-width="2.5" stroke-linecap="round"><path d="M140 26v-4M158 44h4M153 31l3-3M127 31l-3-3"/></g>
-        <circle cx="90" cy="130" r="26" fill="#f4c6a0"/><path d="M64 128 q26-40 52 0 q-4-26-26-28 q-22 2-26 28z" fill="#2b2420"/>
-        <path d="M46 250 q0-70 44-80 q44 10 44 80z" fill="#9ad7c9"/>
-        <rect x="72" y="182" width="30" height="40" rx="6" fill="#fff" stroke="#3a4a66"/><text x="87" y="206" font-size="9" font-weight="700" text-anchor="middle" fill="#2c7a5a">HabiX</text>
-        <g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M26 36v-10h10M154 36v-10h-10M26 244v10h10M154 244v10h-10"/></g>
-        <rect x="16" y="262" width="148" height="42" rx="0" fill="#0d1424" opacity=".55"/>
-        <circle cx="90" cy="283" r="15" fill="#fff"/><circle cx="90" cy="283" r="11" fill="#ff4d4d"/>
-        <text x="30" y="58" font-size="11" font-weight="700" fill="#fff">ช็อต 2/6</text>
-      </svg></div>
-      <div>
-        <div class="pk-head"><span class="pk-no">ด่าน 3</span><span class="pk-time">10 นาที</span><span class="pk-class">ในห้อง: บทที่ 2</span></div>
-        <h2>ถ่ายตามลิสต์ช็อต ด้วยมือถือ</h2>
-        <p class="pk-goal">ได้คลิปสั้น ๆ ไม่เกิน 6 ช็อต พร้อมเอาไปตัด</p>
-        <details class="pk-peek"><summary>ดูข้อความก่อนคัดลอก</summary><div class="cmd">ด่าน 3 · จากบทนี้ ทำลิสต์ช็อตให้พี่ถ่ายด้วยมือถือ ไม่เกิน 6 ช็อต บอกแต่ละช็อตว่าถ่ายอะไร มุมไหน กี่วินาที และพูดประโยคไหน เขียนสั้น ๆ ให้อ่านบนมือถือง่าย</div></details>
-        <div class="btn-row"><button class="btn btn--line btn--small" type="button" data-copy="text" data-text="ด่าน 3 · จากบทนี้ ทำลิสต์ช็อตให้พี่ถ่ายด้วยมือถือ ไม่เกิน 6 ช็อต บอกแต่ละช็อตว่าถ่ายอะไร มุมไหน กี่วินาที และพูดประโยคไหน เขียนสั้น ๆ ให้อ่านบนมือถือง่าย" data-status="#s3">คัดลอกข้อความ</button></div>
-        <div class="status" id="s3" role="status" aria-live="polite"></div>
-        <ul class="pk-do" style="margin-top:14px">
-          <li>ถือมือถือแนวตั้ง หันหน้าเข้าหาหน้าต่างหรือแสง</li>
-          <li>วางพิงของให้นิ่ง หรือใช้ขาตั้ง ถ่ายในที่เงียบ</li>
-          <li>ถ่ายแต่ละช็อตเกินไว้ข้างหน้าและข้างหลังสัก 1 วินาที</li>
-        </ul>
-        <ul class="pk-checks" data-lesson-check="pocket-3">
-          <li><label><input type="checkbox"> ได้ลิสต์ช็อตแล้ว</label></li>
-          <li><label><input type="checkbox"> ถ่ายครบทุกช็อต เสียงชัด</label></li>
-        </ul>
-        <p class="pk-count" data-check-count></p>
-        <p class="pk-tip">ระหว่างห้องเรียนยังไม่สะดวกถ่าย ทำด่านอื่นไปก่อน แล้วกลับมาถ่ายที่บ้านได้</p>
-      </div>
-    </section>
-
-    <!-- ด่าน 4 -->
-    <section class="pk-ex" id="d4" data-check-scope>
-      <div class="pk-art" aria-hidden="true"><svg viewBox="0 0 180 320">
-        <rect x="6" y="4" width="168" height="312" rx="26" fill="#0d1424" stroke="#3a4a66" stroke-width="3"/>
-        <rect x="16" y="16" width="148" height="288" rx="18" fill="#111"/>
-        <rect x="68" y="22" width="44" height="8" rx="4" fill="#000"/>
-        <rect x="50" y="40" width="80" height="132" rx="6" fill="#55657d"/>
-        <rect x="58" y="146" width="64" height="14" rx="4" fill="#000" opacity=".7"/><text x="90" y="157" font-size="9" font-weight="700" text-anchor="middle" fill="#ffe14d">ซับอัตโนมัติ</text>
-        <circle cx="90" cy="96" r="14" fill="#fff" opacity=".9"/><path d="M85 88 l12 8 -12 8z" fill="#111"/>
-        <rect x="24" y="186" width="132" height="2" fill="#333"/><rect x="88" y="180" width="2" height="88" fill="#fff"/>
-        <g><rect x="24" y="198" width="34" height="22" rx="4" fill="#3a86ff"/><rect x="60" y="198" width="44" height="22" rx="4" fill="#3a86ff"/><rect x="106" y="198" width="30" height="22" rx="4" fill="#3a86ff"/></g>
-        <rect x="40" y="226" width="70" height="14" rx="4" fill="#ffb84d"/><text x="46" y="236" font-size="8.5" font-weight="700" fill="#3b2400">T ข้อความ</text>
-        <rect x="24" y="246" width="120" height="12" rx="4" fill="#33c27a"/><text x="30" y="255" font-size="8" font-weight="700" fill="#06331c">♪ เสียง</text>
-        <rect x="106" y="276" width="50" height="20" rx="10" fill="#fff"/><text x="131" y="290" font-size="10" font-weight="700" text-anchor="middle" fill="#111">ส่งออก</text>
-      </svg></div>
-      <div>
-        <div class="pk-head"><span class="pk-no">ด่าน 4</span><span class="pk-time">15 นาที</span><span class="pk-class">ในห้อง: บทที่ 3</span></div>
-        <h2>ตัดใน CapCut ตามลำดับตัด</h2>
-        <p class="pk-goal">ลัคกี้บอกทีละขั้นว่ากดอะไร พี่กดตาม จนได้ไฟล์คลิป</p>
-        <details class="pk-peek"><summary>ดูข้อความก่อนคัดลอก</summary><div class="cmd">ด่าน 4 · พี่ถ่ายครบแล้ว ทำลำดับตัดให้พี่กดตามในแอป CapCut บนมือถือทีละขั้น ตั้งแต่สร้างโปรเจกต์แนวตั้ง เรียงคลิป ตัดช่วงเงียบ ใส่ซับอัตโนมัติ ข้อความบนจอ จนส่งออก ใช้คำง่าย ๆ ทีละข้อ ถ้าต้องรู้ว่าพี่ถ่ายมากี่คลิป ให้ถามพี่ก่อน</div></details>
-        <div class="btn-row"><button class="btn btn--line btn--small" type="button" data-copy="text" data-text="ด่าน 4 · พี่ถ่ายครบแล้ว ทำลำดับตัดให้พี่กดตามในแอป CapCut บนมือถือทีละขั้น ตั้งแต่สร้างโปรเจกต์แนวตั้ง เรียงคลิป ตัดช่วงเงียบ ใส่ซับอัตโนมัติ ข้อความบนจอ จนส่งออก ใช้คำง่าย ๆ ทีละข้อ ถ้าต้องรู้ว่าพี่ถ่ายมากี่คลิป ให้ถามพี่ก่อน" data-status="#s4">คัดลอกข้อความ</button></div>
-        <div class="status" id="s4" role="status" aria-live="polite"></div>
-        <ul class="pk-checks" data-lesson-check="pocket-4">
-          <li><label><input type="checkbox"> มีซับขึ้นตรงกับเสียง</label></li>
-          <li><label><input type="checkbox"> ส่งออกเป็นไฟล์คลิปในมือถือแล้ว</label></li>
-        </ul>
-        <p class="pk-count" data-check-count></p>
-        <p class="pk-tip">ติดปุ่มไหน แคปหน้าจอ CapCut ส่งให้ลัคกี้ดู แล้วถามว่า "กดตรงไหนต่อ"</p>
-      </div>
-    </section>
-
-    <!-- ด่าน 5 -->
-    <section class="pk-ex" id="d5" data-check-scope>
-      <div class="pk-art" aria-hidden="true"><svg viewBox="0 0 180 320">
-        <rect x="6" y="4" width="168" height="312" rx="26" fill="#0d1424" stroke="#3a4a66" stroke-width="3"/>
-        <rect x="16" y="16" width="148" height="288" rx="18" fill="#fff"/>
-        <rect x="68" y="22" width="44" height="8" rx="4" fill="#0d1424"/>
-        <circle cx="34" cy="52" r="10" fill="#9ad7c9"/><rect x="50" y="46" width="60" height="7" rx="3.5" fill="#1f2a3c"/>
-        <rect x="24" y="70" width="132" height="110" rx="10" fill="#e9eef6"/>
-        <circle cx="90" cy="125" r="16" fill="#fff" opacity=".9"/><path d="M85 117 l12 8 -12 8z" fill="#1f2a3c"/>
-        <g fill="#c9d3e3"><rect x="24" y="192" width="128" height="6" rx="3"/><rect x="24" y="204" width="100" height="6" rx="3"/><rect x="24" y="216" width="116" height="6" rx="3"/></g>
-        <g font-size="9" font-weight="700" fill="#2563eb">
-          <rect x="24" y="232" width="44" height="18" rx="9" fill="#e6efff"/><text x="30" y="244">#habix</text>
-          <rect x="72" y="232" width="50" height="18" rx="9" fill="#e6efff"/><text x="78" y="244">#cloverx</text>
-          <rect x="126" y="232" width="30" height="18" rx="9" fill="#e6efff"/><text x="131" y="244">#…</text>
-          <rect x="24" y="254" width="40" height="18" rx="9" fill="#e6efff"/><text x="30" y="266">#…</text>
-          <rect x="68" y="254" width="40" height="18" rx="9" fill="#e6efff"/><text x="74" y="266">#…</text>
-        </g>
-        <path d="M134 262 l16-6 v16 q0 14 -16 20 q-16 -6 -16 -20 v-16z" fill="#33c27a"/><path d="M127 272 l5 5 9-10" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg></div>
-      <div>
-        <div class="pk-head"><span class="pk-no">ด่าน 5</span><span class="pk-time">5 นาที</span><span class="pk-class">ในห้อง: บทที่ 3</span></div>
-        <h2>แคปชัน + แฮชแท็ก 5 อัน</h2>
-        <p class="pk-goal">พร้อมโพสต์ และตรวจคำเสี่ยงอีกรอบก่อนโพสต์</p>
-        <details class="pk-peek"><summary>ดูข้อความก่อนคัดลอก</summary><div class="cmd">ด่าน 5 · เขียนแคปชันโพสต์คลิปนี้ พร้อมแฮชแท็ก 5 อันตามสินค้า แล้วตรวจคำเสี่ยงในบท ข้อความบนจอ และแคปชันอีกรอบก่อนโพสต์</div></details>
-        <div class="btn-row"><button class="btn btn--line btn--small" type="button" data-copy="text" data-text="ด่าน 5 · เขียนแคปชันโพสต์คลิปนี้ พร้อมแฮชแท็ก 5 อันตามสินค้า แล้วตรวจคำเสี่ยงในบท ข้อความบนจอ และแคปชันอีกรอบก่อนโพสต์" data-status="#s5">คัดลอกข้อความ</button></div>
-        <div class="status" id="s5" role="status" aria-live="polite"></div>
-        <ul class="pk-checks" data-lesson-check="pocket-5">
-          <li><label><input type="checkbox"> ได้แคปชันกับแฮชแท็กครบ 5 อัน</label></li>
-          <li><label><input type="checkbox"> ลัคกี้ตรวจแล้ว ไม่มีคำเสี่ยงค้าง</label></li>
-        </ul>
-        <p class="pk-count" data-check-count></p>
-      </div>
-    </section>
-
-    <!-- ด่าน 6 -->
-    <section class="pk-ex" id="d6" data-check-scope>
-      <div class="pk-art" aria-hidden="true"><svg viewBox="0 0 180 320">
-        <rect x="6" y="4" width="168" height="312" rx="26" fill="#0d1424" stroke="#3a4a66" stroke-width="3"/>
-        <rect x="16" y="16" width="148" height="288" rx="18" fill="#e9f8ee"/>
-        <rect x="68" y="22" width="44" height="8" rx="4" fill="#0d1424"/>
-        <rect x="16" y="38" width="148" height="30" fill="#06c755"/><text x="90" y="58" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">บัดดี้ที่มีคอม</text>
-        <rect x="62" y="84" width="94" height="58" rx="12" fill="#06c755"/>
-        <rect x="70" y="92" width="78" height="40" rx="6" fill="#0b3d22"/><circle cx="109" cy="112" r="10" fill="#fff" opacity=".9"/><path d="M105 106 l9 6 -9 6z" fill="#0b3d22"/>
-        <rect x="70" y="152" width="86" height="40" rx="12" fill="#06c755"/>
-        <rect x="78" y="162" width="66" height="6" rx="3" fill="#fff"/><rect x="78" y="174" width="50" height="6" rx="3" fill="#fff"/>
-        <rect x="24" y="204" width="96" height="30" rx="12" fill="#fff"/><rect x="32" y="214" width="70" height="6" rx="3" fill="#a8b5c4"/>
-        <text x="30" y="258" font-size="22">💻</text>
-        <path d="M60 252 h70" stroke="#06c755" stroke-width="3" stroke-dasharray="4 5" stroke-linecap="round"/>
-        <text x="136" y="260" font-size="22">🎬</text>
-        <text x="90" y="290" font-size="10" font-weight="700" text-anchor="middle" fill="#1d7a4b">ตัดตามสูตร DK-103</text>
-      </svg></div>
-      <div>
-        <div class="pk-head"><span class="pk-no">ด่าน 6</span><span class="pk-time">5 นาที</span><span class="pk-class">ในห้อง: ทำบนคอม</span></div>
-        <h2>โพสต์เลย หรือส่งให้บัดดี้ตัดแบบสูตร</h2>
-        <p class="pk-goal">อยากได้คลิปแบบสูตร DK-103 (ซับไล่คำ ป้ายชื่อ ตอนจบวนกลับไปที่ hook) ส่งคลิปดิบให้คนในทีมที่ตั้งเครื่องไว้แล้วตัดให้</p>
-        <details class="pk-peek"><summary>ดูข้อความก่อนคัดลอก</summary><div class="cmd">ด่าน 6 · พี่อยากให้บัดดี้ที่มีคอมตัดคลิปนี้ตามสูตร DK-103 ช่วยเขียนข้อความสั้น ๆ ส่งพร้อมคลิป บอกชื่อสินค้า ชื่อ อายุ อาชีพที่จะขึ้นป้าย และประโยคที่พี่อยากใช้ ให้ส่งทาง LINE ได้เลย</div></details>
-        <div class="btn-row"><button class="btn btn--line btn--small" type="button" data-copy="text" data-text="ด่าน 6 · พี่อยากให้บัดดี้ที่มีคอมตัดคลิปนี้ตามสูตร DK-103 ช่วยเขียนข้อความสั้น ๆ ส่งพร้อมคลิป บอกชื่อสินค้า ชื่อ อายุ อาชีพที่จะขึ้นป้าย และประโยคที่พี่อยากใช้ ให้ส่งทาง LINE ได้เลย" data-status="#s6">คัดลอกข้อความ</button></div>
-        <div class="status" id="s6" role="status" aria-live="polite"></div>
-        <ul class="pk-checks" data-lesson-check="pocket-6">
-          <li><label><input type="checkbox"> ดูและฟังคลิปของพี่ทั้งคลิปแล้ว</label></li>
-          <li><label><input type="checkbox"> โพสต์แล้ว หรือส่งให้บัดดี้แล้ว</label></li>
-        </ul>
-        <p class="pk-count" data-check-count></p>
-        <p class="pk-tip">ภาพก่อน–หลัง (BF / AF) และแคปหน้าจอลูกค้า ใช้เมื่อได้รับอนุญาตแล้วเท่านั้น</p>
-      </div>
-    </section>
-
-    <section class="pk-end">
-      <img src="/xvisor/img/course/celebrate.webp?v=1" alt="" width="1536" height="1024" loading="lazy">
-      <div>
-        <h2>ครบ 6 ด่าน<br><span class="grad">คลิปแรกอยู่ในมือถือพี่แล้ว</span></h2>
-        <p>ทำซ้ำได้ทุกวัน เปลี่ยนสินค้าหรือเรื่องที่เล่า แล้วเริ่มจากด่าน 2 ในแชตเดิม วันไหนมีคอมที่ใช้ได้ ค่อยไปตั้งเครื่องให้ Claude ตัดเป็นไฟล์เอง</p>
-        <div class="btn-row">
-          <a class="btn" href="/xvisor/feedback/">ทำแบบสอบถามหลังเรียน 2 นาที</a>
-          <a class="btn btn--line" href="/xvisor/code/">ดูวิธีทำบนคอม</a>
+    <!-- ขั้น 1 -->
+    <section class="mg-step" id="d1" data-check-scope>
+      <div class="mg-film" data-mg-film>
+        <div class="mg-ph" aria-hidden="true">
+          <div class="mg-sc" data-cap="วางข้อความ แล้วกดส่ง">
+            <div class="mg-top">💬 แอป AI · แชตใหม่</div>
+            <div class="mg-body is-end">
+              <span class="mg-chip" data-h data-tap="2" data-show=".p1" data-hide=".mg-chip">วาง</span>
+              <div class="mg-b me p1" data-h>พี่เป็น X-VISOR ใช้ชุดคู่หู…</div>
+              <div class="mg-b a1" data-h><b>ลัคกี้ 🍀</b>สวัสดีครับพี่</div>
+            </div>
+            <div class="mg-in"><span class="mg-plus">+</span><span class="mg-field" data-tap="1" data-show=".mg-chip"></span><span class="mg-send" data-tap="3" data-show=".a1">↑</span></div>
+          </div>
+          <div class="mg-sc" data-cap="พิมพ์ ติดตั้งบนมือถือ">
+            <div class="mg-top">💬 แอป AI · ลัคกี้</div>
+            <div class="mg-body is-end">
+              <div class="mg-b"><b>ลัคกี้ 🍀</b>สวัสดีครับพี่</div>
+              <div class="mg-b me m2" data-h>ติดตั้งบนมือถือ</div>
+              <div class="mg-b a2" data-h><b>ขั้น 1 จาก 4</b>พี่ใช้แอปไหนครับ</div>
+            </div>
+            <div class="mg-in"><span class="mg-plus">+</span><span class="mg-field f2" data-tap="1" data-type="ติดตั้งบนมือถือ" data-into=".f2"></span><span class="mg-send" data-tap="2" data-show=".m2, .a2">↑</span></div>
+          </div>
+          <div class="mg-sc" data-cap="ครั้งหน้า เปิดโปรเจกต์ ลัคกี้">
+            <div class="mg-top">📂 โปรเจกต์</div>
+            <div class="mg-body">
+              <div class="mg-row" data-tap="1" data-show=".a3">🍀 ลัคกี้<small>เปิด</small></div>
+              <div class="mg-b a3" data-h><b>ลัคกี้ 🍀</b>ลัคกี้พร้อมแล้วครับ</div>
+            </div>
+            <div class="mg-in"><span class="mg-plus">+</span><span class="mg-field"></span><span class="mg-send">↑</span></div>
+          </div>
         </div>
+        <p class="mg-cap" aria-hidden="true"></p>
+        <div class="mg-nav"></div>
+      </div>
+      <div class="mg-no" aria-hidden="true">1</div>
+      <h2>ติดตั้งลัคกี้</h2>
+      <p class="mg-goal">ทำครั้งเดียว ใช้ได้ทุกวัน</p>
+      <ol class="mg-do">
+        <li><span>เปิดแอป AI กดแชตใหม่</span></li>
+        <li><span>วางข้อความ แล้วกดส่ง</span></li>
+        <li><span>พิมพ์ <q>ติดตั้งบนมือถือ</q> แล้วทำตามลัคกี้</span></li>
+      </ol>
+      <div class="btn-row">
+        <button class="btn" type="button" data-copy="start" data-context="พี่ใช้มือถืออย่างเดียว เปิดจากหน้า ลัคกี้ในมือถือ ทักทายสั้น ๆ แล้วรอพี่พิมพ์ ติดตั้งบนมือถือ" data-status="#s1">① คัดลอกข้อความเริ่ม</button>
+        <button class="btn btn--line" type="button" data-copy="text" data-text="ติดตั้งบนมือถือ" data-status="#s1">② คัดลอก “ติดตั้งบนมือถือ”</button>
+      </div>
+      <div class="status" id="s1" role="status" aria-live="polite"></div>
+      <ul class="mg-done" data-lesson-check="pocket-1"><li><label><input type="checkbox"> ลัคกี้ตอบในโปรเจกต์แล้ว</label></li></ul>
+    </section>
+
+    <!-- ขั้น 2 -->
+    <section class="mg-step" id="d2" data-check-scope>
+      <div class="mg-film" data-mg-film>
+        <div class="mg-ph" aria-hidden="true">
+          <div class="mg-sc" data-cap="กด + สร้างโฟลเดอร์งาน">
+            <div class="mg-top">☁️ Google Drive</div>
+            <div class="mg-body">
+              <div class="mg-row n1" data-h>📁 รีวิวพี่แดง<small>ใหม่</small></div>
+              <div class="mg-menu" data-h><span class="is-pick" data-tap="2" data-show=".n1" data-hide=".mg-menu">📁 โฟลเดอร์ใหม่</span><span>⬆️ อัปโหลด</span></div>
+              <span class="mg-fab" data-tap="1" data-show=".mg-menu">+</span>
+            </div>
+            <div></div>
+          </div>
+          <div class="mg-sc" data-cap="แยก Before กับ After">
+            <div class="mg-top">📁 รีวิวพี่แดง</div>
+            <div class="mg-body">
+              <div class="mg-row b1" data-h>📁 Before</div>
+              <div class="mg-row b2" data-h>📁 After</div>
+              <span class="mg-fab" data-tap="1" data-show=".b1, .b2">+</span>
+            </div>
+            <div></div>
+          </div>
+          <div class="mg-sc" data-cap="อัปรูปและคลิปเข้าไป">
+            <div class="mg-top">📁 Before</div>
+            <div class="mg-body">
+              <div class="mg-grid"><i class="u1" data-h>🧍</i><i class="u2" data-h>🍱</i><i class="u3" data-h>🎤</i></div>
+              <span class="mg-fab" data-tap="1" data-show=".u1, .u2, .u3">+</span>
+            </div>
+            <div></div>
+          </div>
+        </div>
+        <p class="mg-cap" aria-hidden="true"></p>
+        <div class="mg-nav"></div>
+      </div>
+      <div class="mg-no" aria-hidden="true">2</div>
+      <h2>เก็บไฟล์ใน Drive</h2>
+      <p class="mg-goal">Google Drive คือโฟลเดอร์ของมือถือ</p>
+      <ol class="mg-do">
+        <li><span>1 งาน 1 โฟลเดอร์</span></li>
+        <li><span>แยก <q>Before</q> กับ <q>After</q></span></li>
+        <li><span>อัปรูปและคลิปเข้าไป</span></li>
+      </ol>
+      <ul class="mg-done" data-lesson-check="pocket-2"><li><label><input type="checkbox"> ไฟล์อยู่ใน Drive แล้ว</label></li></ul>
+    </section>
+
+    <!-- ขั้น 3 -->
+    <section class="mg-step" id="d3" data-check-scope>
+      <div class="mg-film" data-mg-film>
+        <div class="mg-ph" aria-hidden="true">
+          <div class="mg-sc" data-cap="กด + เลือกไฟล์จาก Drive">
+            <div class="mg-top">🍀 ลัคกี้</div>
+            <div class="mg-body is-end">
+              <div class="mg-grid pk" data-h><i data-tap="3" data-show=".t1">🧍<span class="mg-tick t1" data-h>✓</span></i><i data-tap="4" data-show=".t2">🎤<span class="mg-tick t2" data-h>✓</span></i><i>🍱</i></div>
+              <div class="mg-menu" data-h style="left:10px;right:auto;bottom:8px"><span>📷 รูปภาพ</span><span class="is-pick" data-tap="2" data-show=".pk" data-hide=".mg-menu">☁️ Google Drive</span></div>
+            </div>
+            <div class="mg-in"><span class="mg-plus" data-tap="1" data-show=".mg-menu">+</span><span class="mg-field"></span><span class="mg-send">↑</span></div>
+          </div>
+          <div class="mg-sc" data-cap="บอก 3 อย่าง แล้วกดส่ง">
+            <div class="mg-top">🍀 ลัคกี้</div>
+            <div class="mg-body is-end">
+              <div class="mg-b me m3" data-h>📎 2 ไฟล์<br>ให้ลูกค้าใหม่ดู เปิดแรง ๆ ขอบท</div>
+            </div>
+            <div class="mg-in"><span class="mg-plus">+</span><span class="mg-field f3" data-tap="1" data-type="ให้ลูกค้าใหม่ดู…" data-into=".f3"></span><span class="mg-send" data-tap="2" data-show=".m3">↑</span></div>
+          </div>
+          <div class="mg-sc" data-cap="ได้บท ลำดับตัด แคปชัน">
+            <div class="mg-top">🍀 ลัคกี้</div>
+            <div class="mg-body">
+              <div class="mg-card"><b>ชุดพร้อมถ่ายของพี่</b><span data-h="auto">✍️ บทพูด</span><span data-h="auto">🎬 ลำดับตัด</span><span data-h="auto">💬 แคปชัน</span></div>
+            </div>
+            <div class="mg-in"><span class="mg-plus">+</span><span class="mg-field"></span><span class="mg-send">↑</span></div>
+          </div>
+        </div>
+        <p class="mg-cap" aria-hidden="true"></p>
+        <div class="mg-nav"></div>
+      </div>
+      <div class="mg-no" aria-hidden="true">3</div>
+      <h2>ให้ลัคกี้เขียนบท</h2>
+      <p class="mg-goal">มือถือ: AI เห็นเฉพาะไฟล์ที่พี่เลือก</p>
+      <ol class="mg-do">
+        <li><span>กด <q>+</q> เลือกไฟล์จาก Google Drive</span></li>
+        <li><span>บอก 3 อย่าง: ให้ใครดู · เปิดด้วยอะไร · อยากได้อะไร</span></li>
+        <li><span>อ่านบทที่ได้ ให้จบ</span></li>
+      </ol>
+      <div class="btn-row">
+        <button class="btn btn--line" type="button" data-copy="text" data-text="ทำคลิปรีวิวจากไฟล์ที่แนบ ให้ลูกค้าใหม่ดู เปิดด้วยประโยคที่แรงที่สุด ขอบทพูด ลำดับตัด และแคปชัน" data-status="#s3">คัดลอกตัวอย่างคำสั่ง</button>
+      </div>
+      <div class="status" id="s3" role="status" aria-live="polite"></div>
+      <p class="mg-note">ไม่เห็นปุ่ม Drive ให้กด ไฟล์ (Files) แล้วเลือก Google Drive</p>
+      <ul class="mg-done" data-lesson-check="pocket-3"><li><label><input type="checkbox"> ได้บทแล้ว และอ่านจบแล้ว</label></li></ul>
+    </section>
+
+    <!-- ขั้น 4 -->
+    <section class="mg-step" id="d4" data-check-scope>
+      <div class="mg-film" data-mg-film>
+        <div class="mg-ph" aria-hidden="true">
+          <div class="mg-sc is-dark" data-cap="ตั้งมือถือแนวตั้ง ระดับสายตา">
+            <div class="mg-top">📷 กล้อง</div>
+            <div class="mg-body">
+              <div class="mg-cam"><div class="mg-me"></div><div class="mg-tips"><span data-h="auto">🪟 หันเข้าหน้าต่าง</span><span data-h="auto">🎙️ ไมค์หนีบปกเสื้อ</span><span data-h="auto">👁️ กล้องระดับสายตา</span></div></div>
+            </div>
+            <div class="mg-rec"></div>
+          </div>
+          <div class="mg-sc is-dark" data-cap="กดอัด แล้วพูดตามบท">
+            <div class="mg-top">📷 กล้อง</div>
+            <div class="mg-body">
+              <div class="mg-cam"><div class="mg-me"></div><div class="mg-line">“เมื่อก่อนตื่นมาไม่สดชื่นเลย…”</div><span class="mg-live" data-h>● 0:07</span></div>
+            </div>
+            <div class="mg-rec" data-tap="1" data-show=".mg-live"></div>
+          </div>
+        </div>
+        <p class="mg-cap" aria-hidden="true"></p>
+        <div class="mg-nav"></div>
+      </div>
+      <div class="mg-no" aria-hidden="true">4</div>
+      <h2>ถ่ายตามบท</h2>
+      <p class="mg-goal">มีคลิปอยู่แล้ว ข้ามขั้นนี้ได้</p>
+      <ol class="mg-do">
+        <li><span>ตั้งมือถือแนวตั้ง ให้นิ่ง</span></li>
+        <li><span>หันหน้าเข้าหน้าต่าง</span></li>
+        <li><span>พูดตามบท 1–2 รอบ</span></li>
+      </ol>
+      <ul class="mg-done" data-lesson-check="pocket-4"><li><label><input type="checkbox"> มีคลิปพูดในมือถือแล้ว</label></li></ul>
+    </section>
+
+    <!-- ขั้น 5 -->
+    <section class="mg-step" id="d5" data-check-scope>
+      <div class="mg-film" data-mg-film>
+        <div class="mg-ph" aria-hidden="true">
+          <div class="mg-sc is-dark" data-cap="วางคลิปตามลำดับที่ลัคกี้ให้">
+            <div class="mg-top">✂️ แอปตัดต่อ</div>
+            <div class="mg-body"><div class="mg-view">🎬</div><div class="mg-tl"><i class="c1" data-h>1</i><i class="c2" data-h>2</i><i class="c3" data-h>3</i></div></div>
+            <div class="mg-tools"><span data-tap="1" data-show=".c1, .c2, .c3">＋ คลิป</span><span>T ข้อความ</span><span>ส่งออก</span></div>
+          </div>
+          <div class="mg-sc is-dark" data-cap="ใส่ข้อความบนจอ">
+            <div class="mg-top">✂️ แอปตัดต่อ</div>
+            <div class="mg-body"><div class="mg-view">🎬<span class="mg-over" data-h>ตื่นมาสดชื่นขึ้น</span></div><div class="mg-tl"><i>1</i><i>2</i><i>3</i></div></div>
+            <div class="mg-tools"><span>＋ คลิป</span><span data-tap="1" data-show=".mg-over">T ข้อความ</span><span>ส่งออก</span></div>
+          </div>
+          <div class="mg-sc is-dark" data-cap="กดส่งออก ได้วิดีโอแล้ว">
+            <div class="mg-top">✂️ แอปตัดต่อ</div>
+            <div class="mg-body"><div class="mg-view">🎬<span class="mg-over">ตื่นมาสดชื่นขึ้น</span></div><span class="mg-ok" data-h>✓ บันทึกวิดีโอแล้ว</span></div>
+            <div class="mg-tools"><span>＋ คลิป</span><span>T ข้อความ</span><span class="is-go" data-tap="1" data-show=".mg-ok">ส่งออก</span></div>
+          </div>
+        </div>
+        <p class="mg-cap" aria-hidden="true"></p>
+        <div class="mg-nav"></div>
+      </div>
+      <div class="mg-no" aria-hidden="true">5</div>
+      <h2>ตัดตามลำดับตัด</h2>
+      <p class="mg-goal">ลัคกี้บอกลำดับ พี่เป็นคนกดตัด</p>
+      <ol class="mg-do">
+        <li><span>เปิดแอปตัดต่อที่พี่ถนัด</span></li>
+        <li><span>วางคลิปตามลำดับที่ลัคกี้ให้</span></li>
+        <li><span>ใส่ข้อความบนจอ แล้วกดส่งออก</span></li>
+      </ol>
+      <div class="btn-row">
+        <button class="btn btn--line" type="button" data-copy="text" data-text="ขอลำดับตัดแบบทีละขั้น สำหรับแอปตัดต่อบนมือถือ บอกทีละ 1 ขั้น รอพี่ตอบก่อนไปขั้นถัดไป" data-status="#s5">คัดลอก “ขอลำดับตัดทีละขั้น”</button>
+      </div>
+      <div class="status" id="s5" role="status" aria-live="polite"></div>
+      <ul class="mg-done" data-lesson-check="pocket-5"><li><label><input type="checkbox"> ได้ไฟล์วิดีโอแล้ว</label></li></ul>
+    </section>
+
+    <!-- ขั้น 6 -->
+    <section class="mg-step" id="d6" data-check-scope>
+      <div class="mg-film" data-mg-film>
+        <div class="mg-ph" aria-hidden="true">
+          <div class="mg-sc" data-cap="ให้ลัคกี้ตรวจคำเสี่ยงก่อน">
+            <div class="mg-top">🍀 ลัคกี้</div>
+            <div class="mg-body is-end">
+              <div class="mg-b me m6" data-h>ตรวจคำเสี่ยง</div>
+              <div class="mg-card a6" data-h><b>ตรวจแล้วครับ</b><span>✓ ไม่มีคำรักษา</span><span>✓ ไม่การันตีผล</span></div>
+            </div>
+            <div class="mg-in"><span class="mg-plus">+</span><span class="mg-field f6" data-tap="1" data-type="ตรวจคำเสี่ยง" data-into=".f6"></span><span class="mg-send" data-tap="2" data-show=".m6, .a6">↑</span></div>
+          </div>
+          <div class="mg-sc" data-cap="โพสต์ พร้อมลิงก์ของพี่">
+            <div class="mg-top">📲 โพสต์ใหม่</div>
+            <div class="mg-body">
+              <div class="mg-post"><div class="mg-view">🎬</div><span>เช้านี้ตื่นมาเป็นยังไงบ้าง?<br><u>🔗 ลิงก์ของพี่</u></span></div>
+              <span class="mg-ok" data-h>✓ โพสต์แล้ว</span>
+            </div>
+            <div class="mg-btnrow"><span class="mg-btn" data-tap="1" data-show=".mg-ok">โพสต์</span></div>
+          </div>
+          <div class="mg-sc" data-cap="พิมพ์ ส่งรีวิว ให้ทีมช่วยโปรโมต">
+            <div class="mg-top">🍀 ลัคกี้</div>
+            <div class="mg-body is-end">
+              <div class="mg-b me m7" data-h>ส่งรีวิว</div>
+              <div class="mg-b a7" data-h><b>ลัคกี้ 🍀</b>กดลิงก์นี้ ส่งให้ทีมได้เลยครับ</div>
+            </div>
+            <div class="mg-in"><span class="mg-plus">+</span><span class="mg-field f7" data-tap="1" data-type="ส่งรีวิว" data-into=".f7"></span><span class="mg-send" data-tap="2" data-show=".m7, .a7">↑</span></div>
+          </div>
+        </div>
+        <p class="mg-cap" aria-hidden="true"></p>
+        <div class="mg-nav"></div>
+      </div>
+      <div class="mg-no" aria-hidden="true">6</div>
+      <h2>ตรวจ แล้วโพสต์</h2>
+      <p class="mg-goal">AI ทำร่าง พี่เป็นคนตัดสิน</p>
+      <ol class="mg-do">
+        <li><span>ดูและฟังคลิปเอง 1 รอบ</span></li>
+        <li><span>พิมพ์ <q>ตรวจคำเสี่ยง</q> ก่อนโพสต์</span></li>
+        <li><span>โพสต์แล้ว พิมพ์ <q>ส่งรีวิว</q></span></li>
+      </ol>
+      <div class="btn-row">
+        <button class="btn btn--line" type="button" data-copy="text" data-text="ตรวจคำเสี่ยงในบทและแคปชันนี้ก่อนโพสต์" data-status="#s6">คัดลอก “ตรวจคำเสี่ยง”</button>
+        <button class="btn btn--line" type="button" data-copy="text" data-text="ส่งรีวิว" data-status="#s6">คัดลอก “ส่งรีวิว”</button>
+      </div>
+      <div class="status" id="s6" role="status" aria-live="polite"></div>
+      <ul class="mg-done" data-lesson-check="pocket-6"><li><label><input type="checkbox"> โพสต์วิดีโอแรกแล้ว</label></li></ul>
+    </section>
+
+    <section class="mg-stuck" aria-labelledby="stuckT">
+      <h2 id="stuckT">ติดตรงไหน <span class="grad">ไม่ต้องเดา</span></h2>
+      <div class="mg-flow"><span>📸 แคปหน้าจอ</span><em aria-hidden="true">→</em><span>ส่งให้ลัคกี้</span><em aria-hidden="true">→</em><span>พิมพ์ “ติดตรงนี้”</span></div>
+      <div class="btn-row"><button class="btn btn--small btn--line" type="button" data-copy="text" data-text="ติดตรงนี้ ช่วยอ่านหน้าจอนี้ แล้วบอกว่าต้องกดคำไหนต่อ ทีละ 1 อย่าง" data-status="#s7">คัดลอก “ติดตรงนี้”</button></div>
+      <div class="status" id="s7" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="mg-end">
+      <img src="/xvisor/img/course/celebrate.webp?v=1" alt="" width="1536" height="1024" loading="lazy">
+      <h2>อ่านจบแล้ว<br><span class="grad">พี่ใช้ AI เก่งได้</span></h2>
+      <p>ทำครบ 6 ขั้น วิดีโอแรกอยู่ในมือถือพี่</p>
+      <div class="btn-row">
+        <a class="btn" href="#d1">เริ่มขั้น 1 เลย</a>
+        <a class="btn btn--line" href="/xvisor/">ไปหน้าลัคกี้</a>
       </div>
     </section>
+
+    <textarea id="promptText" hidden readonly aria-hidden="true">{{START}}</textarea>
   </div>
 </main>
 
@@ -302,7 +356,7 @@
   <div class="shell">
     <p>{{VERSION_LINE}} · ติดตรงไหน ถามลัคกี้ในแชตก่อนเสมอ · <a href="https://github.com/TeemClover/xvisor" rel="noopener">github.com/TeemClover/xvisor</a></p>
     {{PREV_LINE}}
-    <p>AI อาจผิดพลาดได้ ดูและฟังทุกคลิปก่อนโพสต์ · ภาพประกอบสร้างด้วย AI · Claude เป็นเครื่องหมายการค้าของ Anthropic</p>
+    <p>AI อาจผิดพลาดได้ ดูและฟังทุกคลิปก่อนโพสต์ · บนมือถือลัคกี้ยังตัดไฟล์คลิปให้ไม่ได้ พี่ตัดเองตามลำดับตัด · จอมือถือในหน้านี้เป็นภาพจำลอง ปุ่มในแอปจริงอาจต่างกันเล็กน้อย · ภาพประกอบสร้างด้วย AI</p>
   </div>
 </footer>
 </body>
