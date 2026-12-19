@@ -1,9 +1,15 @@
 import {createHash,createHmac,randomBytes,timingSafeEqual} from 'node:crypto';
 import {validateState,todayBangkok} from '../../../eggcycle/cycle.js';
+import {backofficePasswordMatches} from '../backoffice-auth.js';
 const COOKIE='eggcycle_session',TTL=30*86400;
 const hash=s=>createHash('sha256').update(String(s)).digest('hex');
 const equal=(a,b)=>timingSafeEqual(Buffer.from(hash(a)),Buffer.from(hash(b)));
-export const passwordFor=env=>env.EGGCYCLE_ADMIN_KEY||env.BACKOFFICE_ADMIN_KEY||env.MEDIRAL_ADMIN_KEY||env.MEET_ADMIN_KEY||'';
+// Match Stat's existing server-side password verifier, but never sign cookies with its password or verifier.
+function sessionKeyFor(env){
+  const secret=env.EGGCYCLE_SESSION_SECRET;
+  if(typeof secret!=='string'||!/^[a-f0-9]{64}$/i.test(secret))return '';
+  return createHmac('sha256',Buffer.from(secret,'hex')).update(`eggcycle:stat-v2:${env.BACKOFFICE_ADMIN_KEY||''}`).digest('hex');
+}
 function sign(value,secret){return createHmac('sha256',secret).update(`eggcycle:${value}`).digest('base64url');}
 function cookie(req){return String(req.headers.cookie||'').split(';').map(s=>s.trim()).find(s=>s.startsWith(COOKIE+'='))?.slice(COOKIE.length+1)||'';}
 export function authenticated(req,secret,now){
@@ -26,15 +32,15 @@ export function createHandler({store,env=process.env,clock=()=>new Date(),secure
         if((origin&&origin!==`${proto}://${host}`)||req.headers['sec-fetch-site']==='cross-site')return json({error:'BAD_ORIGIN'},403);
         if(!String(req.headers['content-type']||'').startsWith('application/json'))return json({error:'JSON_REQUIRED'},415);
       }
-      const secret=passwordFor(env);
-      if(!secret)return json({error:'ยังไม่ได้ตั้งรหัส admin ใน env'},503);
+      const secret=sessionKeyFor(env);
+      if(!secret)return json({error:'ระบบล็อกอินยังไม่พร้อม กรุณาลองใหม่'},503);
       const authed=authenticated(req,secret,ms);
       if(action==='session'&&req.method==='GET')return json({authenticated:authed});
       const body=typeof req.body==='string'?JSON.parse(req.body):req.body||{};
       if(action==='login'&&req.method==='POST'){
         const ip=String(req.headers['x-forwarded-for']||req.socket?.remoteAddress||'unknown').split(',')[0].trim();
         if(await store.limited('login:'+hash(ip),ms))return json({error:'ลองหลายครั้งเกินไป กรุณารอ 15 นาที'},429);
-        if(typeof body.password!=='string'||!equal(body.password,secret))return json({error:'รหัสผ่านไม่ถูกต้อง'},401);
+        if(!backofficePasswordMatches(body.password,env))return json({error:'รหัสผ่านไม่ถูกต้อง'},401);
         const value=`${ms+TTL*1000}.${randomBytes(24).toString('base64url')}`;
         setCookie(res,`${value}.${sign(value,secret)}`,TTL,secure);return json({ok:true});
       }

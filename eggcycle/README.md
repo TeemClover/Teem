@@ -13,7 +13,7 @@ Preview: `http://127.0.0.1:4197/eggcycle/`, password `LOCAL-DEMO`. Loopback only
 
 ## Production environment
 
-Reuse `DATABASE_URL`. Password precedence: `EGGCYCLE_ADMIN_KEY`, `BACKOFFICE_ADMIN_KEY`, `MEDIRAL_ADMIN_KEY`, `MEET_ADMIN_KEY`. The first configured key wins; there is no built-in fallback password. Eggcycle uses its own signed HttpOnly, Secure, SameSite=Strict session scoped to its API, lasting 30 days. Changing the chosen password invalidates sessions. Logout clears this browser's cookie; it does not revoke a copied cookie on another device.
+Reuse `DATABASE_URL`. Eggcycle uses the Stat backoffice's server-side password verification exactly as configured; separate subsystem password overrides are ignored. Set `EGGCYCLE_SESSION_SECRET` to a private cryptographically random 32-byte hex string in Production before deployment. Eggcycle fails closed without this independent signing key. Prefer a strong, privately configured `BACKOFFICE_ADMIN_KEY` for both apps. Eggcycle uses its own signed HttpOnly, Secure, SameSite=Strict session scoped to its API, lasting 30 days. Rotating either the configured shared password or the signing key invalidates sessions. Logout clears this browser's cookie; it does not revoke a copied cookie on another device.
 
 Optional `EGGCYCLE_INITIAL_PERIOD_START` is an ISO date for the first stored record. Set privately in the deployment environment; never commit personal dates. It only applies if the state row does not exist. Alternatively use the first-run form (defaults to yesterday in Bangkok). Default cycle 28 days, duration 5 days; both editable. Dates and notes remain in private database rows, never source files.
 

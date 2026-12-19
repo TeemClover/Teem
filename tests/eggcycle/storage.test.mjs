@@ -14,7 +14,7 @@ test('actual Postgres schema, durable state, competing revisions and HTTP bounda
     await store.save({...first,periodLength:4});assert.equal((await sqlStore(sql,{}).load()).periodLength,4);
     await assert.rejects(()=>store.save(first),e=>e.status===409);
     assert.equal(await store.limited('bucket',1000,1),false);assert.equal(await store.limited('bucket',1000,1),true);assert.equal(await store.limited('bucket',901000,1),false);
-    const handler=createHandler({store,env:{BACKOFFICE_ADMIN_KEY:'test'},clock:()=>new Date('2025-02-09T01:00:00Z')});
+    const handler=createHandler({store,env:{BACKOFFICE_ADMIN_KEY:'test',EGGCYCLE_SESSION_SECRET:'ab'.repeat(32)},clock:()=>new Date('2025-02-09T01:00:00Z')});
     const login=await call(handler,'login',{method:'POST',body:{password:'test'}});const cookie=login.headers['set-cookie'].split(';')[0];
     const state=(await call(handler,'state',{cookie})).body.state;state.notes['2025-02-09']={text:'synthetic',flow:'light',pain:1};
     assert.equal((await call(handler,'save',{method:'POST',cookie,body:state})).statusCode,200);
