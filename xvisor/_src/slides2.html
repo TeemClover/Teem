@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>สไลด์ห้องเรียนลัคกี้ รอบต่อยอด</title>
+<meta name="description" content="สไลด์ห้องเรียนลัคกี้ รอบต่อยอด สำหรับ X-VISOR ที่เรียนลัคกี้มาแล้ว ทำไมต้องมีเครื่องมือ AI ช่วยทำคลิปยังไง ใช้ลัคกี้ให้งานออกมาดี และจุดต่างของคอมกับมือถือ">
+<meta name="theme-color" content="#04100b">
+<link rel="canonical" href="https://www.myclover.com/xvisor/slides/2/">
+<meta property="og:locale" content="th_TH"><meta property="og:type" content="website"><meta property="og:site_name" content="myClover">
+<meta property="og:title" content="สไลด์ห้องเรียนลัคกี้ รอบต่อยอด">
+<meta property="og:description" content="มีลัคกี้แล้ว ใช้ให้งานออกมาดี">
+<meta property="og:url" content="https://www.myclover.com/xvisor/slides/2/">
+<meta property="og:image" content="https://www.myclover.com/xvisor/img/course/class.webp?v=1">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/xvisor/img/course/class.webp?v=1" as="image" type="image/webp">
+<link rel="preload" href="/routinex/absorb/fonts/ibm-plex-sans-thai-thai-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&text=XVISOR%C2%B7AICMPNLUKY%2D&display=swap">
+<link rel="stylesheet" href="/xvisor/launch.css?v={{ASSET_V}}">
+<link rel="stylesheet" href="/xvisor/course.css?v={{ASSET_V}}">
+<style>
+/* Round-two deck only. Every class starts with p2- so nothing here meets launch.css or course.css. */
+.p2-h{font-size:clamp(28px,4vw,64px)!important}
+.p2-note{margin:clamp(12px,2.2vh,22px) 0 0;font-size:clamp(14px,1.25vw,20px);line-height:1.5;color:var(--muted)}
+.p2-note b{color:#ffe9b8;font-weight:600}
+
+/* copy on the left, Lucky floating on the right */
+.p2-duo{display:grid;grid-template-columns:minmax(0,1fr) clamp(170px,23vw,400px);gap:clamp(16px,3vw,56px);align-items:center;width:100%}
+.p2-bot{display:block;width:100%;height:auto;max-height:62vh;object-fit:contain;filter:drop-shadow(0 30px 50px rgba(0,0,0,.6)) drop-shadow(0 0 36px rgba(60,240,160,.35));animation:p2float 5s ease-in-out infinite}
+@keyframes p2float{50%{transform:translateY(-14px) rotate(-2deg)}}
+
+/* cards in a row */
+.p2-row{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:clamp(10px,1.4vw,20px);margin-top:clamp(14px,2.6vh,30px);width:100%}
+.p2-card{padding:clamp(14px,1.8vw,28px);border-radius:clamp(16px,1.6vw,26px);background:rgba(10,20,44,.74);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:grid;gap:.45em;align-content:start}
+.p2-card>i{font-style:normal;font-size:clamp(26px,2.8vw,46px);line-height:1}
+.p2-card>b{font-size:clamp(18px,1.9vw,30px);line-height:1.25;color:#fff}
+.p2-card>small{color:var(--muted);font-size:clamp(14px,1.25vw,20px);line-height:1.45}
+.p2-card.is-gold{border-color:rgba(255,209,102,.55);box-shadow:0 0 40px -14px rgba(255,209,102,.7)}
+.p2-big{font:700 clamp(26px,3.3vw,56px)/1.1 var(--font);background:linear-gradient(135deg,#fff6dc,#e6c27a 55%,#b8893e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.p2-big.is-green{background:linear-gradient(135deg,var(--cyan),var(--green));-webkit-background-clip:text;background-clip:text}
+
+/* a line the learner copies and sends to Lucky */
+.p2-cmd{appearance:none;display:flex;align-items:center;justify-content:space-between;gap:.7em;width:100%;text-align:left;cursor:pointer;font:600 clamp(14px,1.3vw,21px)/1.4 var(--font);color:#eafff3;padding:.6em .8em;border-radius:14px;background:rgba(60,240,160,.1);border:1px dashed rgba(60,240,160,.55)}
+.p2-cmd::after{content:"⧉";flex:none;opacity:.75}
+.p2-cmd:hover{background:rgba(60,240,160,.18)}
+.p2-cmd.is-done{border-style:solid;background:rgba(60,240,160,.26)}
+.p2-cmd.is-done::after{content:"✓"}
+.p2-cmds{display:flex;flex-wrap:wrap;gap:10px;margin-top:clamp(14px,2.6vh,28px)}
+.p2-cmds .p2-cmd{width:auto;font-size:clamp(16px,1.7vw,27px)}
+.p2-cmds .p2-cmd.is-long{font-size:clamp(14px,1.3vw,21px)}
+
+/* the path from one clip to an order */
+.p2-flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:clamp(8px,1vw,16px);margin-top:clamp(16px,3vh,34px)}
+.p2-flow>span{display:grid;justify-items:center;gap:.2em;padding:clamp(12px,1.5vw,22px) clamp(14px,1.8vw,28px);border-radius:20px;background:rgba(10,20,44,.74);border:1px solid var(--line);font-size:clamp(16px,1.7vw,26px);font-weight:600;color:#fff}
+.p2-flow>span>i{font-style:normal;font-size:1.7em;line-height:1}
+.p2-flow>em{align-self:center;font-style:normal;font-size:clamp(20px,2.2vw,34px);color:var(--gold);animation:p2nudge 1.6s ease-in-out infinite}
+@keyframes p2nudge{50%{transform:translateX(6px)}}
+
+/* wrong and right way to ask */
+.p2-talk{display:grid;gap:clamp(10px,1.8vh,18px);margin-top:clamp(14px,2.6vh,28px);max-width:980px}
+.p2-talk p{margin:0;display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;padding:clamp(12px,1.5vw,22px);border-radius:22px;font-size:clamp(17px,1.8vw,29px);line-height:1.45;font-weight:600;color:#fff;background:rgba(10,20,44,.74);border:1px solid var(--line)}
+.p2-talk p>i{font-style:normal;display:grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;font-weight:700}
+.p2-talk .is-no{color:#cbd6e4}
+.p2-talk .is-no>i{background:rgba(255,111,216,.22);color:#ff9fe3}
+.p2-talk .is-yes{border-color:rgba(60,240,160,.6);box-shadow:0 0 36px -12px rgba(60,240,160,.8)}
+.p2-talk .is-yes>i{background:linear-gradient(135deg,var(--cyan),var(--green));color:#04121a}
+.p2-talk mark{background:none;color:var(--gold)}
+
+/* computer against phone */
+.p2-vs{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(12px,2vw,34px);width:100%;margin-top:clamp(10px,2vh,24px)}
+.p2-side{display:grid;grid-template-rows:auto 1fr auto;gap:clamp(8px,1.4vh,16px);padding:clamp(12px,1.6vw,24px);border-radius:clamp(16px,1.6vw,26px);background:rgba(10,20,44,.74);border:1px solid var(--line)}
+.p2-side>h3{margin:0;font-size:clamp(18px,2vw,32px);color:#fff;display:flex;align-items:center;gap:.5em}
+.p2-side>p{margin:0;font-size:clamp(16px,1.7vw,27px);line-height:1.35;color:#dbe7f5}
+.p2-side>p b{color:var(--green)}
+.p2-side.is-phone>p b{color:var(--gold)}
+.p2-win{border-radius:14px;background:#081a12;border:1px solid rgba(255,255,255,.16);overflow:hidden;align-self:center}
+.p2-win>header{display:flex;align-items:center;gap:6px;padding:8px 12px;background:rgba(255,255,255,.06);font:600 clamp(12px,1.05vw,16px)/1 var(--font);color:var(--muted)}
+.p2-win>header::before{content:"";width:9px;height:9px;border-radius:50%;background:#ff6f6f;box-shadow:15px 0 #ffd166,30px 0 #3cf0a0;margin-right:34px}
+.p2-files{list-style:none;margin:0;padding:8px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.p2-files li{display:flex;align-items:center;gap:.5em;padding:.4em .6em;border-radius:10px;font:500 clamp(13px,1.2vw,19px)/1.2 var(--mono);color:#dbe7f5;background:rgba(255,255,255,.04);border:1px solid transparent}
+.p2-files li::after{content:"👁";margin-left:auto;opacity:0;transform:scale(.4)}
+.slide.on .p2-files li{animation:p2seen .5s ease both;animation-delay:calc(var(--i) * .22s + .9s)}
+.slide.on .p2-files li::after{animation:p2pop .4s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(var(--i) * .22s + .9s)}
+@keyframes p2seen{to{background:rgba(60,240,160,.14);border-color:rgba(60,240,160,.5)}}
+@keyframes p2pop{to{opacity:1;transform:none}}
+.p2-ph{justify-self:center;align-self:center;width:clamp(150px,17vw,250px);padding:10px 8px 14px;border-radius:26px;background:#081a12;border:3px solid rgba(255,255,255,.28)}
+.p2-ph::before{content:"";display:block;width:34%;height:5px;border-radius:5px;background:rgba(255,255,255,.25);margin:0 auto 8px}
+.p2-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.p2-tiles i{position:relative;aspect-ratio:1;border-radius:8px;display:grid;place-items:center;font-style:normal;font-size:clamp(15px,1.7vw,26px);background:rgba(255,255,255,.08);opacity:.38}
+.p2-tiles i.is-pick::after{content:"✓";position:absolute;right:-4px;top:-4px;width:1.35em;height:1.35em;border-radius:50%;display:grid;place-items:center;font:700 .5em/1 var(--font);background:var(--gold);color:#04121a;opacity:0;transform:scale(.3)}
+.slide.on .p2-tiles i.is-pick{animation:p2pick .45s ease both;animation-delay:calc(var(--i) * .7s + 1s)}
+.slide.on .p2-tiles i.is-pick::after{animation:p2pop .4s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(var(--i) * .7s + 1s)}
+@keyframes p2pick{to{opacity:1;box-shadow:0 0 0 2px var(--gold),0 0 22px -4px var(--gold)}}
+
+/* what each side gives back */
+.p2-table{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2vw,34px);width:100%;margin-top:clamp(12px,2.4vh,26px)}
+.p2-table ul{list-style:none;margin:0;padding:0;display:grid;gap:.55em;font-size:clamp(17px,1.85vw,30px);line-height:1.35;color:#fff}
+.p2-table li{display:grid;grid-template-columns:auto 1fr;gap:.6em}
+.p2-table li::before{content:"✓";color:var(--green);font-weight:700}
+.p2-table .is-phone li.is-self::before{content:"☝";color:var(--gold)}
+
+/* phone → Drive → any AI */
+.p2-drive{display:grid;grid-template-columns:auto auto 1.2fr auto 1fr;align-items:center;gap:clamp(8px,1.4vw,24px);width:100%;margin-top:clamp(12px,2.4vh,28px)}
+.p2-drive>em{font-style:normal;font-size:clamp(22px,2.6vw,42px);color:var(--gold);animation:p2nudge 1.6s ease-in-out infinite}
+.p2-node{display:grid;gap:.4em;justify-items:center;text-align:center;font-size:clamp(15px,1.5vw,24px);font-weight:600;color:#fff}
+.p2-node>i{font-style:normal;font-size:clamp(40px,5vw,84px);line-height:1}
+.p2-folder{padding:clamp(12px,1.6vw,24px);border-radius:22px;background:rgba(10,20,44,.8);border:1px solid rgba(255,209,102,.55);box-shadow:0 0 44px -14px rgba(255,209,102,.7);display:grid;gap:.4em}
+.p2-folder>b{font-size:clamp(17px,1.8vw,28px);color:#ffe9b8}
+.p2-folder ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:clamp(14px,1.35vw,22px);color:#fff}
+.p2-folder li{padding:.4em .6em;border-radius:10px;background:rgba(255,255,255,.07)}
+.p2-ais{display:grid;gap:8px}
+.p2-ais span{padding:.45em .9em;border-radius:999px;text-align:center;font-size:clamp(15px,1.5vw,24px);font-weight:600;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18)}
+.p2-ais small{text-align:center;color:var(--muted);font-size:clamp(13px,1.1vw,18px)}
+
+@media (max-aspect-ratio:1/1){
+  .p2-row{grid-template-columns:1fr}
+  .p2-duo{grid-template-columns:1fr}
+  .p2-bot{display:none}
+  .p2-vs,.p2-table{grid-template-columns:1fr}
+  .p2-drive{grid-template-columns:1fr;justify-items:center}
+  .p2-drive>em{font-size:0;animation:none}
+  .p2-drive>em::before{content:"↓";font-size:28px}
+  .p2-folder{width:100%}
+  .p2-flow>em{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .p2-flow>em,.p2-drive>em,.p2-bot{animation:none}
+  .slide.on .p2-files li,.slide.on .p2-files li::after,.slide.on .p2-tiles i.is-pick,.slide.on .p2-tiles i.is-pick::after{animation-duration:.01s;animation-delay:0s}
+}
+@media print{
+  .p2-files li{background:rgba(60,240,160,.14);border-color:rgba(60,240,160,.5)}
+  .p2-files li::after,.p2-tiles i.is-pick,.p2-tiles i.is-pick::after{opacity:1;transform:none}
+}
+</style>
+</head>
+<body class="lx deck-body">
+<a class="skip" href="#deck">ข้ามไปที่สไลด์</a>
+<div class="sky" aria-hidden="true"><i class="aur a1"></i><i class="aur a2"></i><i class="aur a3"></i></div>
+<div class="deck-bar" aria-hidden="true"><i id="deckBar"></i></div>
+
+{{BAR}}
+
+<main class="deck" id="deck" tabindex="-1" aria-label="สไลด์ห้องเรียนลัคกี้ รอบต่อยอด" aria-roledescription="สไลด์">
+
+  <section class="slide on" aria-label="สไลด์ 1 ปก">
+    <img class="bg" src="/xvisor/img/course/class.webp?v=1" alt="" style="--pos:55% 40%">
+    <div class="shade"></div>
+    <div class="col">
+      <p class="k" data-in>ห้องเรียนลัคกี้ · รอบต่อยอด · 19 ธ.ค. 2569</p>
+      <h2 data-in style="--d:1">มีลัคกี้แล้ว<br><span class="grad">ใช้ให้งาน<br>ออกมาดี</span></h2>
+      <p class="lede" data-in style="--d:2">สำหรับ X-VISOR ที่เรียนลัคกี้มาแล้ว</p>
+    </div>
+  </section>
+
+  <section class="slide" aria-label="สไลด์ 2 วันนี้ 4 เรื่อง" style="--shade:linear-gradient(180deg,rgba(4,16,11,.78),rgba(4,16,11,.92))">
+    <img class="bg" src="/xvisor/img/weapon.webp?v=3" alt="" style="--pos:50% 30%">
+    <div class="shade"></div>
+    <div style="width:100%">
+      <p class="k" data-in>วันนี้</p>
+      <h2 data-in style="--d:1">4 เรื่อง <span class="grad">ที่ทำให้ไปได้ไกลขึ้น</span></h2>
+      <ol class="agenda">
+        <li data-n="1" data-in style="--d:2"><b>Why</b><small>ทำไมต้องมีเครื่องมือ</small></li>
+        <li data-n="2" data-in style="--d:3"><b>AI กับเงิน</b><small>ช่วยทำคลิป ช่วยสร้างเงินยังไง</small></li>
+        <li data-n="3" data-in style="--d:4"><b>ใช้ลัคกี้ให้งานดี</b><small>ก่อนสั่ง ตอนสั่ง หลังได้งาน</small></li>
+        <li data-n="4" data-in style="--d:5"><b>คอม กับ มือถือ</b><small>ต่างกันตรงไหน และ Google Drive ช่วยยังไง</small></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="slide" aria-label="สไลด์ 3 Why คลิปเดียวมี 6 งาน">
+    <img class="bg" src="/xvisor/img/burden.webp?v=3" alt="" style="--pos:55% 40%">
+    <div class="shade"></div>
+    <div class="col">
+      <p class="k" data-in>1 · Why · ทำไมต้องมีเครื่องมือ</p>
+      <h2 data-in style="--d:1">คลิปเดียว<br><span class="grad">มี 6 งานซ่อนอยู่</span></h2>
+      <div class="chips-row">
+        <span data-in style="--d:2">เขียนบท</span><span class="v" data-in style="--d:3">ถ่าย</span><span data-in style="--d:4">ตัดต่อ</span>
+        <span data-in style="--d:5">ใส่ซับ</span><span data-in style="--d:6">แคปชัน</span><span data-in style="--d:7">ตรวจคำ</span>
+      </div>
+      <p class="lede" data-in style="--d:8;margin-top:clamp(14px,2.4vh,26px)">งานหลักของพี่คือถ่าย อีก 5 งานให้เครื่องมือทำ</p>
+    </div>
+  </section>
+
+  <section class="slide" aria-label="สไลด์ 4 Why ทำได้บ่อยขึ้น">
+    <img class="bg" src="/xvisor/img/relief.webp?v=3" alt="" style="--pos:55% 40%">
+    <div class="shade" style="--shade:linear-gradient(180deg,rgba(4,16,11,.72),rgba(4,16,11,.93))"></div>
+    <div style="width:100%">
+      <p class="k" data-in>1 · Why</p>
+      <h2 data-in style="--d:1">เครื่องมือไม่ได้เก่งแทนพี่<br><span class="grad">แต่ทำให้พี่ทำได้บ่อยขึ้น</span></h2>
+      <div class="p2-row">
+        <div class="p2-card" data-in style="--d:2"><i aria-hidden="true">⏱️</i><b>ทำตอนไหนก็ได้</b><small>ไม่ต้องรอคิวคนตัด</small></div>
+        <div class="p2-card" data-in style="--d:3"><i aria-hidden="true">💬</i><b>แก้ได้ทันที</b><small>ด้วยคำพูดของพี่เอง</small></div>
+        <div class="p2-card" data-in style="--d:4"><i aria-hidden="true">📈</i><b>เก่งขึ้นทุกคลิป</b><small>ลัคกี้ส่งเทคนิคของทีมให้ทีละข้อ</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" aria-label="สไลด์ 5 AI กับเงิน ทางที่ 1 ประหยัด">
+    <div class="p2-duo"><div>
+      <p class="k" data-in>2 · AI ช่วยสร้างเงินยังไง · ทางที่ 1 ประหยัด</p>
+      <h2 class="p2-h" data-in style="--d:1">จ้างคนตัด <span class="grad">กับ ให้ลัคกี้ตัด</span></h2>
+      <div class="p2-row" style="--n:2">
+        <div class="p2-card" data-in style="--d:2"><b>จ้างตัดต่อ</b><span class="p2-big">300–3,000 บาท</span><small>ต่อคลิป 1 นาที · เดือนละ 8 คลิป ≈ 2,400–24,000 บาท</small></div>
+        <div class="p2-card is-gold" data-in style="--d:3"><b>แอป AI แผนเสียเงิน</b><span class="p2-big is-green">ราว 700 บาท</span><small>ต่อเดือน · ตัดได้หลายคลิป แก้ได้ทันที</small></div>
+      </div>
+      <p class="p2-note" data-in style="--d:4">ค่าจ้างตัดคือช่วงราคาที่ทีม CloverX พบ · ราคาแอปดูจริงในหน้าแพ็กเกจของแอป · แผนเสียเงินมีโควตาต่อช่วงเวลา</p>
+    </div><img class="p2-bot" src="/xvisor/img/bot-3.webp" alt="" width="400" height="520" loading="lazy" data-in style="--d:3"></div>
+  </section>
+
+  <section class="slide" aria-label="สไลด์ 6 AI กับเงิน ทางที่ 2 โอกาส">
+    <div class="p2-duo"><div>
+      <p class="k" data-in>2 · AI ช่วยสร้างเงินยังไง · ทางที่ 2 โอกาส</p>
+      <h2 class="p2-h" data-in style="--d:1">ทุกคลิปคือ <span class="grad">ตัวแทน</span><br>ที่ทำงานแทนพี่ทุกวัน</h2>
+      <div class="p2-flow">
+        <span data-in style="--d:2"><i aria-hidden="true">🎬</i>คลิปของพี่</span><em aria-hidden="true" data-in style="--d:3">→</em>
+        <span data-in style="--d:3"><i aria-hidden="true">👀</i>คนเห็น</span><em aria-hidden="true" data-in style="--d:4">→</em>
+        <span data-in style="--d:4"><i aria-hidden="true">🔗</i>กดลิงก์ของพี่</span><em aria-hidden="true" data-in style="--d:5">→</em>
+        <span data-in style="--d:5"><i aria-hidden="true">🛒</i>สั่งด้วยรหัสพี่</span>
+      </div>
+      <p class="p2-note" data-in style="--d:6"><b>ไม่มีใครการันตียอดขายได้</b> · สิ่งที่พี่คุมได้คือจำนวนคลิป และความสม่ำเสมอ</p>
+    </div><img class="p2-bot" src="/xvisor/img/bot-2.webp" alt="" width="400" height="520" loading="lazy" data-in style="--d:3"></div>
+  </section>
+
+  <section class="slide" aria-label="สไลด์ 7 ตัวอย่าง 3 ท่า" style="--shade:linear-gradient(180deg,rgba(4,16,11,.8),rgba(4,16,11,.94));--shade-p:linear-gradient(180deg,rgba(4,16,11,.86),rgba(4,16,11,.95))">
+    <img class="bg" src="/xvisor/img/course/tools.webp?v=1" alt="" loading="lazy">
+    <div class="shade"></div>
+    <div style="width:100%">
+      <p class="k" data-in>2 · ตัวอย่าง · กดคัดลอกไปสั่งลัคกี้ได้เลย</p>
+      <h2 class="p2-h" data-in style="--d:1">3 ท่า <span class="grad">ที่ทีมใช้จริง</span></h2>
+      <div class="p2-row">
+        <div class="p2-card" data-in style="--d:2"><i aria-hidden="true">🎞️</i><b>เทปเดียว ตัดเป็นซีรีส์</b><small>ถ่ายครั้งเดียว ได้คลิปหลายวัน</small>
+          <button class="p2-cmd" type="button" data-cmd="ลัคกี้ แบ่งเทปนี้เป็นซีรีส์หลายตอน ตอนละ 1 เรื่อง แล้วตัดให้">ลัคกี้ แบ่งเทปนี้เป็นซีรีส์หลายตอน ตอนละ 1 เรื่อง แล้วตัดให้</button></div>
+        <div class="p2-card" data-in style="--d:3"><i aria-hidden="true">🔗</i><b>ลิงก์ของพี่ทุกที่</b><small>ลูกค้าสั่งด้วยรหัสพี่ได้ทันที</small>
+          <button class="p2-cmd" type="button" data-cmd="ลัคกี้ สอนพี่แปะลิงก์ของพี่ใน IG Story และโปรไฟล์ทีละขั้น">ลัคกี้ สอนพี่แปะลิงก์ของพี่ใน IG Story และโปรไฟล์ทีละขั้น</button></div>
+        <div class="p2-card" data-in style="--d:4"><i aria-hidden="true">📤</i><b>ส่งรีวิวให้ทีมช่วยโปรโมต</b><small>ทีมพาคนมาที่ลิงก์ของพี่</small>
+          <button class="p2-cmd" type="button" data-cmd="ส่งรีวิว">ส่งรีวิว</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" aria-label="สไลด์ 8 ลัคกี้เก่งเท่ากับของที่พี่ให้">
+    <img class="bg" src="/xvisor/img/focus.webp?v=3" alt="" style="--pos:60% 40%">
+    <div class="shade"></div>
+    <div class="col">
+      <p class="k" data-in>3 · ใช้ลัคกี้ให้งานออกมาดี</p>
+      <h2 data-in style="--d:1">ลัคกี้เก่งเท่ากับ<br><span class="grad">ของที่พี่ให้</span></h2>
+      <p class="lede" data-in style="--d:2">งานดีไม่ได้มาจากคำสั่งยาว มาจากไฟล์ที่ชัด กับคำตอบที่ตรง</p>
+    </div>
+  </section>
+
+  <section class="slide" aria-label="สไลด์ 9 ก่อนสั่ง 4 ข้อ">
+    <img class="bg" src="/xvisor/img/course/computer.webp?v=1" alt="" style="--pos:60% 40%">
+    <div class="shade"></div>
+    <div class="col">
+      <p class="k" data-in>3 · ก่อนสั่ง</p>
+      <h2 class="p2-h" data-in style="--d:1">เตรียม 4 ข้อ <span class="grad">งานดีไปครึ่งทาง</span></h2>
+      <ul class="rules">
+        <li data-in style="--d:2"><i aria-hidden="true">📁</i><span>ทีละ 1 งาน 1 ลูกค้า 1 โฟลเดอร์<small>ไฟล์ปนกัน ลัคกี้หยิบผิด</small></span></li>
+        <li data-in style="--d:3"><i aria-hidden="true">↔️</i><span>แยก Before กับ After เอง<small>AI ดูไม่ออกว่าภาพไหนก่อน ภาพไหนหลัง</small></span></li>
+        <li data-in style="--d:4"><i aria-hidden="true">🏷️</i><span>พิมพ์ "จัดไฟล์" ก่อนทำคลิป<small>ลัคกี้ใส่รหัส BF AF X E M S App ให้ ภาพแทรกลงถูกที่</small></span></li>
+        <li data-in style="--d:5"><i aria-hidden="true">🎙️</i><span>เสียงชัด แสงจากหน้าต่าง<small>ไมค์หนีบปกเสื้อ หันหน้าเข้าหน้าต่าง กล้องระดับสายตา</small></span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="slide" aria-label="สไลด์ 10 สั่งให้ชัด">
+    <div class="p2-duo"><div>
+      <p class="k" data-in>3 · ตอนสั่ง</p>
+      <h2 class="p2-h" data-in style="--d:1">บอก 3 อย่าง <span class="grad">งานตรงใจขึ้นทันที</span></h2>
+      <div class="p2-talk">
+        <p class="is-no" data-in style="--d:2"><i aria-hidden="true">✕</i><span>ทำคลิปให้หน่อย</span></p>
+        <p class="is-yes" data-in style="--d:3"><i aria-hidden="true">✓</i><span>ตัดคลิปรีวิวในโฟลเดอร์นี้ ตามสูตร DK-103 <mark>ให้ลูกค้าใหม่ดู</mark> <mark>เปิดด้วยประโยคที่แรงที่สุด</mark> <mark>ใส่ภาพแทรกทุก 3–5 วินาที</mark></span></p>
+      </div>
+      <div class="chips-row">
+        <span class="v" data-in style="--d:4">ให้ใครดู</span><span class="v" data-in style="--d:5">เปิดด้วยอะไร</span><span class="v" data-in style="--d:6">อยากได้อะไรในคลิป</span>
+      </div>
+    </div><img class="p2-bot" src="/xvisor/img/bot-1.webp" alt="" width="400" height="520" loading="lazy" data-in style="--d:3"></div>
+  </section>
+
+  <section class="slide" aria-label="สไลด์ 11 แก้งาน บอกจุดที่อยากแก้" style="--shade:linear-gradient(180deg,rgba(4,16,11,.8),rgba(4,16,11,.94));--shade-p:linear-gradient(180deg,rgba(4,16,11,.86),rgba(4,16,11,.95))">
+    <img class="bg" src="/xvisor/img/course/computer.webp?v=1" alt="" loading="lazy">
+    <div class="shade"></div>
+    <div style="width:100%">
+      <p class="k" data-in>3 · หลังได้ร่างแรก</p>
+      <h2 class="p2-h" data-in style="--d:1">อย่าสั่งทำใหม่ <span class="grad">บอกจุดที่อยากแก้</span></h2>
+      <div class="p2-row" style="--n:2">
+        <div class="p2-card" data-in style="--d:2"><b>แก้เป็นจุด</b><small>บอกวินาที หรือประโยค แล้วบอกสิ่งที่อยากได้</small>
+          <button class="p2-cmd" type="button" data-cmd="วินาทีที่ 12 เปลี่ยนคำบนจอเป็น ">วินาทีที่ 12 เปลี่ยนคำบนจอเป็น …</button>
+          <button class="p2-cmd" type="button" data-cmd="ประโยคเปิดยังไม่แรง ขออีก 3 แบบ">ประโยคเปิดยังไม่แรง ขออีก 3 แบบ</button></div>
+        <div class="p2-card" data-in style="--d:3"><b>ให้ลัคกี้ตรวจก่อนพี่ดู</b><small>ภาพ เสียง ซับ คำบนจอ พร้อมช่วงเวลาที่ควรแก้</small>
+          <button class="p2-cmd" type="button" data-cmd="ตรวจคลิป">ตรวจคลิป</button>
+          <button class="p2-cmd" type="button" data-cmd="ตรวจคำเสี่ยงในคลิปนี้ก่อนโพสต์">ตรวจคำเสี่ยงในคลิปนี้ก่อนโพสต์</button></div>
+      </div>
+      <p class="p2-note" data-in style="--d:4"><b>AI ทำร่าง พี่เป็นคนตัดสิน</b> · ดูและฟังเองทุกคลิปก่อนโพสต์</p>
+    </div>
+  </section>
+
+  <section class="slide" aria-label="สไลด์ 12 สกิลเพิ่ม ยกระดับคลิป 3 ขั้น" style="--shade:linear-gradient(180deg,rgba(4,16,11,.84),rgba(4,16,11,.94))">
+    <img class="bg" src="/xvisor/img/factory.webp" alt="">
+    <div class="shade"></div>
+    <div style="width:100%">
+      <p class="k" data-in>3 · สกิลเพิ่ม · ใช้บนคอม ไม่ใช้เครดิต</p>
+      <h2 class="p2-h" data-in style="--d:1">ยกระดับคลิป <span class="grad">3 ขั้น</span></h2>
+      <ol class="agenda" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+        <li data-n="1" data-in style="--d:2"><b>DK-103</b><small>ตัดคลิปรีวิวเป็นไฟล์จริง ซับ การ์ดสินค้า ฉากปิด</small></li>
+        <li data-n="2" data-in style="--d:3"><b>DK-108 กล่องสุ่มคลิป</b><small>ตัวหนังสือแบบรายการมืออาชีพ 70 แบบ สุ่มหน้าตาใหม่ได้ทุกครั้ง</small></li>
+        <li data-n="3" data-in style="--d:4"><b>DK-108 Plus</b><small>รุ่นทดลอง เพิ่มฉากพิเศษเต็มจอ 46 แบบ ตั้งค่าได้ทุกข้อ</small></li>
+      </ol>
+      <a class="big-link" href="/xvisor/108/" data-in style="--d:5"><span>myclover.com/xvisor/108</span></a>
+    </div>
+  </section>
+
+  <section class="slide" aria-label="สไลด์ 13 คำสั่งสั้นที่ใช้ได้ทุกวัน">
+    <div class="p2-duo"><div>
+      <p class="k" data-in>3 · คำสั่งสั้น · กดเพื่อคัดลอก</p>
+      <h2 class="p2-h" data-in style="--d:1">พิมพ์แค่นี้ <span class="grad">ลัคกี้รู้งาน</span></h2>
+      <div class="p2-cmds">
+        <button class="p2-cmd" type="button" data-cmd="จัดไฟล์" data-in style="--d:2">จัดไฟล์</button>
+        <button class="p2-cmd" type="button" data-cmd="ตรวจคลิป" data-in style="--d:3">ตรวจคลิป</button>
+        <button class="p2-cmd" type="button" data-cmd="ส่งรีวิว" data-in style="--d:4">ส่งรีวิว</button>
+        <button class="p2-cmd" type="button" data-cmd="สรุปผลงาน" data-in style="--d:5">สรุปผลงาน</button>
+        <button class="p2-cmd" type="button" data-cmd="เทคนิคใหม่" data-in style="--d:6">เทคนิคใหม่</button>
+        <button class="p2-cmd" type="button" data-cmd="อัปเกรดลัคกี้" data-in style="--d:7">อัปเกรดลัคกี้</button>
+        <button class="p2-cmd is-long" type="button" data-cmd="ลัคกี้ คิดปกแบบคำถามให้คลิปล่าสุดของพี่ 3 แบบ ไม่เฉลย" data-in style="--d:8">ลัคกี้ คิดปกแบบคำถามให้คลิปล่าสุดของพี่ 3 แบบ ไม่เฉลย</button>
+        <button class="p2-cmd is-long" type="button" data-cmd="ลัคกี้ วางตารางโพสต์ 4 สัปดาห์ให้ช่องของพี่" data-in style="--d:9">ลัคกี้ วางตารางโพสต์ 4 สัปดาห์ให้ช่องของพี่</button>
+      </div>
+    </div><img class="p2-bot" src="/xvisor/img/bot-3.webp" alt="" width="400" height="520" loading="lazy" data-in style="--d:4"></div>
+  </section>
+
+  <section class="slide" aria-label="สไลด์ 14 คอมกับมือถือ AI เห็นไฟล์ยังไง">
+    <div style="width:100%">
+      <p class="k" data-in>4 · คอม กับ มือถือ</p>
+      <h2 class="p2-h" data-in style="--d:1">ต่างกันจุดเดียว <span class="grad">AI เห็นไฟล์ยังไง</span></h2>
+      <div class="p2-vs">
+        <div class="p2-side" data-in style="--d:2">
+          <h3><span aria-hidden="true">💻</span>แอป AI บนคอม</h3>
+          <div class="p2-win" aria-hidden="true">
+            <header>โฟลเดอร์ รีวิวพี่แดง</header>
+            <ul class="p2-files">
+              <li style="--i:0">BF-01.jpg</li><li style="--i:1">AF-01.jpg</li>
+              <li style="--i:2">คลิปพูด.mp4</li><li style="--i:3">App-01.png</li>
+              <li style="--i:4">E-01.jpg</li><li style="--i:5">M-01.mp4</li>
+            </ul>
+          </div>
+          <p>เปิดโฟลเดอร์ครั้งเดียว <b>AI เห็นทุกไฟล์เอง</b></p>
+        </div>
+        <div class="p2-side is-phone" data-in style="--d:3">
+          <h3><span aria-hidden="true">📱</span>แอป AI บนมือถือ</h3>
+          <div class="p2-ph" aria-hidden="true">
+            <div class="p2-tiles">
+              <i>🧍</i><i class="is-pick" style="--i:0">🧍‍♀️</i><i>🍱</i>
+              <i>🏃</i><i>📊</i><i class="is-pick" style="--i:1">🎤</i>
+              <i>⌚</i><i>🥗</i><i>📷</i>
+            </div>
+          </div>
+          <p>AI เห็นเฉพาะไฟล์ที่ <b>พี่กดเลือกเอง</b></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" aria-label="สไลด์ 15 ผลที่ต่างกัน">
+    <div style="width:100%">
+      <p class="k" data-in>4 · ผลที่ตามมา</p>
+      <h2 class="p2-h" data-in style="--d:1">วันนี้เลย <span class="grad">เริ่มที่คนใช้คอมก่อน</span></h2>
+      <div class="p2-table">
+        <div class="p2-side" data-in style="--d:2">
+          <h3><span aria-hidden="true">💻</span>คอม</h3>
+          <ul>
+            <li>เห็นทุกไฟล์ในโฟลเดอร์เอง</li>
+            <li>จัดไฟล์ ใส่รหัสชื่อไฟล์ให้</li>
+            <li>ถอดเสียงคลิปพูดได้</li>
+            <li>ตัดเป็นไฟล์คลิปจริง DK-103 DK-108</li>
+          </ul>
+        </div>
+        <div class="p2-side is-phone" data-in style="--d:3">
+          <h3><span aria-hidden="true">📱</span>มือถือ</h3>
+          <ul>
+            <li class="is-self">พี่ต้องกดเลือกไฟล์เองทุกครั้ง</li>
+            <li>ได้บท ลำดับช็อต ลำดับตัด แคปชัน</li>
+            <li>ตรวจคำเสี่ยงก่อนโพสต์</li>
+            <li class="is-self">ตัดเองตามลำดับตัด ในแอปที่ถนัด</li>
+          </ul>
+        </div>
+      </div>
+      <div class="chips-row"><span class="v" data-in style="--d:4">คนใช้มือถือ ไปต่อได้ด้วย Google Drive →</span></div>
+    </div>
+  </section>
+
+  <section class="slide" aria-label="สไลด์ 16 Google Drive คือโฟลเดอร์ของมือถือ">
+    <div style="width:100%">
+      <p class="k" data-in>4 · ไม่มีคอม</p>
+      <h2 class="p2-h" data-in style="--d:1">Google Drive <span class="grad">คือโฟลเดอร์ของมือถือ</span></h2>
+      <div class="p2-drive">
+        <div class="p2-node" data-in style="--d:2"><i aria-hidden="true">📱</i>รูป คลิป แคปจอ<br>ในมือถือ</div>
+        <em aria-hidden="true" data-in style="--d:3">→</em>
+        <div class="p2-folder" data-in style="--d:3">
+          <b>Google Drive · รีวิวพี่แดง</b>
+          <ul><li>📁 Before</li><li>📁 After</li><li>🎬 คลิปพูด</li><li>🖼️ ภาพแทรก</li></ul>
+        </div>
+        <em aria-hidden="true" data-in style="--d:4">→</em>
+        <div class="p2-ais" data-in style="--d:4">
+          <span>ChatGPT</span><span>Claude</span><span>Gemini</span>
+          <small>แอป AI ตัวไหนก็ได้</small>
+        </div>
+      </div>
+      <div class="chips-row">
+        <span class="v" data-in style="--d:5">ไฟล์อยู่ที่เดียว แยกไว้เรียบร้อย</span>
+        <span class="v" data-in style="--d:6">เปลี่ยน AI ก็ใช้ไฟล์ชุดเดิม</span>
+        <span class="v" data-in style="--d:7">มีคอมเมื่อไร ใช้โฟลเดอร์เดิมต่อ</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" aria-label="สไลด์ 17 ไม่มีคอม ทำ 4 ขั้น">
+    <img class="bg" src="/xvisor/img/course/phone.webp?v=1" alt="" style="--pos:62% 40%">
+    <div class="shade"></div>
+    <div class="col">
+      <p class="k" data-in>4 · ไม่มีคอม · ทำ 4 ขั้น</p>
+      <h2 class="p2-h" data-in style="--d:1">แยกไฟล์ใน Drive <span class="grad">แล้วเลือกให้ลัคกี้</span></h2>
+      <ol class="steps3">
+        <li data-in style="--d:2"><span>สร้างโฟลเดอร์งานใน Google Drive<small>1 งาน 1 โฟลเดอร์ ข้างในมี Before กับ After</small></span></li>
+        <li data-in style="--d:3"><span>อัปรูปและคลิปจากมือถือเข้าโฟลเดอร์<small>แยก Before After ตั้งแต่ตอนอัป</small></span></li>
+        <li data-in style="--d:4"><span>เปิดแอป AI กดแนบไฟล์ แล้วเลือกจาก Google Drive<small>ไม่เห็นปุ่ม Drive ให้กด ไฟล์ (Files) แล้วเลือก Google Drive</small></span></li>
+        <li data-in style="--d:5"><span>วางข้อความเริ่มลัคกี้ แล้วสั่งงาน<small>ได้บท ลำดับตัด แคปชัน แล้วตัดตามลำดับในแอปที่ถนัด</small></span></li>
+      </ol>
+      <p class="p2-note" data-in style="--d:6">ถ้าลัคกี้เปิดคลิปไม่ได้ พิมพ์สิ่งที่พูดในคลิป 2–3 ประโยคแทน</p>
+    </div>
+  </section>
+
+  <section class="slide" aria-label="สไลด์ 18 ลงมือวันนี้">
+    <img class="bg" src="/xvisor/img/hero.webp?v=3" alt="" style="--pos:60% 40%">
+    <div class="shade"></div>
+    <div class="col">
+      <p class="k" data-in>ลงมือ · คนใช้คอม</p>
+      <h2 class="p2-h" data-in style="--d:1">วันนี้ทำให้จบ <span class="grad">1 คลิป</span></h2>
+      <ol class="steps3">
+        <li data-in style="--d:2"><span>กด "อัปเดตลัคกี้"<small>ที่ myclover.com/xvisor</small></span></li>
+        <li data-in style="--d:3"><span>เลือก 1 งาน แล้วพิมพ์ "จัดไฟล์"</span></li>
+        <li data-in style="--d:4"><span>สั่งตัด 1 คลิป บอกให้ครบ 3 อย่าง</span></li>
+        <li data-in style="--d:5"><span>พิมพ์ "ตรวจคลิป" แก้เป็นจุด แล้ว "ส่งรีวิว"</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="slide center" aria-label="สไลด์ 19 ปิด">
+    <img class="bg" src="/xvisor/img/course/celebrate.webp?v=1" alt="" style="--pos:50% 40%">
+    <div class="shade" style="--shade:radial-gradient(900px 600px at 50% 55%,rgba(4,16,11,.86),rgba(4,16,11,.45))"></div>
+    <div>
+      <p class="k" data-in>จำไว้ข้อเดียว</p>
+      <h2 data-in style="--d:1">เครื่องมือเดียวกัน<br><span class="grad">คนใช้เป็น ได้งานดีกว่า</span></h2>
+      <p class="lede" data-in style="--d:2">ติดตรงไหน ถามลัคกี้ก่อนเสมอ</p>
+      <div class="btn-row center" data-in style="--d:3"><a class="btn btn--glow btn--xl" href="/xvisor/">ไปหน้าลัคกี้</a><a class="btn btn--line btn--xl" href="/xvisor/tools/">กล่องเครื่องมือ</a></div>
+    </div>
+  </section>
+</main>
+
+<nav class="deck-dots" id="deckDots" aria-label="ไปที่สไลด์"></nav>
+<div class="deck-ui">
+  <p class="count" aria-live="polite"><b id="deckNow">1</b> / <span id="deckAll">19</span></p>
+  <div class="ctl">
+    <button type="button" id="deckPrev" aria-label="สไลด์ก่อนหน้า">←</button>
+    <button type="button" id="deckNext" aria-label="สไลด์ถัดไป">→</button>
+    <button type="button" id="deckFull" aria-label="เต็มจอ">⛶</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const deck = document.getElementById('deck');
+  const slides = [...deck.querySelectorAll('.slide')];
+  const dots = document.getElementById('deckDots');
+  const now = document.getElementById('deckNow');
+  const bar = document.getElementById('deckBar');
+  const prev = document.getElementById('deckPrev');
+  const next = document.getElementById('deckNext');
+  document.getElementById('deckAll').textContent = String(slides.length);
+  let current = 0;
+
+  slides.forEach((slide, i) => {
+    slide.id = 's' + (i + 1);
+    const a = document.createElement('a');
+    a.href = '#s' + (i + 1);
+    a.setAttribute('aria-label', 'สไลด์ ' + (i + 1));
+    a.addEventListener('click', e => { e.preventDefault(); go(i); });
+    dots.appendChild(a);
+  });
+
+  function paint(i) {
+    current = i;
+    slides.forEach((s, k) => s.classList.toggle('on', k === i));
+    [...dots.children].forEach((d, k) => d.setAttribute('aria-current', k === i ? 'true' : 'false'));
+    now.textContent = String(i + 1);
+    bar.style.transform = `scaleX(${(i + 1) / slides.length})`;
+    prev.disabled = i === 0;
+    next.disabled = i === slides.length - 1;
+    try { history.replaceState(null, '', '#s' + (i + 1)); } catch { /* file preview */ }
+  }
+  function go(i) {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    deck.scrollTo({ top: slides[i].offsetTop, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    paint(i);
+  }
+
+  let ready = false;   // the first observer report can come before a deep link (#s6) has scrolled into place
+  const seen = new IntersectionObserver(entries => {
+    if (!ready) return;
+    let best = null;
+    for (const e of entries) if (e.isIntersecting && e.intersectionRatio > 0.55 && (!best || e.intersectionRatio > best.intersectionRatio)) best = e;
+    if (best) paint(slides.indexOf(best.target));
+  }, { root: deck, threshold: [0.55, 0.8] });
+  slides.forEach(s => seen.observe(s));
+
+  prev.addEventListener('click', () => go(current - 1));
+  next.addEventListener('click', () => go(current + 1));
+  document.getElementById('deckFull').addEventListener('click', () => {
+    const el = document.documentElement;
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+  });
+  document.addEventListener('keydown', e => {
+    // a focused copy button or link keeps Enter and Space for itself
+    if (e.target.closest('input, textarea, .p2-cmd, .btn, .big-link')) return;
+    const k = e.key;
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); go(current + 1); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); go(current - 1); }
+    else if (k === 'Home') { e.preventDefault(); go(0); }
+    else if (k === 'End') { e.preventDefault(); go(slides.length - 1); }
+    else if (k === 'f' || k === 'F') document.getElementById('deckFull').click();
+  });
+
+  // Copy a line for Lucky. The button shows a tick for a moment, and focus goes back to the deck so the arrow keys keep working.
+  deck.addEventListener('click', async e => {
+    const button = e.target.closest('.p2-cmd');
+    if (!button) return;
+    const text = button.dataset.cmd;
+    try { await navigator.clipboard.writeText(text); }
+    catch {
+      const area = document.createElement('textarea');
+      area.value = text; area.style.position = 'fixed'; area.style.opacity = '0';
+      document.body.appendChild(area); area.select();
+      try { document.execCommand('copy'); } catch { /* nothing more to try */ }
+      area.remove();
+    }
+    button.classList.add('is-done');
+    setTimeout(() => button.classList.remove('is-done'), 1600);
+    deck.focus({ preventScroll: true });
+  });
+
+  const start = Math.min(Math.max(Number((location.hash.match(/^#s(\d+)$/) || [])[1] || 1) - 1, 0), slides.length - 1);
+  document.documentElement.classList.add('deck-js');
+  if (start > 0) deck.scrollTop = slides[start].offsetTop;
+  paint(start);
+  deck.focus({ preventScroll: true });
+  setTimeout(() => { if (start > 0 && Math.abs(deck.scrollTop - slides[start].offsetTop) > 4) deck.scrollTop = slides[start].offsetTop; ready = true; }, 350);
+})();
+</script>
+</body>
+</html>
