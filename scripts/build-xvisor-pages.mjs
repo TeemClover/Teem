@@ -91,7 +91,7 @@ for (const file of ['launch.css', 'course.css', 'guide.css', 'site.js', 'learn/l
 const assetV = assetHash.digest('hex').slice(0, 10);
 // The home hub offers the same entries as small action rows.
 const entryEmoji = { clip: '🎬', channel: '🗓️', product: '📦', assets: '🖼️', learn: '🎓', review: '📤', teach: '🤝' };
-const entryActions = manifest.entries.map(entry => `          <button class="action" type="button" data-copy="start" data-context="${esc(entry.context)}" data-status="#entryStatus">
+const entryActions = manifest.entries.map(entry => `          <button class="action" type="button" data-copy="text" data-text="${esc(entry.context)}" data-status="#entryStatus">
             <span class="action-art" aria-hidden="true"><span class="emo">${entryEmoji[entry.id] || '🍀'}</span></span>
             <span><strong>${esc(entry.label)}</strong><small>${esc(entry.hint)}</small></span><span aria-hidden="true">⧉</span>
           </button>`).join('\n');

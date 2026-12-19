@@ -21,6 +21,8 @@ const RAW = 'https://raw.githubusercontent.com/TeemClover/xvisor/main/';
 const FILES = [
   ['manifest.json', 'manifest.json'],
   ['X-VISOR-START.md', 'X-VISOR-START.md'],
+  // The short manual: pasted into a chat whose AI cannot open links.
+  ['X-VISOR-QUICK.md', 'X-VISOR-QUICK.md'],
   ['downloads/xvisor-skill.zip', 'xvisor-skill.zip'],
   // Product knowledge served on /xvisor/assets/: the same files the installed X-VISOR skill reads.
   ['skills/xvisor/references/products.md', 'knowledge/products.md'],
