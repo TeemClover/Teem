@@ -344,8 +344,8 @@
       "permanent": false
     },
     {
-      "source": "/xvisor/slides/2",
-      "destination": "/xvisor/slides/2/",
+      "source": "/xvisor/advance",
+      "destination": "/xvisor/advance/",
       "permanent": false
     },
     {
