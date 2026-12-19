@@ -30,6 +30,8 @@
 .p2-bot{display:block;width:100%;height:auto;max-height:62vh;object-fit:contain;filter:drop-shadow(0 30px 50px rgba(0,0,0,.6)) drop-shadow(0 0 36px rgba(60,240,160,.35));animation:p2float 5s ease-in-out infinite}
 @keyframes p2float{50%{transform:translateY(-14px) rotate(-2deg)}}
 
+.p2-duo.is-even{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}
+
 /* cards in a row */
 .p2-row{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:clamp(10px,1.4vw,20px);margin-top:clamp(14px,2.6vh,30px);width:100%}
 .p2-card{padding:clamp(14px,1.8vw,28px);border-radius:clamp(16px,1.6vw,26px);background:rgba(10,20,44,.74);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:grid;gap:.45em;align-content:start}
@@ -148,7 +150,9 @@
 
 @media (max-aspect-ratio:1/1){
   .agenda.p2-a3,.agenda.p2-a5{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .p2-loop{grid-template-columns:1fr}
+  .p2-loop,.p2-duo.is-even{grid-template-columns:1fr}
+  .p2-tree i{width:28px;font-size:14px}
+  .p2-tree>div:first-child i{width:48px;font-size:24px}
   .p2-wheel{--R:min(40vw,170px)}
   .p2-row{grid-template-columns:1fr}
   .p2-duo{grid-template-columns:1fr}
@@ -532,7 +536,7 @@
   </section>
 
   <section class="slide" aria-label="ทีมโตเมื่อทุกคนทำซ้ำได้">
-    <div class="p2-duo" style="grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)"><div>
+    <div class="p2-duo is-even"><div>
       <p class="k" data-in>6 · ทีมโต</p>
       <h2 class="p2-h" data-in style="--d:1">ทีมโต <span class="grad">เมื่อทุกคนทำซ้ำได้</span></h2>
       <ul class="rules">
