@@ -4,7 +4,7 @@ import {createHandler} from '../../api/_lib/eggcycle/handler.js';
 import {lazyStore} from '../../api/_lib/eggcycle/store.js';
 import {call,memoryStore} from './fixture.mjs';
 
-const env={BACKOFFICE_ADMIN_KEY:'synthetic-owner'};
+const env={BACKOFFICE_ADMIN_KEY:'synthetic-owner',EGGCYCLE_SESSION_SECRET:'ab'.repeat(32)};
 const clock=()=>new Date('2025-02-09T00:00:00Z');
 test('removed send actions, unauthenticated requests and session never initialize SQL',async()=>{
   let databases=0;

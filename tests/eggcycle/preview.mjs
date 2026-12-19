@@ -5,7 +5,7 @@ import {resolve,extname} from 'node:path';
 import {createHandler} from '../../api/_lib/eggcycle/handler.js';
 import {memoryStore} from './fixture.mjs';
 const store=memoryStore();
-const handler=createHandler({store,env:{BACKOFFICE_ADMIN_KEY:'LOCAL-DEMO'},secure:false});
+const handler=createHandler({store,env:{BACKOFFICE_ADMIN_KEY:'LOCAL-DEMO',EGGCYCLE_SESSION_SECRET:'ab'.repeat(32)},secure:false});
 const root=resolve('eggcycle');
 export const server=http.createServer(async(req,res)=>{
   try{

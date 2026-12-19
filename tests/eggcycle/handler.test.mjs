@@ -1,30 +1,41 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createHandler,passwordFor} from '../../api/_lib/eggcycle/handler.js';
+import {createHandler} from '../../api/_lib/eggcycle/handler.js';
 import {blankState} from '../../eggcycle/cycle.js';
 import {call,memoryStore} from './fixture.mjs';
-const env={BACKOFFICE_ADMIN_KEY:'test-only-secret'};
+const env={BACKOFFICE_ADMIN_KEY:'test-only-secret',EGGCYCLE_SESSION_SECRET:'ab'.repeat(32)};
 function fixture(extra={}){const store=memoryStore(blankState('2025-02-03'));let now=new Date('2025-02-09T01:00:00Z');const handler=createHandler({store,env:{...env,...extra},clock:()=>now});return {handler,store,setNow:x=>now=new Date(x)};}
 async function login(f){const r=await call(f.handler,'login',{method:'POST',body:{password:env.BACKOFFICE_ADMIN_KEY}});assert.equal(r.statusCode,200);assert.match(r.headers['set-cookie'],/HttpOnly; Secure; SameSite=Strict/);return r.headers['set-cookie'].split(';')[0];}
-test('server gates health data, rejects missing env and does not use a built-in password',async()=>{
-  const f=fixture();assert.equal((await call(f.handler,'state')).statusCode,401);assert.equal(passwordFor({}),'');const empty=createHandler({store:f.store,env:{}});assert.equal((await call(empty,'session')).statusCode,503);
+test('server gates health data and fails closed without a valid private session key',async()=>{
+  const f=fixture();assert.equal((await call(f.handler,'state')).statusCode,401);
+  for(const EGGCYCLE_SESSION_SECRET of [undefined,'short','0'.repeat(63)]){
+    const missing=createHandler({store:f.store,env:{BACKOFFICE_ADMIN_KEY:env.BACKOFFICE_ADMIN_KEY,EGGCYCLE_SESSION_SECRET}});
+    assert.equal((await call(missing,'session')).statusCode,503);
+    assert.equal((await call(missing,'login',{method:'POST',body:{password:env.BACKOFFICE_ADMIN_KEY}})).statusCode,503);
+  }
 });
 test('only the shared Stat key is accepted; legacy keys never override or act as fallback',async()=>{
   const legacy={EGGCYCLE_ADMIN_KEY:'old-eggcycle',MEDIRAL_ADMIN_KEY:'old-mediral',MEET_ADMIN_KEY:'old-meet'};
-  assert.equal(passwordFor(legacy),'');
-  assert.equal(passwordFor({...legacy,...env}),env.BACKOFFICE_ADMIN_KEY);
   const f=fixture(legacy);
   for(const password of Object.values(legacy)){
     assert.equal((await call(f.handler,'login',{method:'POST',body:{password}})).statusCode,401);
   }
   await login(f);
-  const missing=createHandler({store:f.store,env:legacy});
-  assert.equal((await call(missing,'login',{method:'POST',body:{password:legacy.EGGCYCLE_ADMIN_KEY}})).statusCode,503);
+  const legacyOnly=createHandler({store:f.store,env:{...legacy,EGGCYCLE_SESSION_SECRET:env.EGGCYCLE_SESSION_SECRET}});
+  assert.equal((await call(legacyOnly,'session')).body.authenticated,false);
+  assert.equal((await call(legacyOnly,'login',{method:'POST',body:{password:legacy.EGGCYCLE_ADMIN_KEY}})).statusCode,401);
+  assert.equal((await call(legacyOnly,'state')).statusCode,401);
 });
 test('changing the shared password invalidates existing Eggcycle sessions',async()=>{
   const f=fixture(),cookie=await login(f);
   const rotated=fixture({BACKOFFICE_ADMIN_KEY:'rotated-test-only-secret'});
   assert.equal((await call(rotated.handler,'state',{cookie})).statusCode,401);
+});
+test('separate signing key rotation invalidates Eggcycle sessions without changing the Stat password',async()=>{
+  const f=fixture(),cookie=await login(f);
+  const rotated=fixture({EGGCYCLE_SESSION_SECRET:'cd'.repeat(32)});
+  assert.equal((await call(rotated.handler,'state',{cookie})).statusCode,401);
+  await login(rotated);
 });
 test('login, save, persistence across handlers, cookie tampering, expiry and logout',async()=>{
   const f=fixture(),cookie=await login(f);const state=(await call(f.handler,'state',{cookie})).body.state;state.periodLength=4;

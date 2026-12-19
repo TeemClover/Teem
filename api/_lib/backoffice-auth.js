@@ -53,9 +53,9 @@ export async function ensureBackofficeSchema(sql) {
   return schemaPromise;
 }
 
-export function backofficePasswordMatches(candidate) {
+export function backofficePasswordMatches(candidate, env = process.env) {
   if (typeof candidate !== 'string') return false;
-  const configured = String(process.env.BACKOFFICE_ADMIN_KEY || '');
+  const configured = String(env.BACKOFFICE_ADMIN_KEY || '');
   const actual = Buffer.from(digest(candidate), 'hex');
   const wanted = Buffer.from(configured ? digest(configured) : FALLBACK_ACCESS_HASH, 'hex');
   return actual.length === wanted.length && timingSafeEqual(actual, wanted);
