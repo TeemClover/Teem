@@ -28,3 +28,16 @@
 @media(max-width:940px){.workbench .wb-orbit{width:36%;height:38%;right:0;top:0}}
 @media(max-width:530px){.workbench .wb-orbit{height:30%;top:23px;width:36%;right:-2%}.hub .wb-actions svg{padding:6px}.hub .wb-actions :is(a,button){gap:4px 9px}}
 @media(prefers-reduced-motion:no-preference) and (hover:hover){.wb-actions i{transition:transform .18s ease}.wb-actions :is(a,button):hover i{transform:translateX(4px)}}
+
+/* one way in: the start prompt, and beside it the manual for an AI that cannot open links */
+.hub .wb-actions.wb-one{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.hub .wb-actions.wb-one .wb-main{padding:22px 18px}
+.hub .wb-actions.wb-one .wb-main b{font-size:clamp(20px,2.4vw,26px)}
+.workbench .wb-steps{list-style:none;counter-reset:wbs;display:flex;flex-wrap:wrap;gap:8px 18px;margin:16px 0 0;padding:0;font-size:16px;color:#d0ecdb}
+.workbench .wb-steps li{counter-increment:wbs;display:flex;align-items:center;gap:8px}
+.workbench .wb-steps li::before{content:counter(wbs);width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;color:#0e3626;background:#c8f795}
+@media(max-width:940px){.hub .wb-actions.wb-one{grid-template-columns:1fr}}
+.bar nav button.nav-cta{appearance:none;border:0;cursor:pointer;font:700 15px/1 var(--font);min-height:40px;padding:8px 14px;border-radius:999px;white-space:nowrap}
+.nav-status{position:fixed;right:max(12px,env(safe-area-inset-right));top:calc(max(10px,env(safe-area-inset-top)) + 56px);z-index:40;width:min(340px,calc(100% - 24px));margin:0}
+.nav-status:empty{display:none}
+@media(max-width:530px){.hub .bar nav a[href="#course"]{display:none}.bar nav button.nav-cta{padding:8px 12px}}

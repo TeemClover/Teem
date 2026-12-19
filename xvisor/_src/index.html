@@ -23,16 +23,17 @@
 <script defer src="/xvisor/learn/upgrade.js?v={{ASSET_V}}"></script>
 <script type="module" src="/xircle/xvisor-path.js?v=20260910-1"></script>
 <script type="module" src="/assets/front-door/outcomes.js"></script>
-<link rel="stylesheet" href="/xvisor/workbench.css?v=131">
+<link rel="stylesheet" href="/xvisor/workbench.css?v=132">
 </head>
 <body class="lx lucky-guide hub">
-<a class="skip" href="#start">ข้ามไปที่ปุ่มเริ่มงาน</a>
+<a class="skip" href="#start">ข้ามไปที่ปุ่มคัดลอกข้อความเริ่ม</a>
 <header class="bar">
   <div class="shell">
     <a class="brand" href="/xvisor/" aria-label="ลัคกี้ · หน้าแรก X-VISOR"><span class="wordmark"><b>LUCKY 🍀</b><small>X-VISOR</small></span></a>
     <nav aria-label="เมนู">
       <a href="#course">ห้องเรียน</a>
       <a href="/xvisor/tools/">เครื่องมือ</a>
+      <button class="nav-cta" type="button" data-copy="start" data-status="#navStatus" aria-label="คัดลอกข้อความเริ่มลัคกี้">คัดลอก 🍀</button>
       <details class="xv-updates" id="lucky-updates" data-release="2026-12-12-notes">
         <summary aria-label="อัปเดตจากลัคกี้">
           <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/></svg>
@@ -53,9 +54,11 @@
   </div>
 </header>
 
+<div class="status nav-status" id="navStatus" role="status" aria-live="polite"></div>
+
 <main id="main" class="shell" tabindex="-1">
   <nav class="xircle-return" data-xircle-return hidden aria-label="เดินต่อจาก XIRCLE"><p class="small">มาจาก XIRCLE · <a href="/xircle/#appointment">กลับไปนัดลอง XIRCLE</a> · <a href="/xircle/learn/">ห้องความรู้</a></p></nav>
-  <section class="workbench" aria-label="เริ่มงานกับลัคกี้">
+  <section class="workbench" id="start" aria-label="เรียกลัคกี้ด้วยปุ่มเดียว">
     <svg class="wb-orbit" aria-hidden="true" viewBox="0 0 380 304" fill="none">
       <defs><linearGradient id="trail" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#93ffce" stop-opacity="0"/><stop offset=".7" stop-color="#c8ffbd"/><stop offset="1" stop-color="#74f2e8" stop-opacity=".15"/></linearGradient></defs>
       <g stroke="url(#trail)" transform="rotate(-22 190 152)"><ellipse cx="190" cy="152" rx="182" ry="80"/><ellipse cx="190" cy="152" rx="166" ry="64" stroke-dasharray="2 7"/></g>
@@ -65,22 +68,22 @@
     </svg>
     <img class="wb-pose" src="/xvisor/learn/voice/lucky-2.webp" width="229" height="320" alt="" fetchpriority="high">
     <p class="wb-label">LUCKY &nbsp; / &nbsp; X-VISOR</p>
-    <h1>วันนี้พี่อยาก<br>ทำคลิปแบบไหนครับ?</h1>
-    <p class="wb-info">เลือกงานแล้ววางข้อความในแชต<br>ลัคกี้จะพาทำทีละขั้นครับ</p>
-    <div class="wb-actions">
-      <button class="wb-main" type="button" data-copy="start" data-context="ตรวจคลิปนี้ตาม review-loop.md เปิดดูภาพและเสียงจากไฟล์ที่พี่แนบจริง บอกช่วงเวลาและจุดแก้ที่สำคัญที่สุดก่อน ถ้ายังไม่มีคลิปให้ขอแนบคลิปอย่างเดียว" data-status="#wb-status"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="m10 9 5 3-5 3Z"/></svg><span><b>มีคลิปให้ดู</b><small>หาจุดน่าตัดและจุดที่ควรแก้</small></span><i>→</i></button>
-      <button type="button" data-copy="start" data-context="ยังไม่มีคลิป ช่วยคิดบทพร้อมถ่ายจากเรื่องที่พี่เล่า ถ้ายังไม่รู้หัวข้อให้ถามทีละเรื่อง เริ่มด้วยตัวเลือกง่าย ๆ" data-status="#wb-status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9ZM10 21h4"/></svg><span><b>ช่วยคิดบท</b><small>ได้บทพูดและภาพที่ต้องถ่าย</small></span><i>→</i></button>
-      <a href="/xvisor/send/#desk"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="18" rx="3"/><path d="M9 3h6v4H9zM8 14l3 3 5-6"/></svg><span><b>งานของพี่</b><small>จดเวลาคลิป ส่งรีวิว ดูใบรับ</small></span><i>→</i></a>
+    <h1>เรียกลัคกี้<br>ด้วยปุ่มเดียว</h1>
+    <p class="wb-info">ติดตั้ง เริ่มงาน อัปเดต ใช้ข้อความเดียวกัน<br>AI ตัวไหนก็ได้ ทั้งคอมและมือถือ</p>
+    <div class="wb-actions wb-one">
+      <button class="wb-main" type="button" data-copy="start" data-status="#wb-status" id="primaryCopy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="3"/><path d="M16 8V6a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3h1"/></svg><span><b>คัดลอกข้อความเริ่มลัคกี้</b><small>แล้ววางในแชตใหม่ของ AI ที่พี่ใช้</small></span><i>⧉</i></button>
+      <button type="button" data-copy="file" data-file="/xvisor/pack/X-VISOR-QUICK.md" data-status="#wb-status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg><span><b>คัดลอกคู่มือ</b><small>กดเมื่อลัคกี้บอกว่าเปิดลิงก์ไม่ได้</small></span><i>⧉</i></button>
     </div>
-    <div id="wb-status" class="status" role="status"></div>
-    <div class="wb-foot"><a href="#start">ติดตั้งหรืออัปเดต</a><a href="/xvisor/pocket/">เริ่มด้วยมือถือ</a><a href="/xvisor/108/">แต่งคลิป DK-108</a></div>
+    <ol class="wb-steps" aria-label="3 ขั้น"><li>กดคัดลอก</li><li>เปิดแอป AI แชตใหม่</li><li>วาง แล้วกดส่ง</li></ol>
+    <div id="wb-status" class="status" role="status" aria-live="polite"></div>
+    <div class="wb-foot"><a href="/xvisor/pocket/">ทำบนมือถือ มีภาพให้ดูตาม</a><a href="/xvisor/send/#desk">งานของพี่</a><a href="/xvisor/108/">แต่งคลิป DK-108</a></div>
   </section>
 
   <div class="lesson">
     <div class="guide-col">
     <aside class="guide" aria-label="ลัคกี้พาพี่ทำทีละขั้น">
       <img id="pose" src="/xvisor/learn/voice/lucky-1.webp" width="229" height="320" alt="ลัคกี้ คู่หู AI" fetchpriority="high">
-      <p id="talk" class="talk">เริ่มงานวันนี้ กดคัดลอก แล้ววางในแชตใหม่ได้เลยครับ</p>
+      <p id="talk" class="talk">วางข้อความในแชตใหม่ ลัคกี้ดูเองว่าต้องติดตั้งหรืออัปเดตครับ</p>
       <div class="guide-progress">
         <span class="count" id="count">ขั้นที่ 1 จาก 5</span>
         <div class="meter" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div>
@@ -94,38 +97,31 @@
     </div>
 
     <div class="guide-steps">
-      <section id="start" class="step offer-step" aria-labelledby="startTitle" data-pose="1" data-talk="เริ่มงานวันนี้ กดคัดลอก แล้ววางในแชตใหม่ได้เลยครับ">
-        <p class="eyebrow">เริ่มงานวันนี้</p>
-        <h2 id="startTitle">คัดลอก แล้ววางในแชตใหม่</h2>
-        <p class="small">เปิด ChatGPT หรือ Claude บนมือถือกดค้างแล้วเลือกวาง บนคอมเปิดโฟลเดอร์งานก่อนแล้ววางด้วย Ctrl+V หรือ ⌘+V</p>
-        <div class="rows">
-          <button class="action action-primary" type="button" data-copy="start" data-status="#startStatus" id="primaryCopy">
-            <span class="action-art" aria-hidden="true"><img src="/xvisor/learn/voice/lucky-1.webp" alt="" width="229" height="320"></span>
-            <span><strong>คัดลอกพรอมต์ ติดตั้งลัคกี้</strong><small>ครั้งแรก หรือเครื่องใหม่</small></span><span aria-hidden="true">⧉</span>
-          </button>
-          <button class="action" type="button" data-copy="text" data-text="{{UPDATE}}" data-status="#startStatus">
-            <span class="action-art" aria-hidden="true"><span class="emo">🔄</span></span>
-            <span><strong>อัปเดตลัคกี้</strong><small>เครื่องที่ติดตั้งแล้ว ได้ความรู้ล่าสุด</small></span><span aria-hidden="true">⧉</span>
-          </button>
-        </div>
-        <div class="status" id="startStatus" role="status" aria-live="polite"></div>
+      <section id="paste" class="step offer-step" aria-labelledby="startTitle" data-pose="1" data-talk="วางข้อความในแชตใหม่ ลัคกี้ดูเองว่าต้องติดตั้งหรืออัปเดตครับ">
+        <p class="eyebrow">ขั้นแรก</p>
+        <h2 id="startTitle">วางในแชตใหม่ ของ AI ตัวไหนก็ได้</h2>
+        <p class="small">ข้อความเดียว ใช้ทั้งติดตั้ง เริ่มงานทุกวัน และอัปเดต ติดตั้งแล้ววางซ้ำได้ ไม่ต้องติดตั้งใหม่</p>
+        <ul class="wchips">
+          <li><b>มือถือ</b>เปิดแอป AI แชตใหม่ กดค้างแล้ววาง</li>
+          <li><b>คอม</b>เปิดโฟลเดอร์งานในแอป AI ก่อน แล้ววาง</li>
+        </ul>
         <p class="small">คำลัด พิมพ์คำเดียวในแชต</p>
         <ul class="wchips">
           <li><b>จัดไฟล์</b>แยกรูปและคลิป</li>
           <li><b>ส่งรีวิว</b>ทีมช่วยโปรโมต</li>
           <li><b>สอนต่อ</b>ชวนเพื่อน</li>
-          <li><b>อัปเดตสกิล</b>ตรวจเครื่อง</li>
+          <li><b>ติดตั้งบนมือถือ</b>ไม่ต้องวางทุกวัน</li>
         </ul>
         <details>
-          <summary>ดูพรอมต์ที่จะถูกคัดลอก</summary>
-          <div class="promptbox"><textarea id="promptText" readonly rows="7" aria-label="พรอมต์สำหรับเริ่มงาน">{{START}}</textarea></div>
+          <summary>ดูข้อความที่จะถูกคัดลอก</summary>
+          <div class="promptbox"><textarea id="promptText" readonly rows="7" aria-label="ข้อความเริ่มลัคกี้">{{START}}</textarea></div>
         </details>
         <details id="noLink">
-          <summary>แชตเปิดลิงก์ไม่ได้ ทำยังไง</summary>
+          <summary>ลัคกี้บอกว่าเปิดลิงก์ไม่ได้</summary>
           <div class="api-content">
-            <p>ใช้ไฟล์เริ่มต้นแทน ไฟล์เดียวมีทุกอย่าง วางในแชตใหม่ แล้วพิมพ์ต่อว่า "ช่วยพี่ทำคลิปแรกจากข้อความนี้"</p>
-            <button class="action slim" type="button" data-copy="file" data-file="/xvisor/pack/X-VISOR-START.md" data-status="#fileStatus"><span><strong>คัดลอกเนื้อหาไฟล์เริ่มต้น</strong></span><span aria-hidden="true">⧉</span></button>
-            <a class="action slim" href="/xvisor/pack/X-VISOR-START.md" download><span><strong>ดาวน์โหลดไฟล์</strong><small>แนบในแชตได้</small></span><span aria-hidden="true">↓</span></a>
+            <p>AI บางตัวเปิดลิงก์ไม่ได้ กดคัดลอกคู่มือ แล้ววางในแชตเดิม 1 ครั้ง ลัคกี้จะเริ่มงานให้ทันที</p>
+            <button class="action slim" type="button" data-copy="file" data-file="/xvisor/pack/X-VISOR-QUICK.md" data-status="#fileStatus"><span><strong>คัดลอกคู่มือ</strong></span><span aria-hidden="true">⧉</span></button>
+            <a class="action slim" href="/xvisor/pack/X-VISOR-START.md" download><span><strong>ดาวน์โหลดไฟล์</strong><small>แนบในแชต หรือใส่ในโปรเจกต์ของลัคกี้</small></span><span aria-hidden="true">↓</span></a>
             <div class="status" id="fileStatus" role="status" aria-live="polite"></div>
           </div>
         </details>
@@ -134,7 +130,7 @@
 
       <section id="pick" class="step" aria-labelledby="pickTitle" data-pose="3" data-talk="วันนี้อยากทำอะไร กดเรื่องนั้น ลัคกี้เริ่มให้ทันทีครับ">
         <p class="eyebrow">กดเรื่องที่อยากทำ</p>
-        <h2 id="pickTitle">วันนี้ทำอะไรดี</h2>
+        <h2 id="pickTitle">เรียกลัคกี้แล้ว วันนี้ทำอะไรดี</h2>
         <p class="small">กดแล้วได้พรอมต์พร้อมเรื่องนั้น วางในแชตใหม่ ลัคกี้เริ่มเลย ไม่ถามซ้ำ</p>
         <div class="rows two">
 {{ENTRY_ACTIONS}}
