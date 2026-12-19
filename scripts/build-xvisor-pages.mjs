@@ -23,7 +23,7 @@ if (history[0]?.version !== manifest.version) {
 }
 const esc = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-const entryIcon = { clip: 'film', channel: 'cal', product: 'app', assets: 'pic', learn: 'hi', review: 'up', teach: 'mic' };
+const entryIcon = { story: 'mic', clip: 'film', channel: 'cal', product: 'app', assets: 'pic', learn: 'hi', review: 'up', teach: 'mic' };
 const entries = manifest.entries.map(entry => `        <div class="entry">
           <i class="ico i-${entryIcon[entry.id] || 'hi'}" aria-hidden="true"></i>
           <b>${esc(entry.label)}</b>
@@ -90,7 +90,7 @@ for (const file of ['launch.css', 'course.css', 'guide.css', 'site.js', 'learn/l
 }
 const assetV = assetHash.digest('hex').slice(0, 10);
 // The home hub offers the same entries as small action rows.
-const entryEmoji = { clip: '🎬', channel: '🗓️', product: '📦', assets: '🖼️', learn: '🎓', review: '📤', teach: '🤝' };
+const entryEmoji = { story: '📖', clip: '🎬', channel: '🗓️', product: '📦', assets: '🖼️', learn: '🎓', review: '📤', teach: '🤝' };
 const entryActions = manifest.entries.map(entry => `          <button class="action" type="button" data-copy="text" data-text="${esc(entry.context)}" data-status="#entryStatus">
             <span class="action-art" aria-hidden="true"><span class="emo">${entryEmoji[entry.id] || '🍀'}</span></span>
             <span><strong>${esc(entry.label)}</strong><small>${esc(entry.hint)}</small></span><span aria-hidden="true">⧉</span>
