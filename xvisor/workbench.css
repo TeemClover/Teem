@@ -89,3 +89,12 @@
 .lv-3 a{background:#ffd166}
 .lv-note{margin:16px 0 0;font-size:15px;color:#cfe6d8}
 @media(max-width:860px){.lv-stairs{grid-template-columns:1fr}.lv-stairs li{min-height:0!important}.lv-stairs .lv-2{margin-left:10px}.lv-stairs .lv-3{margin-left:20px}.lv-stairs .lv-4{margin-left:30px}}
+/* Lucky sits beside the headline in his own box, so the button below can never cover him */
+.workbench .wb-head{display:grid;grid-template-columns:minmax(0,1fr) clamp(120px,30vw,360px);gap:8px 20px;align-items:center;margin-bottom:22px}
+.workbench .wb-art{position:relative;width:100%;aspect-ratio:380/304}
+.workbench .wb-art .wb-orbit{position:absolute;inset:0;right:auto;top:0;left:0;width:100%;height:100%;z-index:0}
+.workbench .wb-art .wb-pose{position:absolute;left:50%;top:50%;right:auto;transform:translate(-50%,-50%);height:94%;width:auto;z-index:1}
+.hub .workbench .wb-head h1{max-width:none}
+.hub .workbench .wb-head .wb-info{max-width:none;margin-bottom:0}
+@media(max-width:530px){.workbench .wb-head{grid-template-columns:minmax(0,1fr) 34vw;align-items:end;gap:0 12px}.workbench .wb-copy{display:contents}.hub .workbench .wb-head .wb-label{grid-column:1;grid-row:1}.hub .workbench .wb-head h1{grid-column:1;grid-row:2}.workbench .wb-head .wb-art{grid-column:2;grid-row:1 / span 2}.hub .workbench .wb-head .wb-info{grid-column:1 / -1;grid-row:3;margin-top:12px}}
+@media(max-width:530px){.hub .workbench .wb-head .wb-info br{display:none}}
