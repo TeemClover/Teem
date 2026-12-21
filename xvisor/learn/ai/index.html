@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>เลือก AI ให้ลัคกี้ ตั้งโมเดลให้เก่งที่สุด · X-VISOR</title>
+  <meta name="description" content="ลัคกี้พาพี่เลือก AI ที่จ่ายอยู่ ตั้งโมเดลและระดับการคิดให้เก่งที่สุด แล้วใช้หลายค่ายคู่กันแบบคอมโบ">
+  <meta name="theme-color" content="#04100b">
+  <link rel="canonical" href="https://www.myclover.com/xvisor/learn/ai/">
+  <link rel="stylesheet" href="/xvisor/launch.css?v=20261205lucky">
+  <link rel="stylesheet" href="/xvisor/learn/lucky-guide.css?v=20261205lucky">
+  <script defer src="/xvisor/learn/lucky-guide.js?v=20261205lucky"></script>
+  <style>
+    .choice.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    @media (max-width: 420px) { .choice.three { grid-template-columns: minmax(0, 1fr); } }
+    .choice .action[data-ai="gemini"] .action-art { background: radial-gradient(circle at 30% 0, #3f6fd8, #1d2f6b); }
+    .choice .action[data-ai="chatgpt"] .action-art { background: radial-gradient(circle at 30% 0, #2f8f73, #134a3a); }
+    .choice .action .tick { display: none; margin-left: auto; color: #b8ed8e; font-weight: 800; }
+    .choice .action[aria-pressed="true"] .tick { display: inline; }
+    .model { font-size: 26px; font-weight: 800; color: #f4d58d; letter-spacing: .01em; }
+    .words { display: grid; gap: 6px; margin: 0; padding: 12px; border-radius: 12px; background: #0c2116; }
+    .words div { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 8px; }
+    .words dt { font-weight: 800; color: #b8ed8e; }
+    .words dd { margin: 0; }
+    .lvl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .lvl span { padding: 8px 4px; border-radius: 10px; text-align: center; background: #10261a; font-size: 14px; }
+    .lvl span b { display: block; font-size: 16px; }
+    .lvl .pick { background: #244933; box-shadow: inset 0 0 0 2px #b8ed8e; }
+    .combo { display: grid; gap: 4px; padding: 12px; border-radius: 12px; background: #0c2116; }
+    .combo b { color: #f4d58d; }
+    .combo.mine { box-shadow: inset 0 0 0 2px #b8ed8e; }
+    .flow { font-size: 15px; }
+    [data-for][hidden] { display: none !important; }
+  </style>
+</head>
+<body class="lx lucky-guide">
+  <a class="skip" href="#main">ข้ามไปที่เนื้อหา</a>
+  <header class="bar">
+    <div class="shell">
+      <a class="brand" href="/xvisor/" aria-label="ลัคกี้ · หน้าแรก X-VISOR"><span class="wordmark"><b>LUCKY 🍀</b><small>X-VISOR</small></span></a>
+      <nav aria-label="เมนู"><a href="/xvisor/#course">ห้องเรียน</a><a href="/xvisor/tools/">เครื่องมือ</a></nav>
+    </div>
+  </header>
+  <main id="main" class="shell" tabindex="-1">
+    <a class="crumb" href="/xvisor/tools/">← กลับกล่องเครื่องมือ</a>
+    <div class="intro">
+      <h1><span class="greeting">พี่ครับ!</span> <span class="grad">ตั้ง AI ให้ลัคกี้<br>เก่งที่สุด</span></h1>
+      <p class="lead">5 ขั้น กดเลือกทางของพี่เองได้เลย 🍀</p>
+    </div>
+
+    <div class="lesson">
+      <aside class="guide" aria-label="ลัคกี้พาพี่ทำทีละขั้น">
+        <img id="pose" src="../voice/lucky-1.webp" width="229" height="320" alt="ลัคกี้ คู่หู AI" fetchpriority="high">
+        <p id="talk" class="talk">พี่จ่ายเงินค่ายไหนอยู่ครับ? กดเลือกได้หลายอัน</p>
+        <div class="guide-progress">
+          <span class="count" id="count">ขั้นที่ 1 จาก 5</span>
+          <div class="meter" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+        </div>
+      </aside>
+
+      <div class="guide-steps">
+        <section id="s1" class="step" aria-labelledby="pick-title" data-pose="1" data-talk="พี่จ่ายเงินค่ายไหนอยู่ครับ? กดเลือกได้หลายอัน">
+          <p class="eyebrow">ไม่เชียร์ค่ายไหน</p>
+          <h2 id="pick-title">พี่ใช้ AI ค่ายไหน</h2>
+          <div class="choice three" role="group" aria-label="เลือกค่ายที่พี่ใช้ เลือกได้หลายอัน">
+            <button type="button" class="action" data-ai="gemini" aria-pressed="false"><span class="action-art" aria-hidden="true"><span class="emo">✨</span></span><span><strong>Gemini</strong><small>ตัดคลิปในมือถือจนจบ</small></span><span class="tick" aria-hidden="true">✓</span></button>
+            <button type="button" class="action" data-ai="chatgpt" aria-pressed="false"><span class="action-art" aria-hidden="true"><span class="emo">💬</span></span><span><strong>ChatGPT</strong><small>บท แคปชัน ภาพสวย</small></span><span class="tick" aria-hidden="true">✓</span></button>
+            <button type="button" class="action" data-ai="claude" data-platform="claude" aria-pressed="false"><span class="action-art" aria-hidden="true"><span class="emo">🧡</span></span><span><strong>Claude</strong><small>ตัดคลิปบนคอม 3 ระดับ</small></span><span class="tick" aria-hidden="true">✓</span></button>
+          </div>
+          <p id="pick-note" class="small" role="status">ใช้ค่ายที่พี่จ่ายอยู่ได้เลย ลัคกี้ทำงานได้ทุกค่าย สิ่งที่ Claude ทำได้ ChatGPT ก็ทำได้ครับ</p>
+          <p class="warn"><b>ไม่แนะนำตัวฟรีครับ</b> ตัวฟรีจำกัดข้อความ ขนาดไฟล์ และเครื่องมือ งานคลิปจะติดกลางทาง เลือกแผนจ่ายเงินสัก 1 ค่ายพอ ราคาดูในแอปของค่ายนั้น</p>
+          <a class="next" href="#s2">เลือกแล้ว ไปอัปเดตแอป →</a>
+        </section>
+
+        <section id="s2" class="step" aria-labelledby="update-title" data-pose="2" data-talk="อัปเดตแอปก่อนนะครับ ความสามารถใหม่มาแทบทุกเดือน">
+          <p class="eyebrow">ทำเป็นนิสัย</p>
+          <h2 id="update-title">อัปเดตแอป AI</h2>
+          <p>เปิด <b>App Store</b> (iPhone) หรือ <b>Play Store</b> (Android) ค้นชื่อแอป ถ้ามีปุ่ม <b>"อัปเดต"</b> (Update) กดเลย</p>
+          <p class="small">ทำทุกสัปดาห์ แอปเก่าทำให้ลัคกี้ทำบางอย่างไม่ได้ เช่น ตัดคลิป เปิด Drive หรือไม่เห็นโมเดลใหม่</p>
+          <a class="next" href="#s3">อัปเดตแล้ว ไปเลือกโมเดล →</a>
+        </section>
+
+        <section id="s3" class="step" aria-labelledby="model-title" data-pose="3" data-talk="กดชื่อรุ่นที่หัวแชต แล้วเลือกตามที่ลัคกี้บอกครับ">
+          <p class="eyebrow">ตั้งครั้งเดียว ใช้ทุกวัน</p>
+          <h2 id="model-title">เลือกโมเดล</h2>
+          <dl class="words" aria-label="แปลชื่อปุ่ม">
+            <div><dt>Model</dt><dd>รุ่นของ AI · กดชื่อรุ่นที่หัวแชตหรือข้างช่องพิมพ์</dd></div>
+            <div><dt>Effort</dt><dd>ระดับความตั้งใจคิด · ยิ่งสูงยิ่งละเอียด แต่ช้าขึ้น</dd></div>
+          </dl>
+          <p id="model-empty" class="small">กดเลือกค่ายในขั้นที่ 1 ก่อน ลัคกี้จะโชว์เฉพาะของพี่ครับ</p>
+          <div class="platform-help" data-for="gemini" hidden>
+            <h3>Gemini</h3>
+            <p>กดชื่อรุ่น แล้วเลือก <span class="model">Neon</span></p>
+          </div>
+          <div class="platform-help" data-for="chatgpt" hidden>
+            <h3>ChatGPT</h3>
+            <p>กดชื่อรุ่น แล้วเลือก <span class="model">Sol</span></p>
+            <p class="small">งานแรกของแชต (วางข้อความเริ่ม ติดตั้ง หรือวางแผนใหญ่) ใช้ <b>Astra</b> ก่อน เสร็จแล้วค่อยสลับกลับเป็น Sol</p>
+          </div>
+          <div class="platform-help" data-for="claude" hidden>
+            <h3>Claude</h3>
+            <p>กดชื่อรุ่น แล้วเลือก <span class="model">Opus</span></p>
+            <p>ตั้ง <b>Effort</b> (ระดับความตั้งใจคิด)</p>
+            <div class="lvl" aria-label="ระดับ Effort">
+              <span>Low<b>ต่ำ</b></span>
+              <span class="pick">Medium<b>ปานกลาง ✓</b></span>
+              <span class="pick">High<b>สูง ✓</b></span>
+            </div>
+            <p class="small">งานบท แคปชัน คำถามทั่วไป ใช้ Medium · ตัดคลิป แก้ปัญหา งานหลายขั้น ใช้ High</p>
+          </div>
+          <p class="small">ไม่เห็นชื่อรุ่นนี้? แคปหน้าจอส่งให้ลัคกี้ในแชต ลัคกี้อ่านให้ แอปอาจยังไม่อัปเดต หรือแผนของพี่ไม่มีรุ่นนั้น</p>
+          <a class="next" href="#s4">ตั้งแล้ว ไปเรียกลัคกี้ →</a>
+        </section>
+
+        <section id="s4" class="step" aria-labelledby="call-title" data-pose="1" data-talk="คัดลอกข้อความนี้ ไปวางในแชตใหม่ได้เลยครับ">
+          <p class="eyebrow">ข้อความเดียว ใช้ได้ทุกค่าย</p>
+          <h2 id="call-title">เรียกลัคกี้</h2>
+          <div>
+            <button class="action action-primary" type="button" data-copy="start-prompt">
+              <span class="action-art" aria-hidden="true"><img src="../voice/lucky-1.webp" alt="" width="229" height="320" loading="lazy" decoding="async"></span>
+              <span><strong>คัดลอกข้อความเริ่มลัคกี้</strong><small id="paste-where">วางในแชตใหม่ของแอปที่พี่เลือก</small></span><span aria-hidden="true">⧉</span>
+            </button>
+            <p class="small copy-status" role="status"></p>
+          </div>
+          <details>
+            <summary>อ่านข้อความที่จะคัดลอก</summary>
+            <pre id="start-prompt" tabindex="0">พี่เป็น X-VISOR ขอเรียกลัคกี้ รุ่น 1.37.0 ชุดคู่หู https://github.com/TeemClover/xvisor ให้อ่านและทำตาม https://raw.githubusercontent.com/TeemClover/xvisor/main/START-HERE.md ก่อนตอบ หรือใช้คู่มือ X-VISOR ที่พี่วางหรือแนบไว้ ยังไม่เคยติดตั้งให้พาติดตั้ง ติดตั้งแล้วให้อัปเดตเป็นรุ่นล่าสุด ไม่ต้องติดตั้งใหม่ แล้วพาพี่ทำงานต่อทีละขั้น ถ้าพี่ส่งโจทย์หรือไฟล์มาแล้ว เริ่มทำเลย ถ้าเปิดลิงก์ไม่ได้และยังไม่มีคู่มือ ห้ามเดาเนื้อหา ให้ตอบพี่แค่ว่า: เปิดคู่มือจากลิงก์ไม่ได้ครับ พี่กลับไปที่ myclover.com/xvisor กดปุ่ม คัดลอกคู่มือ แล้ววางในแชตนี้ 1 ครั้ง ลัคกี้จะเริ่มงานให้ทันที</pre>
+          </details>
+          <p class="small">ใช้หลายค่าย? วางข้อความเดียวกันในทุกแอป แล้วส่ง "การ์ดของพี่" ตามไปด้วย ลัคกี้จะทำต่อจากด่านเดิม</p>
+          <a class="next" href="#s5">เรียกแล้ว ไปดูคอมโบ →</a>
+        </section>
+
+        <section id="s5" class="step" aria-labelledby="combo-title" data-pose="2" data-talk="ใช้หลายค่ายคู่กันได้ครับ แต่ละค่ายเก่งคนละเรื่อง">
+          <p class="eyebrow">ไม่บังคับ จ่ายค่ายเดียวก็ทำได้ครบ</p>
+          <h2 id="combo-title">คอมโบ ใช้หลายค่ายคู่กัน</h2>
+          <div class="rows">
+            <div class="combo" data-combo="gemini chatgpt claude"><b>📱 ทำบนมือถือจนจบ</b><span class="flow">ChatGPT หรือ Claude คิดบท ชื่อคลิป แคปชัน → Gemini ตัดคลิปจาก Google Drive ใส่เสียงและเพลง</span></div>
+            <div class="combo" data-combo="gemini chatgpt claude"><b>💻 บนคอมแบบเต็มระดับ</b><span class="flow">Claude หรือ ChatGPT ตัดคลิประดับ 1–3 ในโฟลเดอร์งาน → Gemini ทำเพลงประกอบ</span></div>
+            <div class="combo" data-combo="chatgpt"><b>🖼️ ภาพปก</b><span class="flow">ChatGPT ทำภาพปก ค่ายอื่นทำงานที่เหลือ</span></div>
+          </div>
+          <p class="small">เก็บไฟล์ไว้ที่ Google Drive ที่เดียว ทุกแอปเปิดได้ · ลัคกี้ไม่ชวนพี่จ่ายเพิ่มเพื่อคอมโบ ใช้เท่าที่พี่มีครับ</p>
+          <a class="action action-gold" href="/xvisor/tools/"><span class="action-art" aria-hidden="true"><span class="emo">🧰</span></span><span><strong>กลับกล่องเครื่องมือ</strong><small>เริ่มทำคลิปกับลัคกี้</small></span><svg class="action-arrow" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
+        </section>
+      </div>
+    </div>
+    <noscript><p class="warn">เปิด JavaScript เพื่อกดเลือกค่ายของพี่ครับ ไม่เปิดก็อ่านได้ครบ: Gemini เลือก Neon · ChatGPT เลือก Sol (งานแรกใช้ Astra) · Claude เลือก Opus ตั้ง Effort ปานกลางถึงสูง</p></noscript>
+  </main>
+  <footer>
+    <div class="shell">
+      <p>LUCKY · X-VISOR · CloverX 🍀</p>
+      <p>ชื่อรุ่นตามที่ทีม CloverX ใช้ ณ ธ.ค. 2569 · แอปเปลี่ยนเมนูบ่อย ไม่ตรงให้แคปหน้าจอถามลัคกี้</p>
+    </div>
+  </footer>
+  <script>
+    (() => {
+      const KEY = 'xvisor-ai-pick';
+      const names = { gemini: 'Gemini', chatgpt: 'ChatGPT', claude: 'Claude' };
+      const buttons = [...document.querySelectorAll('[data-ai]')];
+      const note = document.getElementById('pick-note');
+      const where = document.getElementById('paste-where');
+      const empty = document.getElementById('model-empty');
+      const baseNote = note.textContent;
+      let picked = [];
+      try { picked = JSON.parse(localStorage.getItem(KEY) || '[]').filter(id => id in names); } catch {}
+
+      function render() {
+        for (const button of buttons) button.setAttribute('aria-pressed', String(picked.includes(button.dataset.ai)));
+        for (const help of document.querySelectorAll('[data-for]')) help.hidden = !picked.includes(help.dataset.for);
+        empty.hidden = picked.length > 0;
+        const list = picked.map(id => names[id]);
+        if (picked.length > 1) note.textContent = 'พี่ใช้ ' + list.join(' + ') + ' นี่คือคอมโบครับ 🎉 ดูวิธีใช้คู่กันในขั้นที่ 5';
+        else if (picked.length === 1) note.textContent = 'ใช้ ' + list[0] + ' ที่พี่จ่ายอยู่เต็มที่ได้เลยครับ ลัคกี้ทำงานได้ครบ';
+        else note.textContent = baseNote;
+        where.textContent = picked.length ? 'วางในแชตใหม่ของ ' + list.join(' หรือ ') : 'วางในแชตใหม่ของแอปที่พี่เลือก';
+        for (const combo of document.querySelectorAll('[data-combo]')) {
+          const needs = combo.dataset.combo.split(' ');
+          combo.classList.toggle('mine', picked.length > 1 && picked.some(id => needs.includes(id)));
+        }
+        try { localStorage.setItem(KEY, JSON.stringify(picked)); } catch {}
+      }
+
+      for (const button of buttons) {
+        button.addEventListener('click', () => {
+          const id = button.dataset.ai;
+          picked = picked.includes(id) ? picked.filter(x => x !== id) : [...picked, id];
+          render();
+        });
+      }
+      render();
+
+      // The start prompt carries the current version; read it from the pack so this page never goes stale.
+      fetch('/xvisor/pack/manifest.json', { cache: 'no-cache' })
+        .then(r => r.ok ? r.json() : null)
+        .then(m => { if (m && m.prompts && m.prompts.start) document.getElementById('start-prompt').textContent = m.prompts.start; })
+        .catch(() => {});
+    })();
+  </script>
+</body>
+</html>
