@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const page = await readFile(new URL('../../xvisor/ultra/index.html', import.meta.url), 'utf8');
-const cards = page.match(/<li class="u-card"[\s\S]*?<\/li>/g) || [];
+const cards = page.match(/<li class="u-card"[\s\S]*?\n      <\/li>/g) || [];
 
 test('fifteen tools, each with its own picture, tags, a line to say and its source', () => {
   assert.equal(cards.length, 15);
@@ -22,11 +22,20 @@ test('every copy button reports next to itself, and no id is used twice', () => 
   for (const [, id] of page.matchAll(/data-status="#([^"]+)"/g)) assert.ok(ids.includes(id), id);
 });
 
-test('the filter counts match the cards', () => {
-  for (const [, key, count] of page.matchAll(/data-filter="(\w+)"[^>]*>(?:<span[^>]*>[^<]*<\/span>)?[^<]*<small>(\d+)</g)) {
-    const have = key === 'all' ? cards.length : cards.filter(card => card.includes(`data-tag="${key}"`)).length;
-    assert.equal(have, Number(count), key);
-  }
+test('Lucky opens five sets of three, and every step has its cards', () => {
+  const steps = [...page.matchAll(/data-step="(\d)"/g)].map(m => m[1]);
+  assert.deepEqual(steps, ['1', '2', '3', '4', '5']);
+  for (const step of steps) assert.equal(cards.filter(card => card.includes(`data-set="${step}"`)).length, 3, step);
+  assert.match(page, /<button class="g-stage" id="gStage" type="button"/);
+  // the script hides cards; the page itself never does, so nothing is lost without it
+  assert.ok(cards.every(card => !/^<li[^>]* hidden/.test(card)));
+});
+
+test('tools that DK-103 or DK-108 already use say so', () => {
+  const have = Object.fromEntries(cards.filter(card => card.includes('u-have')).map(card => [card.match(/ id="([^"]+)"/)[1], card.match(/class="u-have[^"]*"><b>([^<]+)</)[1]]));
+  assert.deepEqual(Object.keys(have).sort(), ['ffmpeg', 'ffmpeg-skill', 'gsap-skills', 'motion-skills', 'whisper']);
+  for (const id of ['ffmpeg', 'whisper']) assert.equal(have[id], '✓ มีใน DK-103 แล้ว');
+  for (const id of ['ffmpeg-skill', 'gsap-skills', 'motion-skills']) assert.match(have[id], /ทำได้บางส่วนแล้ว/);
 });
 
 test('a class that moves a part of a picture is never put on the page text', () => {
@@ -40,7 +49,7 @@ test('a class that moves a part of a picture is never put on the page text', () 
 });
 
 test('the ten optional tools stay folded, are not in the install line, and show a reason, a price and an example', async () => {
-  const fold = page.match(/<details class="x-more">[\s\S]*?<\/details>/)[0];
+  const fold = page.match(/<!--extras-->[\s\S]*?<\/details>|<details class="x-more">[\s\S]*?<\/details>/)[0];
   const extra = fold.match(/<li class="x-card"[\s\S]*?<\/li>/g);
   assert.equal(extra.length, 10);
   for (const card of extra) {
