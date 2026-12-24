@@ -354,6 +354,11 @@
       "permanent": false
     },
     {
+      "source": "/xvisor/ultra",
+      "destination": "/xvisor/ultra/",
+      "permanent": false
+    },
+    {
       "source": "/xvisor/code",
       "destination": "/xvisor/code/",
       "permanent": false

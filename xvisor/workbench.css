@@ -75,19 +75,19 @@
 .lv-stairs .lv-1{min-height:230px}
 .lv-stairs .lv-2{min-height:270px;box-shadow:inset 0 0 0 1px #c8f79566}
 .lv-stairs .lv-3{min-height:310px;box-shadow:inset 0 0 0 1px #ffd16688}
-.lv-stairs .lv-4{min-height:350px;background:repeating-linear-gradient(135deg,#0d2a21,#0d2a21 12px,#0f3026 12px,#0f3026 24px);box-shadow:inset 0 0 0 1px #ffffff26;color:#b9d2c4}
+.lv-stairs .lv-4{min-height:350px;background:linear-gradient(160deg,#1d5a40,#0b2a20 70%);box-shadow:inset 0 0 0 2px #ffd166,0 0 34px -10px #ffd16699}
 .lv-no{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:22px;color:#0e3626;background:#c8f795}
 .lv-3 .lv-no{background:#ffd166}
-.lv-4 .lv-no{background:#ffffff26;color:#fff}
+.lv-4 .lv-no{background:#ffd166}
 .lv-stairs em{font-style:normal;font-size:15px;font-weight:700;letter-spacing:.04em;color:#a3f6d3}
 .lv-stairs b{font-size:clamp(20px,2.2vw,26px);line-height:1.2}
 .lv-stairs i{justify-self:start;font-style:normal;font-size:14px;font-weight:700;padding:4px 10px;border-radius:999px;background:#8bffce1f;color:#c8f795}
 .lv-3 i{background:#ffd16622;color:#ffd166}
-.lv-4 i{background:#ffffff1a;color:#fff}
+.lv-4 i{background:#ffd16633;color:#ffe3a1}
 .lv-stairs small{font-size:15px;line-height:1.45;color:#d0ecdb}
 .lv-stairs :is(a,button){appearance:none;margin-top:6px;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 14px;border-radius:14px;font:700 16px/1.2 var(--font);text-decoration:none;color:#0e3626;background:#c8f795}
-.lv-3 a{background:#ffd166}
-.lv-note{margin:16px 0 0;font-size:15px;color:#cfe6d8}
+.lv-3 a,.lv-4 a{background:#ffd166}
+.hub .lv .lv-note{margin:16px 0 0;font-size:15px;color:#cfe6d8}
 @media(max-width:860px){.lv-stairs{grid-template-columns:1fr}.lv-stairs li{min-height:0!important}.lv-stairs .lv-2{margin-left:10px}.lv-stairs .lv-3{margin-left:20px}.lv-stairs .lv-4{margin-left:30px}}
 /* Lucky sits beside the headline in his own box, so the button below can never cover him */
 .workbench .wb-head{display:grid;grid-template-columns:minmax(0,1fr) clamp(120px,30vw,360px);gap:8px 20px;align-items:center;margin-bottom:22px}

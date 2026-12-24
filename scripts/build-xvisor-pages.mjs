@@ -143,6 +143,7 @@ const jobs = [
   ['learn.html', 'learn/index.html', base],
   ['tools.html', 'tools/index.html', { ...base, BAR: bar('tools') }],
   ['code.html', 'code/index.html', { ...base, BAR: bar('code') }],
+  ['ultra.html', 'ultra/index.html', { ...base, BAR: bar('ultra') }],
   ['pocket.html', 'pocket/index.html', { ...base, BAR: bar('pocket') }],
   ['slides.html', 'slides/index.html', { ...base, BAR: bar('slides') }],
   ['advance.html', 'advance/index.html', { ...base, BAR: bar('advance') }],
