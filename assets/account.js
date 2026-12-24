@@ -237,6 +237,7 @@ function memberHTML() {
       <span>${escapeHTML(user.email || 'บัญชี LINE')}</span>${user.memberNo ? `<small>${escapeHTML(user.memberNo)}</small>` : ''}</div>
     <div class="mc-account-status">☁️ <span>${last ? `Sync ล่าสุด ${new Date(last).toLocaleString('th-TH')}` : 'กำลัง Sync ข้อมูลครั้งแรก…'}</span></div>
     <button type="button" class="mc-account-primary" data-account-sync>Sync ตอนนี้</button>
+    ${currentSurfacePath() === '/xvisor/me' ? '' : '<p class="mc-account-soft"><a href="/xvisor/me/">ผลงาน X-VISOR ของฉัน →</a></p>'}
     <button type="button" class="mc-account-logout" data-account-logout>ออกจากระบบ</button>`;
 }
 

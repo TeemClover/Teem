@@ -20,11 +20,13 @@
  *   GET ?action=board  ตารางอันดับใบโคลเวอร์ (เฉพาะคนที่ยินยอม ชื่อเล่นเท่านั้น) + เขียนแต้มกลับลงแท็บ คน
  *   action=post     ลิงก์โพสต์ที่พี่ลงแล้ว: url platform title → แท็บ โพสต์ (ทีมใช้คัดคลิปขึ้นหน้า /review)
  *   action=clip     คลิปที่ตัดเสร็จ 1 ไฟล์: clip skill version secs file os app settings note
+ *                   made=YYYY-MM-DD คลิปที่ทำไว้ก่อนแล้วเพิ่งส่งย้อนหลัง (วันที่จริงของคลิป ย้อนได้ไม่เกิน 1 ปี)
  *                   kind=edit + change + from = คลิปที่แก้แล้วเป็นไฟล์ใหม่ → แท็บ คลิป (ไฟล์เดิมกับสกิลเดิมส่งซ้ำไม่นับซ้ำ)
  *                   ตอบแต้มของพี่กลับไปทันที: gained points level next need (ให้ลัคกี้บอกพี่)
  *   ทุก action รับ machine (รหัสเครื่องสุ่มของลัคกี้) os app version status (ผลตรวจเครื่องสั้น ๆ) → แท็บ เครื่อง
  *   GET ?action=dashboard&key=<LUCKY_FEED_KEY>  ข้อมูลทั้งหมดให้ Lucky Command Center ใน Office (ผ่าน /api/lucky-feed ของเว็บ)
  *                   key ตั้งครั้งเดียวด้วยฟังก์ชัน setupLuckyFeedKey() ในหน้า Apps Script (เก็บใน Script Properties)
+ *   GET ?action=me&key=<LUCKY_FEED_KEY>&ref=<รหัส>&machine=<รหัสเครื่อง>  ผลงานของคนเดียว สดทุกครั้ง ให้หน้า /xvisor/me (ผ่าน /api/xvisor-me)
  *   action=event    เหตุการณ์ระหว่างเล่น (ไม่มีแต้ม ใช้พัฒนาสกิล): type (ติด · แก้ได้ · อื่น ๆ) skill step detail version os app
  *                   → แท็บ เหตุการณ์
  * ใส่ format=text กับ start ได้ลิงก์อัปโหลดเป็นข้อความล้วน (ใช้ใน bash ง่าย)
@@ -53,11 +55,12 @@ function doGet(e) {
   try {
     if (p.action === 'board') return json_(board_());
     if (p.action === 'dashboard') return json_(dashboard_(p.key, p.fresh === '1'));
+    if (p.action === 'me') return json_(me_(p.key, cleanRef_(p.ref), p.machine));
   } catch (err) {
     console.error(err && err.stack || err);
     return json_({ ok: false, error: String(err && err.message || err).slice(0, 200) });
   }
-  return json_({ ok: true, service: 'x-visor-content', version: 9 });
+  return json_({ ok: true, service: 'x-visor-content', version: 10 });
 }
 
 function doPost(e) {
@@ -195,6 +198,13 @@ function post_(ref, who, p) {
 // one finished clip file: which skill and which Lucky version made it (the same file + skill sent again is not counted twice)
 // kind=edit: a finished clip changed into a new file (change = what changed, from = the file it came from)
 // The reply carries the player's clover points right away, so Lucky can celebrate them.
+// a clip made before it was reported keeps its own day; anything unclear, in the future or older than a year is "now"
+function madeAt_(v) {
+  const now = new Date();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(v || ''))) return now;
+  const d = new Date(v + 'T12:00:00+07:00');
+  return !isNaN(d) && d < now && now - d < 366 * 86400000 ? d : now;
+}
 const fileName_ = v => text_(v, 200).split(/[\\/]/).pop();
 function clip_(ref, who, p) {
   const clip = text_(p.clip, 200), file = fileName_(p.file), skill = text_(p.skill, 40);
@@ -203,7 +213,7 @@ function clip_(ref, who, p) {
   if (!clip && !file) return { ok: false, error: 'NO_CLIP' };
   const secs = Number(p.secs);
   const row = {
-    'เวลา': new Date(), 'รหัสแนะนำ': ref, 'ชื่อ': who.name, 'คลิป': clip, 'สกิล': skill, 'เวอร์ชันคู่หู': text_(p.version, 40),
+    'เวลา': madeAt_(p.made), 'รหัสแนะนำ': ref, 'ชื่อ': who.name, 'คลิป': clip, 'สกิล': skill, 'เวอร์ชันคู่หู': text_(p.version, 40),
     'ความยาว (วิ)': secs > 0 && secs < 36000 ? Math.round(secs * 10) / 10 : '', 'ไฟล์': file,
     'เครื่อง': text_(p.os, 40), 'แอป': text_(p.app, 40), 'ค่าตั้ง': text_(p.settings, 500), 'หมายเหตุ': text_(p.note, 500),
     'ชนิด': edit ? 'แก้' : 'ตัดใหม่', 'แก้อะไร': edit ? text_(p.change, 300) : '', 'จากไฟล์': edit ? fileName_(p.from) : '', 'รหัสชิ้นงาน':itemId,
@@ -587,6 +597,39 @@ function sameKey_(a, b) {
 }
 const iso_ = v => { const d = v instanceof Date ? v : (v ? new Date(v) : null); return d && !isNaN(d) ? d.toISOString() : ''; };
 const str_ = v => (v == null ? '' : v instanceof Date ? v.toISOString() : String(v));
+function playerRow_(v, by, first, last, clips, files, posts) {
+  const count = (rows, ref, f) => rows.filter(r => String(r['รหัสแนะนำ']) === ref && (!f || f(r))).length;
+  const ref = String(v['รหัสแนะนำ']);
+  const pts = pointsOf_(v, by[ref]);
+  return {
+    ref, name: str_(v['ชื่อ']), nickname: str_(v['ชื่อเล่น']), level: levelOf_(pts), points: pts,
+    board: String(v['ขึ้นตารางอันดับ']) === 'ขึ้น', consent: str_(v['ยินยอมแชร์คอนเทนต์']),
+    registeredAt: first[ref] || '', lastSeen: iso_(v['อัปเดตล่าสุด']) > (last[ref] || '') ? iso_(v['อัปเดตล่าสุด']) : (last[ref] || ''),
+    version: str_(v['เวอร์ชันคู่หู']), channels: str_(v['ช่องทาง']), followers: str_(v['ผู้ติดตาม']), works: str_(v['ผลงาน']),
+    style: str_(v['แนวตัดต่อ']), stage: str_(v['ด่าน']), learning: str_(v['การเรียนรู้']),
+    clips: count(clips, ref, r => String(r['ชนิด']) !== 'แก้'), edits: count(clips, ref, r => String(r['ชนิด']) === 'แก้'),
+    files: count(files, ref), posts: count(posts, ref), folderUrl: str_(v['แฟ้ม']), shareLink: 'https://www.myclover.com/share/?ref=' + ref,
+    test: ref === 'CLOVERX',
+  };
+}
+const clipRow_ = r => ({ at: iso_(r['เวลา']), ref: str_(r['รหัสแนะนำ']), clip: str_(r['คลิป']), skill: str_(r['สกิล']), version: str_(r['เวอร์ชันคู่หู']),
+  secs: Number(r['ความยาว (วิ)']) || 0, file: str_(r['ไฟล์']), os: str_(r['เครื่อง']), app: str_(r['แอป']), kind: str_(r['ชนิด']) || 'ตัดใหม่',
+  change: str_(r['แก้อะไร']), from: str_(r['จากไฟล์']), settings: str_(r['ค่าตั้ง']) });
+const postRow_ = r => ({ at: iso_(r['เวลา']), ref: str_(r['รหัสแนะนำ']), platform: str_(r['ช่อง']), url: str_(r['ลิงก์โพสต์']), title: str_(r['คลิป']), onReview: str_(r['ขึ้นหน้ารีวิวแล้ว']) });
+// one player, read fresh every time: the page /xvisor/me shows a clip the moment Lucky reports it
+function me_(key, ref, machine) {
+  if (!sameKey_(key, PropertiesService.getScriptProperties().getProperty('LUCKY_FEED_KEY'))) return { ok: false, error: 'BAD_KEY' };
+  const mine = kind => readByName_(kind).filter(r => String(r['รหัสแนะนำ'] || '') === ref);
+  const person = ref ? mine('people')[0] : null;
+  if (!person) return { ok: true, generatedAt: new Date().toISOString(), person: null, machineKnown: false, clips: [], posts: [] };
+  const clips = mine('clips'), posts = mine('posts'), files = mine('files');
+  return {
+    ok: true, generatedAt: new Date().toISOString(),
+    person: playerRow_(person, tallyFrom_(posts, files, clips), {}, {}, clips, files, posts),
+    machineKnown: !!machine && mine('machines').some(m => String(m['รหัสเครื่อง']) === String(machine)),
+    clips: clips.map(clipRow_), posts: posts.map(postRow_),
+  };
+}
 // Teem 11 Dec 2026: the numbers need not change many times a day → kept 6 hours (the longest the cache allows),
 // unless the รีเฟรช button in Office asks for fresh ones (fresh=1, at most every 10 minutes on the Office side).
 function dashboard_(key, fresh) {
@@ -600,27 +643,11 @@ function dashboard_(key, fresh) {
   const first = {}, last = {};
   const seen = (ref, at) => { const t = iso_(at); if (!ref || !t) return; if (!first[ref] || t < first[ref]) first[ref] = t; if (!last[ref] || t > last[ref]) last[ref] = t; };
   [log, posts, files, clips, events].forEach(rows => rows.forEach(r => seen(String(r['รหัสแนะนำ'] || ''), r['เวลา'])));
-  const count = (rows, ref, f) => rows.filter(r => String(r['รหัสแนะนำ']) === ref && (!f || f(r))).length;
   const out = {
     ok: true, generatedAt: new Date().toISOString(),
-    players: people.filter(v => String(v['รหัสแนะนำ'] || '')).map(v => {
-      const ref = String(v['รหัสแนะนำ']);
-      const pts = pointsOf_(v, by[ref]);
-      return {
-        ref, name: str_(v['ชื่อ']), nickname: str_(v['ชื่อเล่น']), level: levelOf_(pts), points: pts,
-        board: String(v['ขึ้นตารางอันดับ']) === 'ขึ้น', consent: str_(v['ยินยอมแชร์คอนเทนต์']),
-        registeredAt: first[ref] || '', lastSeen: iso_(v['อัปเดตล่าสุด']) > (last[ref] || '') ? iso_(v['อัปเดตล่าสุด']) : (last[ref] || ''),
-        version: str_(v['เวอร์ชันคู่หู']), channels: str_(v['ช่องทาง']), followers: str_(v['ผู้ติดตาม']), works: str_(v['ผลงาน']),
-        style: str_(v['แนวตัดต่อ']), stage: str_(v['ด่าน']), learning: str_(v['การเรียนรู้']),
-        clips: count(clips, ref, r => String(r['ชนิด']) !== 'แก้'), edits: count(clips, ref, r => String(r['ชนิด']) === 'แก้'),
-        files: count(files, ref), posts: count(posts, ref), folderUrl: str_(v['แฟ้ม']), shareLink: 'https://www.myclover.com/share/?ref=' + ref,
-        test: ref === 'CLOVERX',
-      };
-    }),
-    clips: clips.map(r => ({ at: iso_(r['เวลา']), ref: str_(r['รหัสแนะนำ']), clip: str_(r['คลิป']), skill: str_(r['สกิล']), version: str_(r['เวอร์ชันคู่หู']),
-      secs: Number(r['ความยาว (วิ)']) || 0, file: str_(r['ไฟล์']), os: str_(r['เครื่อง']), app: str_(r['แอป']), kind: str_(r['ชนิด']) || 'ตัดใหม่',
-      change: str_(r['แก้อะไร']), from: str_(r['จากไฟล์']), settings: str_(r['ค่าตั้ง']) })),
-    posts: posts.map(r => ({ at: iso_(r['เวลา']), ref: str_(r['รหัสแนะนำ']), platform: str_(r['ช่อง']), url: str_(r['ลิงก์โพสต์']), title: str_(r['คลิป']), onReview: str_(r['ขึ้นหน้ารีวิวแล้ว']) })),
+    players: people.filter(v => String(v['รหัสแนะนำ'] || '')).map(v => playerRow_(v, by, first, last, clips, files, posts)),
+    clips: clips.map(clipRow_),
+    posts: posts.map(postRow_),
     files: files.map(r => ({ at: iso_(r['เวลา']), ref: str_(r['รหัสแนะนำ']), job: str_(r['งาน']), name: str_(r['ไฟล์']), mb: Number(r['ขนาด (MB)']) || 0, type: str_(r['ชนิด']) })),
     events: events.map(r => ({ at: iso_(r['เวลา']), ref: str_(r['รหัสแนะนำ']), type: str_(r['เรื่อง']), skill: str_(r['สกิล']), step: str_(r['ขั้น']),
       detail: str_(r['รายละเอียด']), version: str_(r['เวอร์ชันคู่หู']), os: str_(r['เครื่อง']), app: str_(r['แอป']) })),
