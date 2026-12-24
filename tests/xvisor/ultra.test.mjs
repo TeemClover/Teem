@@ -28,3 +28,13 @@ test('the filter counts match the cards', () => {
     assert.equal(have, Number(count), key);
   }
 });
+
+test('a class that moves a part of a picture is never put on the page text', () => {
+  const moving = new Set([...page.matchAll(/\.(u-\w+)\{animation/g)].map(m => m[1]));
+  let text = page.replace(/<style[\s\S]*?<\/style>/g, '');
+  // pictures can hold pictures: take the innermost out until none is left
+  for (let before = ''; before !== text;) { before = text; text = text.replace(/<svg(?:(?!<svg)[\s\S])*?<\/svg>/g, ''); }
+  const used = [...text.matchAll(/class="([^"]+)"/g)].flatMap(m => m[1].split(/\s+/));
+  assert.ok(moving.size > 10);
+  assert.deepEqual(used.filter(name => moving.has(name)), []);
+});
