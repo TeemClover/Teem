@@ -13,7 +13,7 @@ const publicFiles=[
   '/course/admin/reviews/reviews.css','/course/admin/reviews/reviews.js',
   '/course/review-consent/consent.css','/course/review-consent/consent.js',
 ];
-const publicVideos=['/media/home-opening-bg.mp4','/ako/assets/ako-real-eating-onion-hero.m4v'];
+const publicVideos=['/media/home-opening-bg.mp4','/media/compass-opening.mp4','/ako/assets/ako-real-eating-onion-hero.m4v'];
 const privateFiles=[
  '/classroom/backups/unpublished.html',
  '/course/thedent912/','/course/thedent912/course-content.js',

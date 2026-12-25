@@ -23,7 +23,7 @@ test('published lesson, comic, product and shell assets resolve without any sess
     '/course/thedent/fonts/ibm-plex-sans-thai-thai-400.woff2',
     '/course/admin/reviews/reviews.css', '/course/admin/reviews/reviews.js',
     '/course/review-consent/consent.css', '/course/review-consent/consent.js',
-    '/media/home-opening-bg.mp4', '/ako/assets/ako-real-eating-onion-hero.m4v',
+    '/media/home-opening-bg.mp4', '/media/compass-opening.mp4', '/ako/assets/ako-real-eating-onion-hero.m4v',
     '/hf/assets/example-teem.mp4',
     '/shelf/shelf.css',
   ]) {

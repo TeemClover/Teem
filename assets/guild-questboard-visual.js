@@ -110,7 +110,7 @@
     const windowEl = document.createElement('div');
     windowEl.className = 'party-board-window';
     windowEl.setAttribute('aria-hidden', 'true');
-    windowEl.innerHTML = '<img class="party-board-img" src="/guild/assets/questboard.png" loading="lazy" decoding="async" alt="">';
+    windowEl.innerHTML = '<img class="party-board-img" src="/guild/assets/questboard.webp" loading="lazy" decoding="async" alt="">';
     const firstPet = art.querySelector('.party-pet');
     if (firstPet) art.insertBefore(windowEl, firstPet); else art.appendChild(windowEl);
     return true;

@@ -57,7 +57,7 @@ export const PUBLIC_ASSET_FILES = Object.freeze([
   'kickstarter/kickstarter-static-story.css', 'kickstarter/kickstarter-story-images.css',
   // Existing videos referenced by public marketing pages. Keep these exact:
   // a video in classroom/private storage must not inherit this publication.
-  'media/home-opening-bg.mp4',
+  'media/home-opening-bg.mp4', 'media/compass-opening.mp4',
   'ako/assets/ako-real-eating-onion-hero.m4v',
   'ako/assets/ako-xvisor-ep04-otaku-weight-loss-web.m4v',
   'ako/assets/ako-xvisor-ep06-no-starving-web.m4v',

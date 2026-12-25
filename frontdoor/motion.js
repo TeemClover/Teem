@@ -11,7 +11,8 @@ export function createMotionPreference({ reduced = false, saveData = false } = {
 }
 
 export function createOpeningFilm(film, {
- source = '/media/home-opening-bg.mp4#t=10,12', start = 10, end = 12,
+ // seconds 10 to 12 of home-opening-bg.mp4, cut out so a visitor downloads two seconds instead of forty-four
+ source = '/media/compass-opening.mp4', start = 0, end = 2,
 } = {}) {
  let stage = 'unloaded', initialized = false, frame = 0, pendingPlay = false, wanted = false, retryRequested = false;
  const setStage = value => { stage = value; film.dataset.stage = value; };

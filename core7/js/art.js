@@ -77,7 +77,7 @@ const nid = p => `${p}${(++uid).toString(36)}`;
 /* โลโก้ canon เป็นไฟล์ภาพไฟล์เดียวทั้งเว็บ — ที่ไหนต้องการโลโก้ ให้ใช้อันนี้
    ส่วน cloverLogoVector ข้างล่างเก็บไว้เพราะฝังอยู่ใน SVG อื่น (<img> ใส่ใน
    <svg> ไม่ได้) ตอนนี้เหลือแต่ legacyCardBackSVG ที่ยังเรียกใช้ */
-export const CLOVER_ICON = '/assets/myclover-icon.png';
+export const CLOVER_ICON = '/icons/icon-192.png';
 
 export function cloverLogo(size = 64) {
   return `<img src="${CLOVER_ICON}" width="${size}" height="${size}" loading="lazy" decoding="async"`

@@ -30,33 +30,33 @@ test('film stays unloaded before discovery assets are ready or while hidden/redu
  const film=new Film(),opening=createOpeningFilm(film);
  for(const overrides of [{ready:false},{visible:false},{enabled:false}])opening.sync({...on,...overrides});
  assert.equal(film.src,'');assert.equal(film.plays,0);
- opening.sync(on);film.loaded();assert.equal(film.currentTime,10);assert.equal(film.plays,1);
+ opening.sync(on);film.loaded();assert.equal(film.currentTime,0);assert.equal(film.plays,1);
  opening.destroy();
 });
 test('held Compass never replays after effects toggle, visibility or put-down',async()=>{
  const film=new Film(),opening=createOpeningFilm(film);opening.sync(on);film.loaded();await settled();
- film.at(12);assert.equal(opening.stage,'held');assert.equal(film.paused,true);
+ film.at(2);assert.equal(opening.stage,'held');assert.equal(film.paused,true);
  for(const patch of [{enabled:false},{enabled:true},{visible:false},{visible:true},{opening:false},{opening:true}])opening.sync({...on,...patch});
- assert.equal(film.plays,1);assert.equal(film.currentTime,12);assert.equal(film.frames.size,0);
+ assert.equal(film.plays,1);assert.equal(film.currentTime,2);assert.equal(film.frames.size,0);
  opening.destroy();
 });
 test('effects paused before staged ending can resume from that exact unfinished time',async()=>{
- const film=new Film(),opening=createOpeningFilm(film);opening.sync(on);film.loaded();await settled();film.at(10.7);
+ const film=new Film(),opening=createOpeningFilm(film);opening.sync(on);film.loaded();await settled();film.at(.7);
  opening.sync({...on,enabled:false});assert.equal(film.paused,true);
- opening.sync(on);assert.equal(film.currentTime,10.7);assert.equal(film.plays,2);await settled();
+ opening.sync(on);assert.equal(film.currentTime,.7);assert.equal(film.plays,2);await settled();
  opening.sync({...on,visible:false});assert.equal(film.paused,true);
- opening.sync(on);assert.equal(film.currentTime,10.7);assert.equal(film.plays,3);
+ opening.sync(on);assert.equal(film.currentTime,.7);assert.equal(film.plays,3);
  opening.destroy();
 });
 test('early pickup works without loading film; late metadata cannot replay or reset the artifact',()=>{
  const film=new Film(),opening=createOpeningFilm(film);opening.hold();opening.sync(on);
  assert.equal(film.src,'');assert.equal(film.plays,0);
- film.loaded();assert.equal(film.currentTime,12);assert.equal(opening.stage,'held');
+ film.loaded();assert.equal(film.currentTime,2);assert.equal(opening.stage,'held');
  opening.destroy();
 });
 test('frame callback stops staged film accurately without waiting for coarse timeupdate',async()=>{
  const film=new Film(),opening=createOpeningFilm(film);opening.sync(on);film.loaded();await settled();
- const [id,callback]=[...film.frames.entries()][0];film.frames.delete(id);film.currentTime=12.02;callback(100,{mediaTime:12.02});
+ const [id,callback]=[...film.frames.entries()][0];film.frames.delete(id);film.currentTime=2.02;callback(100,{mediaTime:2.02});
  assert.equal(film.paused,true);assert.equal(opening.stage,'held');assert.equal(film.frames.size,0);
  opening.destroy();
 });
@@ -80,6 +80,6 @@ test('rapid off/on retries an aborted pending play once and still stops at the h
   this.paused=false;this.dispatchEvent(new Event('play'));return Promise.resolve();
  };
  const opening=createOpeningFilm(film);opening.sync(on);opening.sync({...on,enabled:false});opening.sync(on);abort();await settled();await settled();
- assert.equal(film.plays,2);assert.equal(film.paused,false);film.at(12);opening.sync(on);
+ assert.equal(film.plays,2);assert.equal(film.paused,false);film.at(2);opening.sync(on);
  assert.equal(film.plays,2);assert.equal(opening.stage,'held');opening.destroy();
 });

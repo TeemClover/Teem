@@ -73,7 +73,9 @@ function preloadScene(k) {
   if (!scene || !scene.frames || preloaded.has(k)) return;
   preloaded.add(k);
   const order = [], seenIdx = new Set();
-  for (let step = 8; step >= 1; step = Math.floor(step / 2)) for (let i = 0; i < scene.frames; i += step) if (!seenIdx.has(i)) { seenIdx.add(i); order.push(i); }
+  // ประหยัดเน็ตหรือสัญญาณช้า: ใช้เฟรมเว้นเฟรม ภาพยังต่อเนื่องแต่โหลดครึ่งเดียว
+  const net = navigator.connection, finest = net && (net.saveData || /(^|-)[23]g$/.test(net.effectiveType || '')) ? 2 : 1;
+  for (let step = 8; step >= finest; step = Math.floor(step / 2)) for (let i = 0; i < scene.frames; i += step) if (!seenIdx.has(i)) { seenIdx.add(i); order.push(i); }
   let next = 0;
   const worker = async () => {
     while (next < order.length) {
@@ -241,7 +243,9 @@ function tick(t) {
   if (Math.abs(target - ys) < .4) ys = target;
   try {
     const c = current();
-    preloadScene(c.index); preloadScene(c.index + 1);
+    preloadScene(c.index);
+    // ฉากถัดไปเริ่มโหลดเมื่อเขาเริ่มเลื่อน คนที่แค่เปิดดูไม่ต้องโหลดสองฉาก
+    if (target > 8) preloadScene(c.index + 1);
     beatsFor(c.index, c.p); draw(force); force = false;
   } finally {
     if (ys !== target) requestAnimationFrame(tick); else { running = false; lastT = 0; }

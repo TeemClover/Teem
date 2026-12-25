@@ -121,13 +121,13 @@
             <div class="actions"><a class="btn primary jsGuild" href="#">เข้า Guild Hall</a></div>
           </div>
           <div class="guild-world-art guild-motion-stage" aria-hidden="true">
-            <img class="hall-magic" loading="lazy" src="/guild/assets/extras/emerald_gold_magic_circle_frame.png" alt="">
-            <img class="hall-comet" loading="lazy" src="/guild/assets/extras/golden_emerald_comet_light_trail.png" alt="">
-            <img class="hall-core" loading="lazy" src="/guild/assets/identity-core.png" alt="">
-            <img class="hall-avatar hall-a1" loading="lazy" src="/guild/assets/avatar-void-ui.png" alt="">
-            <img class="hall-avatar hall-a2" loading="lazy" src="/guild/assets/avatar-android-ui.png" alt="">
-            <img class="hall-avatar hall-a3" loading="lazy" src="/guild/assets/avatar-cat-ui.png" alt="">
-            <img class="hall-avatar hall-a4" loading="lazy" src="/guild/assets/avatar-fox-ui.png" alt="">
+            <img class="hall-magic" loading="lazy" src="/guild/assets/extras/emerald_gold_magic_circle_frame.webp" alt="">
+            <img class="hall-comet" loading="lazy" src="/guild/assets/extras/golden_emerald_comet_light_trail.webp" alt="">
+            <img class="hall-core" loading="lazy" src="/guild/assets/identity-core.webp" alt="">
+            <img class="hall-avatar hall-a1" loading="lazy" src="/guild/assets/avatar-void-ui.webp" alt="">
+            <img class="hall-avatar hall-a2" loading="lazy" src="/guild/assets/avatar-android-ui.webp" alt="">
+            <img class="hall-avatar hall-a3" loading="lazy" src="/guild/assets/avatar-cat-ui.webp" alt="">
+            <img class="hall-avatar hall-a4" loading="lazy" src="/guild/assets/avatar-fox-ui.webp" alt="">
           </div>
         </article>
         <article class="guild-world party-world reveal delay1">
@@ -140,9 +140,9 @@
             <div class="actions"><a class="btn gold" href="/xty/?view=public&from=guild">เปิด Mission Board</a><a class="pill" href="/xty/new/?visibility=public&from=guild">+ ตั้งภารกิจ</a></div>
           </div>
           <div class="guild-world-art guild-motion-stage" aria-hidden="true">
-            <img class="party-dust" loading="lazy" src="/guild/assets/extras/emerald_clover_dust_swirl_overlay.png" alt="">
-            <img class="party-sigil" loading="lazy" src="/guild/assets/extras/radiant_golden_x_energy_sigil.png" alt="">
-            <img class="party-x" loading="lazy" src="/guild/assets/guild-x-mark.png" alt="">
+            <img class="party-dust" loading="lazy" src="/guild/assets/extras/emerald_clover_dust_swirl_overlay.webp" alt="">
+            <img class="party-sigil" loading="lazy" src="/guild/assets/extras/radiant_golden_x_energy_sigil.webp" alt="">
+            <img class="party-x" loading="lazy" src="/guild/assets/guild-x-mark.webp" alt="">
             <img class="party-pet pet-pig" loading="lazy" src="/xty/assets/pets/starter-pig.webp" alt="">
             <img class="party-pet pet-dog" loading="lazy" src="/xty/assets/pets/starter-dog.webp" alt="">
             <img class="party-pet pet-crow" loading="lazy" src="/xty/assets/pets/starter-crow.webp" alt="">
@@ -160,12 +160,12 @@
     section.innerHTML = `
       <article class="mission-shell reveal guild-motion-stage">
         <div class="mission-art" aria-hidden="true">
-          <img class="mb-dust" loading="lazy" src="/guild/assets/extras/emerald_clover_dust_swirl_overlay.png" alt="">
-          <img class="mb-star" loading="lazy" src="/guild/assets/extras/emerald_gold_starburst_emblem.png" alt="">
-          <img class="mb-trail-r" loading="lazy" src="/guild/assets/trail-red.png" alt="">
-          <img class="mb-trail-g" loading="lazy" src="/guild/assets/trail-green.png" alt="">
-          <img class="mb-trail-b" loading="lazy" src="/guild/assets/trail-blue.png" alt="">
-          <img class="mb-trail-s" loading="lazy" src="/guild/assets/trail-silver.png" alt="">
+          <img class="mb-dust" loading="lazy" src="/guild/assets/extras/emerald_clover_dust_swirl_overlay.webp" alt="">
+          <img class="mb-star" loading="lazy" src="/guild/assets/extras/emerald_gold_starburst_emblem.webp" alt="">
+          <img class="mb-trail-r" loading="lazy" src="/guild/assets/trail-red.webp" alt="">
+          <img class="mb-trail-g" loading="lazy" src="/guild/assets/trail-green.webp" alt="">
+          <img class="mb-trail-b" loading="lazy" src="/guild/assets/trail-blue.webp" alt="">
+          <img class="mb-trail-s" loading="lazy" src="/guild/assets/trail-silver.webp" alt="">
         </div>
         <div class="mission-copy">
           <div class="eyebrow">Mission Board · XTY</div>
