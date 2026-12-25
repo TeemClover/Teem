@@ -52,22 +52,37 @@ export function youtubeId(url) {
 }
 const TIKTOK = new Set(['tiktok.com', 'www.tiktok.com', 'm.tiktok.com', 'vt.tiktok.com', 'vm.tiktok.com']);
 const isTiktok = url => { try { const u = new URL(url); return u.protocol === 'https:' && !u.port && TIKTOK.has(u.hostname.toLowerCase()); } catch { return false; } };
+// one clip, not a channel page: each site names a clip in its own way, and the short links of the share button count too
+const CLIP = [
+  [/(^|\.)tiktok\.com$/, u => /\/(?:video|photo)\/\d{8,}/.test(u.pathname) || /^\/t\/\w+/.test(u.pathname) || (/^v[tm]\./.test(u.hostname) && u.pathname.length > 3)],
+  [/(^|\.)instagram\.com$/, u => /\/(?:reels?|p|tv|share)\/[\w-]{4,}/.test(u.pathname)],
+  [/(^|\.)threads\.(?:net|com)$/, u => /\/(?:post|t)\/[\w-]{4,}/.test(u.pathname)],
+  [/^fb\.watch$/, u => u.pathname.length > 3],
+  [/(^|\.)(?:facebook|fb)\.com$/, u => /\/(?:reel|videos|posts|share|permalink)\/(?:[rvp]\/)?[\w.-]{4,}/.test(u.pathname) || ['v', 'story_fbid', 'fbid'].some(k => u.searchParams.get(k))],
+];
+export function isClip(url) {
+  if (youtubeId(url)) return true;
+  let u; try { u = new URL(url); } catch { return false; }
+  const rule = CLIP.find(([host]) => host.test(u.hostname.toLowerCase()));
+  return Boolean(rule && rule[1](u));
+}
 export const canRead = url => Boolean(youtubeId(url)) || isTiktok(url);
 
+const said = v => String(v || '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/#[^\s#]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 100);
 export function tiktokViews(html, id) {
   const raw = /<script[^>]*id="__UNIVERSAL_DATA_FOR_REHYDRATION__"[^>]*>([\s\S]*?)<\/script>/.exec(html)?.[1];
   try {
     const item = JSON.parse(raw).__DEFAULT_SCOPE__['webapp.video-detail'].itemInfo.itemStruct;
     const views = Number(item.statsV2?.playCount ?? item.stats?.playCount);
-    return String(item.id) === id && Number.isSafeInteger(views) && views >= 0 ? { views, author: String(item.author?.uniqueId || '').slice(0, 40) } : null;
+    return String(item.id) === id && Number.isSafeInteger(views) && views >= 0 ? { views, author: String(item.author?.uniqueId || '').slice(0, 40), title: said(item.desc) } : null;
   } catch { return null; }
 }
 export function youtubeViews(html, id) {
   const at = html.indexOf(`"videoDetails":{"videoId":"${id}"`);
   if (at < 0) return null;
   const part = html.slice(at, at + 20000), views = Number(/"viewCount":"(\d+)"/.exec(part)?.[1] ?? NaN);
-  let author = ''; try { author = JSON.parse(`"${/"author":"((?:[^"\\]|\\.)*)"/.exec(part)?.[1] ?? ''}"`); } catch { /* the number is what matters */ }
-  return Number.isSafeInteger(views) ? { views, author: author.slice(0, 40) } : null;
+  const word = name => { try { return JSON.parse(`"${new RegExp(`"${name}":"((?:[^"\\\\]|\\\\.)*)"`).exec(part)?.[1] ?? ''}"`); } catch { return ''; } }; // the number is what matters
+  return Number.isSafeInteger(views) ? { views, author: word('author').slice(0, 40), title: said(word('title')) } : null;
 }
 
 const BROWSER = { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36', 'Accept-Language': 'en-US,en;q=0.8' };
@@ -108,6 +123,14 @@ export async function savePosts(sql, posts) {
     SELECT key,ref,url,platform,title,at::timestamptz FROM jsonb_to_recordset($1::jsonb) AS t(key text,ref text,url text,platform text,title text,at text)
     ON CONFLICT(key) DO UPDATE SET title=EXCLUDED.title WHERE mc_xvisor_posts.title='' AND EXCLUDED.title<>'' AND mc_xvisor_posts.ref=EXCLUDED.ref`, [JSON.stringify([...rows.values()])]);
 }
+/* A clip belongs to a referral code once Lucky has confirmed it. Until then it belongs to the myClover ID itself, so someone who
+   only signed up can paste links at once. 'U-…' never leaves this database: it is not a referral code and never goes to the Sheet. */
+export const ownRef = userId => 'U-' + createHash('sha256').update(`xvisor-own|${userId}`).digest('hex').slice(0, 20).toUpperCase();
+export const refOf = (userId, link) => (link?.verified ? link.ref : ownRef(userId));
+export const postCount = async (sql, ref) => int((await sql.query('SELECT count(*)::int n FROM mc_xvisor_posts WHERE ref=$1', [ref]))[0]?.n);
+// the code was confirmed: what was pasted before moves to it. → the moved posts, for the Sheet
+export const claimPosts = (sql, userId, ref) => sql.query('UPDATE mc_xvisor_posts SET ref=$2 WHERE ref=$1 RETURNING url,platform,title', [ownRef(userId), ref]);
+
 export async function saveViews(sql, key, views, source, author = '') {
   await sql.query(`WITH p AS (UPDATE mc_xvisor_posts SET views=$2,source=$3,author=CASE WHEN $4='' THEN author ELSE $4 END,views_at=now(),tried_at=now() WHERE key=$1 RETURNING key)
     INSERT INTO mc_xvisor_post_views(key,day,views,source) SELECT key,(now() AT TIME ZONE 'Asia/Bangkok')::date,$2,$3 FROM p
@@ -208,22 +231,23 @@ export async function leaveTeam(sql, userId) {
 /* ---------- สำหรับ Lucky Command Center ใน Office ---------- */
 // everyone with a myClover ID who linked Lucky, went to school, joined a team or was seen since the notice. No e-mail, no team messages.
 export async function hubFeed(sql) {
-  const [members, posts, days, reviews] = await Promise.all([
-    sql.query(`SELECT a.display_name,a.member_no,l.ref,l.verified,l.linked_at,t.name team,v.days,v.hits,v.last_at
+  const [members, posts, days, reviews, own] = await Promise.all([
+    sql.query(`SELECT a.id,a.display_name,a.member_no,l.ref,l.verified,l.linked_at,t.name team,v.days,v.hits,v.last_at
       FROM mc_accounts a LEFT JOIN mc_xvisor_links l ON l.user_id=a.id
       LEFT JOIN mc_xvisor_team_members m ON m.user_id=a.id LEFT JOIN mc_xvisor_teams t ON t.id=m.team_id
       LEFT JOIN (SELECT user_id,count(DISTINCT day)::int days,sum(hits)::int hits,max(last_at) last_at FROM mc_member_visits WHERE day > current_date - 30 AND path LIKE '/xvisor/%' GROUP BY user_id) v ON v.user_id=a.id
       WHERE l.user_id IS NOT NULL OR m.user_id IS NOT NULL OR v.user_id IS NOT NULL OR EXISTS (SELECT 1 FROM mc_training_watch w WHERE w.user_id=a.id) LIMIT 5000`),
-    sql.query('SELECT ref,url,platform,title,reported_at,views,source,author,views_at FROM mc_xvisor_posts WHERE views IS NOT NULL ORDER BY views DESC LIMIT 5000'),
-    sql.query(`SELECT p.ref,p.key,p.reported_at,v.day::text AS day,v.views FROM mc_xvisor_post_views v JOIN mc_xvisor_posts p ON p.key=v.key WHERE v.day > current_date - 60 ORDER BY v.day LIMIT 50000`),
+    sql.query("SELECT ref,url,platform,title,reported_at,views,source,author,views_at FROM mc_xvisor_posts WHERE views IS NOT NULL AND ref NOT LIKE 'U-%' ORDER BY views DESC LIMIT 5000"),
+    sql.query(`SELECT p.ref,p.key,p.reported_at,v.day::text AS day,v.views FROM mc_xvisor_post_views v JOIN mc_xvisor_posts p ON p.key=v.key WHERE v.day > current_date - 60 AND p.ref NOT LIKE 'U-%' ORDER BY v.day LIMIT 50000`),
     sql.query("SELECT ref,state,revision,note,payload->>'job' AS job,created_at,updated_at FROM mc_lucky_reviews ORDER BY updated_at DESC LIMIT 1000"),
+    sql.query("SELECT ref,count(*)::int posts,COALESCE(sum(views),0)::bigint views FROM mc_xvisor_posts WHERE ref LIKE 'U-%' GROUP BY ref"), // pasted by people Lucky has not confirmed yet
   ]);
   const today = bangkokDay(Date.now()), byKey = new Map();
   for (const d of days) { if (!byKey.has(d.key)) byKey.set(d.key, { ref: d.ref, day: bangkokDay(d.reported_at), rows: [] }); byKey.get(d.key).rows.push({ day: d.day, views: int(d.views) }); }
-  const week = {};
+  const week = {}, pasted = new Map(own.map(o => [o.ref, o]));
   for (const p of byKey.values()) week[p.ref] = (week[p.ref] || 0) + gained(p, p.rows, today);
   return {
-    members: members.map(m => ({ name: m.display_name || '', memberNo: m.member_no || '', ref: m.ref || '', verified: m.verified === true, linkedAt: iso(m.linked_at), team: m.team || '', visitDays: int(m.days), visits: int(m.hits), lastVisit: iso(m.last_at) })),
+    members: members.map(m => ({ name: m.display_name || '', memberNo: m.member_no || '', ref: m.ref || '', verified: m.verified === true, linkedAt: iso(m.linked_at), team: m.team || '', pasted: int(pasted.get(ownRef(m.id))?.posts), pastedViews: int(pasted.get(ownRef(m.id))?.views), visitDays: int(m.days), visits: int(m.hits), lastVisit: iso(m.last_at) })),
     posts: posts.map(p => ({ ref: p.ref, url: p.url, platform: p.platform, title: p.title, at: iso(p.reported_at), views: int(p.views), source: p.source, author: p.author, viewsAt: iso(p.views_at) })),
     reviews: reviews.map(r => ({ ref: r.ref, job: r.job || '', state: r.state, revision: int(r.revision) || 1, note: r.note || '', sentAt: iso(r.created_at), at: iso(r.updated_at) })),
     week: Object.entries(week).map(([ref, views]) => ({ ref, views })),

@@ -364,6 +364,11 @@
       "permanent": false
     },
     {
+      "source": "/xvisor/connect",
+      "destination": "/xvisor/connect/",
+      "permanent": false
+    },
+    {
       "source": "/xvisor/training",
       "destination": "/xvisor/training/",
       "permanent": false
@@ -880,6 +885,19 @@
     }
   ],
   "headers": [
+    {
+      "source": "/xvisor/connect/",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "frame-ancestors 'none'"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
     {
       "source": "/(xircle|routinex|guild|fitness|clover20|ai-career|hf)",
       "headers": [
@@ -1712,6 +1730,30 @@
   ],
   "rewrites": [
     {
+      "source": "/mcp",
+      "destination": "/api/xvisor-mcp?p=mcp"
+    },
+    {
+      "source": "/mcp/token",
+      "destination": "/api/xvisor-mcp?p=token"
+    },
+    {
+      "source": "/mcp/register",
+      "destination": "/api/xvisor-mcp?p=register"
+    },
+    {
+      "source": "/.well-known/oauth-protected-resource",
+      "destination": "/api/xvisor-mcp?p=resource"
+    },
+    {
+      "source": "/.well-known/oauth-protected-resource/mcp",
+      "destination": "/api/xvisor-mcp?p=resource"
+    },
+    {
+      "source": "/.well-known/oauth-authorization-server",
+      "destination": "/api/xvisor-mcp?p=server"
+    },
+    {
       "source": "/review/",
       "destination": "https://cloverx-review.vercel.app/review/"
     },
@@ -2081,6 +2123,9 @@
       "maxDuration": 30
     },
     "api/xvisor-hub.js": {
+      "maxDuration": 30
+    },
+    "api/xvisor-mcp.js": {
       "maxDuration": 30
     },
     "api/xvisor-training.js": {

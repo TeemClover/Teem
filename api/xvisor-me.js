@@ -14,7 +14,7 @@ import { currentUser, database } from './_lib/core.js';
 import { cleanRef, ensureShareStatSchema, sameOrigin } from './_lib/share-stat.js';
 import { INBOX_URL } from './xvisor-send.js';
 import { ensureTraining, schoolSummary, watchRows } from './_lib/xvisor-training.js';
-import { ensureHub, savePosts } from './_lib/xvisor-hub.js';
+import { claimPosts, ensureHub, postCount, refOf, savePosts } from './_lib/xvisor-hub.js';
 
 export const GOAL = 7;
 const HOURLY_LIMIT = 60;
@@ -96,6 +96,14 @@ export function createHandler({ key = process.env.LUCKY_FEED_KEY?.trim(), connec
     const r = await fetchImpl(INBOX_URL, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ action: 'report', ref, ...fields }).toString(), redirect: 'follow' });
     return r.json();
   }
+  async function tellSheet(ref, posts) {
+    const queue = posts.slice();
+    await Promise.all([1, 2, 3, 4, 5].map(async () => {
+      for (let p = queue.shift(); p; p = queue.shift()) await fetchImpl(INBOX_URL, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ action: 'post', ref, url: p.url, platform: p.platform, title: p.title }).toString(), redirect: 'follow' }).catch(() => null);
+    }));
+  }
+  // clips Lucky was told about and links the person pasted are often the same clips, so the larger number counts, never the sum
+  const seven = async (sql, ref, w) => progress(Math.max(int(w.clips), await postCount(sql, ref)));
   // the desk (/api/xvisor-hub) reads posts and counts from our database, so it opens at once and teammates never wait for the Sheet
   async function keep(sql, user, row, w) {
     if (!row?.verified) return;
@@ -105,10 +113,10 @@ export function createHandler({ key = process.env.LUCKY_FEED_KEY?.trim(), connec
         ON CONFLICT(user_id) DO UPDATE SET clips=EXCLUDED.clips,posts=EXCLUDED.posts,updated_at=now()`, [user.id, w.clips, w.posts]);
     } catch (error) { console.error(JSON.stringify({ route: 'xvisor-me', event: 'keep', code: error?.code || 'UNAVAILABLE' })); }
   }
-  const view = (user, row, w) => {
+  const view = (user, row, w, p) => {
     const base = { ok: true, user: { displayName: user.displayName, memberNo: user.memberNo }, linked: !!row };
     if (!row) return base;
-    const seen = { ...base, ref: row.ref, verified: row.verified, ...progress(w.clips), updated: w.updated };
+    const seen = { ...base, ref: row.ref, verified: row.verified, ...p, made: int(w.clips), updated: w.updated };
     if (!row.verified) return seen;
     const { name, nickname, channels, board, points, level, edits, posts, clipList, postList } = w;
     return { ...seen, name, nickname, channels, board, points, level, edits, posts, clipList, postList };
@@ -156,7 +164,7 @@ export function createHandler({ key = process.env.LUCKY_FEED_KEY?.trim(), connec
           if (!links) return reply(503, { ok: false, error: 'CLIPS_NOT_READY' });
           return reply(200, { ...base, open: true, latest: newest, ...links });
         }
-        const p = progress(w.clips);
+        const p = await seven(sql, ref, w);
         // the X-VISOR school (/xvisor/training/): what this person finished watching, so Lucky can carry on from there
         const training = rows.length ? schoolSummary(await watchRows(sql, rows[0].user_id)) : null;
         // what waits on the person's desk (/xvisor/me/): clips the team sent back, teammates asking, and the views counted so far
@@ -174,7 +182,7 @@ export function createHandler({ key = process.env.LUCKY_FEED_KEY?.trim(), connec
       let row = await own();
       if (req.method === 'GET' && !row) return reply(200, view(user, null));
       if (await limited(`user|${user.id}`)) return reply(429, { ok: false, error: 'TOO_MANY' });
-      if (req.method === 'GET') { const w = await work(row.ref, ''); await keep(sql, user, row, w); return reply(200, view(user, row, w)); }
+      if (req.method === 'GET') { const w = await work(row.ref, ''); await keep(sql, user, row, w); return reply(200, view(user, row, w, await seven(sql, refOf(user.id, row), w))); }
 
       if (body.action === 'unlink') {
         await sql.query('DELETE FROM mc_xvisor_links WHERE user_id=$1', [user.id]);
@@ -200,7 +208,9 @@ export function createHandler({ key = process.env.LUCKY_FEED_KEY?.trim(), connec
         // the team sees every new link in the log tab, so a wrong one can be found
         if (verified && !row?.verified) await report(ref, { note: `เชื่อม myClover ID ${user.memberNo || ''}`.trim() }).catch(() => null);
         await keep(sql, user, { ref, verified }, w);
-        return reply(200, view(user, { ref, verified }, w));
+        // links pasted before the code was confirmed now belong to it; the team's Sheet hears about them too
+        if (verified) await tellSheet(ref, await claimPosts(sql, user.id, ref));
+        return reply(200, view(user, { ref, verified }, w, await seven(sql, refOf(user.id, { ref, verified }), w)));
       }
       if (body.action === 'save') {
         const displayName = line(body.displayName, 80);
@@ -216,7 +226,7 @@ export function createHandler({ key = process.env.LUCKY_FEED_KEY?.trim(), connec
           if (!saved?.ok) return reply(502, { ok: false, error: 'SAVE_FAILED' });
           Object.assign(w, { nickname: next.nickname || w.nickname, channels: next.channels || w.channels, board: next.board });
         }
-        return reply(200, view(user, row, w));
+        return reply(200, view(user, row, w, await seven(sql, refOf(user.id, row), w)));
       }
       return reply(400, { ok: false, error: 'INVALID_DATA' });
     } catch (error) {
