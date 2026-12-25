@@ -237,3 +237,15 @@ body:has(#web-desk[open], #guide-map[open]) { overflow: hidden; }
   .front-door:has(.my-learning-entry) .brand span { display:none }
   .front-door:has(.my-learning-entry) .music { top:max(12px,env(safe-area-inset-top)) }
 }
+/* Phones: one calm row. The company link is in the closing section too, so here it gives its place to the
+   clover counter, which the music button used to cover. */
+@media (max-width:480px) {
+  .front-door .topbar .company-link { display:none }
+  .front-door .tools { gap:7px; padding-right:51px }
+  .front-door .tools > * { white-space:nowrap; flex:none }
+  .front-door .tools:has(.my-learning-entry) .xvisor-entry { padding:4px }
+  .front-door .tools:has(.my-learning-entry) .xvisor-entry span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+}
+@media (max-width:350px) {
+  .front-door .tools:has(.my-learning-entry) .leaves { display:none }
+}
