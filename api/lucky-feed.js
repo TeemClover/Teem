@@ -136,13 +136,15 @@ export function createHandler({ env = process.env, connect = database, fetchImpl
     let sql = null;
     try { sql = connect(); } catch { sql = null; }
 
+    const began = Date.now();
+    const reading = attempt('inbox', async () => {
+      const r = await fetchImpl(`${INBOX_URL}?action=dashboard&key=${encodeURIComponent(key)}${fresh ? '&fresh=1' : ''}`, { redirect: 'follow' });
+      const d = await r.json();
+      if (!d || d.ok !== true) throw new Error(d?.error || 'INBOX_ERROR');
+      return d;
+    }, EMPTY_INBOX);
     const [inbox, share, github, rels, history, training, counted] = await Promise.all([
-      attempt('inbox', async () => {
-        const r = await fetchImpl(`${INBOX_URL}?action=dashboard&key=${encodeURIComponent(key)}${fresh ? '&fresh=1' : ''}`, { redirect: 'follow' });
-        const d = await r.json();
-        if (!d || d.ok !== true) throw new Error(d?.error || 'INBOX_ERROR');
-        return d;
-      }, EMPTY_INBOX),
+      reading,
       attempt('share', async () => { if (!sql) throw new Error('NO_DATABASE'); return shareStats(sql); }, { since: '', days: [], byRef: [], byRefDay: [] }),
       attempt('github', async () => {
         const g = await githubTraffic({ sql, token: String(env.GITHUB_TRAFFIC_TOKEN || '').trim(), fetchImpl });
@@ -161,11 +163,17 @@ export function createHandler({ env = process.env, connect = database, fetchImpl
         // a name, a member number and the numbers: the account's own id stays here
         return (await everyone(sql)).map(({ userId, ...person }) => person);
       }, []),
-      attempt('views', async () => { if (!sql) throw new Error('NO_DATABASE'); await ensureHub(sql); return refreshViews(sql, { limit: 16, ...(read ? { read } : {}) }); }, null),
+      // the Sheet's posts are saved first, so a post reported today is read today. Office waits 25 s for all of this: reading stops 14 s in.
+      attempt('views', async () => {
+        if (!sql) throw new Error('NO_DATABASE');
+        const { posts } = await reading;
+        await ensureHub(sql); await savePosts(sql, posts || []);
+        return refreshViews(sql, { limit: 16, budget: Math.max(0, 14000 - (Date.now() - began)), ...(read ? { read } : {}) });
+      }, null),
     ]);
     const hub = await attempt('hub', async () => {
       if (!sql) throw new Error('NO_DATABASE');
-      await ensureHub(sql); await ensureVisits(sql); await ensureTraining(sql); await initReviews(sql); await savePosts(sql, inbox.posts || []);
+      await ensureHub(sql); await ensureVisits(sql); await ensureTraining(sql); await initReviews(sql);
       return hubFeed(sql);
     }, { members: [], posts: [], week: [], reviews: [] });
 
