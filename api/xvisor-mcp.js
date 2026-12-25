@@ -43,7 +43,7 @@ export const TOOLS = [
   tool('add_clip', 'เพิ่มลิงก์คลิป', 'Use this when the user gives a link to a clip they posted themselves on TikTok, YouTube, Instagram, Facebook or Threads. Saves it and reads its views at once where the site shows them (TikTok, YouTube).',
     { url: { type: 'string', description: 'https link to one clip, not to a channel', maxLength: 500 }, title: { type: 'string', description: 'Short name of the clip, only if the user gave one', maxLength: 200 } }, ['url'], { openWorldHint: true }),
   tool('refresh_views', 'อ่านยอดใหม่', 'Use this when the user wants the newest view counts. Reads TikTok and YouTube again, each clip at most once an hour.', {}, [], { openWorldHint: true }),
-  tool('set_views', 'กรอกยอดวิว', 'Use this when the user states the view count, or shows a screenshot of it, for an Instagram, Facebook or Threads clip that cannot be read automatically. Never guess the number; ask if it is unclear. Get the id from my_clips.',
+  tool('set_views', 'กรอกยอดวิว', 'Use this when the user states the view count, or shows a screenshot of it, for a clip whose views could not be read automatically (Instagram, Facebook, Threads, or a TikTok clip that hides them; views is null in my_clips). Never guess the number; ask if it is unclear. Get the id from my_clips.',
     { id: { type: 'string', description: 'id from my_clips', maxLength: 64 }, views: { type: 'integer', minimum: 0, maximum: 2000000000 } }, ['id', 'views'], {}),
 ];
 const ACTION = { add_clip: 'post', refresh_views: 'views', set_views: 'views-set' };

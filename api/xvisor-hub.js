@@ -12,7 +12,7 @@ import { currentUser, database } from './_lib/core.js';
 import { ensureShareStatSchema, sameOrigin } from './_lib/share-stat.js';
 import { initReviews } from './_lib/lucky-reviews.js';
 import { ensureTraining, schoolSummary, watchRows } from './_lib/xvisor-training.js';
-import { canRead, cleanCode, ensureHub, isClip, leaveTeam, memberOf, newCode, newId, postCount, postKey, readViews, refOf, refreshViews, REPLY_MAX, savePosts, saveViews, TEAM_MAX, teamRoom, viewRoom, WORK_MAX } from './_lib/xvisor-hub.js';
+import { canRead, cleanCode, ensureHub, isClip, leaveTeam, memberOf, nameFor, newCode, newId, postCount, postKey, readViews, refOf, refreshViews, REPLY_MAX, savePosts, saveViews, TEAM_MAX, teamRoom, viewRoom, WORK_MAX } from './_lib/xvisor-hub.js';
 import { INBOX_URL, platformOf } from './xvisor-send.js';
 import { LINK_SCHEMA, progress } from './xvisor-me.js';
 
@@ -99,7 +99,7 @@ export function createHandler({ connect = database, userOf = currentUser, ensure
     async 'team-look'(sql, user, body) {
       const t = (await sql.query(`SELECT t.name,a.display_name owner,(SELECT count(*) FROM mc_xvisor_team_members WHERE team_id=t.id)::int size FROM mc_xvisor_teams t LEFT JOIN mc_accounts a ON a.id=t.owner_id WHERE t.code=$1`, [cleanCode(body.code)]))[0];
       if (!t) throw new Problem(404, 'BAD_CODE');
-      return { ok: true, look: { name: t.name, owner: t.owner || '', size: Number(t.size) } };
+      return { ok: true, look: { name: t.name, owner: nameFor(t.owner), size: Number(t.size) } };
     },
     async 'team-join'(sql, user, body) {
       if (await memberOf(sql, user.id)) throw new Problem(409, 'IN_TEAM');

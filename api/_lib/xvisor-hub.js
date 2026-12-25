@@ -191,6 +191,9 @@ export const newId = () => randomUUID().replace(/-/g, '');
 
 export const memberOf = async (sql, userId) => (await sql.query(`SELECT m.id,m.team_id,t.name,t.code,t.owner_id FROM mc_xvisor_team_members m JOIN mc_xvisor_teams t ON t.id=m.team_id WHERE m.user_id=$1`, [userId]))[0] || null;
 
+// some people typed their whole e-mail as their name; nobody else may see it
+export const nameFor = v => { const name = String(v || '').trim(); return !name || name.includes('@') ? 'สมาชิก' : name; };
+
 export async function teamRoom(sql, userId, lessons) {
   const me = await memberOf(sql, userId);
   if (!me) return null;
@@ -205,12 +208,15 @@ export async function teamRoom(sql, userId, lessons) {
     sql.query(`SELECT r.work_id,r.user_id,r.text,r.created_at,a.display_name FROM mc_xvisor_team_replies r JOIN mc_xvisor_team_work w ON w.id=r.work_id LEFT JOIN mc_accounts a ON a.id=r.user_id
       WHERE w.team_id=$1 AND w.id IN (SELECT id FROM mc_xvisor_team_work WHERE team_id=$1 ORDER BY done, updated_at DESC LIMIT 60) ORDER BY r.created_at LIMIT 1500`, [me.team_id]),
   ]);
-  const owner = me.owner_id === userId, name = row => row.display_name || 'สมาชิก';
+  const owner = me.owner_id === userId, name = row => nameFor(row.display_name), who = members.map(m => ownRef(m.user_id));
+  // links a member pasted before Lucky confirmed their code count in the team's numbers too
+  const pasted = new Map((await sql.query('SELECT ref,count(*)::int posts,COALESCE(sum(views),0)::bigint views FROM mc_xvisor_posts WHERE ref=ANY($1) GROUP BY ref', [who])).map(o => [o.ref, o]));
+  const more = (m, key) => int(m[key]) + int(pasted.get(ownRef(m.user_id))?.[key]), toOf = id => { const m = members.find(x => x.id === id); return m ? name(m) : ''; };
   return {
     name: me.name, code: me.code, owner, me: me.id, lessons,
-    members: members.map(m => ({ id: m.id, name: name(m), you: m.user_id === userId, owner: m.user_id === me.owner_id, clips: int(m.clips), posts: int(m.posts), views: int(m.views), lessons: int(m.lessons) })),
+    members: members.map(m => ({ id: m.id, name: name(m), you: m.user_id === userId, owner: m.user_id === me.owner_id, clips: int(m.clips), posts: more(m, 'posts'), views: more(m, 'views'), lessons: int(m.lessons) })),
     work: work.map(w => ({ id: w.id, by: name(w), mine: w.user_id === userId, canDelete: owner || w.user_id === userId, forYou: w.to_id === me.id,
-      to: (members.find(m => m.id === w.to_id) || {}).display_name || '', text: w.text, url: w.url, done: w.done === true, at: iso(w.created_at),
+      to: toOf(w.to_id), text: w.text, url: w.url, done: w.done === true, at: iso(w.created_at),
       replies: replies.filter(r => r.work_id === w.id).map(r => ({ by: name(r), mine: r.user_id === userId, text: r.text, at: iso(r.created_at) })) })),
   };
 }
@@ -247,7 +253,7 @@ export async function hubFeed(sql) {
   const week = {}, pasted = new Map(own.map(o => [o.ref, o]));
   for (const p of byKey.values()) week[p.ref] = (week[p.ref] || 0) + gained(p, p.rows, today);
   return {
-    members: members.map(m => ({ name: m.display_name || '', memberNo: m.member_no || '', ref: m.ref || '', verified: m.verified === true, linkedAt: iso(m.linked_at), team: m.team || '', pasted: int(pasted.get(ownRef(m.id))?.posts), pastedViews: int(pasted.get(ownRef(m.id))?.views), visitDays: int(m.days), visits: int(m.hits), lastVisit: iso(m.last_at) })),
+    members: members.map(m => ({ name: nameFor(m.display_name), memberNo: m.member_no || '', ref: m.ref || '', verified: m.verified === true, linkedAt: iso(m.linked_at), team: m.team || '', pasted: int(pasted.get(ownRef(m.id))?.posts), pastedViews: int(pasted.get(ownRef(m.id))?.views), visitDays: int(m.days), visits: int(m.hits), lastVisit: iso(m.last_at) })),
     posts: posts.map(p => ({ ref: p.ref, url: p.url, platform: p.platform, title: p.title, at: iso(p.reported_at), views: int(p.views), source: p.source, author: p.author, viewsAt: iso(p.views_at) })),
     reviews: reviews.map(r => ({ ref: r.ref, job: r.job || '', state: r.state, revision: int(r.revision) || 1, note: r.note || '', sentAt: iso(r.created_at), at: iso(r.updated_at) })),
     week: Object.entries(week).map(([ref, views]) => ({ ref, views })),

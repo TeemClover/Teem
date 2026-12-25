@@ -502,7 +502,7 @@ body:has(#desk:not([hidden])) .bar{background:#04100b}
     e.preventDefault(); const f = e.target, had = new Set((desk?.views?.posts || []).map(p => p.id)), j = await act({ action: 'post', url: f.elements.url.value.trim() }, $('addSay'), '', e.submitter);
     if (!j) return; f.reset();
     const p = j.views.posts.find(x => !had.has(x.id));
-    $('addSay').textContent = !p ? 'ลิงก์นี้มีอยู่แล้ว' : p.views !== null ? `คลิปนี้ ${num(p.views)} วิว` : p.auto ? 'เก็บลิงก์แล้ว ยังอ่านยอดไม่ได้ตอนนี้ กด "อ่านยอดใหม่" ในแท็บยอดวิวอีกครั้ง' : 'เก็บลิงก์แล้ว ช่องนี้พี่กรอกยอดเองได้ในแท็บยอดวิว';
+    $('addSay').textContent = !p ? 'ลิงก์นี้มีอยู่แล้ว' : p.views !== null ? `คลิปนี้ ${num(p.views)} วิว` : p.auto ? `เก็บลิงก์แล้ว นับเป็นหนึ่งคลิปแล้ว ${PLAT[p.platform] || 'หน้านี้'} ยังไม่เปิดยอดให้อ่าน พี่กรอกเองได้ในแท็บยอดวิว` : 'เก็บลิงก์แล้ว ช่องนี้พี่กรอกยอดเองได้ในแท็บยอดวิว';
   });
 
   $('edit').addEventListener('submit', async event => {
