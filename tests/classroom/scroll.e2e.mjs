@@ -39,7 +39,7 @@ async function idle(page, label) {
 
 try {
   // These pages embed assets to work independently; fixing only an asset leaves production broken.
-  for (const [file, name] of [['season-commands.html', 'command-deck.js'], ['prompts.html', 'course-learning-journey.js']]) {
+  for (const [file, name] of [['season-commands.html', 'command-deck.js']]) {
     const html = await readFile(path.join(root, 'classroom', file), 'utf8');
     const embedded = html.match(new RegExp(`<script[^>]*data-self-contained="${name.replaceAll('.', '\\.')}"[^>]*>([\\s\\S]*?)<\\/script>`));
     assert.ok(embedded, `Missing embedded ${name}`);
@@ -67,14 +67,12 @@ try {
     page.on('pageerror', error => report.errors.push(error.message));
     if (width === 390) await (await context.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', {rate:4});
     await page.goto(base + '/classroom/', {waitUntil:'domcontentloaded'});
-    await page.locator('#pathBtn').click();
-    assert.equal(await page.locator('#pathBtn').getAttribute('aria-expanded'), 'true');
     await page.mouse.wheel(0, 700);
     await page.waitForTimeout(300);
     assert.ok(await page.evaluate(() => scrollY > 0));
     await page.locator('a.lesson[data-item="prompts"]').click();
-    // Lesson 5 opens on its hub; the command deck is part 5.1.
-    await page.locator('#route1').waitFor();
+    // Lesson 5, step 1 leads to the command deck.
+    assert.equal(await page.locator('#step-1 .q-open-main').getAttribute('href'), '/classroom/season-commands.html');
     await page.goto(new URL('season-commands.html', page.url()).href);
     await page.locator('#deckCards .dc').first().waitFor();
     await page.waitForTimeout(1600);
