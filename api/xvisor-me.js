@@ -14,7 +14,8 @@ import { currentUser, database } from './_lib/core.js';
 import { cleanRef, ensureShareStatSchema, sameOrigin } from './_lib/share-stat.js';
 import { INBOX_URL } from './xvisor-send.js';
 import { ensureTraining, schoolSummary, watchRows } from './_lib/xvisor-training.js';
-import { claimPosts, ensureHub, postCount, refOf, savePosts } from './_lib/xvisor-hub.js';
+import { filePosts, initReviews } from './_lib/lucky-reviews.js';
+import { claimPosts, clipCount, ensureHub, refOf, savePosts } from './_lib/xvisor-hub.js';
 
 export const GOAL = 7;
 const HOURLY_LIMIT = 60;
@@ -53,6 +54,8 @@ export function clipLinks(raw) {
   } catch { return null; }
 }
 
+// made = new clips Lucky sent in for this person · counted = pasted links the team confirmed · waiting = pasted links the team has not looked at
+export const tally = (made, { counted, waiting }) => ({ ...progress(Math.max(made, counted)), waiting });
 export function progress(clips) {
   const n = int(clips);
   return { clips: n, goal: GOAL, need: Math.max(0, GOAL - n), unlocked: n >= GOAL };
@@ -79,7 +82,7 @@ export function workOf(data, ref, machine) {
 
 export function createHandler({ key = process.env.LUCKY_FEED_KEY?.trim(), connect = database, ensure = ensureShareStatSchema, userOf = currentUser, fetchImpl = globalThis.fetch, latest = latestVersion, clips = () => process.env.XVISOR_CLIPS } = {}) {
   let ready;
-  const prepare = sql => (ready ||= (async () => { await ensure(sql); for (const q of LINK_SCHEMA) await sql.query(q); await ensureTraining(sql); await ensureHub(sql); })().catch(e => { ready = null; throw e; }));
+  const prepare = sql => (ready ||= (async () => { await ensure(sql); for (const q of LINK_SCHEMA) await sql.query(q); await ensureTraining(sql); await ensureHub(sql); await initReviews(sql); })().catch(e => { ready = null; throw e; }));
 
   async function work(ref, machine) {
     if (!key) throw Object.assign(new Error('NOT_CONFIGURED'), { code: 'NOT_CONFIGURED' });
@@ -103,7 +106,10 @@ export function createHandler({ key = process.env.LUCKY_FEED_KEY?.trim(), connec
     }));
   }
   // clips Lucky was told about and links the person pasted are often the same clips, so the larger number counts, never the sum
-  const seven = async (sql, ref, w) => progress(Math.max(int(w.clips), await postCount(sql, ref)));
+  const seven = async (sql, ref, w) => {
+    if (!ref.startsWith('U-')) await filePosts(sql, { ref });
+    return tally(int(w.clips), await clipCount(sql, ref));
+  };
   // the desk (/api/xvisor-hub) reads posts and counts from our database, so it opens at once and teammates never wait for the Sheet
   async function keep(sql, user, row, w) {
     if (!row?.verified) return;
@@ -169,8 +175,8 @@ export function createHandler({ key = process.env.LUCKY_FEED_KEY?.trim(), connec
         const training = rows.length ? schoolSummary(await watchRows(sql, rows[0].user_id)) : null;
         // what waits on the person's desk (/xvisor/me/): clips the team sent back, teammates asking, and the views counted so far
         const desk = rows.length ? (await sql.query(`SELECT
-            (SELECT COALESCE(sum(views),0) FROM mc_xvisor_posts WHERE ref=$1)::bigint views,
-            (SELECT count(*) FROM mc_xvisor_posts WHERE ref=$1 AND views IS NULL)::int uncounted,
+            (SELECT COALESCE(sum(views),0) FROM mc_xvisor_posts WHERE ref=$1 AND own<>'no')::bigint views,
+            (SELECT count(*) FROM mc_xvisor_posts WHERE ref=$1 AND views IS NULL AND own<>'no')::int uncounted,
             (SELECT count(*) FROM mc_xvisor_team_work w JOIN mc_xvisor_team_members m ON m.team_id=w.team_id WHERE m.user_id=$2 AND w.to_id=m.id AND NOT w.done)::int asked`, [ref, rows[0].user_id]))[0] : null;
         return reply(200, { ok: true, ref, linked: rows.length > 0, ...p, unlocked: rows.length > 0 && p.unlocked, training,
           desk: desk && { url: 'https://www.myclover.com/xvisor/me/', views: int(desk.views), uncounted: int(desk.uncounted), asked: int(desk.asked) } });

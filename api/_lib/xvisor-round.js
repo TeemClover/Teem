@@ -48,7 +48,7 @@ async function read(sql, rounds, userId, today) {
   const people = await sql.query(`${MEMBERS} WHERE r.round_id=ANY($1::text[]) ORDER BY r.joined_at LIMIT 3000`, [rounds.map(r => r.id)]);
   const first = rounds.map(r => String(r.start_day)).sort()[0];
   const posts = people.length ? await sql.query(`SELECT key,ref,url,platform,title,reported_at,views FROM mc_xvisor_posts
-    WHERE ref=ANY($1::text[]) AND reported_at >= ($2::date - interval '1 day') ORDER BY reported_at DESC LIMIT 5000`, [refs(people), first]) : [];
+    WHERE ref=ANY($1::text[]) AND own<>'no' AND reported_at >= ($2::date - interval '1 day') ORDER BY reported_at DESC LIMIT 5000`, [refs(people), first]) : [];
   const seen = [], byRound = new Map(rounds.map(r => [r.id, []]));
   for (const m of people) byRound.get(m.round_id)?.push(m);
   const out = rounds.map(r => {

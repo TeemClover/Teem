@@ -97,7 +97,7 @@ const PLACES = [
   ['/xvisor/training/', 'ห้องเรียน', 'training', '<path d="M3 9.5 12 5l9 4.5-9 4.5z"/><path d="M7 12v4.5c3 2.4 7 2.4 10 0V12M21 9.5V15"/>'],
   ['/xvisor/team/', 'ทีม', 'team', '<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19c.4-3.6 2.8-5.4 6-5.4s5.6 1.8 6 5.4M15.5 5.6a3.2 3.2 0 0 1 0 5.8M17.5 14c2.1.7 3.3 2.4 3.5 5"/>'],
   ['/xvisor/#start', 'ลัคกี้', 'lucky', '<rect x="4" y="7" width="16" height="12" rx="5"/><path d="M12 7V4M9.5 12v2M14.5 12v2"/>'],
-  ['/xvisor/me/', 'โต๊ะของฉัน', 'me', '<path d="M4 20V11M10 20V5M16 20v-7M21 20H3"/>'],
+  ['/xvisor/me/', 'ออฟฟิศ', 'me', '<path d="M4 20V11M10 20V5M16 20v-7M21 20H3"/>'],
 ];
 const LUCKY = new Set(['tools', 'code', 'ultra', 'pocket', 'assets', 'home']);
 const bar = (current, extra = '') => `<header class="xc-bar">

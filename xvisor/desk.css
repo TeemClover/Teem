@@ -73,3 +73,12 @@ body:has(#desk:not([hidden])) .bar{background:#040b1f}
 @media(prefers-reduced-motion:reduce){.me-seven li.on svg{animation:none}}
 /* the team page: nothing to say yet means no gap */
 :is(#say,#coachStatus):empty{display:none}
+/* before sign-in: what the office gives · each clip: does it count yet */
+.me-sell{display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,360px);gap:22px 34px;align-items:center}
+.me-gain{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:12px}.me-gain li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:center;font-size:17px;line-height:1.5;color:#d7e8f9}
+.me-gain i{font-style:normal;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:26px;background:#1f3763}.me-gain b{display:block;font-size:20px;line-height:1.35;color:#fff}
+.me-demo{padding:16px;border-radius:22px;background:#040b1f;box-shadow:0 0 0 1px #7ab9fe55,0 18px 50px #2f7bff33;font-size:15px;color:#a8c2dd}.me-demo small{display:block;font-size:14px;color:#93afd7;margin-bottom:8px}
+.me-demo .n{display:flex;align-items:baseline;gap:10px;color:#fff}.me-demo .n b{font-size:38px;line-height:1.1}.me-demo .g{display:flex;gap:6px;margin:12px 0}.me-demo .g i{flex:1;height:10px;border-radius:9px;background:#28406d}.me-demo .g i.on{background:#7ab9fe}
+.me-demo p{margin:8px 0 0;padding:10px 12px;border-radius:14px;background:#131e37;font-size:16px;color:#fff}
+.me-chip{display:inline-block;margin-top:6px;padding:2px 10px;border-radius:99px;font-size:14px;font-weight:700;background:#28406d;color:#d7e8f9}.me-chip.ok{background:#7ab9fe;color:#060d22}.me-chip.no{background:#ffd166;color:#2b1d00}
+@media(max-width:820px){.me-sell{grid-template-columns:minmax(0,1fr)}}

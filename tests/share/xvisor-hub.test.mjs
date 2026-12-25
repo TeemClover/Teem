@@ -61,7 +61,9 @@ test('รหัสชวนทีมเดายาก และพิมพ์�
 });
 
 function world({ user = { id: 'u1', displayName: 'ศรี', memberNo: 'MY-1' }, link = null, read = async () => null } = {}) {
-  const w = { user, link, asked: [], sent: [], posts: [] };
+  const w = { user, link, asked: [], sent: [], posts: [], queue: [] };
+  // the same rule as COUNTS in api/_lib/xvisor-hub.js
+  const counts = x => x.own === 'yes' || (!x.own && Boolean(x.author) && w.posts.some(y => y.ref === x.ref && y.own === 'yes' && y.platform === x.platform && y.author === x.author));
   const sql = { async query(q, p = []) {
     w.asked.push([q, p]);
     if (/mc_share_stat_limits/.test(q)) return [{ hits: 1 }];
@@ -69,7 +71,12 @@ function world({ user = { id: 'u1', displayName: 'ศรี', memberNo: 'MY-1' }
     if (/^SELECT ref FROM mc_xvisor_posts WHERE key=\$1/.test(q)) return w.posts.filter(x => x.key === p[0]);
     if (/^SELECT key,url,source FROM mc_xvisor_posts WHERE key=\$1 AND ref=\$2/.test(q)) return w.posts.filter(x => x.key === p[0] && x.ref === p[1]);
     if (/^SELECT count\(\*\)::int n FROM mc_xvisor_posts WHERE ref=\$1/.test(q)) return [{ n: w.posts.filter(x => x.ref === p[0]).length }];
-    if (/^SELECT key,url,platform,title.* FROM mc_xvisor_posts WHERE ref=\$1/.test(q)) return w.posts.filter(x => x.ref === p[0]).map(x => ({ ...x, views: x.views ?? null }));
+    if (/^SELECT p\.key,p\.url,p\.platform.* FROM mc_xvisor_posts p WHERE p\.ref=\$1/.test(q)) return w.posts.filter(x => x.ref === p[0]).map(x => ({ ...x, views: x.views ?? null, counts: counts(x) }));
+    if (/^SELECT count\(\*\) FILTER/.test(q)) { const mine = w.posts.filter(x => x.ref === p[0]); return [{ counted: mine.filter(counts).length, waiting: mine.filter(x => !x.own && !counts(x)).length }]; }
+    if (/^SELECT 1 FROM mc_xvisor_posts WHERE own='yes'/.test(q)) return w.posts.filter(x => x.own === 'yes' && x.ref !== p[0] && x.platform === p[1] && x.author === p[2]);
+    if (/^SELECT key,url,title FROM mc_xvisor_posts WHERE ref=\$1 AND own=''/.test(q)) return w.posts.filter(x => x.ref === p[0] && !x.own && !x.review);
+    if (/^INSERT INTO mc_lucky_reviews/.test(q)) { w.queue.push({ id: p[0], ref: p[1], ...JSON.parse(p[2]) }); return []; }
+    if (/^UPDATE mc_xvisor_posts SET review=\$2 WHERE key=ANY/.test(q)) { for (const x of w.posts) if (p[0].includes(x.key)) x.review = p[1]; return []; }
     if (/^INSERT INTO mc_xvisor_posts/.test(q)) { for (const x of JSON.parse(p[0])) if (!w.posts.some(y => y.key === x.key)) w.posts.push({ ...x, reported_at: x.at, source: '' }); return []; }
     if (/^WITH p AS \(UPDATE mc_xvisor_posts SET views/.test(q)) { Object.assign(w.posts.find(x => x.key === p[0]), { views: p[1], source: p[2], author: p[3] }); return []; }
     if (/^DELETE FROM mc_xvisor_posts WHERE key=\$1 AND ref=\$2/.test(q)) { const gone = w.posts.filter(x => x.key === p[0] && x.ref === p[1]); w.posts = w.posts.filter(x => !gone.includes(x)); return gone; }
@@ -104,17 +111,22 @@ test('รหัสที่พิมพ์เองยังไม่ยืน�
   assert.equal(w.sent.length, 0);
 });
 
-test('มีแค่ myClover ID: แปะลิงก์แล้วเห็นยอดทันที นับถึง 7 ลิงก์ซ้ำไม่นับเพิ่ม และเอาออกได้', async () => {
+test('มีแค่ myClover ID: แปะลิงก์แล้วเห็นยอดทันทีและเข้าคิวทีม ทีมยืนยันแล้วจึงนับ คลิปต่อไปในช่องเดิมนับเอง', async () => {
   const w = world({ read: async () => ({ views: 1234, author: 'me', title: 'คลิปแรก' }) });
   let r = await w.call({ action: 'post', url: 'https://youtu.be/aaaaaaaaaa0' });
-  assert.deepEqual([r.ok, r.seven.clips, r.seven.need, r.views.total, r.views.posts[0].title], [true, 1, 6, 1234, 'คลิปแรก']);
-  r = await w.call({ action: 'post', url: 'https://www.youtube.com/shorts/aaaaaaaaaa0' }); assert.equal(r.seven.clips, 1);
+  assert.deepEqual([r.ok, r.seven.clips, r.seven.waiting, r.views.total, r.views.posts[0].title, r.views.posts[0].check], [true, 0, 1, 1234, 'คลิปแรก', 'wait']);
+  assert.deepEqual(w.queue.map(q => [q.kind, q.by, q.posts, q.rights]), [['clip', 'ศรี', ['https://youtu.be/aaaaaaaaaa0'], false]]);
+  r = await w.call({ action: 'post', url: 'https://www.youtube.com/shorts/aaaaaaaaaa0' }); assert.deepEqual([r.seven.waiting, w.queue.length], [1, 1]);
+  w.posts[0].own = 'yes'; r = await w.call(); assert.deepEqual([r.seven.clips, r.seven.waiting, r.views.posts[0].check], [1, 0, 'ok']);
   for (let i = 1; i < 7; i++) r = await w.call({ action: 'post', url: `https://youtu.be/aaaaaaaaaa${i}` });
-  assert.deepEqual([r.seven.clips, r.seven.unlocked], [7, true]);
+  assert.deepEqual([r.seven.clips, r.seven.unlocked, w.queue.length], [7, true, 7]);
   assert.ok(w.posts.every(p => p.ref === ownRef('u1'))); assert.equal(w.sent.length, 0);
-  r = await w.call({ action: 'post-delete', id: w.posts[0].key }); assert.equal(r.seven.clips, 6);
+  w.posts[6].own = 'no'; r = await w.call(); assert.deepEqual([r.seven.clips, r.views.total, r.views.posts[6].check], [6, 1234 * 6, 'no']);
+  r = await w.call({ action: 'post-delete', id: w.posts[5].key }); assert.equal(r.seven.clips, 5);
   const other = world({ user: { id: 'u2', displayName: 'อื่น' } }); other.posts.push(...w.posts);
   assert.equal((await other.call({ action: 'post', url: 'https://youtu.be/aaaaaaaaaa3' })).error, 'POST_TAKEN');
+  const same = world({ user: { id: 'u3', displayName: 'ลอง' }, read: async () => ({ views: 9, author: 'me' }) }); same.posts.push(...w.posts);
+  assert.equal((await same.call({ action: 'post', url: 'https://youtu.be/ccccccccccc' })).error, 'NOT_YOURS');
   assert.equal((await other.call()).views.posts.length, 0);
 });
 
@@ -140,15 +152,21 @@ test('คนที่ตั้งชื่อเป็นอีเมล เพ�
     if (/^SELECT m\.id,m\.user_id,m\.joined_at/.test(q)) return [{ id: 'm1', user_id: 'u1', display_name: 'ศรี', clips: 0, posts: 2, views: '10', lessons: 0 }, { id: 'm2', user_id: 'u2', display_name: mail, clips: 0, posts: 0, views: '0', lessons: 0 }];
     if (/^SELECT w\.id/.test(q)) return [{ id: 'w1', user_id: 'u2', to_id: 'm2', text: 'ก', url: '', display_name: mail }];
     if (/^SELECT r\.work_id/.test(q)) return [{ work_id: 'w1', user_id: 'u2', text: 'ข', display_name: mail }];
-    if (/WHERE ref=ANY\(\$1\) GROUP BY ref/.test(q)) { assert.deepEqual(p[0], [ownRef('u1'), ownRef('u2')]); return [{ ref: ownRef('u2'), posts: 3, views: '700' }]; }
+    if (/WHERE ref=ANY\(\$1\) AND own<>\$2 GROUP BY ref/.test(q)) { assert.deepEqual(p, [[ownRef('u1'), ownRef('u2')], 'no']); return [{ ref: ownRef('u2'), posts: 3, views: '700' }]; }
     return [{ id: 'm1', team_id: 't1', owner_id: 'u1', name: 'ทีม', code: 'ABCD2345' }];
   } };
   const room = await teamRoom(sql, 'u1', 12); assert.doesNotMatch(JSON.stringify(room), /@/);
   assert.deepEqual([room.members[0].views, room.members[1].posts, room.members[1].views, room.work[0].to], [10, 3, 700, 'สมาชิก']);
 });
 
-test('TikTok ที่ไม่เปิดยอดให้อ่าน: เก็บลิงก์ นับเป็นคลิป แล้วให้เจ้าของกรอกเอง', async () => {
+test('TikTok ที่ไม่เปิดยอดให้อ่าน: เก็บลิงก์ รอทีมดู แล้วให้เจ้าของกรอกเอง', async () => {
   const w = world(); let r = await w.call({ action: 'post', url: 'https://www.tiktok.com/@a/video/71065943122' });
-  assert.deepEqual([r.ok, r.seven.clips, r.views.posts[0].views], [true, 1, null]);
+  assert.deepEqual([r.ok, r.seven.clips, r.seven.waiting, r.views.posts[0].views], [true, 0, 1, null]);
   r = await w.call({ action: 'views-set', id: r.views.posts[0].id, views: 4200 }); assert.deepEqual([r.views.posts[0].views, r.views.posts[0].source], [4200, 'self']);
+});
+
+test('ชื่อช่องของคลิปที่ซ่อนยอด: เชื่อเฉพาะตอนที่ TikTok พาไปเอง พิมพ์ชื่อช่องลงในลิงก์เองไม่ได้', async () => {
+  const hidden = async url => url.includes('vt.') ? new Response('', { status: 302, headers: { location: 'https://www.tiktok.com/@mine/video/71065943122' } }) : new Response('<html>');
+  assert.deepEqual(await readViews('https://vt.tiktok.com/abc/', { fetchImpl: hidden }), { views: null, author: 'mine', title: '' });
+  assert.equal(await readViews('https://www.tiktok.com/@mine/video/71065943122', { fetchImpl: hidden }), null);
 });

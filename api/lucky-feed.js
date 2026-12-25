@@ -17,7 +17,7 @@ import { INBOX_URL } from './xvisor-send.js';
 import { ensureTraining, everyone, LESSONS } from './_lib/xvisor-training.js';
 import { LINK_SCHEMA } from './xvisor-me.js';
 import { ensureVisits } from './_lib/member-visits.js';
-import { initReviews } from './_lib/lucky-reviews.js';
+import { fileAll, initReviews } from './_lib/lucky-reviews.js';
 import { ensureHub, hubFeed, refreshViews, savePosts } from './_lib/xvisor-hub.js';
 
 export const REPO = 'TeemClover/xvisor';
@@ -174,6 +174,7 @@ export function createHandler({ env = process.env, connect = database, fetchImpl
     const hub = await attempt('hub', async () => {
       if (!sql) throw new Error('NO_DATABASE');
       await ensureHub(sql); await ensureVisits(sql); await ensureTraining(sql); await initReviews(sql);
+      await fileAll(sql).catch(() => null);      // new links go into the review queue; the numbers must still come if this fails
       return hubFeed(sql);
     }, { members: [], posts: [], week: [], reviews: [] });
 
