@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ใครเรียนถึงไหน · โรงเรียน X-VISOR</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#04100b">
+<link rel="preload" href="/routinex/absorb/fonts/ibm-plex-sans-thai-thai-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/xvisor/launch.css?v=20261225s">
+<link rel="stylesheet" href="/xvisor/course.css?v=20261225s">
+<style>
+/* Team view of /api/xvisor-training?admin=1. Everything is drawn with textContent only. */
+.ad{padding:36px 0 70px}
+.ad h1{font-size:clamp(30px,5vw,46px);margin-bottom:6px}
+.ad .muted{color:#a3c9b6}
+.login{max-width:460px;margin:30px 0;padding:24px;border-radius:24px;background:#09261e;box-shadow:inset 0 0 0 1px #a8e8c433}
+.login label{display:block;font-weight:700;margin-bottom:8px;color:#fff}
+.login .row{display:flex;gap:8px}
+.login input{flex:1;min-width:0;font:400 18px/1.4 var(--font);color:#fff;background:#04160f;border:1px solid #6ff0b44d;border-radius:14px;padding:12px 14px}
+.err{color:#ffb4b4;margin:10px 0 0;min-height:1.4em}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:14px 0 18px}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pick button{appearance:none;border:0;box-shadow:inset 0 0 0 1px #a8e8c455;background:#09261e;color:#fff;border-radius:999px;padding:8px 16px;min-height:44px;font:600 16px/1 var(--font);cursor:pointer}
+.pick button[aria-pressed=true]{background:#6ff0b4;color:#04130c}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px}
+.tile{padding:16px 18px;border-radius:20px;background:#09261e;color:#a3c9b6;font-size:15px}
+.tile b{display:block;font-size:34px;line-height:1.2;color:#fff}
+.box{padding:18px 20px;border-radius:20px;background:#09261e;margin-bottom:18px}
+.box h2{font-size:21px;margin:0 0 4px}
+.drop{display:grid;grid-template-columns:minmax(150px,280px) 1fr 84px;gap:12px;align-items:center;margin:8px 0;font-size:15px;color:#d5ecdf}
+.drop i{display:block;height:14px;border-radius:7px;background:#123c2f;overflow:hidden}
+.drop em{display:block;height:100%;border-radius:7px;background:#6ff0b4}
+.drop b{text-align:right;color:#fff;font-weight:600}
+.scroll{overflow-x:auto;border-radius:20px;background:#09261e}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{text-align:left;padding:12px 14px;border-top:1px solid #a8e8c41f;vertical-align:top}
+th{color:#a3c9b6;font-weight:600;font-size:15px;border-top:0;white-space:nowrap}
+td{color:#d5ecdf}td b{color:#fff;font-size:17px}td small{display:block;color:#a3c9b6;font-size:14px}
+.ok{color:#6ff0b4;font-weight:700}
+.empty{padding:28px;text-align:center;color:#a3c9b6}
+@media(max-width:640px){.drop{grid-template-columns:1fr 84px}.drop i{grid-column:1/-1;order:3}}
+</style>
+</head>
+<body class="lx">
+<main class="ad">
+  <div class="shell" style="max-width:1080px">
+    <h1>ใครเรียนถึงไหน</h1>
+    <p class="muted">โรงเรียน X-VISOR · ดูครบ 90% นับว่าดูจบ ลากข้ามไม่นับ</p>
+    <form class="login" id="login">
+      <label for="key">รหัสผู้ดูแล</label>
+      <div class="row"><input id="key" type="password" autocomplete="current-password" required><button class="btn btn--glow btn--small" type="submit">เปิดดู</button></div>
+      <p class="muted">รหัสเดียวกับหน้าคำตอบหลังเรียน</p>
+      <p class="err" id="loginErr" role="alert"></p>
+    </form>
+    <section id="dash" hidden>
+      <div class="top">
+        <div class="pick" role="group" aria-label="เลือกดู"><button type="button" data-t="school" aria-pressed="true">ดูคลิปถึงไหน</button><button type="button" data-t="site" aria-pressed="false">เปิดหน้าไหนในเว็บ</button></div>
+        <div class="btn-row" style="margin:0"><button class="btn btn--line btn--small" type="button" id="reload">โหลดใหม่</button><button class="btn btn--line btn--small" type="button" id="csv">ดาวน์โหลด CSV</button><button class="btn btn--line btn--small" type="button" id="logout">ออก</button></div>
+      </div>
+      <p class="err" id="loadErr" role="alert"></p>
+      <div id="school"><div class="tiles" id="tiles"></div><div id="drops"></div><div class="scroll"><table id="people"></table></div></div>
+      <div id="site" hidden><p class="muted">สมาชิกที่เข้าสู่ระบบ 30 วันล่าสุด คนที่ไม่ได้เข้าสู่ระบบไม่มีในนี้</p><div class="scroll"><table id="visits"></table></div></div>
+    </section>
+  </div>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const el = (tag, text, cls) => { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; };
+  const WAY = { line: 'LINE', google: 'Google', email: 'อีเมล', password: 'อีเมล' };
+  const when = v => v ? new Date(v).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+  let key = '', data = null, tab = 'school';
+  try { key = sessionStorage.getItem('courseReviewAdminKey') || ''; } catch { /* private mode */ }
+
+  async function load() {
+    $('loadErr').textContent = '';
+    try {
+      const res = await fetch('/api/xvisor-training?admin=1', { cache: 'no-store', credentials: 'same-origin', headers: { 'x-admin-key': key } });
+      const body = await res.json().catch(() => ({}));
+      if (res.status === 401) return logout('รหัสไม่ถูกต้อง');
+      if (!res.ok || !body.ok) throw new Error('โหลดไม่สำเร็จ ลองใหม่อีกครั้ง');
+      try { sessionStorage.setItem('courseReviewAdminKey', key); } catch { /* private mode */ }
+      data = body; $('login').hidden = true; $('dash').hidden = false; paint();
+    } catch (error) { ($('dash').hidden ? $('loginErr') : $('loadErr')).textContent = error.message; }
+  }
+  function logout(message = '') {
+    key = ''; data = null; try { sessionStorage.removeItem('courseReviewAdminKey'); } catch { /* private mode */ }
+    $('dash').hidden = true; $('login').hidden = false; $('loginErr').textContent = message; $('key').value = ''; $('key').focus();
+  }
+  const row = (cells, tag = 'td') => { const tr = el('tr'); cells.forEach(c => { const td = el(tag); td.append(...(Array.isArray(c) ? c : [c]).filter(x => x !== '' && x != null)); tr.append(td); }); return tr; };
+  const name = p => [el('b', p.name || 'ไม่ได้ตั้งชื่อ'), el('small', [p.memberNo, p.ref && `รหัสแนะนำ ${p.ref}`].filter(Boolean).join(' · '))];
+  const full = p => data.lessons.every(l => p.lessons[l.id]?.done);
+  function paint() {
+    const { lessons, people, visits } = data;
+    $('tiles').replaceChildren(...[['เข้าเรียน', people.length], ...lessons.map(l => [`ดูจบ ${l.title}`, people.filter(p => p.lessons[l.id]?.done).length]), ['ดูจบครบทุกบท', people.filter(full).length]]
+      .map(([label, n]) => { const t = el('div', null, 'tile'); t.append(el('b', `${n} คน`), label); return t; }));
+    // of the people who opened a lesson, how many played most of each part
+    $('drops').replaceChildren(...lessons.map(l => {
+      const box = el('div', null, 'box'), seen = people.filter(p => p.lessons[l.id]);
+      box.append(el('h2', l.title), el('p', seen.length ? `คนที่เปิดบทนี้ ${seen.length} คน ดูแต่ละช่วงกี่คน` : 'ยังไม่มีใครเปิดบทนี้', 'muted'));
+      if (seen.length) l.steps.forEach((s, i) => {
+        const n = seen.filter(p => p.lessons[l.id].steps[i] >= 60).length, r = el('div', null, 'drop'), track = el('i'), fill = el('em');
+        fill.style.width = n / seen.length * 100 + '%'; track.append(fill); r.append(el('span', (s.step ? s.step + '. ' : '') + s.title), track, el('b', `${n} คน`)); box.append(r);
+      });
+      return box;
+    }));
+    $('people').replaceChildren(row(['ชื่อ', ...lessons.map(l => l.title), 'เข้าด้วย', 'ดูล่าสุด'], 'th'), ...people.map(p => row([name(p),
+      ...lessons.map(l => { const w = p.lessons[l.id]; return !w ? 'ยังไม่เปิด' : w.done ? [el('span', '✓ ดูจบ', 'ok'), el('small', when(w.doneAt))] : [`${w.pct}%`, el('small', w.pct ? 'ยังไม่จบ' : 'เปิดแล้ว ยังไม่ดู')]; }),
+      p.providers.map(x => WAY[x] || x).join(', '), when(p.lastAt)])));
+    if (!people.length) $('people').replaceChildren(row(['ยังไม่มีใครเข้าเรียน']));
+    $('visits').replaceChildren(row(['ชื่อ', 'มากี่วัน', 'เปิดกี่หน้า', 'หน้าที่เปิดบ่อย', 'ล่าสุด'], 'th'), ...visits.map(v => row([name(v), String(v.days), String(v.hits), v.pages.map(p => el('small', `${p.path} · ${p.hits} ครั้ง`)), when(v.lastAt)])));
+    if (!visits.length) $('visits').replaceChildren(row(['ยังไม่มีข้อมูล เริ่มนับจากคนที่เข้าสู่ระบบหลังเปิดใช้']));
+    document.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === tab)));
+    $('school').hidden = tab !== 'school'; $('site').hidden = tab !== 'site';
+  }
+  function csv() {
+    const cell = v => { let s = String(v ?? ''); if (/^[=+\-@\t]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+    const { lessons, people, visits } = data;
+    const rows = tab === 'school'
+      ? [['ชื่อ', 'เลขสมาชิก', 'รหัสแนะนำ', 'เข้าด้วย', ...lessons.flatMap(l => [`${l.title} %`, 'ดูจบเมื่อ']), 'ดูล่าสุด'], ...people.map(p => [p.name, p.memberNo, p.ref, p.providers.map(x => WAY[x] || x).join(' '), ...lessons.flatMap(l => [p.lessons[l.id]?.pct ?? '', p.lessons[l.id]?.doneAt || '']), p.lastAt])]
+      : [['ชื่อ', 'เลขสมาชิก', 'รหัสแนะนำ', 'มากี่วัน', 'เปิดกี่หน้า', 'หน้าที่เปิดบ่อย', 'ล่าสุด'], ...visits.map(v => [v.name, v.memberNo, v.ref, v.days, v.hits, v.pages.map(p => `${p.path} (${p.hits})`).join(' '), v.lastAt])];
+    const a = el('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+    a.download = `xvisor-${tab}-${new Date().toLocaleDateString('sv')}.csv`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  $('login').addEventListener('submit', e => { e.preventDefault(); key = $('key').value; $('loginErr').textContent = ''; if (key) load(); });
+  $('reload').addEventListener('click', load); $('csv').addEventListener('click', csv); $('logout').addEventListener('click', () => logout());
+  document.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.t; paint(); }));
+  if (key) load(); else $('key').focus();
+})();
+</script>
+</body>
+</html>

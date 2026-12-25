@@ -104,6 +104,12 @@
       <button class="btn btn--glow" type="submit" id="linkGo">ดูชื่อ</button></form>
   </section>
 
+  <section class="me-box" id="school" hidden>
+    <h2>โรงเรียน X-VISOR</h2>
+    <p id="schoolText"></p>
+    <div class="btn-row"><a class="btn btn--line" id="schoolGo" href="/xvisor/training/">เข้าเรียน</a></div>
+  </section>
+
   <div id="mine" hidden>
     <section class="me-box" aria-labelledby="sevenTitle">
       <h2 id="sevenTitle">ทางไป Lucky Ultra</h2>
@@ -223,6 +229,18 @@
     try { const j = await call(); if (n === asked) paint(j); } catch { if (n === asked && !data) show('down'); }
   }
 
+  // what was watched in the school, for everyone signed in
+  async function school() {
+    $('school').hidden = true;
+    try {
+      const j = await (await fetch('/api/xvisor-training', { cache: 'no-store', signal: AbortSignal.timeout(20000) })).json(), s = j.summary;
+      if (!s) return;
+      $('schoolText').textContent = s.next ? `ดูจบแล้ว ${s.done} จาก ${s.total} บท ต่อไป ${s.next.title}` : `ดูจบครบ ${s.total} บทแล้ว`;
+      $('schoolGo').textContent = s.next ? 'ดูต่อ' : 'ดูซ้ำ'; $('schoolGo').href = '/xvisor/training/' + (s.next ? '#' + s.next.id : '');
+      $('school').hidden = false;
+    } catch { /* the rest of the page does not need it */ }
+  }
+
   // first press looks the name up, the second one links it
   async function look() {
     const ref = clean($('code').value), go = $('linkGo'); $('code').value = ref; sure = '';
@@ -261,7 +279,7 @@
 
   // the account box reports sign-in and sign-out; Lucky's link may arrive after someone is already linked by code only
   let known;
-  const person = user => { const id = user ? user.id || user.memberNo || 'in' : ''; if (id === known) return; const first = known === undefined; known = id; if (!first && id && window.MC_ACCOUNT) window.MC_ACCOUNT.close(); load(); };
+  const person = user => { const id = user ? user.id || user.memberNo || 'in' : ''; if (id === known) return; const first = known === undefined; known = id; if (!first && id && window.MC_ACCOUNT) window.MC_ACCOUNT.close(); load(); school(); };
   window.addEventListener('mc:account-ready', e => { person(e.detail.user); });
   window.addEventListener('mc:account-changed', e => { if (known !== undefined) person(e.detail.user); });
   setTimeout(() => { if (known === undefined) person(null); }, 9000);

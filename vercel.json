@@ -364,6 +364,16 @@
       "permanent": false
     },
     {
+      "source": "/xvisor/training",
+      "destination": "/xvisor/training/",
+      "permanent": false
+    },
+    {
+      "source": "/xvisor/training/admin",
+      "destination": "/xvisor/training/admin/",
+      "permanent": false
+    },
+    {
       "source": "/xvisor/code",
       "destination": "/xvisor/code/",
       "permanent": false
@@ -2068,6 +2078,9 @@
       "maxDuration": 30
     },
     "api/xvisor-me.js": {
+      "maxDuration": 30
+    },
+    "api/xvisor-training.js": {
       "maxDuration": 30
     }
   }
