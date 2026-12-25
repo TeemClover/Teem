@@ -1,6 +1,7 @@
 // /api/lucky-feed · data feed for Lucky Command Center (Office), private by key
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { ownRef } from '../../api/_lib/xvisor-hub.js';
 import { createHandler, keyMatches, githubTraffic } from '../../api/lucky-feed.js';
 
 async function call(handler, { method = 'GET', key } = {}) {
@@ -117,13 +118,15 @@ test('hub: สมาชิก ทีม และยอดวิวไปถึ�
   const sql = fakeSql(), base = sql.query;
   sql.query = async (q, p) => {
     if (/^UPDATE mc_xvisor_posts SET tried_at/.test(q)) return [{ key: 'k', url: 'https://youtu.be/jNQXAC9IVRw' }];
-    if (/^SELECT a\.display_name,a\.member_no/.test(q)) { assert.doesNotMatch(q, /email|mc_xvisor_team_work|team_replies/); return [{ display_name: 'ศรี', member_no: 'MY-1', ref: 'AAA111', verified: true, linked_at: '2026-12-20T00:00:00Z', team: 'ทีม ก', days: 2, hits: 5, last_at: '2026-12-25T00:00:00Z' }]; }
+    if (/^SELECT ref,count/.test(q)) return [{ ref: ownRef('u1'), posts: 3, views: '40' }];
+    if (/^SELECT a\.id,a\.display_name,a\.member_no/.test(q)) { assert.doesNotMatch(q, /email|mc_xvisor_team_work|team_replies/); return [{ id: 'u1', display_name: 'ศรี', member_no: 'MY-1', ref: 'AAA111', verified: true, linked_at: '2026-12-20T00:00:00Z', team: 'ทีม ก', days: 2, hits: 5, last_at: '2026-12-25T00:00:00Z' }]; }
     if (/^SELECT ref,url,platform,title,reported_at,views/.test(q)) return [{ ref: 'AAA111', url: 'https://youtu.be/jNQXAC9IVRw', platform: 'youtube', title: 'ก', reported_at: '2026-12-20T00:00:00Z', views: '900', source: 'auto', author: 'x', views_at: '2026-12-25T00:00:00Z' }];
     return base(q, p);
   };
   let r = (await call(createHandler({ env: { LUCKY_FEED_KEY: 'k' }, connect: () => sql, fetchImpl: fakeFetch(), read: async () => ({ views: 900, author: 'x' }) }), { key: 'k' })).json;
   assert.equal(r.hub.refreshed, 1); assert.equal(r.hub.posts[0].views, 900);
   assert.deepEqual([r.hub.members[0].team, r.hub.members[0].visits, r.hub.members[0].verified], ['ทีม ก', 5, true]);
+  assert.deepEqual([r.hub.members[0].pasted, r.hub.members[0].pastedViews, 'id' in r.hub.members[0]], [3, 40, false]);
   sql.query = async (q, p) => { if (/mc_xvisor_posts/.test(q)) throw new Error('down'); return base(q, p); };
   r = (await call(createHandler({ env: { LUCKY_FEED_KEY: 'k' }, connect: () => sql, fetchImpl: fakeFetch(), read: async () => null }), { key: 'k' })).json;
   assert.equal(r.sources.hub !== 'ok' && r.sources.inbox === 'ok', true); assert.deepEqual(r.hub.members, []);

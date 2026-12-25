@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#04100b">
+<title>ต่อคลิปของพี่กับ ChatGPT · X-VISOR</title>
+<meta name="description" content="ถามยอดคลิปของพี่จากแชตที่ใช้อยู่ เชื่อมด้วย myClover ID">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="canonical" href="https://www.myclover.com/xvisor/connect/">
+<link rel="preload" href="/routinex/absorb/fonts/ibm-plex-sans-thai-thai-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&text=LUCKYXVISOR%C2%B7AIMPNE&display=swap">
+<link rel="stylesheet" href="/xvisor/launch.css?v={{ASSET_V}}">
+<link rel="stylesheet" href="/xvisor/course.css?v={{ASSET_V}}">
+<script src="/xvisor/site.js?v={{ASSET_V}}" defer></script>
+<script type="module" src="/assets/account.js"></script>
+<style>
+.cn main{padding-top:84px;padding-bottom:60px;max-width:760px}
+.cn [hidden]{display:none!important}
+.cn h1{margin:10px 0 22px;font-size:clamp(30px,5vw,48px);line-height:1.25}
+.cn-box{margin:0 0 18px;padding:clamp(20px,3.4vw,32px);border-radius:26px;background:#09261e;box-shadow:inset 0 0 0 1px #a8e8c433}
+.cn-box h2{margin:0 0 6px;font-size:clamp(23px,3vw,30px);line-height:1.35;color:#fff}
+.cn-box p,.cn-box li{font-size:17px;line-height:1.65;color:#d5ecdf}
+.cn-box p{margin:6px 0 0}.cn-box ul,.cn-box ol{margin:12px 0 0;padding-left:1.3em}
+.cn-box .btn-row{margin-top:20px}
+.cn-box code{display:block;margin:12px 0 0;padding:14px 16px;border-radius:14px;background:#04160f;color:#fff;font-size:clamp(15px,4vw,18px);overflow-wrap:anywhere}
+.cn-film{display:block;width:min(100%,320px);height:auto;margin:18px auto 0;border-radius:22px;background:#04160f}
+.cn-links{list-style:none;padding:0!important}.cn-links li{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid #a8e8c422}
+.cn-links button{min-height:44px;border:0;background:none;color:#ffb4a8;font:700 16px/1.4 var(--font);cursor:pointer;text-decoration:underline}
+.cn button:focus-visible,.cn a:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+</style>
+</head>
+<body class="lx cn">
+<a class="skip" href="#main">ข้ามไปที่เนื้อหา</a>
+{{BAR}}
+
+<main id="main" class="shell" tabindex="-1">
+  <a class="crumb" href="/xvisor/me/">← กลับโต๊ะทำงานของพี่</a>
+  <h1 id="top"><span class="grad">ถามยอดคลิปใน ChatGPT</span></h1>
+  <p class="cn-box" id="wait" role="status">กำลังเปิด…</p>
+
+  <section class="cn-box" id="bad" hidden><h2>ลิงก์นี้ใช้เชื่อมไม่ได้</h2><p>กลับไปที่แอป แล้วกดเชื่อมใหม่อีกครั้ง</p></section>
+
+  <section class="cn-box" id="ask" hidden>
+    <h2><span id="appName"></span> ขอต่อกับคลิปของพี่</h2>
+    <p id="who"></p>
+    <ul><li>ดูรายการคลิปกับยอดวิวของพี่</li><li>เพิ่มลิงก์คลิป และกรอกยอดตามที่พี่บอก</li></ul>
+    <p>ไม่เห็นอีเมลและรหัสผ่าน ถอดออกได้ทุกเมื่อที่หน้านี้</p>
+    <div class="btn-row" id="yesno"><button class="btn btn--glow" type="button" id="yes">อนุญาต</button><button class="btn btn--line" type="button" id="no">ไม่อนุญาต</button></div>
+    <div class="btn-row" id="login"><button class="btn btn--glow" type="button" data-account-open="login">เข้าด้วย myClover ID</button><button class="btn btn--line" type="button" data-account-open="signup">ยังไม่มี สมัครฟรี</button></div>
+    <p id="say" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="cn-box" id="easy" hidden>
+    <h2>ใช้ได้เลยวันนี้ ทุกแบบ</h2>
+    <ol><li>เปิดโต๊ะทำงาน กดแท็บยอดวิว</li><li>กด "เอายอดไปถาม ChatGPT"</li><li>วางในแชต แล้วคุยต่อได้เลย</li></ol>
+    <video class="cn-film" controls playsinline preload="none" poster="/xvisor/img/lucky/teach-views.jpg?v=1" width="720" height="1280" aria-label="คลิปสอน 31 วินาที แปะลิงก์คลิป ดูยอด แล้วเอาไปถาม ChatGPT"><source src="/xvisor/img/lucky/teach-views.mp4?v=1" type="video/mp4"></video>
+    <div class="btn-row"><a class="btn btn--glow" href="/xvisor/me/#views">ไปที่ยอดวิว</a></div>
+  </section>
+
+  <section class="cn-box" id="addr" hidden>
+    <h2>ต่อครั้งเดียว ไม่ต้องคัดลอกอีก</h2>
+    <p>ตอนนี้ใช้ได้กับแอปที่เพิ่มตัวเชื่อมเองได้ เช่น ChatGPT Business บนเว็บ แบบฟรีกับ Plus ให้ใช้วิธีข้างบนก่อน</p>
+    <code>https://www.myclover.com/mcp</code>
+    <div class="btn-row"><button class="btn btn--line" type="button" data-copy="text" data-text="https://www.myclover.com/mcp" data-status="#copied">คัดลอกที่อยู่ตัวเชื่อม</button></div>
+    <div class="status" id="copied" role="status" aria-live="polite"></div>
+  </section>
+
+  <section class="cn-box" id="linked" hidden><h2>แอปที่ต่ออยู่</h2><ul class="cn-links" id="links"></ul></section>
+</main>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id), ask = Object.fromEntries(new URLSearchParams(location.search)), asking = Boolean(ask.redirect_uri || ask.client_id || ask.response_type);
+  const show = (id, on) => { $(id).hidden = !on; };
+  async function call(body) {
+    const r = await fetch('/api/xvisor-mcp?p=link' + (asking && !body ? '&' + new URLSearchParams(ask) : ''), body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(30000) } : { cache: 'no-store', signal: AbortSignal.timeout(30000) });
+    const j = await r.json(); if (!j.ok) throw Object.assign(new Error(j.error), { code: j.error }); return j;
+  }
+  function apps(list) {
+    show('linked', !asking && list.length > 0);
+    $('links').replaceChildren(...list.map(x => {
+      const li = document.createElement('li'), b = document.createElement('button'); li.append(x.app); b.type = 'button'; b.textContent = 'ถอดออก';
+      b.addEventListener('click', async () => { if (!confirm(`ถอด ${x.app} ออกใช่ไหม`)) return; b.disabled = true; try { apps((await call({ action: 'cut', id: x.id })).links); } catch { b.disabled = false; alert('ถอดไม่สำเร็จ ลองใหม่อีกครั้ง'); } });
+      li.append(b); return li;
+    }));
+  }
+  async function load() {
+    try {
+      const j = await call(); show('wait', false); show('bad', false);
+      show('ask', asking); show('easy', !asking); show('addr', !asking); apps(j.links);
+      if (!asking) return;
+      $('top').hidden = true; $('appName').textContent = j.app;
+      $('who').textContent = j.user ? `ต่อกับบัญชีของ ${j.user.displayName || j.user.memberNo}` : 'เข้าด้วย myClover ID ก่อน แล้วกดอนุญาต';
+      show('yesno', Boolean(j.user)); show('login', !j.user);
+    } catch (e) {
+      if (/^BAD_/.test(e.code || '')) { show('wait', false); show('ask', false); show('bad', true); } else { show('wait', true); $('wait').textContent = 'เปิดไม่ได้ตอนนี้ ลองใหม่อีกครั้งในไม่กี่นาที'; }
+    }
+  }
+  async function answer(action) {
+    $('yes').disabled = $('no').disabled = true; $('say').textContent = 'กำลังส่งกลับไปที่แอป…';
+    try { location.replace((await call({ action, ask })).go); }
+    catch { $('yes').disabled = $('no').disabled = false; $('say').textContent = 'ยังเชื่อมไม่ได้ ลองกดอีกครั้ง'; }
+  }
+  $('yes').addEventListener('click', () => answer('allow')); $('no').addEventListener('click', () => answer('refuse'));
+  window.addEventListener('mc:account-changed', e => { if (e.detail.user) window.MC_ACCOUNT?.close(); load(); });
+  load();
+})();
+</script>
+</body>
+</html>

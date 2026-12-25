@@ -148,6 +148,8 @@ export default async function middleware(request) {
 
   // Preserve the original matcher exemptions for unrelated routes.
   if (/^\/(?:api|_next|_vercel)/.test(pathname) || pathname.includes('.')) return next();
+  // AI apps POST to this exact address; a trailing-slash redirect would drop their key.
+  if (/^\/mcp(?:\/(?:token|register))?$/.test(pathname)) return next();
 
   // Resolve this host before the shared static home page is selected.
   if (url.hostname === 'asksydscience.myclover.com' && pathname === '/') {

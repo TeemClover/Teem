@@ -1,7 +1,7 @@
 // โต๊ะทำงานของ X-VISOR: ยอดวิวต้องบอกที่มา ไม่เดา · ยอดกับงานตรวจเปิดเฉพาะคนที่ลัคกี้ยืนยัน · ทีมไม่เห็นข้ามทีม
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { canRead, cleanCode, gained, newCode, postKey, readViews, refreshViews, tiktokViews, youtubeId, youtubeViews } from '../../api/_lib/xvisor-hub.js';
+import { canRead, cleanCode, gained, isClip, nameFor, newCode, ownRef, postKey, readViews, refreshViews, teamRoom, tiktokViews, youtubeId, youtubeViews } from '../../api/_lib/xvisor-hub.js';
 import { createHandler } from '../../api/xvisor-hub.js';
 
 const tiktok = (id, n) => `<script id="__UNIVERSAL_DATA_FOR_REHYDRATION__" type="application/json">${JSON.stringify({ __DEFAULT_SCOPE__: { 'webapp.video-detail': { itemInfo: { itemStruct: { id, stats: { playCount: n }, author: { uniqueId: 'someone' } } } } } })}</script>`;
@@ -17,10 +17,11 @@ test('อ่านยอดเฉพาะ TikTok กับ YouTube และเ
   assert.equal(canRead('https://vt.tiktok.com/abc/'), true);
   for (const no of ['https://www.instagram.com/reel/x/', 'https://tiktok.com.evil.example/video/1', 'https://tiktok.com:8443/x', 'http://tiktok.com/x']) assert.equal(canRead(no), false, no);
   assert.equal(youtubeId('https://www.youtube.com/watch?v=jNQXAC9IVRw&t=1'), 'jNQXAC9IVRw');
-  assert.deepEqual(tiktokViews(tiktok('71065943122', 99), '71065943122'), { views: 99, author: 'someone' });
+  assert.deepEqual(tiktokViews(tiktok('71065943122', 99), '71065943122'), { views: 99, author: 'someone', title: '' });
   assert.equal(tiktokViews(tiktok('71065943122', 99), '11111111111'), null);
   assert.equal(tiktokViews('<html>', '71065943122'), null);
-  assert.deepEqual(youtubeViews('x"videoDetails":{"videoId":"jNQXAC9IVRw","viewCount":"1234","author":"ช่อง"}', 'jNQXAC9IVRw'), { views: 1234, author: 'ช่อง' });
+  assert.deepEqual(youtubeViews('x"videoDetails":{"videoId":"jNQXAC9IVRw","viewCount":"1234","author":"ช่อง"}', 'jNQXAC9IVRw'), { views: 1234, author: 'ช่อง', title: '' });
+  assert.equal(youtubeViews('"videoDetails":{"videoId":"jNQXAC9IVRw","title":"รีวิว \\"ซอง\\" #habix #fyp","viewCount":"5"}', 'jNQXAC9IVRw').title, 'รีวิว "ซอง"');
   assert.equal(youtubeViews('"videoDetails":{"videoId":"AAAAAAAAAAA","viewCount":"1"}', 'jNQXAC9IVRw'), null);
 });
 
@@ -30,7 +31,7 @@ test('ลิงก์สั้นตามได้เฉพาะใน TikTok 
   assert.equal(await go('http://169.254.169.254/latest'), null);
   assert.equal(await go('https://evil.example/video/71065943122'), null);
   assert.equal(seen.length, 2);
-  assert.deepEqual(await go('https://www.tiktok.com/@a/video/71065943122'), { views: 7, author: 'someone' });
+  assert.deepEqual(await go('https://www.tiktok.com/@a/video/71065943122'), { views: 7, author: 'someone', title: '' });
   assert.equal(await readViews('https://youtu.be/jNQXAC9IVRw', { fetchImpl: async () => { throw new Error('down'); } }), null);
 });
 
@@ -59,15 +60,22 @@ test('รหัสชวนทีมเดายาก และพิมพ์�
   assert.equal(cleanCode('zx5e 4x9h'), 'ZX5E4X9H'); assert.equal(cleanCode('SHORT'), '');
 });
 
-function world({ user = { id: 'u1', displayName: 'ศรี', memberNo: 'MY-1' }, link = null } = {}) {
-  const w = { user, link, asked: [], sent: [] };
+function world({ user = { id: 'u1', displayName: 'ศรี', memberNo: 'MY-1' }, link = null, read = async () => null } = {}) {
+  const w = { user, link, asked: [], sent: [], posts: [] };
   const sql = { async query(q, p = []) {
     w.asked.push([q, p]);
     if (/mc_share_stat_limits/.test(q)) return [{ hits: 1 }];
     if (/^SELECT ref,verified FROM mc_xvisor_links/.test(q)) return w.link ? [w.link] : [];
+    if (/^SELECT ref FROM mc_xvisor_posts WHERE key=\$1/.test(q)) return w.posts.filter(x => x.key === p[0]);
+    if (/^SELECT key,url,source FROM mc_xvisor_posts WHERE key=\$1 AND ref=\$2/.test(q)) return w.posts.filter(x => x.key === p[0] && x.ref === p[1]);
+    if (/^SELECT count\(\*\)::int n FROM mc_xvisor_posts WHERE ref=\$1/.test(q)) return [{ n: w.posts.filter(x => x.ref === p[0]).length }];
+    if (/^SELECT key,url,platform,title.* FROM mc_xvisor_posts WHERE ref=\$1/.test(q)) return w.posts.filter(x => x.ref === p[0]).map(x => ({ ...x, views: x.views ?? null }));
+    if (/^INSERT INTO mc_xvisor_posts/.test(q)) { for (const x of JSON.parse(p[0])) if (!w.posts.some(y => y.key === x.key)) w.posts.push({ ...x, reported_at: x.at, source: '' }); return []; }
+    if (/^WITH p AS \(UPDATE mc_xvisor_posts SET views/.test(q)) { Object.assign(w.posts.find(x => x.key === p[0]), { views: p[1], source: p[2], author: p[3] }); return []; }
+    if (/^DELETE FROM mc_xvisor_posts WHERE key=\$1 AND ref=\$2/.test(q)) { const gone = w.posts.filter(x => x.key === p[0] && x.ref === p[1]); w.posts = w.posts.filter(x => !gone.includes(x)); return gone; }
     return [];
   } };
-  const handler = createHandler({ connect: () => sql, userOf: async () => w.user, ensure: async () => {}, read: async () => null, fetchImpl: async (url, o) => { w.sent.push(o.body); return Response.json({ ok: true }); } });
+  const handler = createHandler({ connect: () => sql, userOf: async () => w.user, ensure: async () => {}, read, fetchImpl: async (url, o) => { w.sent.push(o.body); return Response.json({ ok: true }); } });
   w.call = async (body, origin = 'https://www.myclover.com') => {
     const res = { headers: {}, setHeader(k, v) { this.headers[k] = v; }, end(b) { this.body = b; } };
     await handler({ method: body ? 'POST' : 'GET', url: '/api/xvisor-hub', body, headers: { host: 'www.myclover.com', ...(body ? { origin } : {}) } }, res);
@@ -85,12 +93,34 @@ test('ไม่ล็อกอินไม่เห็นอะไร · คำ�
   for (const action of ['nope', 'constructor', '__proto__', undefined]) assert.equal((await x.call({ action })).status, 400, String(action));
 });
 
-test('รหัสที่พิมพ์เองยังไม่ยืนยัน: ไม่มียอดวิว ไม่เห็นงานตรวจของรหัสนั้น แจ้งโพสต์แทนไม่ได้', async () => {
+test('รหัสที่พิมพ์เองยังไม่ยืนยัน: ไม่เห็นโพสต์กับงานตรวจของรหัสนั้น และไม่ส่งอะไรเข้าชีตในชื่อรหัสนั้น', async () => {
   const w = world({ link: { ref: 'AAA111', verified: false } });
-  const r = await w.call(); assert.deepEqual([r.linked, r.verified, r.views], [true, false, null]);
+  w.posts.push({ key: postKey('https://www.tiktok.com/@a/video/99999999999'), ref: 'AAA111', url: 'https://www.tiktok.com/@a/video/99999999999', views: 5000 });
+  const r = await w.call(); assert.deepEqual([r.linked, r.verified, r.views.posts.length, r.seven.clips], [true, false, 0, 0]);
   const review = w.asked.find(([q]) => /FROM mc_lucky_reviews/.test(q)); assert.deepEqual(review[1], ['u1', '']); assert.match(review[0], /\$2<>'' AND ref=\$2/);
-  for (const action of ['views', 'views-set', 'post']) assert.equal((await w.call({ action, views: 1, url: 'https://www.tiktok.com/@a/video/71065943122' })).error, 'NOT_VERIFIED');
+  assert.equal((await w.call({ action: 'post', url: 'https://www.tiktok.com/@a/video/99999999999' })).error, 'NOT_VERIFIED');
+  assert.equal((await w.call({ action: 'views-set', id: w.posts[0].key, views: 1 })).error, 'NOT_FOUND');
+  assert.equal((await w.call({ action: 'post-delete', id: w.posts[0].key })).error, 'NOT_FOUND');
   assert.equal(w.sent.length, 0);
+});
+
+test('มีแค่ myClover ID: แปะลิงก์แล้วเห็นยอดทันที นับถึง 7 ลิงก์ซ้ำไม่นับเพิ่ม และเอาออกได้', async () => {
+  const w = world({ read: async () => ({ views: 1234, author: 'me', title: 'คลิปแรก' }) });
+  let r = await w.call({ action: 'post', url: 'https://youtu.be/aaaaaaaaaa0' });
+  assert.deepEqual([r.ok, r.seven.clips, r.seven.need, r.views.total, r.views.posts[0].title], [true, 1, 6, 1234, 'คลิปแรก']);
+  r = await w.call({ action: 'post', url: 'https://www.youtube.com/shorts/aaaaaaaaaa0' }); assert.equal(r.seven.clips, 1);
+  for (let i = 1; i < 7; i++) r = await w.call({ action: 'post', url: `https://youtu.be/aaaaaaaaaa${i}` });
+  assert.deepEqual([r.seven.clips, r.seven.unlocked], [7, true]);
+  assert.ok(w.posts.every(p => p.ref === ownRef('u1'))); assert.equal(w.sent.length, 0);
+  r = await w.call({ action: 'post-delete', id: w.posts[0].key }); assert.equal(r.seven.clips, 6);
+  const other = world({ user: { id: 'u2', displayName: 'อื่น' } }); other.posts.push(...w.posts);
+  assert.equal((await other.call({ action: 'post', url: 'https://youtu.be/aaaaaaaaaa3' })).error, 'POST_TAKEN');
+  assert.equal((await other.call()).views.posts.length, 0);
+});
+
+test('ลิงก์หน้าช่องไม่นับเป็นคลิป ลิงก์จากปุ่มแชร์นับ', () => {
+  for (const yes of ['https://vt.tiktok.com/ZSabc/', 'https://www.tiktok.com/@a/video/71065943122?x=1', 'https://youtube.com/shorts/jNQXAC9IVRw', 'https://www.instagram.com/reel/DAbcd12/', 'https://www.facebook.com/share/r/1AbCdEf/', 'https://www.facebook.com/watch/?v=12345', 'https://fb.watch/abcd/', 'https://www.threads.com/@a/post/DAbc123']) assert.equal(isClip(yes), true, yes);
+  for (const no of ['https://www.tiktok.com/@a', 'https://www.youtube.com/@a', 'https://www.instagram.com/a/', 'https://www.facebook.com/a', 'https://www.threads.com/@a', 'https://example.com/video/71065943122', 'x']) assert.equal(isClip(no), false, no);
 });
 
 test('ยืนยันแล้ว: แจ้งโพสต์เข้าชีตด้วยรหัสของตัวเองเสมอ และกรอกยอดได้เฉพาะโพสต์ที่เป็นของตัวเอง', async () => {
@@ -102,4 +132,23 @@ test('ยืนยันแล้ว: แจ้งโพสต์เข้าช
   for (const views of [-1, 1.5, 'abc', 3e9]) assert.equal((await w.call({ action: 'views-set', id: 'x', views })).error, 'BAD_VIEWS');
   assert.equal((await w.call({ action: 'work-new', text: 'ช่วยดู' })).error, 'NO_TEAM');
   assert.equal((await w.call({ action: 'team-remove', id: 'x' })).error, 'OWNER_ONLY');
+});
+
+test('คนที่ตั้งชื่อเป็นอีเมล เพื่อนในทีมไม่เห็นอีเมล และลิงก์ที่แปะก่อนยืนยันนับในยอดทีม', async () => {
+  assert.deepEqual([nameFor('a@example.test'), nameFor(''), nameFor(' ศรี ')], ['สมาชิก', 'สมาชิก', 'ศรี']);
+  const mail = 'someone@example.test', sql = { async query(q, p) {
+    if (/^SELECT m\.id,m\.user_id,m\.joined_at/.test(q)) return [{ id: 'm1', user_id: 'u1', display_name: 'ศรี', clips: 0, posts: 2, views: '10', lessons: 0 }, { id: 'm2', user_id: 'u2', display_name: mail, clips: 0, posts: 0, views: '0', lessons: 0 }];
+    if (/^SELECT w\.id/.test(q)) return [{ id: 'w1', user_id: 'u2', to_id: 'm2', text: 'ก', url: '', display_name: mail }];
+    if (/^SELECT r\.work_id/.test(q)) return [{ work_id: 'w1', user_id: 'u2', text: 'ข', display_name: mail }];
+    if (/WHERE ref=ANY\(\$1\) GROUP BY ref/.test(q)) { assert.deepEqual(p[0], [ownRef('u1'), ownRef('u2')]); return [{ ref: ownRef('u2'), posts: 3, views: '700' }]; }
+    return [{ id: 'm1', team_id: 't1', owner_id: 'u1', name: 'ทีม', code: 'ABCD2345' }];
+  } };
+  const room = await teamRoom(sql, 'u1', 12); assert.doesNotMatch(JSON.stringify(room), /@/);
+  assert.deepEqual([room.members[0].views, room.members[1].posts, room.members[1].views, room.work[0].to], [10, 3, 700, 'สมาชิก']);
+});
+
+test('TikTok ที่ไม่เปิดยอดให้อ่าน: เก็บลิงก์ นับเป็นคลิป แล้วให้เจ้าของกรอกเอง', async () => {
+  const w = world(); let r = await w.call({ action: 'post', url: 'https://www.tiktok.com/@a/video/71065943122' });
+  assert.deepEqual([r.ok, r.seven.clips, r.views.posts[0].views], [true, 1, null]);
+  r = await w.call({ action: 'views-set', id: r.views.posts[0].id, views: 4200 }); assert.deepEqual([r.views.posts[0].views, r.views.posts[0].source], [4200, 'self']);
 });

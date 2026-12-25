@@ -129,13 +129,26 @@ body:has(#desk:not([hidden])) .bar{background:#04100b}
   <div id="desk" hidden>
   <nav class="me-tabs" id="tabs" aria-label="โต๊ะทำงาน"><a href="#today">วันนี้</a><a href="#views">ยอดวิว</a><a href="#check">ตรวจงาน</a><a href="#tools">เครื่องมือ</a><a href="#team">ทีม</a><a href="#info">ข้อมูลของพี่</a></nav>
 
-  <section class="me-box" id="link" data-tab="today views check info" hidden>
+  <section class="me-box" id="addBox" data-tab="today views" hidden>
+    <h2>แปะลิงก์คลิปของพี่</h2>
+    <form class="me-row" id="addForm"><input name="url" type="url" maxlength="500" inputmode="url" autocomplete="off" placeholder="วางลิงก์ TikTok YouTube IG Facebook" aria-label="ลิงก์คลิป" required><button class="btn btn--glow" type="submit">ดูยอด</button></form>
+    <p class="me-say" id="addSay" role="status" aria-live="polite"></p>
+  </section>
+  <section class="me-box" id="sevenBox" data-tab="today" aria-labelledby="sevenTitle" hidden>
+    <h2 id="sevenTitle">ทางไป Lucky Ultra</h2>
+    <p class="me-count" id="count"></p>
+    <ol class="me-seven" id="seven" aria-hidden="true"></ol>
+    <p id="next"></p>
+    <div class="btn-row"><button class="btn btn--glow" type="button" id="go" data-copy="text" data-text="" data-status="#goStatus"></button><a class="btn btn--line" href="/xvisor/ultra/">ดูว่า Ultra ทำอะไรได้</a></div>
+    <div class="status" id="goStatus" role="status" aria-live="polite"></div>
+  </section>
+  <section class="me-box" id="link" data-tab="today check info" hidden>
     <h2>เชื่อมรหัสแนะนำของพี่</h2>
-    <p>ลัคกี้เก็บผลงานไว้ตามรหัสนี้ เชื่อมครั้งเดียว ของเก่าขึ้นมาทั้งหมด</p>
+    <p>เคยทำคลิปกับลัคกี้แล้ว ใส่รหัส ของเก่าขึ้นมาทั้งหมด ยังไม่เคย ข้ามได้</p>
     <form class="me-code" id="linkForm"><input id="code" type="text" maxlength="32" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="เช่น O5F3LN" aria-label="รหัสแนะนำของพี่" required><p class="me-say" id="linkSay" role="status" aria-live="polite"></p>
       <button class="btn btn--glow" type="submit" id="linkGo">ดูชื่อ</button></form>
   </section>
-  <section class="me-box" id="proof" data-tab="today views check info" hidden>
+  <section class="me-box" id="proof" data-tab="today check info" hidden>
     <h2>อีกขั้นเดียว ให้ลัคกี้ยืนยันว่าเป็นพี่</h2>
     <p>รหัสแนะนำอยู่ในลิงก์ที่พี่ส่งลูกค้า ใครก็เห็นได้ เราจึงเปิดประวัติและยอดวิวเมื่อลัคกี้บนคอมของพี่ยืนยันแล้ว</p>
     <div class="btn-row"><button class="btn btn--glow" type="button" data-copy="text" data-text="ลัคกี้ เชื่อมผลงานของพี่กับ myClover ID ให้หน่อย" data-status="#proofStatus">คัดลอกให้ลัคกี้</button></div>
@@ -145,14 +158,6 @@ body:has(#desk:not([hidden])) .bar{background:#04100b}
 
   <section class="me-box" id="doBox" data-tab="today" hidden><h2>ต่อไปทำอะไร</h2><ul class="me-do" id="do"></ul><div class="status" id="toolStatus2" role="status" aria-live="polite"></div></section>
   <section class="me-box" id="numBox" data-tab="today" hidden><h2>ภาพรวม</h2><ul class="me-nums" id="nums"></ul></section>
-  <section class="me-box" id="sevenBox" data-tab="today" aria-labelledby="sevenTitle" hidden>
-    <h2 id="sevenTitle">ทางไป Lucky Ultra</h2>
-    <p class="me-count" id="count"></p>
-    <ol class="me-seven" id="seven" aria-hidden="true"></ol>
-    <p id="next"></p>
-    <div class="btn-row"><button class="btn btn--glow" type="button" id="go" data-copy="text" data-text="" data-status="#goStatus"></button><a class="btn btn--line" href="/xvisor/ultra/">ดูว่า Ultra ทำอะไรได้</a></div>
-    <div class="status" id="goStatus" role="status" aria-live="polite"></div>
-  </section>
   <section class="me-box" id="roadBox" data-tab="today" hidden><h2>เส้นทางของพี่</h2><ol class="me-road" id="road"></ol></section>
 
   <section class="me-box" id="viewBox" data-tab="views" hidden>
@@ -160,13 +165,9 @@ body:has(#desk:not([hidden])) .bar{background:#04100b}
     <p class="me-big"><b id="total">0</b><span id="week"></span></p>
     <ul class="me-plat" id="plat"></ul>
     <p id="viewNote"></p>
-    <div class="btn-row"><button class="btn btn--glow" type="button" id="reread">อ่านยอดใหม่</button></div>
+    <div class="btn-row"><button class="btn btn--glow" type="button" id="reread">อ่านยอดใหม่</button><button class="btn btn--line" type="button" id="askAi" data-copy="text" data-text="" data-status="#askStatus">เอายอดไปถาม ChatGPT</button></div>
+    <div class="status" id="askStatus" role="status" aria-live="polite"></div>
     <p class="me-say" id="viewSay" role="status" aria-live="polite"></p>
-  </section>
-  <section class="me-box" id="addBox" data-tab="views" hidden>
-    <h2>โพสต์แล้ว แจ้งตรงนี้</h2>
-    <form class="me-row" id="addForm"><input name="url" type="url" maxlength="500" placeholder="วางลิงก์โพสต์" aria-label="ลิงก์โพสต์" required><input name="title" type="text" maxlength="200" placeholder="ชื่อคลิป" aria-label="ชื่อคลิป"><button class="btn btn--line" type="submit">แจ้งโพสต์</button></form>
-    <p class="me-say" id="addSay" role="status" aria-live="polite"></p>
   </section>
   <section class="me-box" id="postBox" data-tab="views" hidden><h2>ทีละโพสต์</h2><ol class="me-posts" id="posts"></ol></section>
 
@@ -240,9 +241,9 @@ body:has(#desk:not([hidden])) .bar{background:#04100b}
     BAD_REF: 'รหัสไม่ถูก ใช้ตัวอักษรอังกฤษกับตัวเลข ปกติ 6 ตัว', NOT_REGISTERED: 'ลัคกี้ยังไม่รู้จักรหัสนี้ ทำคลิปกับลัคกี้ก่อน แล้วกลับมาเชื่อม',
     TAKEN: 'รหัสนี้เชื่อมกับบัญชีอื่นแล้ว ถ้าเป็นรหัสของพี่ ทักไลน์ @cloverx', ALREADY_LINKED: 'บัญชีนี้เชื่อมรหัสอื่นอยู่ เลิกเชื่อมอันเดิมก่อน',
     TOO_MANY: 'ลองถี่ไป พักสักครู่แล้วลองใหม่', LOGIN_REQUIRED: 'เข้าสู่ระบบก่อน', SAVE_FAILED: 'บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง',
-    NOT_VERIFIED: 'ให้ลัคกี้ยืนยันก่อน', BAD_VIEWS: 'ใส่ตัวเลขยอดวิว', BAD_URL: 'ใส่ลิงก์โพสต์ TikTok Facebook Instagram YouTube หรือ Threads', POST_TAKEN: 'ลิงก์นี้มีคนอื่นแจ้งไว้แล้ว', POST_KNOWN: 'ลิงก์นี้เคยแจ้งไว้แล้ว',
+    NOT_VERIFIED: 'ลิงก์นี้อยู่กับรหัสของพี่แล้ว ให้ลัคกี้ยืนยันก่อน จึงจะเห็นยอด', BAD_VIEWS: 'ใส่ตัวเลขยอดวิว', BAD_URL: 'ใส่ลิงก์โพสต์ TikTok Facebook Instagram YouTube หรือ Threads', POST_TAKEN: 'ลิงก์นี้มีคนอื่นแจ้งไว้แล้ว', POST_KNOWN: 'ลิงก์นี้เคยแจ้งไว้แล้ว',
     BAD_CODE: 'ไม่เจอทีมจากรหัสนี้ ขอรหัสใหม่จากเพื่อน', IN_TEAM: 'พี่อยู่ในทีมแล้ว ออกจากทีมเดิมก่อน', TEAM_FULL: 'ทีมนี้เต็มแล้ว', BAD_NAME: 'ใส่ชื่อทีม', BAD_TEXT: 'พิมพ์ข้อความก่อน', TOO_MUCH_WORK: 'งานค้างเยอะแล้ว ปิดงานเก่าก่อน',
-    AUTO: 'โพสต์นี้ระบบอ่านยอดให้เอง', NOT_FOUND: 'ไม่เจอรายการนี้แล้ว โหลดหน้าใหม่อีกครั้ง',
+    NOT_A_CLIP: 'ลิงก์นี้เป็นหน้าช่อง เปิดคลิปก่อน แล้วคัดลอกลิงก์ของคลิป', TOO_MANY_POSTS: 'ครบ 100 ลิงก์แล้ว ให้ลัคกี้ยืนยันรหัสก่อน แล้วแปะต่อได้', AUTO: 'โพสต์นี้ระบบอ่านยอดให้เอง', NOT_FOUND: 'ไม่เจอรายการนี้แล้ว โหลดหน้าใหม่อีกครั้ง',
   };
   const STATE = { received: 'ส่งแล้ว รอตรวจ', checking: 'กำลังตรวจ', changes: 'ขอแก้', approved: 'ผ่านแล้ว', published: 'เผยแพร่แล้ว', closed: 'ปิดงาน' };
   const PLAT = { tiktok: 'TikTok', facebook: 'Facebook', instagram: 'Instagram', youtube: 'YouTube', threads: 'Threads', line: 'LINE' };
@@ -316,8 +317,8 @@ body:has(#desk:not([hidden])) .bar{background:#04100b}
     const top = Math.max(1, ...by.values());
     $('plat').replaceChildren(...[...by].sort((a, b) => b[1] - a[1]).map(([name, n]) => { const li = el('li', PLAT[name] || 'อื่น ๆ'), i = el('i'), s = el('span'); s.style.width = n / top * 100 + '%'; i.append(s); li.append(i, el('b', num(n))); return li; }));
     const blank = v.posts.length - v.counted;
-    $('viewNote').textContent = !v.posts.length ? 'ยังไม่มีโพสต์ โพสต์แล้วแจ้งลิงก์ข้างล่าง' : blank ? `นับได้ ${v.counted} จาก ${v.posts.length} โพสต์` : `จาก ${v.posts.length} โพสต์`;
-    $('reread').hidden = !v.posts.some(p => p.auto);
+    $('viewNote').textContent = !v.posts.length ? 'ยังไม่มีคลิป แปะลิงก์แรกข้างบน เห็นยอดเลย' : blank ? `นับได้ ${v.counted} จาก ${v.posts.length} โพสต์` : `จาก ${v.posts.length} โพสต์`;
+    $('reread').hidden = !v.posts.some(p => p.auto); $('askAi').hidden = !v.counted; $('askAi').dataset.text = askText(v);
     $('posts').replaceChildren(...v.posts.map(p => {
       const li = el('li'), l = el('div'), n = el('div', null, 'n');
       l.append(out(p.url, p.title || p.url.replace(/^https:\/\/(www\.)?/, '').slice(0, 60)), el('small', [PLAT[p.platform] || '', day(p.at), p.source === 'self' ? 'พี่กรอกเอง ' + day(p.viewsAt) : p.source === 'auto' ? 'อ่านจากหน้าโพสต์ ' + day(p.viewsAt) : ''].filter(Boolean).join(' · ')));
@@ -326,6 +327,7 @@ body:has(#desk:not([hidden])) .bar{background:#04100b}
         const f = el('form', null, 'me-set'), i = el('input'), b = el('button', 'บันทึกยอด', 'btn btn--line btn--small'); i.type = 'number'; i.min = 0; i.max = 2e9; i.inputMode = 'numeric'; i.required = true; i.placeholder = 'ยอดวิวตอนนี้'; i.setAttribute('aria-label', 'ยอดวิวของ ' + (p.title || 'โพสต์นี้'));
         f.append(i, b); f.addEventListener('submit', e => { e.preventDefault(); act({ action: 'views-set', id: p.id, views: Number(i.value) }, $('viewSay'), 'บันทึกยอดแล้ว', b); }); li.append(f);
       }
+      if (!desk.verified) { const x = el('button', 'เอาออก', 'me-link'); x.type = 'button'; x.addEventListener('click', () => { if (confirm('เอาลิงก์นี้ออกใช่ไหม')) act({ action: 'post-delete', id: p.id }, $('viewSay'), 'เอาออกแล้ว', x); }); li.append(x); }
       return li;
     }));
   }
@@ -349,7 +351,7 @@ body:has(#desk:not([hidden])) .bar{background:#04100b}
       copy('✂️', 'ตัดคลิปรีวิว', 'จากฟุตที่ถ่ายไว้', 'ลัคกี้ ตัดคลิปรีวิวจากไฟล์ในโฟลเดอร์นี้ให้พี่'), copy('💬', 'แคปชันกับแฮชแท็ก', 'ของคลิปล่าสุด', 'ลัคกี้ เขียนแคปชันกับแฮชแท็กให้คลิปล่าสุดของพี่'),
       copy('📖', 'หาเรื่องเล่า', 'ไม่รู้จะทำคลิปอะไร', 'ลัคกี้ พี่ไม่รู้จะทำคลิปอะไร ช่วยหาเรื่องเล่าให้หน่อย'), copy('🗣️', 'ซ้อมขาย', 'ลัคกี้เล่นเป็นลูกค้า', 'ลัคกี้ ซ้อมขายกับพี่หน่อย เล่นเป็นลูกค้าให้ที'),
       copy('📦', 'คลิปสินค้าจริง', 'กล่อง ซอง Band', 'ลัคกี้ ขอคลิปสินค้าจริงมาใช้ในคลิปของพี่'), ...(ref ? [copy('🔗', 'ลิงก์แชร์ของพี่', 'ส่งให้ลูกค้า', 'https://www.myclover.com/share/?ref=' + encodeURIComponent(ref))] : []),
-      go('🎲', 'DK-108 กล่องสุ่มคลิป', 'ตัวหนังสือสวย', '/xvisor/108/'), go('✨', 'DK-108 Plus', 'ฉากพิเศษ 46 แบบ', '/xvisor/108plus/'), go('⌚', 'โมชันหน้าแอป', 'จากภาพหน้าจอ XIRCLE', '/xvisor/motion/'),
+      go('💬', 'ถามยอดใน ChatGPT', 'วิธีต่อ มีคลิปสอน', '/xvisor/connect/'), go('🎲', 'DK-108 กล่องสุ่มคลิป', 'ตัวหนังสือสวย', '/xvisor/108/'), go('✨', 'DK-108 Plus', 'ฉากพิเศษ 46 แบบ', '/xvisor/108plus/'), go('⌚', 'โมชันหน้าแอป', 'จากภาพหน้าจอ XIRCLE', '/xvisor/motion/'),
       go('🖼️', 'โลโก้และภาพสินค้า', 'ภาพที่ใช้ได้', '/xvisor/assets/'), go('🖥️', 'สไลด์', 'ไว้เปิดสอน', '/xvisor/slides/'), go('🏫', 'โรงเรียน X-VISOR', 'คลิปสอนขาย', '/xvisor/training/'), go('🍀', 'Lucky Ultra', 'เครื่องมือเพิ่ม 15 ตัว', '/xvisor/ultra/'),
     ];
     $('toolList').replaceChildren(...list.map(t => {
@@ -394,24 +396,39 @@ body:has(#desk:not([hidden])) .bar{background:#04100b}
   function paintDesk(j) {
     desk = j;
     if (j.user === null) return;
-    views(); jobs(); team(); todo(); tools(); nums(); layout();
+    seven(); views(); jobs(); team(); todo(); tools(); nums(); layout();
     if (invite && !j.team) { $('joinForm').elements.code.value = invite; pick('team'); lookTeam(); }
     if (invite) { invite = ''; try { sessionStorage.removeItem('xvisor.team'); } catch { /* private mode */ } }
   }
+  // the way to Lucky Ultra: every link pasted and every clip made with Lucky fills a leaf
+  function seven() {
+    const j = desk?.seven || (data?.linked ? data : null), ready = j?.unlocked && (data?.verified ?? desk?.verified), go = $('go'); has.sevenBox = !!j;
+    if (!j) return;
+    $('count').textContent = j.clips < j.goal ? `มีแล้ว ${j.clips} จาก ${j.goal} คลิป` : `มีแล้ว ${num(j.clips)} คลิป`;
+    $('seven').innerHTML = Array.from({ length: j.goal }, (_, i) => `<li style="--i:${i}"${i < j.clips ? ' class="on"' : ''}>${LEAF}${i + 1}</li>`).join('');
+    $('next').textContent = !j.unlocked ? `อีก ${j.need} คลิป เปิด Lucky Ultra` : ready ? 'ครบแล้ว Lucky Ultra เปิดให้พี่แล้ว 🎉' : 'ครบแล้ว 🎉 เปิดลัคกี้บนคอม วางข้อความนี้ ลัคกี้ติดตั้ง Ultra ให้';
+    go.textContent = j.unlocked ? 'คัดลอกคำสั่งติดตั้ง' : `ทำคลิปที่ ${j.clips + 1} กับลัคกี้`;
+    go.dataset.text = !j.unlocked ? 'ลัคกี้ พาพี่ทำคลิปถัดไปให้เสร็จเลย เริ่มจากเลือกเรื่องที่ง่ายที่สุดให้พี่' : ready ? 'ลัคกี้ พี่ครบ 7 คลิปและมี myClover ID แล้ว ติดตั้ง Lucky Ultra ให้พี่จนเสร็จ' : 'ลัคกี้ เชื่อมผลงานของพี่กับ myClover ID แล้วติดตั้ง Lucky Ultra ให้พี่จนเสร็จ';
+  }
+  // the person's own numbers as plain words, for whichever AI they already pay for or use free
+  function askText(v) {
+    const rows = v.posts.slice(0, 40).map((p, i) => `${i + 1}. ${p.title || p.url} | ${PLAT[p.platform] || 'อื่น ๆ'} | โพสต์ ${day(p.at)} | ${p.views === null ? 'ยังไม่มียอด' : num(p.views) + ' วิว'}${p.week ? ` | 7 วันนี้ +${num(p.week)}` : ''}`);
+    return ['นี่คือยอดคลิปของฉัน ช่วยดูแล้วตอบสั้น ๆ เป็นภาษาไทยง่าย ๆ', '1) คลิปไหนไปได้ดีที่สุด น่าจะเพราะอะไร', '2) คลิปต่อไปควรทำเรื่องอะไร ขอ 3 เรื่อง พร้อมประโยคเปิด', 'ถ้าข้อมูลไม่พอ ให้บอกว่าไม่พอ อย่าเดาตัวเลข', '', ...rows].join('\n');
+  }
   function nums() {
     const ok = data?.verified; has.numBox = !!ok;
-    if (ok) $('nums').replaceChildren(...[[data.clips, 'คลิปใหม่'], [data.posts, 'โพสต์แล้ว'], [desk?.views ? desk.views.total : '…', 'ยอดวิว'], [data.points, 'แต้มโคลเวอร์']].map(([n, t]) => { const li = el('li'); li.append(el('b', typeof n === 'number' ? n.toLocaleString('th-TH') : n), t); return li; }));
+    if (ok) $('nums').replaceChildren(...[[data.made ?? data.clips, 'ทำกับลัคกี้'], [data.posts, 'โพสต์แล้ว'], [desk?.views ? desk.views.total : '…', 'ยอดวิว'], [data.points, 'แต้มโคลเวอร์']].map(([n, t]) => { const li = el('li'); li.append(el('b', typeof n === 'number' ? n.toLocaleString('th-TH') : n), t); return li; }));
   }
 
   function paint(j) {
     data = j; $('slow').hidden = true; has.slow = false;
     if (j.user === null) { $('hi').textContent = 'โต๊ะทำงานของพี่'; return show('guest'); }
     $('hi').textContent = `โต๊ะของ ${j.user.displayName || 'พี่'}`; show('desk');
-    has.link = !j.linked; has.proof = j.linked && !j.verified; has.sevenBox = j.linked; has.roadBox = has.clipBox = !!j.verified; has.editBox = true; $('unlink').hidden = !j.linked;
+    has.link = !j.linked; has.proof = j.linked && !j.verified; has.roadBox = has.clipBox = !!j.verified; has.editBox = true; $('unlink').hidden = !j.linked;
     $('who').replaceChildren('myClover ID ', el('b', j.user.memberNo || j.user.displayName || ''), ...(j.linked ? [' · รหัสแนะนำ ', el('b', j.ref)] : []));
     const f = $('edit').elements; f.displayName.value = j.user.displayName || '';
     for (const name of ['nickname', 'channels', 'board']) f[name].closest('label').hidden = !j.verified;
-    nums(); todo(); tools();
+    seven(); nums(); todo(); tools();
     if (!j.linked) { layout(); if (given && clean(given.ref)) { $('code').value = clean(given.ref); look(); } return; }
     // Lucky's link came for a code that was typed in earlier: this is the missing proof
     if (given && given.m && !j.verified) {
@@ -419,13 +436,6 @@ body:has(#desk:not([hidden])) .bar{background:#04100b}
       call('xvisor-me', { action: 'link', ref: clean(g.ref), machine: g.m }).then(next => { try { sessionStorage.removeItem('xvisor.link'); } catch { /* private mode */ } paint(next); hub(); }).catch(() => paint(j));
       return;
     }
-    $('count').textContent = j.clips < j.goal ? `ทำแล้ว ${j.clips} จาก ${j.goal} คลิป` : `ทำแล้ว ${j.clips} คลิป`;
-    $('seven').innerHTML = Array.from({ length: j.goal }, (_, i) => `<li style="--i:${i}"${i < j.clips ? ' class="on"' : ''}>${LEAF}${i + 1}</li>`).join('');
-    const ready = j.unlocked && j.verified, go = $('go');
-    $('next').textContent = !j.unlocked ? `อีก ${j.need} คลิป เปิด Lucky Ultra` : ready ? 'ครบแล้ว Lucky Ultra เปิดให้พี่แล้ว 🎉' : 'ครบแล้ว เหลือให้ลัคกี้ยืนยันว่าเป็นพี่';
-    go.hidden = j.unlocked && !j.verified;
-    go.textContent = ready ? 'คัดลอกคำสั่งติดตั้ง' : `ทำคลิปที่ ${j.clips + 1} กับลัคกี้`;
-    go.dataset.text = ready ? 'ลัคกี้ พี่ครบ 7 คลิปและมี myClover ID แล้ว ติดตั้ง Lucky Ultra ให้พี่จนเสร็จ' : 'ลัคกี้ พาพี่ทำคลิปถัดไปให้เสร็จเลย เริ่มจากเลือกเรื่องที่ง่ายที่สุดให้พี่';
     if (j.verified) {
       $('road').replaceChildren(...ROAD.map(([n, title, text]) => {
         const li = el('li', null, j.clips >= n ? 'on' : ''), d = el('div'), b = el('div', null, 'bar-in'), s = el('span');
@@ -444,8 +454,8 @@ body:has(#desk:not([hidden])) .bar{background:#04100b}
     const first = hub().then(j => { if (n === asked && j && j.user && !data) { $('hi').textContent = `โต๊ะของ ${j.user.displayName || 'พี่'}`; show('desk'); layout(); } return j; });
     try {
       const j = await call('xvisor-me'); if (n !== asked) return; await first; if (n !== asked) return; paint(j);
-      if (!j.verified) return;
-      const before = desk?.views?.posts.length ?? -1, stale = !desk?.views || before !== j.postList.length || desk.views.posts.some(p => p.auto && (!p.viewsAt || Date.now() - Date.parse(p.viewsAt) > 6 * 3600000));
+      if (!j.user) return;
+      const before = desk?.views?.posts.length ?? -1, stale = !desk?.views || (j.verified && before !== j.postList.length) || desk.views.posts.some(p => p.auto && (!p.viewsAt || Date.now() - Date.parse(p.viewsAt) > 6 * 3600000));
       if (stale) { const next = await call('xvisor-hub', { action: 'views' }); if (n === asked) paintDesk(next); }
     } catch { if (n !== asked) return; if (desk?.user) { has.slow = true; $('slow').textContent = 'ยังเปิดคลิปไม่ได้ตอนนี้ ส่วนอื่นใช้ได้ตามปกติ'; layout(); } else if (!data) show('down'); }
   }
@@ -488,7 +498,12 @@ body:has(#desk:not([hidden])) .bar{background:#04100b}
   $('newCode').addEventListener('click', e => act({ action: 'team-code' }, $('workSay'), 'เปลี่ยนรหัสแล้ว รหัสเก่าใช้ไม่ได้', e.target));
   $('leave').addEventListener('click', e => { const t = desk.team; if (confirm(t.members.length > 1 ? 'ออกจากทีมนี้ใช่ไหม' : 'พี่เป็นคนสุดท้าย ออกแล้วทีมกับงานของทีมจะถูกลบ ใช่ไหม')) act({ action: 'team-leave' }, $('joinSay'), 'ออกจากทีมแล้ว', e.target); });
   $('reread').addEventListener('click', e => act({ action: 'views' }, $('viewSay'), 'อ่านแล้ว แต่ละโพสต์อ่านใหม่ได้ชั่วโมงละครั้ง', e.target));
-  $('addForm').addEventListener('submit', async e => { e.preventDefault(); const f = e.target; if (await act({ action: 'post', url: f.elements.url.value, title: f.elements.title.value }, $('addSay'), 'แจ้งโพสต์แล้ว', e.submitter)) f.reset(); });
+  $('addForm').addEventListener('submit', async e => {
+    e.preventDefault(); const f = e.target, had = new Set((desk?.views?.posts || []).map(p => p.id)), j = await act({ action: 'post', url: f.elements.url.value.trim() }, $('addSay'), '', e.submitter);
+    if (!j) return; f.reset();
+    const p = j.views.posts.find(x => !had.has(x.id));
+    $('addSay').textContent = !p ? 'ลิงก์นี้มีอยู่แล้ว' : p.views !== null ? `คลิปนี้ ${num(p.views)} วิว` : p.auto ? `เก็บลิงก์แล้ว นับเป็นหนึ่งคลิปแล้ว ${PLAT[p.platform] || 'หน้านี้'} ยังไม่เปิดยอดให้อ่าน พี่กรอกเองได้ในแท็บยอดวิว` : 'เก็บลิงก์แล้ว ช่องนี้พี่กรอกยอดเองได้ในแท็บยอดวิว';
+  });
 
   $('edit').addEventListener('submit', async event => {
     event.preventDefault(); const f = event.target.elements; $('save').disabled = true; $('saveSay').textContent = 'กำลังบันทึก…';

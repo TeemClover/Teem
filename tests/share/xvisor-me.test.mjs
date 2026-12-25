@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFile } from 'node:fs/promises';
 import { clipLinks, createHandler, isCurrent, progress, workOf } from '../../api/xvisor-me.js';
+import { ownRef } from '../../api/_lib/xvisor-hub.js';
 
 const clip = (ref, n, kind = 'ตัดใหม่') => ({ at: `2026-12-${String(n).padStart(2, '0')}T05:00:00Z`, ref, clip: `คลิป ${n}`, skill: 'DK-103', secs: 30, file: `s${n}.mp4`, kind });
 const inboxData = (mine = 7) => ({
@@ -18,7 +19,7 @@ const inboxData = (mine = 7) => ({
 
 function world({ user = { id: 'u1', displayName: 'ศรี', memberNo: 'MY-2026-0001', email: 'a@example.test' }, data = inboxData(), v10 = false, clips = '' } = {}) {
   const links = new Map(), hits = new Map(), sent = [], asked = [];
-  const w = { user, data, links, sent, asked, names: {}, watched: {}, kept: [] };
+  const w = { user, data, links, sent, asked, names: {}, watched: {}, kept: [], pasted: {} };
   const sql = { async query(q, p = []) {
     if (/^CREATE/.test(q)) return [];
     if (/mc_share_stat_limits/.test(q)) { const n = (hits.get(p[0]) || 0) + 1; if (n > p[1]) return []; hits.set(p[0], n); return [{ hits: n }]; }
@@ -31,6 +32,8 @@ function world({ user = { id: 'u1', displayName: 'ศรี', memberNo: 'MY-2026
     if (/^UPDATE mc_accounts SET display_name/.test(q)) { w.names[p[1]] = p[0]; return []; }
     if (/^INSERT INTO mc_xvisor_posts|^INSERT INTO mc_xvisor_stats|^DELETE FROM mc_xvisor_stats/.test(q)) { w.kept.push([q.slice(0, 30), p]); return []; }
     if (/FROM mc_xvisor_posts WHERE ref=\$1\)::bigint views/.test(q)) return [{ views: '1200', uncounted: 1, asked: 2 }];
+    if (/^SELECT count\(\*\)::int n FROM mc_xvisor_posts WHERE ref=\$1/.test(q)) return [{ n: (w.pasted[p[0]] || []).length }];
+    if (/^UPDATE mc_xvisor_posts SET ref=\$2 WHERE ref=\$1/.test(q)) { const moved = w.pasted[p[0]] || []; delete w.pasted[p[0]]; w.pasted[p[1]] = [...(w.pasted[p[1]] || []), ...moved]; return moved; }
     throw new Error('unexpected query ' + q);
   } };
   const handler = createHandler({
@@ -178,4 +181,18 @@ test('Apps Script: me ตอบเฉพาะคนที่ถาม ใช้
   const ago = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10), of = v => ctx.madeAt_(v).toISOString().slice(0, 10);
   assert.equal(of(ago(40)), ago(40));
   for (const bad of [ago(-3), ago(800), 'เมื่อวาน', '2026-13-45', '']) assert.equal(of(bad), ago(0));
+});
+
+test('แปะลิงก์ไว้ก่อนลัคกี้ยืนยัน: นับเข้า 7 คลิป และย้ายตามรหัสเมื่อยืนยันแล้ว', async () => {
+  const w = world({ data: inboxData(2) }), mine = ownRef('u1');
+  w.pasted[mine] = Array.from({ length: 7 }, (_, i) => ({ url: `https://youtu.be/aaaaaaaaaa${i}`, platform: 'youtube', title: `ก ${i}` }));
+  const typed = await w.call({ action: 'link', ref: 'AAA111' });
+  assert.deepEqual([typed.verified, typed.clips, typed.unlocked], [false, 7, true]);
+  assert.equal(w.pasted[mine].length, 7); assert.equal(w.sent.length, 0); // ยังไม่รู้ว่าเป็นเจ้าของรหัส ห้ามส่งเข้าชีตในชื่อรหัสนั้น
+  const sure = await w.call({ action: 'link', ref: 'AAA111', machine: 'm-aabbccdd' });
+  assert.deepEqual([sure.verified, sure.clips, sure.made], [true, 7, 2]);
+  assert.equal(w.pasted.AAA111.length, 7);
+  const told = w.sent.filter(x => x.action === 'post'); assert.equal(told.length, 7); assert.ok(told.every(x => x.ref === 'AAA111'));
+  const lucky = await w.call({ action: 'check', ref: 'AAA111', machine: 'm-aabbccdd' }, { origin: '' });
+  assert.equal(lucky.unlocked, true);
 });

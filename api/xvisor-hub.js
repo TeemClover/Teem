@@ -2,24 +2,65 @@
    GET                                          ยอดวิวของโพสต์ที่แจ้งไว้ · งานที่ส่งให้ทีมตรวจ · ทีมของพี่ · เรียนถึงไหน
    POST {action:'views'}                        อ่านยอดใหม่จาก TikTok กับ YouTube (โพสต์ละไม่เกินชั่วโมงละครั้ง)
    POST {action:'views-set',id,views}           กรอกยอดเองสำหรับช่องที่อ่านให้ไม่ได้ (เฉพาะโพสต์ของตัวเอง)
-   POST {action:'post',url,title}               แจ้งโพสต์ใหม่ เข้าชีตเดียวกับที่ลัคกี้ส่ง
+   POST {action:'post',url,title}               แปะลิงก์คลิป เห็นยอดทันที ทุกลิงก์นับเข้า 7 คลิปของ Lucky Ultra · {action:'post-delete',id} เอาออก (เฉพาะก่อนยืนยันรหัส)
    POST {action:'team-new',name} · 'team-look'/'team-join',code · 'team-leave' · 'team-code' · 'team-remove',id
    POST {action:'work-new',text,url,to} · 'work-reply',id,text · 'work-done',id,done · 'work-delete',id
-   ยอดวิวและงานที่ส่งตรวจเปิดเฉพาะรหัสแนะนำที่ลัคกี้ยืนยันแล้ว รหัสที่พิมพ์เองยังไม่พอ (รหัสอยู่ในลิงก์แชร์ ใครก็เห็น) */
+   มีแค่ myClover ID ก็แปะลิงก์และดูยอดของตัวเองได้ พอลัคกี้ยืนยันรหัสแนะนำแล้ว ลิงก์พวกนั้นย้ายไปอยู่กับรหัสและเข้าชีตของทีม
+   โพสต์และงานตรวจที่อยู่กับรหัสแนะนำ เปิดเฉพาะรหัสที่ลัคกี้ยืนยันแล้ว เพราะรหัสที่พิมพ์เองยังไม่รู้ว่าเป็นของใคร */
 import { createHash } from 'node:crypto';
 import { currentUser, database } from './_lib/core.js';
 import { ensureShareStatSchema, sameOrigin } from './_lib/share-stat.js';
 import { initReviews } from './_lib/lucky-reviews.js';
 import { ensureTraining, schoolSummary, watchRows } from './_lib/xvisor-training.js';
-import { canRead, cleanCode, ensureHub, leaveTeam, memberOf, newCode, newId, postKey, readViews, refreshViews, REPLY_MAX, savePosts, saveViews, TEAM_MAX, teamRoom, viewRoom, WORK_MAX } from './_lib/xvisor-hub.js';
+import { canRead, cleanCode, ensureHub, isClip, leaveTeam, memberOf, nameFor, newCode, newId, postCount, postKey, readViews, refOf, refreshViews, REPLY_MAX, savePosts, saveViews, TEAM_MAX, teamRoom, viewRoom, WORK_MAX } from './_lib/xvisor-hub.js';
 import { INBOX_URL, platformOf } from './xvisor-send.js';
-import { LINK_SCHEMA } from './xvisor-me.js';
+import { LINK_SCHEMA, progress } from './xvisor-me.js';
 
-const HOURLY_LIMIT = 200;
+const HOURLY_LIMIT = 200, OWN_MAX = 100;
 const hash = value => createHash('sha256').update(value).digest('hex');
 const text = (v, max) => (typeof v === 'string' ? v : '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 const link = v => { try { const u = new URL(String(v).trim()); return u.protocol === 'https:' && !u.username && !u.password && u.href.length <= 500 ? u.href : ''; } catch { return ''; } };
-class Problem extends Error { constructor(status, code) { super(code); this.status = status; this.code = code; } }
+export class Problem extends Error { constructor(status, code) { super(code); this.status = status; this.code = code; } }
+
+/* แปะลิงก์ อ่านยอด กรอกยอด: หน้าเว็บกับตัวเชื่อม AI (/api/xvisor-mcp) ใช้กติกาชุดเดียวกัน */
+export function clipActions({ fetchImpl = globalThis.fetch, read = url => readViews(url, { fetchImpl }) } = {}) {
+  return {
+    async views(sql, user, body, ref) {
+      await refreshViews(sql, { ref, limit: 16, every: 1, read });
+    },
+    async 'views-set'(sql, user, body, ref) {
+      const views = Number(body.views);
+      if (!Number.isSafeInteger(views) || views < 0 || views > 2e9) throw new Problem(400, 'BAD_VIEWS');
+      const row = (await sql.query('SELECT key,url,source FROM mc_xvisor_posts WHERE key=$1 AND ref=$2', [String(body.id || ''), ref]))[0];
+      if (!row) throw new Problem(404, 'NOT_FOUND');
+      if (canRead(row.url) && row.source === 'auto') throw new Problem(409, 'AUTO'); // the page's own number is better
+      await saveViews(sql, row.key, views, 'self');
+    },
+    async post(sql, user, body, ref, me, own) {
+      const url = link(body.url), title = text(body.title, 200), platform = platformOf(url);
+      if (!url || !['tiktok', 'instagram', 'facebook', 'youtube', 'threads'].includes(platform)) throw new Problem(400, 'BAD_URL');
+      if (!isClip(url)) throw new Problem(400, 'NOT_A_CLIP');
+      const taken = (await sql.query('SELECT ref FROM mc_xvisor_posts WHERE key=$1', [postKey(url)]))[0];
+      if (taken) { if (taken.ref === ref) return; throw new Problem(409, own && !own.verified && taken.ref === own.ref ? 'NOT_VERIFIED' : 'POST_TAKEN'); }
+      if (!own?.verified && await postCount(sql, ref) >= OWN_MAX) throw new Problem(409, 'TOO_MANY_POSTS');
+      const got = canRead(url) ? await read(url) : null, name = title || got?.title || '';
+      if (own?.verified) { // the team's Sheet knows people by referral code
+        const res = await fetchImpl(INBOX_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ action: 'post', ref, url, platform, title: name }).toString() });
+        const said = await res.json().catch(() => null);
+        if (!said?.ok) throw new Problem(502, 'SAVE_FAILED');
+        if (said.skip) throw new Problem(409, 'POST_KNOWN'); // the Sheet has it already; whose it is shows after the next sync
+      }
+      await savePosts(sql, [{ ref, url, platform, title: name, at: new Date().toISOString() }]);
+      if (got) await saveViews(sql, postKey(url), got.views, 'auto', got.author);
+    },
+    // only what was pasted before Lucky confirmed the code; later ones are in the team's Sheet too
+    async 'post-delete'(sql, user, body) {
+      const gone = await sql.query('DELETE FROM mc_xvisor_posts WHERE key=$1 AND ref=$2 RETURNING key', [String(body.id || ''), refOf(user.id, null)]);
+      if (!gone.length) throw new Problem(404, 'NOT_FOUND');
+      await sql.query('DELETE FROM mc_xvisor_post_views WHERE key=$1', [gone[0].key]);
+    },
+  };
+}
 
 export function createHandler({ connect = database, userOf = currentUser, ensure = ensureShareStatSchema, fetchImpl = globalThis.fetch, read = url => readViews(url, { fetchImpl }) } = {}) {
   let ready;
@@ -29,46 +70,22 @@ export function createHandler({ connect = database, userOf = currentUser, ensure
   })().catch(e => { ready = null; throw e; }));
 
   async function desk(sql, user) {
-    const own = (await sql.query('SELECT ref,verified FROM mc_xvisor_links WHERE user_id=$1', [user.id]))[0], ref = own?.verified ? own.ref : '';
+    const own = (await sql.query('SELECT ref,verified FROM mc_xvisor_links WHERE user_id=$1', [user.id]))[0], ref = own?.verified ? own.ref : '', mine = refOf(user.id, own);
     const [views, reviews, watched] = await Promise.all([
-      ref ? viewRoom(sql, ref) : null,
+      viewRoom(sql, mine),
       sql.query(`SELECT id,state,revision,note,link,updated_at,payload->>'job' AS job,payload->'posts' posts FROM mc_lucky_reviews WHERE owner_id=$1 OR ($2<>'' AND ref=$2) ORDER BY updated_at DESC LIMIT 40`, [user.id, ref]),
       watchRows(sql, user.id),
     ]);
+    const made = ref ? Number((await sql.query('SELECT clips FROM mc_xvisor_stats WHERE user_id=$1', [user.id]))[0]?.clips) || 0 : 0;
     const school = schoolSummary(watched), team = await teamRoom(sql, user.id, school.total);
     return {
-      ok: true, user: { displayName: user.displayName, memberNo: user.memberNo }, linked: Boolean(own), verified: Boolean(ref), ref: own?.ref || '', views, school, team,
+      ok: true, user: { displayName: user.displayName, memberNo: user.memberNo }, linked: Boolean(own), verified: Boolean(ref), ref: own?.ref || '', seven: progress(Math.max(made, await postCount(sql, mine))), views, school, team,
       reviews: reviews.map(r => ({ id: String(r.id).slice(0, 8), state: r.state, revision: Number(r.revision) || 1, note: r.note || '', link: r.link || '', at: new Date(r.updated_at).toISOString(), job: r.job || '', posts: Array.isArray(r.posts) ? r.posts : [] })),
     };
   }
 
   const actions = {
-    async views(sql, user, body, ref) {
-      if (!ref) throw new Problem(403, 'NOT_VERIFIED');
-      await refreshViews(sql, { ref, limit: 16, every: 1, read });
-    },
-    async 'views-set'(sql, user, body, ref) {
-      const views = Number(body.views);
-      if (!ref) throw new Problem(403, 'NOT_VERIFIED');
-      if (!Number.isSafeInteger(views) || views < 0 || views > 2e9) throw new Problem(400, 'BAD_VIEWS');
-      const row = (await sql.query('SELECT key,url,source FROM mc_xvisor_posts WHERE key=$1 AND ref=$2', [String(body.id || ''), ref]))[0];
-      if (!row) throw new Problem(404, 'NOT_FOUND');
-      if (canRead(row.url) && row.source === 'auto') throw new Problem(409, 'AUTO'); // the page's own number is better
-      await saveViews(sql, row.key, views, 'self');
-    },
-    async post(sql, user, body, ref) {
-      const url = link(body.url), title = text(body.title, 200);
-      if (!ref) throw new Problem(403, 'NOT_VERIFIED');
-      if (!url || !['tiktok', 'instagram', 'facebook', 'youtube', 'threads'].includes(platformOf(url))) throw new Problem(400, 'BAD_URL');
-      const taken = (await sql.query('SELECT ref FROM mc_xvisor_posts WHERE key=$1', [postKey(url)]))[0];
-      if (taken) { if (taken.ref !== ref) throw new Problem(409, 'POST_TAKEN'); return; }
-      const res = await fetchImpl(INBOX_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ action: 'post', ref, url, platform: platformOf(url), title }).toString() });
-      const said = await res.json().catch(() => null);
-      if (!said?.ok) throw new Problem(502, 'SAVE_FAILED');
-      if (said.skip) throw new Problem(409, 'POST_KNOWN'); // the Sheet has it already; whose it is shows after the next sync
-      await savePosts(sql, [{ ref, url, platform: platformOf(url), title, at: new Date().toISOString() }]);
-      if (canRead(url)) { const got = await read(url); if (got) await saveViews(sql, postKey(url), got.views, 'auto', got.author); }
-    },
+    ...clipActions({ fetchImpl, read }),
 
     async 'team-new'(sql, user, body) {
       const name = text(body.name, 40);
@@ -82,7 +99,7 @@ export function createHandler({ connect = database, userOf = currentUser, ensure
     async 'team-look'(sql, user, body) {
       const t = (await sql.query(`SELECT t.name,a.display_name owner,(SELECT count(*) FROM mc_xvisor_team_members WHERE team_id=t.id)::int size FROM mc_xvisor_teams t LEFT JOIN mc_accounts a ON a.id=t.owner_id WHERE t.code=$1`, [cleanCode(body.code)]))[0];
       if (!t) throw new Problem(404, 'BAD_CODE');
-      return { ok: true, look: { name: t.name, owner: t.owner || '', size: Number(t.size) } };
+      return { ok: true, look: { name: t.name, owner: nameFor(t.owner), size: Number(t.size) } };
     },
     async 'team-join'(sql, user, body) {
       if (await memberOf(sql, user.id)) throw new Problem(409, 'IN_TEAM');
@@ -156,7 +173,7 @@ export function createHandler({ connect = database, userOf = currentUser, ensure
           ON CONFLICT(bucket) DO UPDATE SET hits=mc_share_stat_limits.hits+1 WHERE mc_share_stat_limits.hits<$2 RETURNING hits`, [hash(`hub-limit|${new Date().toISOString().slice(0, 13)}|${user.id}`), HOURLY_LIMIT]);
         if (!ok.length) return reply(429, { ok: false, error: 'TOO_MANY' });
         const own = (await sql.query('SELECT ref,verified FROM mc_xvisor_links WHERE user_id=$1', [user.id]))[0];
-        const said = await actions[body.action](sql, user, body, own?.verified ? own.ref : '', /^(?:work-|team-remove)/.test(body.action) ? await memberOf(sql, user.id) : null);
+        const said = await actions[body.action](sql, user, body, refOf(user.id, own), /^(?:work-|team-remove)/.test(body.action) ? await memberOf(sql, user.id) : null, own);
         if (said) return reply(200, said);
       }
       return reply(200, await desk(sql, user));
