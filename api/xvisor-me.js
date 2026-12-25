@@ -14,6 +14,7 @@ import { currentUser, database } from './_lib/core.js';
 import { cleanRef, ensureShareStatSchema, sameOrigin } from './_lib/share-stat.js';
 import { INBOX_URL } from './xvisor-send.js';
 import { ensureTraining, schoolSummary, watchRows } from './_lib/xvisor-training.js';
+import { ensureHub, savePosts } from './_lib/xvisor-hub.js';
 
 export const GOAL = 7;
 const HOURLY_LIMIT = 60;
@@ -78,7 +79,7 @@ export function workOf(data, ref, machine) {
 
 export function createHandler({ key = process.env.LUCKY_FEED_KEY?.trim(), connect = database, ensure = ensureShareStatSchema, userOf = currentUser, fetchImpl = globalThis.fetch, latest = latestVersion, clips = () => process.env.XVISOR_CLIPS } = {}) {
   let ready;
-  const prepare = sql => (ready ||= (async () => { await ensure(sql); for (const q of LINK_SCHEMA) await sql.query(q); await ensureTraining(sql); })().catch(e => { ready = null; throw e; }));
+  const prepare = sql => (ready ||= (async () => { await ensure(sql); for (const q of LINK_SCHEMA) await sql.query(q); await ensureTraining(sql); await ensureHub(sql); })().catch(e => { ready = null; throw e; }));
 
   async function work(ref, machine) {
     if (!key) throw Object.assign(new Error('NOT_CONFIGURED'), { code: 'NOT_CONFIGURED' });
@@ -94,6 +95,15 @@ export function createHandler({ key = process.env.LUCKY_FEED_KEY?.trim(), connec
   async function report(ref, fields) {
     const r = await fetchImpl(INBOX_URL, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ action: 'report', ref, ...fields }).toString(), redirect: 'follow' });
     return r.json();
+  }
+  // the desk (/api/xvisor-hub) reads posts and counts from our database, so it opens at once and teammates never wait for the Sheet
+  async function keep(sql, user, row, w) {
+    if (!row?.verified) return;
+    try {
+      await savePosts(sql, w.postList.map(p => ({ ...p, ref: row.ref })));
+      await sql.query(`INSERT INTO mc_xvisor_stats(user_id,clips,posts) VALUES($1,$2,$3)
+        ON CONFLICT(user_id) DO UPDATE SET clips=EXCLUDED.clips,posts=EXCLUDED.posts,updated_at=now()`, [user.id, w.clips, w.posts]);
+    } catch (error) { console.error(JSON.stringify({ route: 'xvisor-me', event: 'keep', code: error?.code || 'UNAVAILABLE' })); }
   }
   const view = (user, row, w) => {
     const base = { ok: true, user: { displayName: user.displayName, memberNo: user.memberNo }, linked: !!row };
@@ -149,7 +159,13 @@ export function createHandler({ key = process.env.LUCKY_FEED_KEY?.trim(), connec
         const p = progress(w.clips);
         // the X-VISOR school (/xvisor/training/): what this person finished watching, so Lucky can carry on from there
         const training = rows.length ? schoolSummary(await watchRows(sql, rows[0].user_id)) : null;
-        return reply(200, { ok: true, ref, linked: rows.length > 0, ...p, unlocked: rows.length > 0 && p.unlocked, training });
+        // what waits on the person's desk (/xvisor/me/): clips the team sent back, teammates asking, and the views counted so far
+        const desk = rows.length ? (await sql.query(`SELECT
+            (SELECT COALESCE(sum(views),0) FROM mc_xvisor_posts WHERE ref=$1)::bigint views,
+            (SELECT count(*) FROM mc_xvisor_posts WHERE ref=$1 AND views IS NULL)::int uncounted,
+            (SELECT count(*) FROM mc_xvisor_team_work w JOIN mc_xvisor_team_members m ON m.team_id=w.team_id WHERE m.user_id=$2 AND w.to_id=m.id AND NOT w.done)::int asked`, [ref, rows[0].user_id]))[0] : null;
+        return reply(200, { ok: true, ref, linked: rows.length > 0, ...p, unlocked: rows.length > 0 && p.unlocked, training,
+          desk: desk && { url: 'https://www.myclover.com/xvisor/me/', views: int(desk.views), uncounted: int(desk.uncounted), asked: int(desk.asked) } });
       }
 
       const user = await userOf(req, sql);
@@ -158,10 +174,11 @@ export function createHandler({ key = process.env.LUCKY_FEED_KEY?.trim(), connec
       let row = await own();
       if (req.method === 'GET' && !row) return reply(200, view(user, null));
       if (await limited(`user|${user.id}`)) return reply(429, { ok: false, error: 'TOO_MANY' });
-      if (req.method === 'GET') return reply(200, view(user, row, await work(row.ref, '')));
+      if (req.method === 'GET') { const w = await work(row.ref, ''); await keep(sql, user, row, w); return reply(200, view(user, row, w)); }
 
       if (body.action === 'unlink') {
         await sql.query('DELETE FROM mc_xvisor_links WHERE user_id=$1', [user.id]);
+        await sql.query('DELETE FROM mc_xvisor_stats WHERE user_id=$1', [user.id]);
         return reply(200, view(user, null));
       }
       if (body.action === 'link') {
@@ -182,6 +199,7 @@ export function createHandler({ key = process.env.LUCKY_FEED_KEY?.trim(), connec
         }
         // the team sees every new link in the log tab, so a wrong one can be found
         if (verified && !row?.verified) await report(ref, { note: `เชื่อม myClover ID ${user.memberNo || ''}`.trim() }).catch(() => null);
+        await keep(sql, user, { ref, verified }, w);
         return reply(200, view(user, { ref, verified }, w));
       }
       if (body.action === 'save') {

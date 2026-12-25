@@ -8,12 +8,17 @@
      GitHub only keeps 14 days, so every day seen is stored in mc_xvisor_traffic and the full history is returned
    - release download counts                                           ← public GitHub releases API
    - who watched what in the X-VISOR school (/xvisor/training/)         ← mc_training_watch (this site's database)
+   - members, teams and view counts of reported posts                  ← mc_xvisor_links, _posts, _teams (this site's database);
+     each call also reads up to 16 posts whose number is oldest, so the counts keep moving without a scheduled job
    - the kit version and its release history                           ← /xvisor/pack/history.json */
 import { timingSafeEqual } from 'node:crypto';
 import { database } from './_lib/core.js';
 import { INBOX_URL } from './xvisor-send.js';
 import { ensureTraining, everyone, LESSONS } from './_lib/xvisor-training.js';
 import { LINK_SCHEMA } from './xvisor-me.js';
+import { ensureVisits } from './_lib/member-visits.js';
+import { initReviews } from './_lib/lucky-reviews.js';
+import { ensureHub, hubFeed, refreshViews, savePosts } from './_lib/xvisor-hub.js';
 
 export const REPO = 'TeemClover/xvisor';
 const SITE = 'https://www.myclover.com';
@@ -102,7 +107,7 @@ export async function shareStats(sql) {
 
 const EMPTY_INBOX = { players: [], clips: [], posts: [], files: [], events: [], log: [], machines: [] };
 
-export function createHandler({ env = process.env, connect = database, fetchImpl = globalThis.fetch } = {}) {
+export function createHandler({ env = process.env, connect = database, fetchImpl = globalThis.fetch, read } = {}) {
   return async (req, res) => {
     res.setHeader('Cache-Control', 'private, no-store, max-age=0');
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
@@ -131,7 +136,7 @@ export function createHandler({ env = process.env, connect = database, fetchImpl
     let sql = null;
     try { sql = connect(); } catch { sql = null; }
 
-    const [inbox, share, github, rels, history, training] = await Promise.all([
+    const [inbox, share, github, rels, history, training, counted] = await Promise.all([
       attempt('inbox', async () => {
         const r = await fetchImpl(`${INBOX_URL}?action=dashboard&key=${encodeURIComponent(key)}${fresh ? '&fresh=1' : ''}`, { redirect: 'follow' });
         const d = await r.json();
@@ -156,7 +161,13 @@ export function createHandler({ env = process.env, connect = database, fetchImpl
         // a name, a member number and the numbers: the account's own id stays here
         return (await everyone(sql)).map(({ userId, ...person }) => person);
       }, []),
+      attempt('views', async () => { if (!sql) throw new Error('NO_DATABASE'); await ensureHub(sql); return refreshViews(sql, { limit: 16, ...(read ? { read } : {}) }); }, null),
     ]);
+    const hub = await attempt('hub', async () => {
+      if (!sql) throw new Error('NO_DATABASE');
+      await ensureHub(sql); await ensureVisits(sql); await ensureTraining(sql); await initReviews(sql); await savePosts(sql, inbox.posts || []);
+      return hubFeed(sql);
+    }, { members: [], posts: [], week: [], reviews: [] });
 
     return reply(200, {
       ok: true,
@@ -168,6 +179,7 @@ export function createHandler({ env = process.env, connect = database, fetchImpl
       events: inbox.events || [], log: inbox.log || [], machines: inbox.machines || [],
       share,
       training: { lessons: LESSONS.map(({ id, no, title, duration }) => ({ id, no, title, duration })), people: training },
+      hub: { ...hub, refreshed: counted?.saved || 0 },
       github: { repo: REPO, clones: github.clones, views: github.views, releases: rels, zipDownloads: null },
     });
   };

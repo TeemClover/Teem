@@ -112,3 +112,19 @@ test('?fresh=1 (Office รีเฟรช button) asks the Sheet to skip its 6-h
   assert.ok(!inbox[0].includes('fresh=1'));
   assert.ok(inbox[1].endsWith('&fresh=1'));
 });
+
+test('hub: สมาชิก ทีม และยอดวิวไปถึง Office โดยไม่มีอีเมลหรือข้อความในทีม · อ่านยอดไม่ได้ก็ไม่ล้มทั้งหน้า', async () => {
+  const sql = fakeSql(), base = sql.query;
+  sql.query = async (q, p) => {
+    if (/^UPDATE mc_xvisor_posts SET tried_at/.test(q)) return [{ key: 'k', url: 'https://youtu.be/jNQXAC9IVRw' }];
+    if (/^SELECT a\.display_name,a\.member_no/.test(q)) { assert.doesNotMatch(q, /email|mc_xvisor_team_work|team_replies/); return [{ display_name: 'ศรี', member_no: 'MY-1', ref: 'AAA111', verified: true, linked_at: '2026-12-20T00:00:00Z', team: 'ทีม ก', days: 2, hits: 5, last_at: '2026-12-25T00:00:00Z' }]; }
+    if (/^SELECT ref,url,platform,title,reported_at,views/.test(q)) return [{ ref: 'AAA111', url: 'https://youtu.be/jNQXAC9IVRw', platform: 'youtube', title: 'ก', reported_at: '2026-12-20T00:00:00Z', views: '900', source: 'auto', author: 'x', views_at: '2026-12-25T00:00:00Z' }];
+    return base(q, p);
+  };
+  let r = (await call(createHandler({ env: { LUCKY_FEED_KEY: 'k' }, connect: () => sql, fetchImpl: fakeFetch(), read: async () => ({ views: 900, author: 'x' }) }), { key: 'k' })).json;
+  assert.equal(r.hub.refreshed, 1); assert.equal(r.hub.posts[0].views, 900);
+  assert.deepEqual([r.hub.members[0].team, r.hub.members[0].visits, r.hub.members[0].verified], ['ทีม ก', 5, true]);
+  sql.query = async (q, p) => { if (/mc_xvisor_posts/.test(q)) throw new Error('down'); return base(q, p); };
+  r = (await call(createHandler({ env: { LUCKY_FEED_KEY: 'k' }, connect: () => sql, fetchImpl: fakeFetch(), read: async () => null }), { key: 'k' })).json;
+  assert.equal(r.sources.hub !== 'ok' && r.sources.inbox === 'ok', true); assert.deepEqual(r.hub.members, []);
+});
