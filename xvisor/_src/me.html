@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#04100b">
+<meta name="theme-color" content="#040b1f">
 <title>โต๊ะทำงานของพี่ · X-VISOR</title>
 <meta name="description" content="ยอดวิว งานที่ส่งตรวจ เครื่องมือ และทีมของพี่ อยู่ที่เดียว เข้าด้วย myClover ID">
 <meta name="robots" content="noindex">
@@ -23,97 +23,26 @@
 /* Lucky's link and a team invite carry the code after #, which browsers never send to a server. Take it out of the address before anything else loads. */
 (() => {
   const given = new URLSearchParams(location.hash.slice(1)), ref = given.get('ref'), team = given.get('team');
-  if (!ref && !team) return;
-  try { if (ref) sessionStorage.setItem('xvisor.link', JSON.stringify({ ref, m: given.get('m') || '' })); if (team) sessionStorage.setItem('xvisor.team', team.slice(0, 20)); } catch { /* private mode */ }
+  if (team || location.hash === '#team') return location.replace('/xvisor/team/' + (team ? '#team=' + encodeURIComponent(team.slice(0, 20)) : '')); // the team has its own page; old invites still work
+  if (!ref) return;
+  try { sessionStorage.setItem('xvisor.link', JSON.stringify({ ref, m: given.get('m') || '' })); } catch { /* private mode */ }
   history.replaceState(null, '', location.pathname);
 })();
 </script>
 <script defer src="/xvisor/site.js?v={{ASSET_V}}"></script>
 <script type="module" src="/assets/account.js"></script>
-<style>
-.me-page main{padding-top:84px;padding-bottom:60px}
-.me-page [hidden]{display:none!important}
-.me-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 26px;align-items:center;margin:10px 0 26px}
-.me-hero h1{margin:0;font-size:clamp(32px,5.4vw,56px);line-height:1.2}
-.me-hero p{margin:10px 0 0;font-size:clamp(17px,2vw,20px);line-height:1.55;color:#d5ecdf;max-width:32em}
-.me-hero img{width:clamp(92px,16vw,170px);height:auto}
-.me-box{margin:0 0 18px;padding:clamp(18px,3vw,30px);border-radius:26px;background:#09261e;box-shadow:inset 0 0 0 1px #a8e8c433}
-.me-box h2{margin:0 0 6px;font-size:clamp(23px,3vw,32px);line-height:1.3;color:#fff}
-.me-box p{margin:6px 0 0;font-size:17px;line-height:1.6;color:#d5ecdf}
-.me-box .btn-row{margin-top:18px}
-.me-seven{list-style:none;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(4px,1.4vw,14px);max-width:620px;margin:20px 0 0;padding:0}
-.me-seven li{text-align:center;font-size:15px;font-weight:700;color:#5c8573}
-.me-seven svg{display:block;width:100%;height:auto;color:#17483a}
-.me-seven li.on{color:#c8f795}.me-seven li.on svg{color:#6fe08a;filter:drop-shadow(0 0 12px #6ff0b477);animation:me-pop .5s cubic-bezier(.2,1.6,.4,1) both;animation-delay:calc(var(--i)*.09s)}
-.me-seven li.on:last-child,.me-seven li.on:last-child svg{color:#ffd166}
-@keyframes me-pop{from{transform:scale(.3);opacity:0}}
-.me-count{font-size:clamp(20px,2.6vw,26px)!important;font-weight:700;color:#fff!important}
-.me-nums{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 0;padding:0;list-style:none}
-.me-nums li{padding:14px 10px;border-radius:18px;background:#0d3327;text-align:center;font-size:15px;color:#a3c9b6}
-.me-nums b{display:block;font-size:clamp(26px,4vw,38px);line-height:1.2;color:#fff}
-.me-road{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
-.me-road li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:14px;align-items:center;padding:12px 14px;border-radius:18px;background:#0d3327;color:#a3c9b6;font-size:16px;line-height:1.5}
-.me-road b{display:block;font-size:18px;color:#fff}.me-road i{font-style:normal;font-weight:700;font-size:24px;text-align:center;color:#8bb9a4}
-.me-road li.on{box-shadow:inset 0 0 0 1px #ffd16688}.me-road li.on i{color:#ffd166}
-.me-road .bar-in{height:7px;margin-top:8px;border-radius:9px;background:#07201a;overflow:hidden}.me-road .bar-in span{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#6ff0b4,#ffd166)}
-.me-form{display:grid;gap:14px;margin-top:16px}
-.me-form label{display:grid;gap:6px;font-weight:700;font-size:16px;color:#fff}
-.me-form label small{font-weight:400;font-size:15px;color:#a3c9b6}
-.me-form :is(input[type=text],textarea){width:100%;font:400 18px/1.5 var(--font);color:#fff;background:#04160f;border:1px solid #6ff0b44d;border-radius:14px;padding:12px 14px;min-height:52px}
-.me-form textarea{min-height:112px;resize:vertical}
-.me-form .me-check{grid-template-columns:26px minmax(0,1fr);align-items:start;font-weight:400;gap:10px}
-.me-form .me-check input{width:24px;height:24px;margin:1px 0 0;accent-color:#6ff0b4}
-.me-code{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-.me-code input{flex:1 1 220px;min-width:0;font:700 22px/1.3 var(--font);letter-spacing:.08em;text-transform:uppercase;color:#fff;background:#04160f;border:1px solid #6ff0b44d;border-radius:16px;padding:12px 16px;min-height:60px}
-.me-list{list-style:none;margin:12px 0 0;padding:0}
-.me-list li{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:12px;padding:12px 2px;border-top:1px solid #a8e8c422;font-size:16px;line-height:1.5;color:#fff}
-.me-list time,.me-list small{color:#a3c9b6;font-size:15px}.me-list a{color:#8df0bd;overflow-wrap:anywhere}
-.me-more{margin-top:12px}
-.me-say{margin-top:10px;min-height:24px;font-size:16px;font-weight:700;color:#ffd166}.me-code .me-say{order:1;flex-basis:100%;margin:0}.me-code .me-say:empty{display:none}.me-code #linkGo{order:2}
-.me-link{appearance:none;border:0;background:none;padding:10px 0;font:400 16px var(--font);color:#a3c9b6;text-decoration:underline;cursor:pointer}
-.me-who{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:space-between;font-size:16px;color:#a3c9b6}
-.me-who b{color:#fff}
-.me-tabs{position:sticky;top:64px;z-index:5;display:flex;gap:8px;margin:0 -4px 18px;padding:10px 4px;overflow-x:auto;scrollbar-width:none;background:linear-gradient(#04100b 82%,#04100b00)}
-.me-tabs::-webkit-scrollbar{display:none}
-.me-tabs a{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-radius:99px;background:#0d3327;color:#d5ecdf;font-weight:700;font-size:17px;text-decoration:none;white-space:nowrap}
-.me-tabs a[aria-current]{background:#8df0bd;color:#06251a}
-.me-tabs i,.me-badge{font-style:normal;font-size:14px;line-height:22px;min-width:22px;padding:0 6px;border-radius:99px;background:#ffd166;color:#2b1d00;text-align:center;font-weight:700}
-.me-do{list-style:none;display:grid;gap:10px;margin:14px 0 0;padding:0}
-.me-do :is(a,button){display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:72px;padding:12px 16px;border:0;border-radius:18px;background:#0d3327;color:#fff;font:inherit;text-align:left;text-decoration:none;cursor:pointer}
-.me-do li:first-child :is(a,button){background:#14523c;box-shadow:inset 0 0 0 1px #8df0bd77}
-.me-do b{display:block;font-size:18px;line-height:1.4}.me-do small{font-size:15px;color:#b9d8c8}.me-do .emo{font-size:28px;text-align:center}
-.me-big{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline;margin-top:6px}.me-big b{font-size:clamp(44px,8vw,76px);line-height:1.1;color:#fff}.me-big span{font-size:18px;color:#8df0bd;font-weight:700}
-.me-plat{display:grid;gap:10px;margin:18px 0 0;padding:0;list-style:none}.me-plat li{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:12px;align-items:center;font-size:16px;color:#d5ecdf}.me-plat i{display:block;height:12px;border-radius:9px;background:#07201a;overflow:hidden}.me-plat i span{display:block;height:100%;min-width:3px;border-radius:9px;background:#6fe08a}.me-plat b{color:#fff}
-.me-posts{list-style:none;margin:12px 0 0;padding:0}.me-posts li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:14px 2px;border-top:1px solid #a8e8c422}
-.me-posts a{color:#fff;font-size:17px;font-weight:700;line-height:1.45;overflow-wrap:anywhere}.me-posts small{display:block;color:#a3c9b6;font-size:15px;line-height:1.5}
-.me-posts .n{text-align:right;font-size:15px;color:#a3c9b6}.me-posts .n b{display:block;font-size:24px;line-height:1.2;color:#fff}.me-posts .n em{font-style:normal;color:#8df0bd;font-weight:700}
-.me-set{display:flex;gap:8px;grid-column:1/-1}.me-in,.me-set input,.me-row input,.me-row select{min-width:0;font:400 17px/1.4 var(--font);color:#fff;background:#04160f;border:1px solid #6ff0b44d;border-radius:14px;padding:10px 14px;min-height:50px}
-.me-set input{width:150px}.me-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.me-row input{flex:1 1 230px}.me-row select{flex:0 1 200px}
-.me-state{display:inline-block;padding:3px 12px;border-radius:99px;background:#17483a;color:#d5ecdf;font-size:15px;font-weight:700}.me-state.changes{background:#ffd166;color:#2b1d00}.me-state.approved,.me-state.published{background:#8df0bd;color:#06251a}
-.me-jobs{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px}.me-jobs>li{padding:16px;border-radius:18px;background:#0d3327}.me-jobs h3{margin:8px 0 0;font-size:19px;line-height:1.45;color:#fff;overflow-wrap:anywhere}.me-jobs p{overflow-wrap:anywhere}.me-jobs a{color:#8df0bd;overflow-wrap:anywhere}.me-jobs small{color:#a3c9b6;font-size:15px}
-.me-jobs>li.done{opacity:.62}
-.me-tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px;margin-top:16px}
-.me-tools>*{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;min-height:84px;padding:14px 16px;border:0;border-radius:18px;background:#0d3327;color:#fff;font:inherit;text-align:left;text-decoration:none;cursor:pointer}
-.me-tools .emo{font-size:30px;text-align:center}.me-tools b{display:block;font-size:18px;line-height:1.35}.me-tools small{font-size:15px;color:#b9d8c8;line-height:1.45}
-.me-people{list-style:none;margin:14px 0 0;padding:0}.me-people li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:12px 2px;border-top:1px solid #a8e8c422;color:#a3c9b6;font-size:16px}.me-people b{color:#fff;font-size:18px}.me-people .t{color:#d5ecdf}
-.me-replies{list-style:none;margin:10px 0 0;padding:0 0 0 14px;border-left:3px solid #17483a}.me-replies li{padding:6px 0;font-size:16px;line-height:1.5;color:#d5ecdf;overflow-wrap:anywhere}.me-replies b{color:#fff}
-body:has(#desk:not([hidden])) .bar{background:#04100b}
-.me-box .me-invite{font:700 clamp(26px,5vw,38px)/1.2 var(--font);letter-spacing:.14em;color:#ffd166;margin:10px 0 0!important}
-.me-page :is(.me-tabs a,.me-do a,.me-do button,.me-tools>*,.me-link):focus-visible{outline:3px solid #ffd166;outline-offset:2px}
-.me-hero img{width:clamp(76px,12vw,128px)}
-@media(max-width:640px){.me-nums{grid-template-columns:1fr 1fr}.me-list li{grid-template-columns:minmax(0,1fr) auto}.me-list time{grid-column:1/-1;margin-bottom:-10px}.me-hero{grid-template-columns:minmax(0,1fr) 92px}}
-@media(prefers-reduced-motion:reduce){.me-seven li.on svg{animation:none}}
-</style>
+<link rel="stylesheet" href="/xvisor/desk.css?v={{ASSET_V}}">
+<link rel="stylesheet" href="/xvisor/xcademy.css?v={{ASSET_V}}">
 </head>
 <body class="lx me-page">
 <a class="skip" href="#main">ข้ามไปที่เนื้อหา</a>
 {{BAR}}
 
 <main id="main" class="shell" tabindex="-1">
-  <a class="crumb" href="/xvisor/">← กลับหน้าลัคกี้</a>
+  <a class="crumb" href="/xvisor/">← หน้าแรก Xcademy</a>
   <section class="me-hero">
     <div><h1><span class="grad" id="hi">โต๊ะทำงานของพี่</span></h1><p id="sub">ยอดวิว งานที่ส่งตรวจ เครื่องมือ และทีม อยู่ที่เดียว</p></div>
-    <img src="/xvisor/learn/voice/lucky-3.webp" width="229" height="320" alt="ลัคกี้ คู่หู AI">
+    <img src="/xvisor/learn/voice/lucky-3.webp?v=b1" width="229" height="320" alt="ลัคกี้ คู่หู AI">
   </section>
 
   <p class="me-box" id="wait" role="status">กำลังเปิดข้อมูลของพี่…</p>
@@ -122,12 +51,11 @@ body:has(#desk:not([hidden])) .bar{background:#04100b}
   <section class="me-box" id="guest" hidden>
     <h2>เริ่มจากมี myClover ID</h2>
     <p>สมัครครั้งเดียว ใช้ได้ทั้งเว็บ myClover ฟรี คลิป ยอดวิว และทีม อยู่ที่เดียว</p>
-    <p>เปิดจากลิงก์ชวนเข้าทีม? เข้าสู่ระบบแล้วจะเจอทีมเอง</p>
-    <div class="btn-row"><button class="btn btn--glow" type="button" data-account-open="signup">สมัคร myClover ID</button><button class="btn btn--line" type="button" data-account-open="login">มีแล้ว เข้าสู่ระบบ</button></div>
+        <div class="btn-row"><button class="btn btn--glow" type="button" data-account-open="signup">สมัคร myClover ID</button><button class="btn btn--line" type="button" data-account-open="login">มีแล้ว เข้าสู่ระบบ</button></div>
   </section>
 
   <div id="desk" hidden>
-  <nav class="me-tabs" id="tabs" aria-label="โต๊ะทำงาน"><a href="#today">วันนี้</a><a href="#views">ยอดวิว</a><a href="#check">ตรวจงาน</a><a href="#tools">เครื่องมือ</a><a href="#team">ทีม</a><a href="#info">ข้อมูลของพี่</a></nav>
+  <nav class="me-tabs" id="tabs" aria-label="โต๊ะทำงาน"><a href="#today">วันนี้</a><a href="#views">ยอดวิว</a><a href="#check">ตรวจงาน</a><a href="#tools">เครื่องมือ</a><a href="#info">ข้อมูลของพี่</a></nav>
 
   <section class="me-box" id="addBox" data-tab="today views" hidden>
     <h2>แปะลิงก์คลิปของพี่</h2>
@@ -184,31 +112,6 @@ body:has(#desk:not([hidden])) .bar{background:#04100b}
     <div class="status" id="toolStatus" role="status" aria-live="polite"></div>
   </section>
 
-  <section class="me-box" id="joinBox" data-tab="team" hidden>
-    <h2 id="joinTitle">เข้าทีมด้วยรหัสชวน</h2>
-    <form class="me-row" id="joinForm"><input name="code" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="รหัส 8 ตัว" aria-label="รหัสชวน" required><button class="btn btn--glow" type="submit" id="joinGo">ดูชื่อทีม</button></form>
-    <p class="me-say" id="joinSay" role="status" aria-live="polite"></p>
-    <p>เพื่อนในทีมจะเห็นชื่อ จำนวนคลิป โพสต์ ยอดวิวรวม และบทที่เรียนจบของพี่</p>
-  </section>
-  <section class="me-box" id="newTeam" data-tab="team" hidden>
-    <h2>หรือตั้งทีมใหม่</h2>
-    <form class="me-row" id="teamForm"><input name="name" type="text" maxlength="40" placeholder="ชื่อทีม" aria-label="ชื่อทีม" required><button class="btn btn--line" type="submit">ตั้งทีม</button></form>
-    <p class="me-say" id="teamSay" role="status" aria-live="polite"></p>
-  </section>
-  <section class="me-box" id="workBox" data-tab="team" hidden>
-    <h2>งานของทีม</h2>
-    <form class="me-row" id="workForm"><input name="text" type="text" maxlength="300" placeholder="ขอให้ทีมช่วยอะไร เช่น ดู 3 วิแรกให้หน่อย" aria-label="ขอให้ทีมช่วยอะไร" required><input name="url" type="url" maxlength="500" placeholder="ลิงก์ (ถ้ามี)" aria-label="ลิงก์"><select name="to" aria-label="ฝากใคร"></select><button class="btn btn--glow" type="submit">ฝากงาน</button></form>
-    <p class="me-say" id="workSay" role="status" aria-live="polite"></p>
-    <ol class="me-jobs" id="work"></ol>
-  </section>
-  <section class="me-box" id="teamBox" data-tab="team" hidden>
-    <h2 id="teamName"></h2>
-    <ul class="me-people" id="people"></ul>
-    <p style="margin-top:18px">ชวนเพื่อนเข้าทีมด้วยรหัสนี้</p><p class="me-invite" id="invite"></p>
-    <div class="btn-row"><button class="btn btn--line" type="button" id="inviteGo" data-copy="text" data-text="" data-status="#inviteStatus">คัดลอกข้อความชวน</button></div>
-    <div class="status" id="inviteStatus" role="status" aria-live="polite"></div>
-    <button class="me-link" type="button" id="newCode" hidden>เปลี่ยนรหัสชวน</button> <button class="me-link" type="button" id="leave">ออกจากทีม</button>
-  </section>
 
   <section class="me-box" id="editBox" data-tab="info" hidden>
     <h2>ข้อมูลของพี่</h2>
@@ -247,9 +150,9 @@ body:has(#desk:not([hidden])) .bar{background:#04100b}
   };
   const STATE = { received: 'ส่งแล้ว รอตรวจ', checking: 'กำลังตรวจ', changes: 'ขอแก้', approved: 'ผ่านแล้ว', published: 'เผยแพร่แล้ว', closed: 'ปิดงาน' };
   const PLAT = { tiktok: 'TikTok', facebook: 'Facebook', instagram: 'Instagram', youtube: 'YouTube', threads: 'Threads', line: 'LINE' };
-  const TABS = ['today', 'views', 'check', 'tools', 'team', 'info'];
-  let data = null, desk = null, given = null, invite = '', asked = 0, sure = '', sureTeam = '', tab = 'today', allClips = false;
-  try { given = JSON.parse(sessionStorage.getItem('xvisor.link') || 'null'); invite = sessionStorage.getItem('xvisor.team') || ''; } catch { given = null; }
+  const TABS = ['today', 'views', 'check', 'tools', 'info'];
+  let data = null, desk = null, given = null, asked = 0, sure = '', tab = 'today', allClips = false;
+  try { given = JSON.parse(sessionStorage.getItem('xvisor.link') || 'null'); } catch { given = null; }
   const clean = v => String(v || '').trim().replace(/^.*[?&]ref=/i, '').replace(/[^A-Za-z0-9_-].*$/, '').slice(0, 32).toUpperCase();
   const el = (tag, text, cls) => { const x = document.createElement(tag); if (text != null) x.textContent = text; if (cls) x.className = cls; return x; };
   const day = v => { const d = new Date(v); return !v || isNaN(d) ? '' : d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' }); };
@@ -262,7 +165,6 @@ body:has(#desk:not([hidden])) .bar{background:#04100b}
     if (!j.ok) throw Object.assign(new Error(j.error), { code: j.error });
     return j;
   }
-  const teamName = n => /^ทีม/.test(n) ? n : 'ทีม ' + n;
   const why = e => SAY[e.code] || 'ยังทำไม่ได้ตอนนี้ ลองใหม่อีกครั้ง';
 
   // which boxes have something to show; the tab decides which of those are on screen
@@ -295,12 +197,12 @@ body:has(#desk:not([hidden])) .bar{background:#04100b}
     if (desk) {
       const fix = desk.reviews.filter(r => r.state === 'changes'), ask = (desk.team?.work || []).filter(w => w.forYou && !w.done);
       if (fix.length) add('✏️', `ทีมขอแก้ ${fix.length} งาน`, fix[0].note || fix[0].job || 'เปิดดูว่าแก้ตรงไหน', { href: '#check' });
-      if (ask.length) add('🤝', `เพื่อนฝากงาน ${ask.length} เรื่อง`, ask[0].text, { href: '#team' });
+      if (ask.length) add('🤝', `เพื่อนฝากงาน ${ask.length} เรื่อง`, ask[0].text, { href: '/xvisor/team/' });
       if (data?.verified && data.clips) { const blank = (desk.views?.posts || []).filter(p => p.views === null && !p.auto).length; if (blank) add('👀', `กรอกยอดวิว ${blank} โพสต์`, 'ช่องที่ระบบอ่านให้ไม่ได้', { href: '#views' }); }
       if (desk.school.next) add('🏫', `เรียนต่อ ${desk.school.next.title}`, `ดูจบแล้ว ${desk.school.done} จาก ${desk.school.total} บท`, { href: '/xvisor/training/#' + desk.school.next.id });
     }
     if (data?.linked) add('🎬', `ทำคลิปที่ ${data.clips + 1} กับลัคกี้`, 'คัดลอก แล้ววางในแชตลัคกี้', { copy: 'ลัคกี้ พาพี่ทำคลิปถัดไปให้เสร็จเลย เริ่มจากเลือกเรื่องที่ง่ายที่สุดให้พี่' });
-    if (desk && !desk.team) add('👥', 'ชวนเพื่อนทำงานเป็นทีม', 'ฝากงาน ช่วยกันดูคลิป', { href: '#team' });
+    if (desk && !desk.team) add('👥', 'ตั้งทีม ลงวันละคลิปด้วยกัน', 'ตั้งเป้าเอง เพื่อนช่วยเชียร์', { href: '/xvisor/team/' });
     has.doBox = list.length > 0;
     $('do').replaceChildren(...list.slice(0, 3).map(t => {
       const li = el('li'), x = el(t.copy ? 'button' : 'a'), d = el('span');
@@ -352,38 +254,13 @@ body:has(#desk:not([hidden])) .bar{background:#04100b}
       copy('📖', 'หาเรื่องเล่า', 'ไม่รู้จะทำคลิปอะไร', 'ลัคกี้ พี่ไม่รู้จะทำคลิปอะไร ช่วยหาเรื่องเล่าให้หน่อย'), copy('🗣️', 'ซ้อมขาย', 'ลัคกี้เล่นเป็นลูกค้า', 'ลัคกี้ ซ้อมขายกับพี่หน่อย เล่นเป็นลูกค้าให้ที'),
       copy('📦', 'คลิปสินค้าจริง', 'กล่อง ซอง Band', 'ลัคกี้ ขอคลิปสินค้าจริงมาใช้ในคลิปของพี่'), ...(ref ? [copy('🔗', 'ลิงก์แชร์ของพี่', 'ส่งให้ลูกค้า', 'https://www.myclover.com/share/?ref=' + encodeURIComponent(ref))] : []),
       go('💬', 'ถามยอดใน ChatGPT', 'วิธีต่อ มีคลิปสอน', '/xvisor/connect/'), go('🎲', 'DK-108 กล่องสุ่มคลิป', 'ตัวหนังสือสวย', '/xvisor/108/'), go('✨', 'DK-108 Plus', 'ฉากพิเศษ 46 แบบ', '/xvisor/108plus/'), go('⌚', 'โมชันหน้าแอป', 'จากภาพหน้าจอ XIRCLE', '/xvisor/motion/'),
-      go('🖼️', 'โลโก้และภาพสินค้า', 'ภาพที่ใช้ได้', '/xvisor/assets/'), go('🖥️', 'สไลด์', 'ไว้เปิดสอน', '/xvisor/slides/'), go('🏫', 'โรงเรียน X-VISOR', 'คลิปสอนขาย', '/xvisor/training/'), go('🍀', 'Lucky Ultra', 'เครื่องมือเพิ่ม 15 ตัว', '/xvisor/ultra/'),
+      go('🖼️', 'โลโก้และภาพสินค้า', 'ภาพที่ใช้ได้', '/xvisor/assets/'), go('🖥️', 'สไลด์', 'ไว้เปิดสอน', '/xvisor/slides/'), go('👥', 'ทีม Xcademy', 'ลงวันละคลิปด้วยกัน', '/xvisor/team/'), go('🏫', 'ห้องเรียน Xcademy', 'คลิปสอนขาย', '/xvisor/training/'), go('🍀', 'Lucky Ultra', 'เครื่องมือเพิ่ม 15 ตัว', '/xvisor/ultra/'),
     ];
     $('toolList').replaceChildren(...list.map(t => {
       const x = el(t.what ? 'button' : 'a'), d = el('span'); d.append(el('b', t.title), el('small', t.text)); x.append(el('span', t.emo, 'emo'), d);
       if (t.what) { x.type = 'button'; x.dataset.copy = 'text'; x.dataset.text = t.what; x.dataset.status = '#toolStatus'; } else x.href = t.href;
       return x;
     }));
-  }
-
-  function team() {
-    const t = desk?.team; has.teamBox = has.workBox = !!t; has.joinBox = has.newTeam = !!desk && !t;
-    badge('team', (t?.work || []).filter(w => w.forYou && !w.done).length);
-    if (!t) return;
-    $('teamName').textContent = teamName(t.name); $('invite').textContent = t.code.slice(0, 4) + ' ' + t.code.slice(4); $('newCode').hidden = !t.owner;
-    $('inviteGo').dataset.text = `มาทำงานเป็นทีมด้วยกันนะ ${teamName(t.name)} เปิดลิงก์นี้ แล้วเข้าด้วย myClover ID\nhttps://www.myclover.com/xvisor/me/#team=${t.code}`;
-    $('people').replaceChildren(...t.members.map(m => {
-      const li = el('li'), l = el('div'); l.append(el('b', m.name + (m.you ? ' (พี่)' : '')), m.owner ? ' · หัวหน้าทีม' : '', el('div', `${num(m.clips)} คลิป · ${num(m.posts)} โพสต์ · ${num(m.views)} วิว · เรียนจบ ${m.lessons}/${t.lessons} บท`, 't')); li.append(l);
-      if (t.owner && !m.you) { const b = el('button', 'เอาออก', 'me-link'); b.type = 'button'; b.addEventListener('click', () => { if (confirm(`เอา ${m.name} ออกจากทีมใช่ไหม รหัสชวนจะเปลี่ยนใหม่ด้วย`)) act({ action: 'team-remove', id: m.id }, $('workSay'), 'เอาออกแล้ว', b); }); li.append(b); }
-      return li;
-    }));
-    const to = $('workForm').elements.to, was = to.value; to.replaceChildren(new Option('ฝากทั้งทีม', ''), ...t.members.filter(m => !m.you).map(m => new Option('ฝาก ' + m.name, m.id))); to.value = was; if (to.selectedIndex < 0) to.value = '';
-    $('work').replaceChildren(...t.work.map(w => {
-      const li = el('li', null, w.done ? 'done' : ''); li.append(el('span', w.done ? 'เสร็จแล้ว' : w.forYou ? 'ฝากพี่' : w.to ? 'ฝาก ' + w.to : 'ทั้งทีม', 'me-state' + (w.forYou && !w.done ? ' changes' : '')), ' ', el('small', `${w.by} · ${day(w.at)}`), el('h3', w.text));
-      if (w.url) { const q = el('p'); q.append(out(w.url)); li.append(q); }
-      if (w.replies.length) { const ul = el('ul', null, 'me-replies'); ul.append(...w.replies.map(r => { const x = el('li'); x.append(el('b', r.by), ' ' + r.text); return x; })); li.append(ul); }
-      const f = el('form', null, 'me-row'), i = el('input'), b = el('button', 'ตอบ', 'btn btn--line btn--small'), d = el('button', w.done ? 'เปิดใหม่' : 'เสร็จแล้ว', 'btn btn--line btn--small'); i.maxLength = 500; i.placeholder = 'ตอบเพื่อน'; i.required = true; i.setAttribute('aria-label', 'ตอบเรื่อง ' + w.text); d.type = 'button';
-      f.append(i, b, d); f.addEventListener('submit', e => { e.preventDefault(); act({ action: 'work-reply', id: w.id, text: i.value }, $('workSay'), 'ตอบแล้ว', b); });
-      d.addEventListener('click', () => act({ action: 'work-done', id: w.id, done: !w.done }, $('workSay'), w.done ? 'เปิดงานใหม่แล้ว' : 'ปิดงานแล้ว', d));
-      if (w.canDelete) { const x = el('button', 'ลบ', 'me-link'); x.type = 'button'; x.addEventListener('click', () => { if (confirm('ลบงานนี้กับคำตอบทั้งหมดใช่ไหม')) act({ action: 'work-delete', id: w.id }, $('workSay'), 'ลบแล้ว', x); }); f.append(x); }
-      li.append(f); return li;
-    }));
-    if (!t.work.length) $('work').append(el('li', 'ยังไม่มีงาน ฝากเรื่องแรกได้เลย'));
   }
 
   // one change on the desk: the answer is the whole desk again
@@ -396,9 +273,7 @@ body:has(#desk:not([hidden])) .bar{background:#04100b}
   function paintDesk(j) {
     desk = j;
     if (j.user === null) return;
-    seven(); views(); jobs(); team(); todo(); tools(); nums(); layout();
-    if (invite && !j.team) { $('joinForm').elements.code.value = invite; pick('team'); lookTeam(); }
-    if (invite) { invite = ''; try { sessionStorage.removeItem('xvisor.team'); } catch { /* private mode */ } }
+    seven(); views(); jobs(); todo(); tools(); nums(); layout();
   }
   // the way to Lucky Ultra: every link pasted and every clip made with Lucky fills a leaf
   function seven() {
@@ -449,7 +324,7 @@ body:has(#desk:not([hidden])) .bar{background:#04100b}
   async function hub() { try { const n = asked, j = await call('xvisor-hub'); if (n === asked) paintDesk(j); return j; } catch { return null; } }
   async function load() {
     const n = ++asked; data = desk = null;
-    for (const id of ['link', 'proof', 'doBox', 'numBox', 'sevenBox', 'roadBox', 'viewBox', 'addBox', 'postBox', 'jobBox', 'clipBox', 'joinBox', 'newTeam', 'workBox', 'teamBox', 'editBox']) has[id] = false;
+    for (const id of ['link', 'proof', 'doBox', 'numBox', 'sevenBox', 'roadBox', 'viewBox', 'addBox', 'postBox', 'jobBox', 'clipBox', 'editBox']) has[id] = false;
     has.slow = true;
     const first = hub().then(j => { if (n === asked && j && j.user && !data) { $('hi').textContent = `โต๊ะของ ${j.user.displayName || 'พี่'}`; show('desk'); layout(); } return j; });
     try {
@@ -485,18 +360,6 @@ body:has(#desk:not([hidden])) .bar{background:#04100b}
     } catch (e) { $('linkSay').textContent = why(e); } finally { $('linkGo').disabled = false; }
   });
 
-  async function lookTeam() {
-    const code = $('joinForm').elements.code.value.toUpperCase().replace(/[^A-Z0-9]/g, ''), go = $('joinGo'); sureTeam = '';
-    const j = await act({ action: 'team-look', code }, $('joinSay'), '', go);
-    if (!j) return;
-    $('joinSay').textContent = `${teamName(j.look.name)} ของ ${j.look.owner || 'เพื่อน'} มี ${j.look.size} คน`; sureTeam = code; go.textContent = 'เข้าทีมนี้';
-  }
-  $('joinForm').addEventListener('input', () => { sureTeam = ''; $('joinGo').textContent = 'ดูชื่อทีม'; });
-  $('joinForm').addEventListener('submit', e => { e.preventDefault(); const code = e.target.elements.code.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (!sureTeam || sureTeam !== code) return lookTeam(); act({ action: 'team-join', code }, $('joinSay'), 'เข้าทีมแล้ว', $('joinGo')); });
-  $('teamForm').addEventListener('submit', e => { e.preventDefault(); act({ action: 'team-new', name: e.target.elements.name.value }, $('teamSay'), 'ตั้งทีมแล้ว', e.submitter); });
-  $('workForm').addEventListener('submit', async e => { e.preventDefault(); const f = e.target; if (await act({ action: 'work-new', text: f.elements.text.value, url: f.elements.url.value, to: f.elements.to.value }, $('workSay'), 'ฝากงานแล้ว', e.submitter)) f.reset(); });
-  $('newCode').addEventListener('click', e => act({ action: 'team-code' }, $('workSay'), 'เปลี่ยนรหัสแล้ว รหัสเก่าใช้ไม่ได้', e.target));
-  $('leave').addEventListener('click', e => { const t = desk.team; if (confirm(t.members.length > 1 ? 'ออกจากทีมนี้ใช่ไหม' : 'พี่เป็นคนสุดท้าย ออกแล้วทีมกับงานของทีมจะถูกลบ ใช่ไหม')) act({ action: 'team-leave' }, $('joinSay'), 'ออกจากทีมแล้ว', e.target); });
   $('reread').addEventListener('click', e => act({ action: 'views' }, $('viewSay'), 'อ่านแล้ว แต่ละโพสต์อ่านใหม่ได้ชั่วโมงละครั้ง', e.target));
   $('addForm').addEventListener('submit', async e => {
     e.preventDefault(); const f = e.target, had = new Set((desk?.views?.posts || []).map(p => p.id)), j = await act({ action: 'post', url: f.elements.url.value.trim() }, $('addSay'), '', e.submitter);

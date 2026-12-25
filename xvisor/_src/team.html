@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#040b1f">
+<title>ทีม · Xcademy @myClover.com</title>
+<meta name="description" content="ตั้งทีม ตั้งเป้า แล้วลงคลิปวันละคลิปด้วยกัน ลัคกี้บอกให้ว่าต่อไปทำอะไร">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="canonical" href="https://www.myclover.com/xvisor/team/">
+<meta property="og:locale" content="th_TH"><meta property="og:type" content="website"><meta property="og:site_name" content="myClover">
+<meta property="og:title" content="มาลงคลิปวันละคลิปด้วยกัน">
+<meta property="og:description" content="ทีม Xcademy ตั้งเป้าเอง เพื่อนช่วยเชียร์">
+<meta property="og:url" content="https://www.myclover.com/xvisor/team/">
+<meta property="og:image" content="https://www.myclover.com/xvisor/img/campus/og.jpg?v=1">
+<link rel="preload" href="/routinex/absorb/fonts/ibm-plex-sans-thai-thai-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/xvisor/launch.css?v={{ASSET_V}}">
+<link rel="stylesheet" href="/xvisor/course.css?v={{ASSET_V}}">
+<script>
+/* A team invite carries the code after #, which browsers never send to a server. Take it out of the address before anything else loads. */
+(() => {
+  const team = new URLSearchParams(location.hash.slice(1)).get('team');
+  if (!team) return;
+  try { sessionStorage.setItem('xvisor.team', team.slice(0, 20)); } catch { /* private mode */ }
+  history.replaceState(null, '', location.pathname);
+})();
+</script>
+<script defer src="/xvisor/site.js?v={{ASSET_V}}"></script>
+<script type="module" src="/assets/account.js"></script>
+<link rel="stylesheet" href="/xvisor/desk.css?v={{ASSET_V}}">
+<style>
+.tm-hero{position:relative;overflow:hidden;margin:0 0 18px;border-radius:28px;background:#030a1e;box-shadow:inset 0 0 0 1px #2f7dff55}
+.tm-hero img{display:block;width:100%;height:clamp(230px,34vw,400px);object-fit:cover;object-position:50% 58%}
+.tm-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#030a1ef2 4%,#030a1e99 38%,#030a1e00 62%)}
+.tm-hero div{position:absolute;z-index:1;left:clamp(18px,4vw,46px);top:50%;translate:0 -50%;max-width:min(66%,470px)}
+.tm-hero h1{margin:0;font-size:clamp(33px,5.2vw,58px);line-height:1.18}.tm-hero p{margin:8px 0 0;font-size:clamp(17px,1.9vw,21px);line-height:1.5;color:#dcebff}
+.tm-in .tm-hero img{height:clamp(130px,17vw,200px)}.tm-in .tm-hero h1{font-size:clamp(28px,3.8vw,42px)}
+.tm-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}.tm-two .me-box{height:calc(100% - 18px)}
+.tm-pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 0;padding:0;border:0}.tm-pick.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tm-pick label{position:relative;display:grid;gap:2px;padding:14px 12px;border-radius:18px;background:#1b284a;color:#bcd2e9;text-align:center;font-size:15px;line-height:1.4;cursor:pointer}
+.tm-pick b{font-size:19px;color:#fff}.tm-pick input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.tm-pick label:has(:checked){background:#1c3f86;box-shadow:inset 0 0 0 2px #7ab9fe;color:#fff}.tm-pick label:has(:focus-visible){outline:3px solid #ffd166;outline-offset:2px}
+.tm-form{display:grid;gap:6px}.tm-form .me-in{width:100%}.tm-form>label.t{margin-top:16px;font-weight:700;font-size:17px;color:#fff}
+.tm-round{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;justify-content:space-between}.tm-round span{font-size:17px;color:#a8c2dd}
+.tm-idea{margin:16px 0 0;padding:16px 18px;border-radius:20px;background:#07183f;box-shadow:inset 0 0 0 1px #4a8cff66}.tm-idea small{font-size:15px;color:#8ec4ff}.tm-idea b{display:block;margin-top:2px;font-size:clamp(20px,2.5vw,26px);line-height:1.4;color:#fff}
+.tm-board{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
+.tm-board>li{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr) auto;gap:8px 18px;align-items:center;padding:14px 16px;border-radius:20px;background:#1b284a}
+.tm-board>li.you{background:#1c3566;box-shadow:inset 0 0 0 1.5px #5a9bff}
+.tm-board b{display:block;font-size:18px;line-height:1.35;color:#fff;overflow-wrap:anywhere}.tm-board small{display:block;font-size:15px;line-height:1.45;color:#bcd2e9;overflow-wrap:anywhere}
+.tm-days{list-style:none;display:grid;grid-template-columns:repeat(var(--n,7),minmax(0,1fr));gap:5px;margin:0;padding:0}
+.tm-days li{display:grid;justify-items:center;gap:1px;font-size:13px;line-height:1.2;color:#7f9cc4}
+.tm-days svg{width:100%;max-width:38px;height:auto;color:#2c4474}
+.tm-days .on{color:#cfe6ff}.tm-days .on svg{color:#5aa6ff;filter:drop-shadow(0 0 8px #2f7dffcc)}
+.tm-days .soon svg{opacity:.38}.tm-days .out{visibility:hidden}.tm-days .now{color:#ffd166;font-weight:700}.tm-days .now:not(.on) svg{color:#ffd16677}
+.tm-sum{font-size:17px;font-weight:700;color:#fff;text-align:right;white-space:nowrap}
+.tm-feed{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:12px}
+.tm-feed li{display:grid;gap:10px;align-content:space-between;padding:16px;border-radius:20px;background:#1b284a}
+.tm-feed a{display:block;margin-top:4px;color:#fff;font-size:18px;font-weight:700;line-height:1.45;overflow-wrap:anywhere}.tm-feed small{font-size:15px;line-height:1.5;color:#a8c2dd}
+.tm-feed .foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tm-cheer{appearance:none;border:0;min-height:48px;padding:0 18px;border-radius:99px;background:#26447c;color:#fff;font:700 17px/1 var(--font);cursor:pointer}
+.tm-cheer[aria-pressed=true]{background:#ffd166;color:#241a00}.tm-cheer:disabled{background:none;padding:0;color:#bcd2e9;cursor:default}
+.tm-teams{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}.tm-teams li{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,220px) auto;gap:6px 16px;align-items:center;padding:14px 16px;border-radius:20px;background:#1b284a}
+.tm-teams b{display:block;font-size:19px;color:#fff;overflow-wrap:anywhere}.tm-teams small{font-size:15px;color:#bcd2e9}.tm-teams i{display:block;height:12px;border-radius:9px;background:#0b1533;overflow:hidden}.tm-teams i span{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#2f7dff,#8ec4ff)}.tm-teams strong{font-size:20px;color:#fff;text-align:right}
+@media(max-width:760px){.tm-two{grid-template-columns:minmax(0,1fr);gap:0}.tm-board>li{grid-template-columns:minmax(0,1fr) auto}.tm-days{grid-column:1/-1;grid-row:2}.tm-teams li{grid-template-columns:minmax(0,1fr) auto}.tm-teams i{grid-column:1/-1;grid-row:2}
+  .tm-hero::after{background:linear-gradient(#030a1e00 20%,#030a1ef2 78%)}.tm-hero div{top:auto;bottom:16px;translate:0;max-width:calc(100% - 36px)}.tm-pick{gap:7px}.tm-pick label{padding:12px 6px}.xc-coach{grid-template-columns:72px minmax(0,1fr)}.xc-coach .btn-row{grid-column:1/-1}}
+</style>
+<link rel="stylesheet" href="/xvisor/xcademy.css?v={{ASSET_V}}">
+</head>
+<body class="lx me-page">
+<a class="skip" href="#main">ข้ามไปที่เนื้อหา</a>
+{{BAR}}
+
+<main id="main" class="shell" tabindex="-1">
+  <section class="tm-hero"><img src="/xvisor/img/campus/team.webp" width="1080" height="675" alt="" fetchpriority="high"><div><h1 id="hi">วันละคลิป<br>ไปด้วยกันทั้งทีม</h1><p id="sub">ตั้งเป้าเอง เพื่อนช่วยเชียร์</p></div></section>
+
+  <p class="me-box" id="wait" role="status">กำลังเปิดทีมของพี่…</p>
+  <section class="me-box" id="down" hidden><h2>เปิดทีมไม่ได้ตอนนี้</h2><p>ทุกอย่างของทีมยังอยู่ครบ ลองใหม่อีกครั้งในไม่กี่นาที</p><div class="btn-row"><button class="btn btn--line" type="button" id="again">ลองใหม่</button></div></section>
+
+  <section class="xc-coach" id="guest" hidden>
+    <img src="/xvisor/learn/voice/lucky-1.webp?v=b1" width="229" height="320" alt="ลัคกี้">
+    <div><h2>เริ่มจากมี myClover ID</h2><p id="guestText">สมัครครั้งเดียว ฟรี แล้วตั้งทีมหรือเข้าทีมเพื่อนได้เลย</p>
+    <div class="btn-row"><button class="btn btn--glow" type="button" data-account-open="signup">สมัคร myClover ID</button><button class="btn btn--line" type="button" data-account-open="login">มีแล้ว เข้าสู่ระบบ</button></div></div>
+  </section>
+
+  <div id="desk" hidden>
+  <ol class="xc-path" id="path" aria-label="5 ขั้นของทีม"></ol>
+  <section class="xc-coach" id="coach" aria-live="polite">
+    <img id="pose" src="/xvisor/learn/voice/lucky-1.webp?v=b1" width="229" height="320" alt="ลัคกี้">
+    <div><h2 id="coachTitle"></h2><p id="coachText"></p></div>
+    <div class="btn-row" id="coachGo" style="grid-column:2"></div>
+  </section>
+  <div class="status" id="coachStatus" role="status" aria-live="polite"></div>
+  <p class="me-say" id="say" role="status" aria-live="polite"></p>
+
+  <nav class="me-tabs" id="tabs" aria-label="ทีม"><a href="#today">วันนี้</a><a href="#help">ฝากงาน</a><a href="#people">สมาชิก</a><a href="#commu">คอมมู</a></nav>
+
+  <div class="tm-two" id="startBox" data-tab="today">
+    <section class="me-box"><h2>เพื่อนชวนมา</h2><p>ใส่รหัสชวน 8 ตัว</p>
+      <form class="me-row" id="joinForm"><input name="code" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="เช่น ZX5E 4X9H" aria-label="รหัสชวน" required><button class="btn btn--glow" type="submit" id="joinGo">ดูชื่อทีม</button></form>
+      <p class="me-say" id="joinSay" role="status" aria-live="polite"></p>
+      <p>เพื่อนในทีมเห็นชื่อ จำนวนคลิป ยอดวิวรวม และบทที่เรียนจบของพี่</p></section>
+    <section class="me-box"><h2>ตั้งทีมใหม่</h2><p>พี่เป็นหัวหน้าทีม แล้วชวนเพื่อนเข้ามา</p>
+      <form class="me-row" id="teamForm"><input name="name" type="text" maxlength="40" placeholder="ชื่อทีม" aria-label="ชื่อทีม" required><button class="btn btn--glow" type="submit">ตั้งทีม</button></form>
+      <p class="me-say" id="teamSay" role="status" aria-live="polite"></p></section>
+  </div>
+
+  <section class="me-box" id="newBox" data-tab="today">
+    <h2>เริ่มรอบใหม่</h2><p>วันละคลิป แปะลิงก์แล้วไฟของวันนั้นติด</p>
+    <form class="tm-form" id="roundForm">
+      <fieldset class="tm-pick" aria-label="กี่วัน"><label><input type="radio" name="days" value="7" checked><b>7 วัน</b>เริ่มง่าย</label><label><input type="radio" name="days" value="14"><b>14 วัน</b>เริ่มอยู่ตัว</label><label><input type="radio" name="days" value="28"><b>28 วัน</b>เป็นนิสัย</label></fieldset>
+      <label class="t" for="goalNew">เป้าของพี่ในรอบนี้</label><input class="me-in" id="goalNew" name="goal" type="text" maxlength="120" placeholder="เช่น กล้าพูดหน้ากล้องทุกวัน">
+      <fieldset class="tm-pick two" aria-label="ใครเห็นรอบนี้"><label><input type="radio" name="open" value="" checked><b>เฉพาะในทีม</b>เห็นกันเอง</label><label><input type="radio" name="open" value="1"><b>โชว์ในคอมมู</b>ทุกทีมเห็นชื่อและคลิป</label></fieldset>
+      <div class="btn-row"><button class="btn btn--glow" type="submit">เริ่มวันนี้เลย</button></div>
+    </form>
+  </section>
+
+  <section class="me-box" id="joinRound" data-tab="today">
+    <h2 id="jrTitle"></h2><p id="jrText"></p>
+    <form class="tm-form" id="jrForm"><label class="t" for="goalJoin">เป้าของพี่ในรอบนี้</label><input class="me-in" id="goalJoin" name="goal" type="text" maxlength="120" placeholder="เช่น กล้าพูดหน้ากล้องทุกวัน"><div class="btn-row"><button class="btn btn--glow" type="submit">ร่วมรอบนี้</button></div></form>
+  </section>
+
+  <section class="me-box" id="todayBox" data-tab="today">
+    <div class="tm-round"><h2 id="dayTitle"></h2><span id="dayMore"></span></div>
+    <div class="tm-idea" id="ideaBox"><small id="ideaTag"></small><b id="idea"></b>
+      <div class="btn-row"><button class="btn btn--glow" type="button" id="ideaGo" data-copy="text" data-text="" data-status="#ideaStatus">ให้ลัคกี้ช่วยทำ ⧉</button><button class="btn btn--line" type="button" id="ideaNext">ขอเรื่องอื่น</button></div>
+      <div class="status" id="ideaStatus" role="status" aria-live="polite"></div></div>
+    <form class="me-row" id="addForm"><input name="url" type="url" maxlength="500" inputmode="url" autocomplete="off" placeholder="โพสต์แล้ว วางลิงก์คลิปตรงนี้" aria-label="ลิงก์คลิปของวันนี้" required><button class="btn btn--glow" type="submit">ลงคลิปวันนี้</button></form>
+    <p class="me-say" id="addSay" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="me-box" id="boardBox" data-tab="today"><h2 id="boardTitle"></h2><ol class="tm-board" id="board"></ol><div id="roundOps"></div></section>
+  <section class="me-box" id="feedBox" data-tab="today"><h2>คลิปของเพื่อนในทีม</h2><ol class="tm-feed" id="feed"></ol></section>
+
+  <section class="me-box" id="workBox" data-tab="help">
+    <h2>ฝากงานกัน</h2>
+    <form class="me-row" id="workForm"><input name="text" type="text" maxlength="300" placeholder="ขอให้ทีมช่วยอะไร เช่น ดู 3 วิแรกให้หน่อย" aria-label="ขอให้ทีมช่วยอะไร" required><input name="url" type="url" maxlength="500" placeholder="ลิงก์ (ถ้ามี)" aria-label="ลิงก์"><select name="to" aria-label="ฝากใคร"><option value="">ฝากทั้งทีม</option></select><button class="btn btn--glow" type="submit">ฝากงาน</button></form>
+    <p class="me-say" id="workSay" role="status" aria-live="polite"></p>
+    <ol class="me-jobs" id="work"></ol>
+  </section>
+
+  <section class="me-box" id="teamBox" data-tab="people">
+    <h2>ชวนเพื่อนเข้าทีม</h2>
+    <p>ส่งรหัสนี้ให้เพื่อน</p><p class="me-invite" id="invite"></p>
+    <div class="btn-row"><button class="btn btn--glow" type="button" id="inviteGo" data-copy="text" data-text="" data-status="#inviteStatus">คัดลอกข้อความชวน</button></div>
+    <div class="status" id="inviteStatus" role="status" aria-live="polite"></div>
+  </section>
+  <section class="me-box" id="peopleBox" data-tab="people"><h2 id="teamName"></h2><ul class="me-people" id="people"></ul>
+    <p class="me-say" id="peopleSay" role="status" aria-live="polite"></p>
+    <button class="me-link" type="button" id="newCode">เปลี่ยนรหัสชวน</button> <button class="me-link" type="button" id="leave">ออกจากทีม</button></section>
+
+  <section class="me-box" data-tab="commu"><h2>ทีมที่กำลังทำอยู่</h2><p>เรียงตามความสม่ำเสมอ ไม่ใช่ยอดวิว</p><ol class="tm-teams" id="teams"></ol></section>
+  <section class="me-box" id="commuBox" data-tab="commu"><h2>คลิปล่าสุดของทุกทีม</h2><ol class="tm-feed" id="commuFeed"></ol></section>
+  </div>
+</main>
+
+<footer>
+  <div class="shell">
+    <p>{{VERSION_LINE}} · <a href="/privacy/">ข้อมูลของคุณ</a></p>
+    {{PREV_LINE}}
+  </div>
+</footer>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const LEAF = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 21q1 10 7 15" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/><g fill="currentColor"><ellipse cx="20" cy="11" rx="6.4" ry="8" transform="rotate(45 20 20)"/><ellipse cx="20" cy="11" rx="6.4" ry="8" transform="rotate(135 20 20)"/><ellipse cx="20" cy="11" rx="6.4" ry="8" transform="rotate(225 20 20)"/><ellipse cx="20" cy="11" rx="6.4" ry="8" transform="rotate(315 20 20)"/></g></svg>';
+  // one easy subject for each day; none of them says what a product does to a body
+  const IDEAS = ['พี่เป็นใคร ทำไมถึงหันมาดูแลตัวเอง', 'เช้านี้ทำอะไรเป็นอย่างแรก', 'เปิดกล่องของที่ใช้ทุกวันให้ดู', 'คำถามที่คนถามพี่บ่อยที่สุด', 'มื้อนี้กินอะไร ถ่ายด้วยแอป XIRCLE ให้ดู', 'พาเดิน 10 นาทีแถวบ้าน', '7 วันนี้พี่ได้เรียนรู้อะไร',
+    'ในกระเป๋าพี่มีอะไรบ้าง', 'เรื่องที่พี่เคยเข้าใจผิด', 'ชงให้ดูทีละขั้น', 'เบื้องหลังตอนพี่ถ่ายคลิป', 'คนที่บ้านว่ายังไงบ้าง (ขออนุญาตเขาก่อน)', 'วันนี้เดินไปกี่ก้าว', 'ครบ 14 วัน อะไรทำง่ายขึ้นแล้ว',
+    'ตอบคอมเมนต์หนึ่งข้อ', 'ก่อนนอนพี่ทำอะไร', 'มุมโปรดในบ้านของพี่', '3 อย่างที่อยากบอกตัวเองเมื่อปีก่อน', 'พาไปตลาด เลือกของยังไง', 'ชอบคลิปเพื่อนในทีมคลิปไหน เพราะอะไร', 'คลิปที่คนดูเยอะที่สุด เล่าต่อภาค 2',
+    'วันที่ไม่อยากทำอะไรเลย พี่ทำยังไง', 'เรื่องเล่าจากลูกค้าคนหนึ่ง (ขออนุญาตเขาก่อน)', 'ของที่ใช้ทุกวันจริง ๆ', 'ที่ไหนทำให้พี่อยากขยับตัว', 'ขอบคุณหนึ่งคนที่ช่วยพี่', 'รวมช็อตหลุดของเดือนนี้', 'ครบ 28 วันแล้ว พี่เปลี่ยนไปตรงไหน'];
+  const SAY = {
+    TOO_MANY: 'ลองถี่ไป พักสักครู่แล้วลองใหม่', LOGIN_REQUIRED: 'เข้าสู่ระบบก่อน', SAVE_FAILED: 'บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง', NOT_VERIFIED: 'ลิงก์นี้อยู่กับรหัสของพี่แล้ว ให้ลัคกี้ยืนยันรหัสก่อน',
+    BAD_URL: 'ใส่ลิงก์โพสต์ TikTok Facebook Instagram YouTube หรือ Threads', NOT_A_CLIP: 'ลิงก์นี้เป็นหน้าช่อง เปิดคลิปก่อน แล้วกดแชร์ คัดลอกลิงก์', POST_TAKEN: 'ลิงก์นี้มีคนอื่นแจ้งไว้แล้ว', POST_KNOWN: 'ลิงก์นี้เคยแจ้งไว้แล้ว', TOO_MANY_POSTS: 'แปะลิงก์ได้ 100 คลิป ให้ลัคกี้เชื่อมรหัสแนะนำก่อน แล้วแปะต่อได้',
+    BAD_CODE: 'ไม่เจอทีมจากรหัสนี้ ขอรหัสใหม่จากเพื่อน', IN_TEAM: 'พี่อยู่ในทีมแล้ว ออกจากทีมเดิมก่อน', TEAM_FULL: 'ทีมนี้เต็มแล้ว', BAD_NAME: 'ใส่ชื่อทีม', BAD_TEXT: 'พิมพ์ข้อความก่อน', TOO_MUCH_WORK: 'งานค้างเยอะแล้ว ปิดงานเก่าก่อน',
+    ROUND_ON: 'รอบนี้ยังไม่จบ', NO_ROUND: 'รอบนี้จบแล้ว รอหัวหน้าทีมเริ่มรอบใหม่', ROUND_CHANGED: 'หัวหน้าทีมเพิ่งเปลี่ยนรอบ อ่านอีกครั้ง แล้วกดร่วม', OWNER_ONLY: 'ให้หัวหน้าทีมเป็นคนกด', NOT_FOUND: 'ไม่เจอรายการนี้แล้ว เปิดหน้านี้ใหม่',
+  };
+  const PLAT = { tiktok: 'TikTok', facebook: 'Facebook', instagram: 'Instagram', youtube: 'YouTube', threads: 'Threads', line: 'LINE' };
+  const TABS = ['today', 'help', 'people', 'commu'];
+  let desk = null, invite = '', sureTeam = '', tab = 'today', shift = 0, asked = 0, known;
+  try { invite = sessionStorage.getItem('xvisor.team') || ''; } catch { /* private mode */ }
+
+  const el = (tag, text, cls) => { const x = document.createElement(tag); if (text != null) x.textContent = text; if (cls) x.className = cls; return x; };
+  const num = n => Number(n || 0).toLocaleString('th-TH');
+  const day = v => { const d = new Date(v); return !v || isNaN(d) ? '' : d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' }); };
+  const out = (url, text) => { const a = el('a', text || url); a.href = /^https:\/\//.test(url) ? url : '#'; a.target = '_blank'; a.rel = 'noopener nofollow'; return a; };
+  const teamName = n => /^ทีม/.test(n) ? n : 'ทีม ' + n;
+  const why = e => SAY[e.code] || 'ยังทำไม่ได้ตอนนี้ ลองใหม่อีกครั้ง';
+  const show = name => { ['wait', 'down', 'guest', 'desk'].forEach(id => { $(id).hidden = id !== name; }); document.body.classList.toggle('tm-in', name === 'desk'); };
+  const mine = () => desk?.round?.members.find(m => m.you) || null;
+  const goTab = name => { location.hash = name; };
+
+  async function call(body) {
+    const r = await fetch('/api/xvisor-hub' + (body ? '' : '?room=team'), body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, room: 'team' }), signal: AbortSignal.timeout(45000) } : { cache: 'no-store', signal: AbortSignal.timeout(45000) });
+    const j = await r.json();
+    if (!j.ok) throw Object.assign(new Error(j.error), { code: j.error });
+    return j;
+  }
+  async function act(body, say, done, button) {
+    if (button) button.disabled = true; say.textContent = 'กำลังบันทึก…';
+    try { const j = await call(body); if (j.look) return j; paint(j); say.textContent = done; return j; }
+    catch (e) { say.textContent = why(e); return null; } finally { if (button) button.disabled = false; }
+  }
+
+  /* ── which boxes are on screen ── */
+  const has = {};
+  function layout() {
+    if (!desk?.team && tab !== 'commu') tab = 'today';
+    document.querySelectorAll('#desk [data-tab]').forEach(box => { box.hidden = box.dataset.tab !== tab || (box.id && has[box.id] === false); });
+    $('coach').hidden = tab !== 'today'; $('path').hidden = tab !== 'today' || has.path === false;
+    [...$('tabs').children].forEach(a => { const n = a.hash.slice(1); a.hidden = !desk?.team && (n === 'help' || n === 'people'); if (n === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  }
+
+  /* ── Lucky: the one thing to do next ── */
+  function coach() {
+    const t = desk.team, r = desk.round, me = mine(), on = r && !r.over, alone = t && t.members.length < 2, fans = desk.feed.filter(p => !p.mine && !p.cheered);
+    const steps = [['ตั้งทีม', !!t], ['ชวนเพื่อน', !!t && !alone], ['ตั้งเป้า', !!(on && me)], ['ลงคลิป', !!(on && me?.today)], ['เชียร์เพื่อน', !!(on && me && desk.feed.some(p => p.cheered) && !fans.length)]];
+    const at = steps.findIndex(s => !s[1]);
+    $('path').replaceChildren(...steps.map(([name, ok], i) => { const li = el('li', name, ok ? 'ok' : i === at ? 'now' : ''); li.dataset.n = i + 1; return li; }));
+    has.path = at >= 0;
+    const button = (text, go, line) => { const b = el(go.href ? 'a' : 'button', text, 'btn ' + (line ? 'btn--line' : 'btn--glow')); if (go.href) b.href = go.href; else { b.type = 'button'; if (go.copy) { b.dataset.copy = 'text'; b.dataset.text = go.copy; b.dataset.status = '#coachStatus'; } else b.addEventListener('click', go.run); } return b; };
+    const focus = id => () => { goTab('today'); layout(); $(id).scrollIntoView({ block: 'center' }); $(id).querySelector('input:not([type=radio]),button')?.focus({ preventScroll: true }); };
+    let title, text, go = [], pose = 1;
+    if (!t) [title, text] = ['ไปคนเดียวเหนื่อย ไปด้วยกันดีกว่าครับ', 'มีรหัสจากเพื่อน ใส่ด้านล่าง หรือตั้งทีมของพี่เอง'];
+    else if (!on) {
+      if (t.owner) [title, text, go] = [r ? `จบรอบแล้ว ทีมทำได้ ${num(r.members.reduce((n, m) => n + m.done, 0))} คลิป 🎉` : 'ทีมพร้อมแล้ว เริ่มรอบแรกกันครับ', alone ? 'เริ่มคนเดียวก่อนก็ได้ เพื่อนตามมาทีหลังได้' : 'เลือกจำนวนวัน แล้วเขียนเป้าของพี่', [button(r ? 'เริ่มรอบใหม่' : 'เริ่มรอบแรก', { run: focus('newBox') }), ...(alone ? [button('ชวนเพื่อนก่อน', { run: () => goTab('people') }, 1)] : [])]];
+      else [title, text, go] = [r ? 'รอบนี้จบแล้ว เก่งมากครับ 🎉' : 'รอหัวหน้าทีมเริ่มรอบแรก', 'ทักหัวหน้าทีมให้เริ่มรอบใหม่ได้เลย', [button('คัดลอกข้อความทัก', { copy: `เริ่มรอบลงคลิปวันละคลิปให้ทีมหน่อย กดตรงนี้ได้เลย\nhttps://www.myclover.com/xvisor/team/` })]];
+    } else if (!me) [title, text, go] = ['ทีมเริ่มแล้ว มาด้วยกันครับ', `วันนี้วันที่ ${r.day} จาก ${r.days} เข้าตอนนี้ยังทัน`, [button('ร่วมรอบนี้', { run: focus('joinRound') })]];
+    else if (!me.today) [title, text, go, pose] = [me.streak > 1 ? `ต่อเนื่อง ${me.streak} วันแล้ว วันนี้ต่อเลยครับ` : 'วันนี้ลงคลิปเดียวพอครับ', 'ไม่รู้จะเล่าอะไร ใช้เรื่องที่ลัคกี้เตรียมไว้ข้างล่างได้เลย', [], 2];
+    else if (fans.length) [title, text, go, pose] = ['คลิปวันนี้เรียบร้อย 🎉', `เพื่อนมี ${fans.length} คลิปรอกำลังใจอยู่`, [button('ไปเชียร์เพื่อน', { run: () => $('feedBox').scrollIntoView({ block: 'start' }) })], 3];
+    else if (alone) [title, text, go, pose] = ['วันนี้ครบแล้วครับ 🎉', 'ชวนเพื่อนอีกคน ทำด้วยกันสนุกกว่า', [button('ชวนเพื่อน', { run: () => goTab('people') })], 3];
+    else {
+      const best = (desk.views?.posts || []).filter(p => p.views).sort((a, b) => b.views - a.views)[0];
+      [title, text, go, pose] = ['วันนี้ครบแล้ว พรุ่งนี้เจอกันครับ 🎉', best ? `คลิปที่คนดูเยอะสุดของพี่ ${num(best.views)} วิว ให้ลัคกี้ช่วยดูว่าทำไม` : 'พักได้เลย หรือดูคลิปสอนสักบท', [best ? button('ให้ลัคกี้ช่วยพัฒนา ⧉', { copy: askText() }) : button('ไปห้องเรียน', { href: '/xvisor/training/' })], 3];
+    }
+    $('coachTitle').textContent = title; $('coachText').textContent = text; $('coachGo').replaceChildren(...go); $('coachGo').hidden = !go.length; $('coachStatus').replaceChildren();
+    const src = `/xvisor/learn/voice/lucky-${pose}.webp?v=b1`; if (!$('pose').src.endsWith(src)) $('pose').src = src;
+  }
+  // the person's own numbers as plain words, for whichever AI they use
+  function askText() {
+    const rows = desk.views.posts.filter(p => p.views !== null).slice(0, 30).map((p, i) => `${i + 1}. ${p.title || p.url} | ${PLAT[p.platform] || 'อื่น ๆ'} | โพสต์ ${day(p.at)} | ${num(p.views)} วิว`), goal = mine()?.goal;
+    return ['ลัคกี้ นี่คือยอดคลิปของพี่ ช่วยดูแล้วตอบสั้น ๆ ภาษาไทยง่าย ๆ', ...(goal ? [`เป้าของพี่รอบนี้: ${goal}`] : []), '1) คลิปไหนไปได้ดีที่สุด น่าจะเพราะอะไร', '2) พรุ่งนี้ควรทำเรื่องอะไร ขอ 3 เรื่อง พร้อมประโยคเปิด', '3) ปรับอะไรหนึ่งอย่างให้ดีขึ้น', 'ถ้าข้อมูลไม่พอ ให้บอกว่าไม่พอ อย่าเดาตัวเลข', '', ...rows].join('\n');
+  }
+
+  /* ── today ── */
+  function idea() {
+    const n = (desk.round.day - 1 + shift) % IDEAS.length, text = IDEAS[n], goal = mine()?.goal;
+    $('ideaTag').textContent = shift ? 'อีกเรื่องที่ง่าย' : 'เรื่องของวันนี้'; $('idea').textContent = text;
+    $('ideaGo').dataset.text = `ลัคกี้ วันนี้พี่จะทำคลิปเรื่อง "${text}"${goal ? ` เป้าของพี่คือ ${goal}` : ''} ช่วยคิดประโยคเปิด 3 แบบ กับบทพูดไม่เกิน 30 วินาที แล้วพาพี่ทำจนได้คลิป`;
+  }
+  function lights(m, r) {
+    const ul = el('ol', null, 'tm-days'); ul.style.setProperty('--n', r.days === 28 ? 14 : r.days); ul.setAttribute('aria-label', `ลงแล้ว ${m.done} วัน`);
+    m.lights.forEach((x, i) => { const li = el('li', null, [x === 1 ? 'on' : x === null ? 'soon' : x === -1 ? 'out' : '', !r.over && i + 1 === r.day ? 'now' : ''].join(' ')); li.innerHTML = LEAF; li.append(i + 1); li.setAttribute('aria-hidden', 'true'); ul.append(li); });
+    return ul;
+  }
+  function round() {
+    const t = desk.team, r = desk.round, on = r && !r.over, me = mine();
+    has.startBox = !t; has.newBox = !!t && t.owner && !on; has.joinRound = !!on && !me; has.todayBox = !!on && !!me; has.boardBox = !!r && r.members.length > 0; has.feedBox = !!r && desk.feed.some(p => !p.mine);
+    if (!r) return;
+    $('jrTitle').textContent = `รอบ ${r.days} วัน วันละคลิป`;
+    $('jrText').textContent = r.open ? 'รอบนี้โชว์ในคอมมู สมาชิก Xcademy ทุกคนเห็นชื่อกับคลิปที่พี่แปะตั้งแต่วันนี้ ส่วนเป้าของพี่เห็นเฉพาะในทีม' : 'เพื่อนในทีมจะเห็นเป้า และคลิปที่พี่แปะตั้งแต่วันนี้';
+    if (on && me) {
+      $('dayTitle').textContent = `วันที่ ${r.day} จาก ${r.days}`; $('dayMore').textContent = me.goal ? 'เป้าของพี่ · ' + me.goal : '';
+      idea(); $('ideaBox').hidden = me.today;
+      $('addForm').elements.url.placeholder = me.today ? 'มีอีกคลิป แปะเพิ่มได้' : 'โพสต์แล้ว วางลิงก์คลิปตรงนี้'; $('addForm').querySelector('button').textContent = me.today ? 'แปะเพิ่ม' : 'ลงคลิปวันนี้';
+    }
+    const full = r.members.filter(m => m.today).length;
+    $('boardTitle').textContent = r.over ? `สรุปรอบ ${r.days} วัน` : `วันนี้ลงแล้ว ${full} จาก ${r.members.length} คน`;
+    $('board').replaceChildren(...r.members.slice().sort((a, b) => b.you - a.you).map(m => {
+      const li = el('li', null, m.you ? 'you' : ''), who = el('div'); who.append(el('b', m.name + (m.you ? ' (พี่)' : '')), el('small', m.goal || 'ยังไม่ได้เขียนเป้า'));
+      li.append(who, lights(m, r), el('span', m.streak > 1 && !r.over ? `🔥 ${m.streak} วัน` : `${m.done} คลิป`.replace('คลิป', 'วัน'), 'tm-sum')); return li;
+    }));
+    const ops = []; const op = (text, sure, body, done) => { const b = el('button', text, 'me-link'); b.type = 'button'; b.style.marginRight = '18px'; b.addEventListener('click', () => { if (confirm(sure)) act(body, $('say'), done, b); }); ops.push(b); };
+    if (on && me) { const b = el('button', 'แก้เป้าของพี่', 'me-link'); b.type = 'button'; b.style.marginRight = '18px'; b.addEventListener('click', () => { const g = prompt('เป้าของพี่ในรอบนี้', me.goal); if (g !== null) act({ action: 'round-join', goal: g, open: r.open }, $('say'), 'แก้เป้าแล้ว', b); }); ops.push(b); op('ออกจากรอบนี้', 'ออกจากรอบนี้ใช่ไหม เพื่อนจะไม่เห็นคลิปของพี่ในรอบนี้แล้ว คลิปของพี่ยังอยู่ครบ', { action: 'round-out' }, 'ออกจากรอบแล้ว'); }
+    if (on && t.owner) op('จบรอบนี้ก่อนกำหนด', 'จบรอบนี้เลยใช่ไหม เปิดต่อไม่ได้ ต้องเริ่มรอบใหม่', { action: 'round-end' }, 'จบรอบแล้ว');
+    $('roundOps').replaceChildren(...ops);
+  }
+  function feed(box, list, empty) {
+    box.replaceChildren(...list.map(p => {
+      const li = el('li'), top = el('div'), foot = el('div', null, 'foot'), b = el('button', p.mine ? `👏 ${p.cheers}` : p.cheered ? `👏 เชียร์แล้ว ${p.cheers}` : `👏 เชียร์${p.cheers ? ' ' + p.cheers : ''}`, 'tm-cheer');
+      top.append(el('small', `${p.by}${box.id === 'commuFeed' ? ' · ' + teamName(p.team) : ''} · ${day(p.at)}`), out(p.url, p.title || `คลิปใน ${PLAT[p.platform] || 'ช่องของ' + p.by}`));
+      b.type = 'button'; b.disabled = p.mine; b.setAttribute('aria-pressed', String(p.cheered)); b.setAttribute('aria-label', p.mine ? `มีคนเชียร์ ${p.cheers} คน` : `เชียร์คลิปของ ${p.by}`);
+      b.addEventListener('click', () => act({ action: 'cheer', id: p.id, on: !p.cheered }, $('say'), '', b));
+      foot.append(b, el('small', p.views === null ? PLAT[p.platform] || '' : `${num(p.views)} วิว`)); li.append(top, foot); return li;
+    }));
+    if (!list.length) box.append(el('li', empty));
+  }
+
+  /* ── people, help, community ── */
+  function team() {
+    const t = desk.team;
+    if (!t) return;
+    const wait = t.work.filter(w => w.forYou && !w.done).length, a = $('tabs').querySelector('[href="#help"]'); a.querySelector('i')?.remove(); if (wait) a.append(el('i', wait));
+    $('teamName').textContent = `${teamName(t.name)} · ${t.members.length} คน`; $('invite').textContent = t.code.slice(0, 4) + ' ' + t.code.slice(4); $('newCode').hidden = !t.owner;
+    $('inviteGo').dataset.text = `มาลงคลิปวันละคลิปด้วยกันนะ ${teamName(t.name)}\nเปิดลิงก์นี้ แล้วเข้าด้วย myClover ID\nhttps://www.myclover.com/xvisor/team/#team=${t.code}`;
+    $('people').replaceChildren(...t.members.map(m => {
+      const li = el('li'), l = el('div'); l.append(el('b', m.name + (m.you ? ' (พี่)' : '')), m.owner ? ' · หัวหน้าทีม' : '', el('div', `${num(m.posts)} โพสต์ · ${num(m.views)} วิว · เรียนจบ ${m.lessons}/${t.lessons} บท`, 't')); li.append(l);
+      if (t.owner && !m.you) { const b = el('button', 'เอาออก', 'me-link'); b.type = 'button'; b.addEventListener('click', () => { if (confirm(`เอา ${m.name} ออกจากทีมใช่ไหม รหัสชวนจะเปลี่ยนใหม่ด้วย`)) act({ action: 'team-remove', id: m.id }, $('peopleSay'), 'เอาออกแล้ว', b); }); li.append(b); }
+      return li;
+    }));
+    const to = $('workForm').elements.to, was = to.value; to.replaceChildren(new Option('ฝากทั้งทีม', ''), ...t.members.filter(m => !m.you).map(m => new Option('ฝาก ' + m.name, m.id))); to.value = was; if (to.selectedIndex < 0) to.value = '';
+    $('work').replaceChildren(...t.work.map(w => {
+      const li = el('li', null, w.done ? 'done' : ''); li.append(el('span', w.done ? 'เสร็จแล้ว' : w.forYou ? 'ฝากพี่' : w.to ? 'ฝาก ' + w.to : 'ทั้งทีม', 'me-state' + (w.forYou && !w.done ? ' changes' : '')), ' ', el('small', `${w.by} · ${day(w.at)}`), el('h3', w.text));
+      if (w.url) { const q = el('p'); q.append(out(w.url)); li.append(q); }
+      if (w.replies.length) { const ul = el('ul', null, 'me-replies'); ul.append(...w.replies.map(r => { const x = el('li'); x.append(el('b', r.by), ' ' + r.text); return x; })); li.append(ul); }
+      const f = el('form', null, 'me-row'), i = el('input'), b = el('button', 'ตอบ', 'btn btn--line btn--small'), d = el('button', w.done ? 'เปิดใหม่' : 'เสร็จแล้ว', 'btn btn--line btn--small'); i.maxLength = 500; i.placeholder = 'ตอบเพื่อน'; i.required = true; i.setAttribute('aria-label', 'ตอบเรื่อง ' + w.text); d.type = 'button';
+      f.append(i, b, d); f.addEventListener('submit', e => { e.preventDefault(); act({ action: 'work-reply', id: w.id, text: i.value }, $('workSay'), 'ตอบแล้ว', b); });
+      d.addEventListener('click', () => act({ action: 'work-done', id: w.id, done: !w.done }, $('workSay'), w.done ? 'เปิดงานใหม่แล้ว' : 'ปิดงานแล้ว', d));
+      if (w.canDelete) { const x = el('button', 'ลบ', 'me-link'); x.type = 'button'; x.addEventListener('click', () => { if (confirm('ลบงานนี้กับคำตอบทั้งหมดใช่ไหม')) act({ action: 'work-delete', id: w.id }, $('workSay'), 'ลบแล้ว', x); }); f.append(x); }
+      li.append(f); return li;
+    }));
+    if (!t.work.length) $('work').append(el('li', 'ยังไม่มีงาน ฝากเรื่องแรกได้เลย'));
+  }
+  function commu() {
+    const c = desk.commu || { teams: [], feed: [] }; has.commuBox = c.feed.length > 0;
+    $('teams').replaceChildren(...c.teams.map(t => { const li = el('li'), l = el('div'), i = el('i'), s = el('span'); s.style.width = t.full + '%'; i.append(s); l.append(el('b', teamName(t.team)), el('small', `${t.people} คน · วันที่ ${t.day} จาก ${t.days} · วันนี้ลงแล้ว ${t.today}`)); li.append(l, i, el('strong', t.full + '%')); return li; }));
+    if (!c.teams.length) $('teams').append(el('li', 'ยังไม่มีทีมที่เปิดรอบในคอมมู ทีมของพี่เป็นทีมแรกได้'));
+    feed($('commuFeed'), c.feed, '');
+  }
+
+  function paint(j) {
+    desk = j;
+    if (j.user === null) { if (invite) $('guestText').textContent = 'เพื่อนชวนพี่เข้าทีมอยู่ เข้าสู่ระบบแล้วจะเจอทีมเอง'; return show('guest'); }
+    $('hi').textContent = j.team ? teamName(j.team.name) : 'วันละคลิป ไปด้วยกัน';
+    $('sub').textContent = j.round && !j.round.over ? `รอบ ${j.round.days} วัน · วันที่ ${j.round.day}${j.round.open ? ' · โชว์ในคอมมู' : ''}` : 'ตั้งเป้าเอง เพื่อนช่วยเชียร์';
+    round(); coach(); team(); commu(); if (j.round) feed($('feed'), j.feed.filter(p => !p.mine), 'ยังไม่มีคลิปของเพื่อน');
+    show('desk'); layout();
+    if (invite) { if (!j.team) { $('joinForm').elements.code.value = invite; lookTeam(); } else $('say').textContent = SAY.IN_TEAM; invite = ''; try { sessionStorage.removeItem('xvisor.team'); } catch { /* private mode */ } }
+  }
+  async function load() { const n = ++asked; try { const j = await call(); if (n === asked) paint(j); } catch { if (n === asked && !desk) show('down'); } }
+
+  async function lookTeam() {
+    const code = $('joinForm').elements.code.value.toUpperCase().replace(/[^A-Z0-9]/g, ''), go = $('joinGo'); sureTeam = '';
+    const j = await act({ action: 'team-look', code }, $('joinSay'), '', go);
+    if (!j) return;
+    $('joinSay').textContent = `${teamName(j.look.name)} ของ ${j.look.owner || 'เพื่อน'} มี ${j.look.size} คน`; sureTeam = code; go.textContent = 'เข้าทีมนี้';
+  }
+  $('joinForm').addEventListener('input', () => { sureTeam = ''; $('joinGo').textContent = 'ดูชื่อทีม'; });
+  $('joinForm').addEventListener('submit', e => { e.preventDefault(); const code = e.target.elements.code.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (!sureTeam || sureTeam !== code) return lookTeam(); act({ action: 'team-join', code }, $('joinSay'), 'เข้าทีมแล้ว', $('joinGo')); });
+  $('teamForm').addEventListener('submit', e => { e.preventDefault(); act({ action: 'team-new', name: e.target.elements.name.value }, $('teamSay'), 'ตั้งทีมแล้ว', e.submitter); });
+  $('roundForm').addEventListener('submit', e => { e.preventDefault(); const f = e.target.elements; act({ action: 'round-new', days: Number(f.days.value), open: f.open.value === '1', goal: f.goal.value }, $('say'), 'เริ่มแล้ว วันแรกคือวันนี้', e.submitter); });
+  $('jrForm').addEventListener('submit', e => { e.preventDefault(); act({ action: 'round-join', goal: e.target.elements.goal.value, open: desk.round.open }, $('say'), 'ร่วมรอบแล้ว', e.submitter).then(j => { if (!j) load(); }); });
+  $('ideaNext').addEventListener('click', () => { shift += 5; idea(); });
+  $('addForm').addEventListener('submit', async e => {
+    e.preventDefault(); const f = e.target, had = new Set((desk.views?.posts || []).map(p => p.id)), j = await act({ action: 'post', url: f.elements.url.value.trim() }, $('addSay'), '', e.submitter);
+    if (!j) return; f.reset();
+    const p = j.views.posts.find(x => !had.has(x.id));
+    $('addSay').textContent = !p ? 'ลิงก์นี้เคยแปะไว้แล้ว ไฟของวันนี้ใช้คลิปใหม่นะครับ' : p.views !== null ? `ไฟวันนี้ติดแล้ว คลิปนี้ ${num(p.views)} วิว` : 'ไฟวันนี้ติดแล้ว ยอดวิวกรอกเองได้ที่โต๊ะของฉัน';
+  });
+  $('workForm').addEventListener('submit', async e => { e.preventDefault(); const f = e.target; if (await act({ action: 'work-new', text: f.elements.text.value, url: f.elements.url.value, to: f.elements.to.value }, $('workSay'), 'ฝากงานแล้ว', e.submitter)) f.reset(); });
+  $('newCode').addEventListener('click', e => act({ action: 'team-code' }, $('peopleSay'), 'เปลี่ยนรหัสแล้ว รหัสเก่าใช้ไม่ได้', e.target));
+  $('leave').addEventListener('click', e => { if (confirm(desk.team.members.length > 1 ? 'ออกจากทีมนี้ใช่ไหม' : 'พี่เป็นคนสุดท้าย ออกแล้วทีมกับงานของทีมจะถูกลบ ใช่ไหม')) act({ action: 'team-leave' }, $('peopleSay'), 'ออกจากทีมแล้ว', e.target); });
+  $('again').addEventListener('click', () => { show('wait'); load(); });
+  const pick = () => { const n = location.hash.slice(1); tab = TABS.includes(n) ? n : 'today'; layout(); const y = $('tabs').getBoundingClientRect().top + scrollY - 76; if (desk && scrollY > y) scrollTo({ top: y }); };
+  addEventListener('hashchange', pick); tab = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'today';
+
+  const person = user => { const id = user ? user.id || user.memberNo || 'in' : ''; if (id === known) return; const first = known === undefined; known = id; if (!first && id && window.MC_ACCOUNT) window.MC_ACCOUNT.close(); if (!first) show('wait'); desk = null; load(); };
+  addEventListener('mc:account-ready', e => { person(e.detail.user); });
+  addEventListener('mc:account-changed', e => { if (known !== undefined) person(e.detail.user); });
+  setTimeout(() => { if (known === undefined) person(null); }, 9000);
+  if (window.MC_ACCOUNT && known === undefined) person(window.MC_ACCOUNT.user);
+})();
+</script>
+</body>
+</html>

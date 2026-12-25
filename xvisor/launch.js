@@ -15,7 +15,7 @@
   const chaps = $$('[data-chap]');
   const bar = $('#progress');
   const dock = $('#dock');
-  const topbar = $('.bar');
+  const topbar = $('.xc-bar');
   const hero = $('.hero');
   const start = $('#start');
   const copies = $$('main [data-copy="start"]');

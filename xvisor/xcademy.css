@@ -1,0 +1,65 @@
+/* Xcademy: the header every page shares, the campus on the home page, and the small pieces the classroom and the team page have in common.
+   Colours follow the Open House deck: near-black navy, glowing blue lines, gold only for what is done. */
+.xc-bar{position:fixed;inset:0 0 auto;z-index:30;padding:max(8px,env(safe-area-inset-top)) 0 8px;background:#040b1ff2;box-shadow:0 1px 0 #2f7dff40;font-family:Plex,"IBM Plex Sans Thai",Kanit,"Noto Sans Thai",sans-serif}
+body:is(:not(.lx),.lucky-guide)>.xc-bar{position:sticky}
+.lucky-guide>.xc-bar{margin-bottom:14px}
+.xc-bar *{box-sizing:border-box}
+.xc-in{display:flex;align-items:center;justify-content:space-between;gap:12px;width:min(1160px,calc(100% - 32px));margin:0 auto}
+.xc-brand{display:inline-flex;align-items:center;gap:10px;min-height:48px;color:#fff;text-decoration:none}
+.xc-brand svg{width:36px;height:36px;flex:none;filter:drop-shadow(0 0 9px #2f7dffaa)}
+.xc-brand b{display:block;font-size:23px;line-height:1.1;font-weight:700;letter-spacing:.005em}
+.xc-brand small{display:block;margin-top:2px;font-size:12px;line-height:1.1;font-weight:400;color:#8ea9cf}
+.xc-bar nav{display:flex;gap:2px;align-items:center}
+.xc-bar nav>a{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 14px;border-radius:14px;color:#d7e8f9;font-size:17px;font-weight:600;line-height:1;text-decoration:none;white-space:nowrap}
+.xc-bar nav>a svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.xc-bar nav>a:hover{background:#ffffff14}
+.xc-bar nav>a[aria-current]{background:#1c3f86;color:#fff}
+.xc-bar :focus-visible{outline:3px solid #ffd166;outline-offset:2px;border-radius:12px}
+@media(max-width:860px){.xc-bar nav>a{padding:0 11px;font-size:16px}.xc-bar nav>a svg{display:none}}
+/* on a phone the four places sit under the thumb */
+@media(max-width:680px){
+  .xc-bar nav.xc-tabs{position:fixed;inset:auto 0 0;z-index:31;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:#071130;box-shadow:0 -1px 0 #2f7dff55}
+  .xc-bar nav.xc-tabs>a{display:grid;justify-items:center;gap:5px;min-height:56px;padding:7px 2px 5px;font-size:14px}
+  .xc-bar nav.xc-tabs>a svg{display:block;width:25px;height:25px}
+  body:has(.xc-tabs) :is(.dock,.mg-meter){bottom:calc(82px + env(safe-area-inset-bottom))}
+  .deck-body .xc-bar nav.xc-tabs{display:none} /* a slide show keeps its own buttons down there */
+  body:not(.deck-body):has(.xc-tabs){padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+}
+@media print{.xc-bar{display:none}}
+
+/* ── the campus ── */
+.xc-home{padding-top:0!important}.lucky-guide>.xc-bar:has(~.xc-home){margin-bottom:0}
+.xc-campus{position:relative;width:100vw;margin-left:calc(50% - 50vw);background:#020717;overflow:hidden}
+.xc-stage{position:relative;width:100%;max-width:1500px;margin:0 auto;aspect-ratio:16/8.4;overflow:hidden}
+.xc-stage :is(video,img){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%}
+.xc-stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#020717,#02071700 9% 60%,#040b1f),linear-gradient(90deg,#020717,#02071700 9% 91%,#020717)}
+.xc-title{position:relative;z-index:3;padding:clamp(14px,2.4vw,30px) 16px 0;text-align:center}
+.xc-title h1{margin:0;font-size:clamp(46px,7.6vw,92px);line-height:1.05;font-weight:700;letter-spacing:-.01em;color:#fff;text-shadow:0 0 34px #2f7dff99}
+.xc-title h1 span{color:#7ab9fe}
+.xc-title p{margin:8px 0 0;font-size:clamp(18px,2.2vw,24px);line-height:1.45;color:#d7e8f9}
+.xc-door{position:absolute;z-index:3;translate:-50% -50%;display:grid;gap:1px;min-width:clamp(140px,15vw,196px);padding:10px 18px 11px;border-radius:18px;background:#07183fe8;box-shadow:inset 0 0 0 1.5px #5a9bff,0 0 26px #2f7dff66;color:#fff;text-align:center;text-decoration:none;transition:background .2s,box-shadow .2s}
+.xc-door b{font-size:clamp(18px,1.8vw,22px);line-height:1.3}.xc-door small{font-size:clamp(14px,1.2vw,16px);line-height:1.35;color:#bcd8ff}
+.xc-door:hover{background:#174297;box-shadow:inset 0 0 0 2px #8ec4ff,0 0 38px #2f7dffbb}
+.xc-door:focus-visible{outline:3px solid #ffd166;outline-offset:3px}
+.d-school{left:23%;top:16%}.d-studio{left:77%;top:16%}.d-team{left:24%;top:93%}.d-desk{left:76%;top:93%}
+@media(max-width:760px){
+  .xc-stage{aspect-ratio:1/1.02}.xc-stage::after{background:linear-gradient(#020717,#02071700 9% 70%,#040b1f)}
+  .xc-door{min-width:0;width:44%;padding:9px 8px 10px;border-radius:16px}
+  .d-school{left:25%;top:18%}.d-studio{left:75%;top:18%}.d-team{left:25%;top:90%}.d-desk{left:75%;top:90%}
+}
+
+/* ── Lucky says the one next thing ── */
+.xc-coach{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(12px,2.4vw,26px);align-items:center;margin:0 0 18px;padding:clamp(16px,2.6vw,28px);border-radius:26px;background:radial-gradient(120% 160% at 0 100%,#1d4fae,#132a63 45%,#0f1d44);box-shadow:inset 0 0 0 1.5px #4a8cff99,0 0 40px #2f7dff33}
+.xc-coach img{width:clamp(76px,12vw,132px);height:auto}
+.xc-coach h2{margin:0;font-size:clamp(23px,3.2vw,34px);line-height:1.3;color:#fff}
+.xc-coach p{margin:6px 0 0;font-size:clamp(17px,1.8vw,19px);line-height:1.55;color:#dcebff}
+.xc-coach .btn-row{margin-top:16px}
+.xc-path{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0 0 18px;padding:0}
+.xc-path li{position:relative;padding-top:44px;text-align:center;font-size:clamp(14px,1.5vw,16px);line-height:1.35;color:#93afd7}
+.xc-path li::before{content:attr(data-n);position:absolute;top:0;left:50%;translate:-50% 0;z-index:1;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#1b284a;box-shadow:0 0 0 4px #040b1f;color:#a8c2dd;font-weight:700;font-size:17px}
+.xc-path li:not(:first-child)::after{content:"";position:absolute;top:17px;right:50%;width:100%;height:3px;background:#1b284a}
+.xc-path li.ok{color:#d7e8f9}.xc-path li.ok::before{content:"✓";background:#2f7dff;color:#fff}.xc-path li.ok::after{background:#2f7dff!important}
+.xc-path li.now{color:#fff;font-weight:700}.xc-path li.now::before{background:#ffd166;color:#241a00}
+
+.xc-news{margin-left:4px}.xc-news .xv-updates[open] summary::before{content:none}.xc-news .xv-updates{margin:0;border:0;padding:0;background:none}
+.xc-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;font-size:15px;color:#a8c2dd}.xc-foot img{width:128px;height:auto}

@@ -4,6 +4,8 @@
    POST {action:'views-set',id,views}           กรอกยอดเองสำหรับช่องที่อ่านให้ไม่ได้ (เฉพาะโพสต์ของตัวเอง)
    POST {action:'post',url,title}               แปะลิงก์คลิป เห็นยอดทันที ทุกลิงก์นับเข้า 7 คลิปของ Lucky Ultra · {action:'post-delete',id} เอาออก (เฉพาะก่อนยืนยันรหัส)
    POST {action:'team-new',name} · 'team-look'/'team-join',code · 'team-leave' · 'team-code' · 'team-remove',id
+   GET ?room=team  (POST ใส่ room:'team')         เพิ่มรอบของทีม คลิปของเพื่อน และคอมมู สำหรับหน้า /xvisor/team/
+   POST {action:'round-new',days,open,goal} · 'round-end' (หัวหน้าทีม) · 'round-join',goal · 'round-out' · 'cheer',id
    POST {action:'work-new',text,url,to} · 'work-reply',id,text · 'work-done',id,done · 'work-delete',id
    มีแค่ myClover ID ก็แปะลิงก์และดูยอดของตัวเองได้ พอลัคกี้ยืนยันรหัสแนะนำแล้ว ลิงก์พวกนั้นย้ายไปอยู่กับรหัสและเข้าชีตของทีม
    โพสต์และงานตรวจที่อยู่กับรหัสแนะนำ เปิดเฉพาะรหัสที่ลัคกี้ยืนยันแล้ว เพราะรหัสที่พิมพ์เองยังไม่รู้ว่าเป็นของใคร */
@@ -12,7 +14,8 @@ import { currentUser, database } from './_lib/core.js';
 import { ensureShareStatSchema, sameOrigin } from './_lib/share-stat.js';
 import { initReviews } from './_lib/lucky-reviews.js';
 import { ensureTraining, schoolSummary, watchRows } from './_lib/xvisor-training.js';
-import { canRead, cleanCode, ensureHub, isClip, leaveTeam, memberOf, nameFor, newCode, newId, postCount, postKey, readViews, refOf, refreshViews, REPLY_MAX, savePosts, saveViews, TEAM_MAX, teamRoom, viewRoom, WORK_MAX } from './_lib/xvisor-hub.js';
+import { bangkokDay, canRead, cleanCode, ensureHub, isClip, leaveTeam, memberOf, nameFor, newCode, newId, postCount, postKey, readViews, refOf, refreshViews, REPLY_MAX, savePosts, saveViews, TEAM_MAX, teamRoom, viewRoom, WORK_MAX } from './_lib/xvisor-hub.js';
+import { canCheer, commuRoom, ensureRounds, GOAL_MAX, leaveRounds, ROUND_DAYS, teamRound } from './_lib/xvisor-round.js';
 import { INBOX_URL, platformOf } from './xvisor-send.js';
 import { LINK_SCHEMA, progress } from './xvisor-me.js';
 
@@ -58,6 +61,7 @@ export function clipActions({ fetchImpl = globalThis.fetch, read = url => readVi
       const gone = await sql.query('DELETE FROM mc_xvisor_posts WHERE key=$1 AND ref=$2 RETURNING key', [String(body.id || ''), refOf(user.id, null)]);
       if (!gone.length) throw new Problem(404, 'NOT_FOUND');
       await sql.query('DELETE FROM mc_xvisor_post_views WHERE key=$1', [gone[0].key]);
+      await sql.query('DELETE FROM mc_xvisor_cheers WHERE post_key=$1', [gone[0].key]);
     },
   };
 }
@@ -66,10 +70,13 @@ export function createHandler({ connect = database, userOf = currentUser, ensure
   let ready;
   const prepare = sql => (ready ||= (async () => {
     await ensure(sql); for (const q of LINK_SCHEMA) await sql.query(q);
-    await ensureTraining(sql); await ensureHub(sql); await initReviews(sql);
+    await ensureTraining(sql); await ensureHub(sql); await ensureRounds(sql); await initReviews(sql);
   })().catch(e => { ready = null; throw e; }));
 
-  async function desk(sql, user) {
+  const running = async (sql, me) => (await sql.query('SELECT id,open FROM mc_xvisor_rounds WHERE team_id=$1 AND ended_at IS NULL AND start_day + days > $2::date', [me.team_id, bangkokDay(Date.now())]))[0];
+  const joinRound = (sql, user, id, body) => sql.query('INSERT INTO mc_xvisor_round_members(round_id,user_id,goal) VALUES($1,$2,$3) ON CONFLICT(round_id,user_id) DO UPDATE SET goal=EXCLUDED.goal', [id, user.id, text(body.goal, GOAL_MAX)]);
+
+  async function desk(sql, user, room = '') {
     const own = (await sql.query('SELECT ref,verified FROM mc_xvisor_links WHERE user_id=$1', [user.id]))[0], ref = own?.verified ? own.ref : '', mine = refOf(user.id, own);
     const [views, reviews, watched] = await Promise.all([
       viewRoom(sql, mine),
@@ -78,7 +85,10 @@ export function createHandler({ connect = database, userOf = currentUser, ensure
     ]);
     const made = ref ? Number((await sql.query('SELECT clips FROM mc_xvisor_stats WHERE user_id=$1', [user.id]))[0]?.clips) || 0 : 0;
     const school = schoolSummary(watched), team = await teamRoom(sql, user.id, school.total);
+    const me = room === 'team' ? await memberOf(sql, user.id) : null;
+    const [mates, commu] = room === 'team' ? await Promise.all([me ? teamRound(sql, me.team_id, user.id) : null, commuRoom(sql, user.id)]) : [null, null];
     return {
+      ...(room === 'team' ? { today: bangkokDay(Date.now()), round: mates?.round || null, feed: mates?.feed || [], commu } : {}),
       ok: true, user: { displayName: user.displayName, memberNo: user.memberNo }, linked: Boolean(own), verified: Boolean(ref), ref: own?.ref || '', seven: progress(Math.max(made, await postCount(sql, mine))), views, school, team,
       reviews: reviews.map(r => ({ id: String(r.id).slice(0, 8), state: r.state, revision: Number(r.revision) || 1, note: r.note || '', link: r.link || '', at: new Date(r.updated_at).toISOString(), job: r.job || '', posts: Array.isArray(r.posts) ? r.posts : [] })),
     };
@@ -108,7 +118,7 @@ export function createHandler({ connect = database, userOf = currentUser, ensure
       if (Number(t.size) >= TEAM_MAX) throw new Problem(409, 'TEAM_FULL');
       await sql.query('INSERT INTO mc_xvisor_team_members(user_id,id,team_id) VALUES($1,$2,$3) ON CONFLICT(user_id) DO NOTHING', [user.id, newId(), t.id]);
     },
-    async 'team-leave'(sql, user) { await leaveTeam(sql, user.id); },
+    async 'team-leave'(sql, user, body, ref, me) { await leaveTeam(sql, user.id); if (me) await leaveRounds(sql, user.id, me.team_id); },
     async 'team-code'(sql, user) {
       if (!(await sql.query('UPDATE mc_xvisor_teams SET code=$2 WHERE owner_id=$1 RETURNING id', [user.id, newCode()])).length) throw new Problem(403, 'OWNER_ONLY');
     },
@@ -116,8 +126,40 @@ export function createHandler({ connect = database, userOf = currentUser, ensure
       if (!me || me.owner_id !== user.id) throw new Problem(403, 'OWNER_ONLY');
       const gone = (await sql.query('SELECT user_id FROM mc_xvisor_team_members WHERE id=$1 AND team_id=$2 AND user_id<>$3', [String(body.id || ''), me.team_id, user.id]))[0];
       if (!gone) throw new Problem(404, 'NOT_FOUND');
-      await leaveTeam(sql, gone.user_id);
+      await leaveTeam(sql, gone.user_id); await leaveRounds(sql, gone.user_id, me.team_id);
       await sql.query('UPDATE mc_xvisor_teams SET code=$2 WHERE id=$1', [me.team_id, newCode()]); // the old invite would let them straight back in
+    },
+
+    // one clip a day, together: the owner opens a round, everyone walks in on their own
+    async 'round-new'(sql, user, body, ref, me) {
+      if (!me || me.owner_id !== user.id) throw new Problem(403, 'OWNER_ONLY');
+      if (!ROUND_DAYS.includes(body.days)) throw new Problem(400, 'BAD_DAYS');
+      if (await running(sql, me)) throw new Problem(409, 'ROUND_ON');
+      const today = bangkokDay(Date.now()), id = newId();
+      await sql.query("UPDATE mc_xvisor_rounds SET ended_at=((start_day + days)::timestamp AT TIME ZONE 'Asia/Bangkok') - interval '1 second' WHERE team_id=$1 AND ended_at IS NULL", [me.team_id]); // its days were over
+      const made = await sql.query('INSERT INTO mc_xvisor_rounds(id,team_id,days,open,start_day) VALUES($1,$2,$3,$4,$5::date) ON CONFLICT DO NOTHING RETURNING id', [id, me.team_id, body.days, body.open === true, today]);
+      if (!made.length) throw new Problem(409, 'ROUND_ON');
+      await joinRound(sql, user, id, body);
+    },
+    async 'round-end'(sql, user, body, ref, me) {
+      if (!me || me.owner_id !== user.id) throw new Problem(403, 'OWNER_ONLY');
+      await sql.query('UPDATE mc_xvisor_rounds SET ended_at=now() WHERE team_id=$1 AND ended_at IS NULL', [me.team_id]);
+    },
+    async 'round-join'(sql, user, body, ref, me) {
+      const on = me && await running(sql, me);
+      if (!on) throw new Problem(404, 'NO_ROUND');
+      if (body.open !== (on.open === true)) throw new Problem(409, 'ROUND_CHANGED'); // they agreed to something else than what is running now
+      await joinRound(sql, user, on.id, body);
+    },
+    async 'round-out'(sql, user, body, ref, me) {
+      if (!me) throw new Problem(403, 'NO_TEAM');
+      await sql.query('DELETE FROM mc_xvisor_round_members WHERE user_id=$1 AND round_id IN (SELECT id FROM mc_xvisor_rounds WHERE team_id=$2)', [user.id, me.team_id]);
+    },
+    async cheer(sql, user, body, ref, me) {
+      const id = String(body.id || '');
+      if (!await canCheer(sql, me?.team_id, user.id, id)) throw new Problem(404, 'NOT_FOUND');
+      if (body.on === false) await sql.query('DELETE FROM mc_xvisor_cheers WHERE post_key=$1 AND user_id=$2', [id, user.id]);
+      else await sql.query('INSERT INTO mc_xvisor_cheers(post_key,user_id) VALUES($1,$2) ON CONFLICT DO NOTHING', [id, user.id]);
     },
 
     async 'work-new'(sql, user, body, ref, me) {
@@ -173,10 +215,11 @@ export function createHandler({ connect = database, userOf = currentUser, ensure
           ON CONFLICT(bucket) DO UPDATE SET hits=mc_share_stat_limits.hits+1 WHERE mc_share_stat_limits.hits<$2 RETURNING hits`, [hash(`hub-limit|${new Date().toISOString().slice(0, 13)}|${user.id}`), HOURLY_LIMIT]);
         if (!ok.length) return reply(429, { ok: false, error: 'TOO_MANY' });
         const own = (await sql.query('SELECT ref,verified FROM mc_xvisor_links WHERE user_id=$1', [user.id]))[0];
-        const said = await actions[body.action](sql, user, body, refOf(user.id, own), /^(?:work-|team-remove)/.test(body.action) ? await memberOf(sql, user.id) : null, own);
+        const said = await actions[body.action](sql, user, body, refOf(user.id, own), /^(?:work-|round-|cheer$|team-(?:remove|leave)$)/.test(body.action) ? await memberOf(sql, user.id) : null, own);
         if (said) return reply(200, said);
       }
-      return reply(200, await desk(sql, user));
+      const room = (req.method === 'POST' ? body.room : new URL(req.url, 'https://x').searchParams.get('room')) === 'team' ? 'team' : '';
+      return reply(200, await desk(sql, user, room));
     } catch (error) {
       if (error instanceof Problem) return reply(error.status, { ok: false, error: error.code });
       console.error(JSON.stringify({ route: 'xvisor-hub', event: 'error', code: error?.code || 'UNAVAILABLE' }));
