@@ -5,7 +5,7 @@
    - เปิดจากลิงก์ของลัคกี้   → มีรหัสเครื่องที่เคยส่งงานของรหัสนี้ → ยืนยันแล้ว เห็นประวัติและแก้ข้อมูลได้
    GET                              ของคนที่ล็อกอินอยู่
    POST {action:'link',ref,machine} ผูก · {action:'save',…} แก้ข้อมูล · {action:'unlink'} เลิกผูก   (จากหน้าเว็บของเราเท่านั้น)
-   POST {action:'check',ref,machine} ลัคกี้บนคอมถามว่าผูกแล้วหรือยัง ครบ 7 คลิปหรือยัง (ต้องมีรหัสเครื่องที่ถูกต้อง)
+   POST {action:'check',ref,machine} ลัคกี้บนคอมถามว่าผูกแล้วหรือยัง ครบ 7 คลิปหรือยัง เรียนในโรงเรียน X-VISOR ถึงบทไหน (ต้องมีรหัสเครื่องที่ถูกต้อง)
    POST {action:'product-clips',ref,machine,version} ลัคกี้ขอลิงก์คลิปสินค้าบน Drive: ให้เมื่อผูก myClover ID แล้ว และใช้รุ่นล่าสุด
      repo นี้เปิดสาธารณะ ลิงก์จึงอยู่ใน env XVISOR_CLIPS = {"folder":"<id>","files":{"RX01":"<id>",…}} ห้ามใส่ไว้ในโค้ด */
 import { createHash } from 'node:crypto';
@@ -13,6 +13,7 @@ import { readFileSync } from 'node:fs';
 import { currentUser, database } from './_lib/core.js';
 import { cleanRef, ensureShareStatSchema, sameOrigin } from './_lib/share-stat.js';
 import { INBOX_URL } from './xvisor-send.js';
+import { ensureTraining, schoolSummary, watchRows } from './_lib/xvisor-training.js';
 
 export const GOAL = 7;
 const HOURLY_LIMIT = 60;
@@ -77,7 +78,7 @@ export function workOf(data, ref, machine) {
 
 export function createHandler({ key = process.env.LUCKY_FEED_KEY?.trim(), connect = database, ensure = ensureShareStatSchema, userOf = currentUser, fetchImpl = globalThis.fetch, latest = latestVersion, clips = () => process.env.XVISOR_CLIPS } = {}) {
   let ready;
-  const prepare = sql => (ready ||= (async () => { await ensure(sql); for (const q of LINK_SCHEMA) await sql.query(q); })().catch(e => { ready = null; throw e; }));
+  const prepare = sql => (ready ||= (async () => { await ensure(sql); for (const q of LINK_SCHEMA) await sql.query(q); await ensureTraining(sql); })().catch(e => { ready = null; throw e; }));
 
   async function work(ref, machine) {
     if (!key) throw Object.assign(new Error('NOT_CONFIGURED'), { code: 'NOT_CONFIGURED' });
@@ -135,7 +136,7 @@ export function createHandler({ key = process.env.LUCKY_FEED_KEY?.trim(), connec
         if (await limited(`ip|${ip}`)) return reply(429, { ok: false, error: 'TOO_MANY' });
         const w = await work(ref, machine);
         if (!w.machineKnown) return reply(403, { ok: false, error: 'UNKNOWN_MACHINE' });
-        const rows = await sql.query('SELECT 1 FROM mc_xvisor_links WHERE ref=$1 AND verified', [ref]);
+        const rows = await sql.query('SELECT user_id FROM mc_xvisor_links WHERE ref=$1 AND verified', [ref]);
         if (body.action === 'product-clips') {
           const base = { ok: true, ref, linked: rows.length > 0, open: false };
           if (!base.linked) return reply(200, { ...base, why: 'NEED_ID' });
@@ -146,7 +147,9 @@ export function createHandler({ key = process.env.LUCKY_FEED_KEY?.trim(), connec
           return reply(200, { ...base, open: true, latest: newest, ...links });
         }
         const p = progress(w.clips);
-        return reply(200, { ok: true, ref, linked: rows.length > 0, ...p, unlocked: rows.length > 0 && p.unlocked });
+        // the X-VISOR school (/xvisor/training/): what this person finished watching, so Lucky can carry on from there
+        const training = rows.length ? schoolSummary(await watchRows(sql, rows[0].user_id)) : null;
+        return reply(200, { ok: true, ref, linked: rows.length > 0, ...p, unlocked: rows.length > 0 && p.unlocked, training });
       }
 
       const user = await userOf(req, sql);

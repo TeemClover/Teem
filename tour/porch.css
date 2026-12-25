@@ -25,6 +25,7 @@
 .front-door .brand img { width:32px; height:32px }
 .front-door .brand em { color:inherit }
 .front-door .company-link { padding:8px 12px; gap:6px; color:var(--ink); font:500 14px/1.3 -apple-system,system-ui,sans-serif; border:0; background:transparent; backdrop-filter:none }
+.front-door .id-entry { min-height:44px; cursor:pointer; white-space:nowrap }
 .front-door .clover-count { padding:9px 15px; min-height:44px; font:600 14px/1.35 var(--font); color:var(--ink) }
 .front-door .leaves { width:20px; height:20px }
 .front-door .leaves g:not(.on) { fill:#8da9a0 }
@@ -231,6 +232,13 @@ body:has(#web-desk[open], #guide-map[open]) { overflow: hidden; }
 }
 @media (max-width:1100px) {
   .front-door .tools:has(.my-learning-entry) .company-link { display:none }
+}
+/* Signing in needs the room the company link had next to the centred links. The company site stays in the footer and in the rooms. */
+@media (max-width:1380px) {
+  .front-door a.company-link { display:none }
+}
+@media (max-width:600px) {
+  .front-door .id-entry { min-height:40px; display:block; max-width:78px; overflow:hidden; text-overflow:ellipsis; padding:6px 7px; font-size:13px; font-weight:600 }
 }
 @media (max-width:600px) {
   .front-door .tools .my-learning-entry { position:static; font-size:11px; min-height:40px; padding:7px 9px }

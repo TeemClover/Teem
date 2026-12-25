@@ -86,7 +86,7 @@
       <span class="wordmark"><b>X<i>·</i>VISOR</b><small>AI COMPANION</small></span>
     </a>
     <nav aria-label="เมนู">
-      <a href="/xvisor/#course">ห้องเรียน</a>
+      <a href="/xvisor/training/">โรงเรียน</a>
       <a href="/xvisor/slides/">สไลด์</a>
       <a href="/xvisor/tools/">เครื่องมือ</a>
     </nav>
@@ -114,6 +114,12 @@
     <p>ลัคกี้เก็บผลงานไว้ตามรหัสนี้ เชื่อมครั้งเดียว ของเก่าขึ้นมาทั้งหมด</p>
     <form class="me-code" id="linkForm"><input id="code" type="text" maxlength="32" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="เช่น O5F3LN" aria-label="รหัสแนะนำของพี่" required><p class="me-say" id="linkSay" role="status" aria-live="polite"></p>
       <button class="btn btn--glow" type="submit" id="linkGo">ดูชื่อ</button></form>
+  </section>
+
+  <section class="me-box" id="school" hidden>
+    <h2>โรงเรียน X-VISOR</h2>
+    <p id="schoolText"></p>
+    <div class="btn-row"><a class="btn btn--line" id="schoolGo" href="/xvisor/training/">เข้าเรียน</a></div>
   </section>
 
   <div id="mine" hidden>
@@ -156,7 +162,7 @@
 
 <footer>
   <div class="shell">
-    <p>🍀 LUCKY · ชุดสกิล X-VISOR เวอร์ชัน <b>1.45.0</b> · อัปเดต 25 ธ.ค. 2569 · <a href="/privacy/">ข้อมูลของคุณ</a></p>
+    <p>🍀 LUCKY · ชุดสกิล X-VISOR เวอร์ชัน <b>1.46.0</b> · อัปเดต 25 ธ.ค. 2569 · <a href="/privacy/">ข้อมูลของคุณ</a></p>
     <p class="ver-prev" style="font-size:12px;opacity:.7">ครั้งก่อน เวอร์ชัน 1.38.0 · 21 ธ.ค. 2569</p>
   </div>
 </footer>
@@ -235,6 +241,18 @@
     try { const j = await call(); if (n === asked) paint(j); } catch { if (n === asked && !data) show('down'); }
   }
 
+  // what was watched in the school, for everyone signed in
+  async function school() {
+    $('school').hidden = true;
+    try {
+      const j = await (await fetch('/api/xvisor-training', { cache: 'no-store', signal: AbortSignal.timeout(20000) })).json(), s = j.summary;
+      if (!s) return;
+      $('schoolText').textContent = s.next ? `ดูจบแล้ว ${s.done} จาก ${s.total} บท ต่อไป ${s.next.title}` : `ดูจบครบ ${s.total} บทแล้ว`;
+      $('schoolGo').textContent = s.next ? 'ดูต่อ' : 'ดูซ้ำ'; $('schoolGo').href = '/xvisor/training/' + (s.next ? '#' + s.next.id : '');
+      $('school').hidden = false;
+    } catch { /* the rest of the page does not need it */ }
+  }
+
   // first press looks the name up, the second one links it
   async function look() {
     const ref = clean($('code').value), go = $('linkGo'); $('code').value = ref; sure = '';
@@ -273,7 +291,7 @@
 
   // the account box reports sign-in and sign-out; Lucky's link may arrive after someone is already linked by code only
   let known;
-  const person = user => { const id = user ? user.id || user.memberNo || 'in' : ''; if (id === known) return; const first = known === undefined; known = id; if (!first && id && window.MC_ACCOUNT) window.MC_ACCOUNT.close(); load(); };
+  const person = user => { const id = user ? user.id || user.memberNo || 'in' : ''; if (id === known) return; const first = known === undefined; known = id; if (!first && id && window.MC_ACCOUNT) window.MC_ACCOUNT.close(); load(); school(); };
   window.addEventListener('mc:account-ready', e => { person(e.detail.user); });
   window.addEventListener('mc:account-changed', e => { if (known !== undefined) person(e.detail.user); });
   setTimeout(() => { if (known === undefined) person(null); }, 9000);

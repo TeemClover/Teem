@@ -7,10 +7,13 @@
    - GitHub clones and views per day of TeemClover/xvisor              ← GitHub traffic API (needs env GITHUB_TRAFFIC_TOKEN);
      GitHub only keeps 14 days, so every day seen is stored in mc_xvisor_traffic and the full history is returned
    - release download counts                                           ← public GitHub releases API
+   - who watched what in the X-VISOR school (/xvisor/training/)         ← mc_training_watch (this site's database)
    - the kit version and its release history                           ← /xvisor/pack/history.json */
 import { timingSafeEqual } from 'node:crypto';
 import { database } from './_lib/core.js';
 import { INBOX_URL } from './xvisor-send.js';
+import { ensureTraining, everyone, LESSONS } from './_lib/xvisor-training.js';
+import { LINK_SCHEMA } from './xvisor-me.js';
 
 export const REPO = 'TeemClover/xvisor';
 const SITE = 'https://www.myclover.com';
@@ -128,7 +131,7 @@ export function createHandler({ env = process.env, connect = database, fetchImpl
     let sql = null;
     try { sql = connect(); } catch { sql = null; }
 
-    const [inbox, share, github, rels, history] = await Promise.all([
+    const [inbox, share, github, rels, history, training] = await Promise.all([
       attempt('inbox', async () => {
         const r = await fetchImpl(`${INBOX_URL}?action=dashboard&key=${encodeURIComponent(key)}${fresh ? '&fresh=1' : ''}`, { redirect: 'follow' });
         const d = await r.json();
@@ -147,6 +150,12 @@ export function createHandler({ env = process.env, connect = database, fetchImpl
         const list = await r.json();
         return (Array.isArray(list) ? list : []).map(h => ({ version: String(h.version || ''), updated: String(h.updated || '') }));
       }, []),
+      attempt('training', async () => {
+        if (!sql) throw new Error('NO_DATABASE');
+        await ensureTraining(sql); for (const q of LINK_SCHEMA) await sql.query(q);
+        // a name, a member number and the numbers: the account's own id stays here
+        return (await everyone(sql)).map(({ userId, ...person }) => person);
+      }, []),
     ]);
 
     return reply(200, {
@@ -158,6 +167,7 @@ export function createHandler({ env = process.env, connect = database, fetchImpl
       players: inbox.players || [], clips: inbox.clips || [], posts: inbox.posts || [], files: inbox.files || [],
       events: inbox.events || [], log: inbox.log || [], machines: inbox.machines || [],
       share,
+      training: { lessons: LESSONS.map(({ id, no, title, duration }) => ({ id, no, title, duration })), people: training },
       github: { repo: REPO, clones: github.clones, views: github.views, releases: rels, zipDownloads: null },
     });
   };
