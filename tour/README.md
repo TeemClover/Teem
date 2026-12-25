@@ -131,13 +131,15 @@ picture arriving mid-scroll never recompiles a shader. The six purpose-made pict
 `art/manifest.json`; `art/dungeon-screen.webp` is a capture of the Dungeon's pixel field.
 
 **Rendering budget:** the visitor gets one light scene; earlier saved HD preferences are
-retired. The resolution governor adapts from 1.25 on desktop or 1.6 on phones down to 0.75 DPR without rebuilding the
-house or adding post-processing. Total frame buffers stay below 1.8 million pixels on desktop
-and 1 million on phones. Desktop shadows are enabled; mobile shadows are off. SD/HD geometry
+retired. The resolution governor starts at 1.1 DPR (1.8 million pixels at most on desktop, 0.7 million
+on phones), goes up to 2 on devices that keep full speed and down to 0.75 on slow ones, without rebuilding the
+house or adding post-processing. Total frame buffers never pass 5.2 million pixels on desktop
+or 1.4 million on phones. Desktop shadows are enabled; mobile shadows are off. SD/HD geometry
 variants remain covered by unit surface tests, but there is no public quality switch.
 
 The governor responds to sustained slow frames, including frames slower than 250 ms, and
-requires ten continuous fast seconds plus cooldown before recovering. Static repeated furniture
+steps up after 2.5 continuous fast seconds. Once a device has slowed down, a step up needs ten fast
+seconds plus cooldown, and a level that proved too heavy is not tried again in that visit. Static repeated furniture
 is batched; small meadow leaves use flat geometry. Shadows refresh at most 24 times per second.
 A real device’s frame rate still depends on its GPU, thermal state and other browser work;
 browser emulation is not a physical-phone benchmark.

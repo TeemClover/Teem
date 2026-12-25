@@ -306,7 +306,7 @@ try {
     assert.ok(memory.at(-1).geometries<=memory[0].geometries+2,JSON.stringify(memory));
     assert.ok(memory.at(-1).textures<=memory[0].textures+2,JSON.stringify(memory));
     assert.ok(memory[0].batchedMeshes>100);
-    assert.ok(memory.every(m=>!m.ao&&!m.bloom&&m.pixelRatio<=1.25));
+    assert.ok(memory.every(m=>!m.ao&&!m.bloom&&m.pixelRatio<=2));
     assert.ok(!requests.some(url=>/postprocessing|GTAOPass|UnrealBloom/.test(url)));
     await page.screenshot({path:`${out}/desktop-light-office.png`});
     pass('repeat room visits keep geometry stable and never load HD effects');
