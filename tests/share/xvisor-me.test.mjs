@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFile } from 'node:fs/promises';
-import { createHandler, progress, workOf } from '../../api/xvisor-me.js';
+import { clipLinks, createHandler, isCurrent, progress, workOf } from '../../api/xvisor-me.js';
 
 const clip = (ref, n, kind = 'ตัดใหม่') => ({ at: `2026-12-${String(n).padStart(2, '0')}T05:00:00Z`, ref, clip: `คลิป ${n}`, skill: 'DK-103', secs: 30, file: `s${n}.mp4`, kind });
 const inboxData = (mine = 7) => ({
@@ -16,7 +16,7 @@ const inboxData = (mine = 7) => ({
   posts: [{ at: '2026-12-20T00:00:00Z', ref: 'AAA111', platform: 'TikTok', url: 'https://www.tiktok.com/@x/1', title: 'รีวิว' }, { ref: 'AAA111', url: 'javascript:alert(1)' }],
 });
 
-function world({ user = { id: 'u1', displayName: 'ศรี', memberNo: 'MY-2026-0001', email: 'a@example.test' }, data = inboxData(), v10 = false } = {}) {
+function world({ user = { id: 'u1', displayName: 'ศรี', memberNo: 'MY-2026-0001', email: 'a@example.test' }, data = inboxData(), v10 = false, clips = '' } = {}) {
   const links = new Map(), hits = new Map(), sent = [], asked = [];
   const w = { user, data, links, sent, asked, names: {} };
   const sql = { async query(q, p = []) {
@@ -31,7 +31,7 @@ function world({ user = { id: 'u1', displayName: 'ศรี', memberNo: 'MY-2026
     throw new Error('unexpected query ' + q);
   } };
   const handler = createHandler({
-    key: 'k', connect: () => sql, ensure: async () => {}, userOf: async () => w.user && { ...w.user },
+    key: 'k', latest: () => '1.45.0', clips: () => clips, connect: () => sql, ensure: async () => {}, userOf: async () => w.user && { ...w.user },
     fetchImpl: async (url, opt = {}) => {
       if (opt.method === 'POST') { sent.push(Object.fromEntries(new URLSearchParams(opt.body))); return { json: async () => ({ ok: true }) }; }
       const q = Object.fromEntries(new URL(url).searchParams); asked.push(q);
@@ -124,6 +124,28 @@ test('คำสั่งจากเว็บอื่นถูกปฏิเ�
   assert.equal(r.unlocked, true);
   assert.equal((await w.call({ ...ask, machine: 'm-11223344' }, { origin: '' })).status, 403);
   assert.equal((await w.call({ ...ask, machine: 'x' }, { origin: '' })).status, 400);
+});
+
+test('คลิปสินค้า: ได้ลิงก์เมื่อผูก myClover ID แล้วและใช้รุ่นล่าสุดเท่านั้น', async () => {
+  const id = 'A1b2C3d4E5f6G7h8I9', clips = JSON.stringify({ folder: `${id}F`, files: { RX01: id, bad: id, XB02: 'x"y' } });
+  const w = world({ clips }), ask = { action: 'product-clips', ref: 'AAA111', machine: 'm-aabbccdd', version: '1.45.0' };
+  let r = await w.call(ask, { origin: '' });
+  assert.deepEqual([r.open, r.why], [false, 'NEED_ID']); assert.ok(!JSON.stringify(r).includes(id));
+  await w.call({ action: 'link', ref: 'AAA111' }); // typed by hand: not proven yet
+  assert.equal((await w.call(ask, { origin: '' })).why, 'NEED_ID');
+  await w.call({ action: 'link', ref: 'AAA111', machine: 'm-aabbccdd' });
+  for (const version of ['1.44.9', '', undefined, 'latest', '1.45']) {
+    r = await w.call({ ...ask, version }, { origin: '' });
+    assert.deepEqual([r.open, r.why, r.latest], [false, 'NEED_UPDATE', '1.45.0']); assert.ok(!JSON.stringify(r).includes(id));
+  }
+  r = await w.call(ask, { origin: '' });
+  assert.equal(r.open, true); assert.deepEqual(Object.keys(r.files), ['RX01']); assert.match(r.files.RX01.download, new RegExp(id));
+  assert.match(r.headers['Cache-Control'], /no-store/);
+  assert.equal((await w.call({ ...ask, machine: 'm-11223344' }, { origin: '' })).status, 403);
+  const empty = world(); await empty.call({ action: 'link', ref: 'AAA111', machine: 'm-aabbccdd' });
+  assert.equal((await empty.call(ask, { origin: '' })).error, 'CLIPS_NOT_READY');
+  assert.ok(isCurrent('1.46.0', '1.45.9') && isCurrent('2.0.0', '1.99.99') && !isCurrent('1.9.0', '1.45.0'));
+  assert.equal(clipLinks('{'), null);
 });
 
 test('ถามถี่เกินไปถูกพัก · ระบบล่มบอก 503 ไม่บอกว่า 0 คลิป', async () => {
