@@ -179,6 +179,9 @@ html { scroll-padding-top: var(--guide-offset, 150px); }
 .film { margin: 0; border-radius: 16px; overflow: hidden; border: 1px solid #3b604a; background: #000; }
 .film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
 .film figcaption { padding: 8px 12px; font-size: 14px; color: #c4dccc; background: #0b2116; }
+.film-lucky { max-width: 440px; margin: 0 auto 32px; }
+.film-lucky video { aspect-ratio: 4 / 5; }
+.film-lucky figcaption { font-size: 15px; text-align: center; }
 
 /* Upgrade modules: three slots, waiting or installed */
 .mods { display: grid; gap: 10px; }
