@@ -6,7 +6,7 @@
 <title>แบบสอบถามหลังเรียน · ห้องเรียน X-VISOR</title>
 <meta name="description" content="แบบสอบถามหลังเรียนห้องเรียน X-VISOR ใช้เวลา 2 นาที ช่วยให้รุ่นต่อไปเรียนง่ายขึ้น">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#04100b">
+<meta name="theme-color" content="#040b1f">
 <link rel="canonical" href="https://www.myclover.com/xvisor/feedback/">
 <meta property="og:locale" content="th_TH"><meta property="og:type" content="website"><meta property="og:site_name" content="myClover">
 <meta property="og:title" content="แบบสอบถามหลังเรียน · ห้องเรียน X-VISOR">
@@ -39,8 +39,8 @@ fieldset.q{border:1px solid var(--line);min-width:0}
 .picks span{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(160,220,255,.22);font-size:17px;color:#e6eef8}
 .picks span::before{content:"";flex:none;width:24px;height:24px;border-radius:7px;border:2px solid rgba(160,220,255,.5)}
 .picks.radio span::before{border-radius:50%}
-.picks input:checked+span{border-color:rgba(60,240,160,.8);background:rgba(60,240,160,.12);color:#fff}
-.picks input:checked+span::before{background:var(--green);border-color:var(--green);box-shadow:inset 0 0 0 4px #0b1a14}
+.picks input:checked+span{border-color:rgba(122,185,254,.8);background:rgba(122,185,254,.12);color:#fff}
+.picks input:checked+span::before{background:var(--green);border-color:var(--green);box-shadow:inset 0 0 0 4px #0c142a}
 .q input[type=text],.q textarea{width:100%;font:400 18px/1.6 var(--font);color:#fff;background:#020611;border:1px solid rgba(160,220,255,.3);border-radius:14px;padding:12px 14px}
 .q textarea{min-height:110px;resize:vertical}
 .q input[type=text]:focus,.q textarea:focus{outline:3px solid var(--gold);outline-offset:2px}
@@ -48,7 +48,7 @@ fieldset.q{border:1px solid var(--line);min-width:0}
 .fb-err{display:none;margin:10px 0 0;padding:10px 14px;border-radius:12px;background:rgba(255,111,111,.12);border:1px solid rgba(255,111,111,.5);color:#ffd0d0}
 .fb-err.on{display:block}
 .fb-send{display:grid;gap:10px;margin-top:20px}
-.fb-done{display:none;text-align:center;padding:40px 22px;border-radius:28px;border:1px solid rgba(60,240,160,.6);background:linear-gradient(160deg,rgba(111,240,180,.12),rgba(60,240,160,.1))}
+.fb-done{display:none;text-align:center;padding:40px 22px;border-radius:28px;border:1px solid rgba(122,185,254,.6);background:linear-gradient(160deg,rgba(122,185,254,.12),rgba(122,185,254,.1))}
 .fb-done.on{display:block}
 .fb-done h2{font-size:clamp(28px,5vw,44px)}
 .fb-done p{color:#dbe7f5;font-size:18px}
@@ -58,6 +58,7 @@ fieldset.q{border:1px solid var(--line);min-width:0}
   .q{padding:18px 16px}
 }
 </style>
+<link rel="stylesheet" href="/xvisor/xcademy.css?v={{ASSET_V}}">
 </head>
 <body class="lx">
 <a class="skip" href="#main">ข้ามไปที่แบบสอบถาม</a>
@@ -68,7 +69,7 @@ fieldset.q{border:1px solid var(--line);min-width:0}
 <main id="main" class="fb">
   <div class="shell" style="max-width:860px">
     <section class="page-hero" style="--pos:50% 35%">
-      <img src="/xvisor/img/course/celebrate.webp?v=1" alt="" width="1536" height="1024">
+      <img src="/xvisor/img/course/celebrate.webp?v=b1" alt="" width="1536" height="1024">
       <div>
         <p class="eyebrow">หลังเรียน · 2 นาที</p>
         <h1>วันนี้เป็นยังไงบ้าง<br><span class="grad">บอกเราหน่อย</span></h1>
@@ -151,7 +152,7 @@ fieldset.q{border:1px solid var(--line);min-width:0}
     </form>
 
     <section class="fb-done" id="fbDone" aria-live="polite">
-      <img src="/xvisor/img/course/celebrate.webp?v=1" alt="" width="1536" height="1024">
+      <img src="/xvisor/img/course/celebrate.webp?v=b1" alt="" width="1536" height="1024">
       <h2>ขอบคุณมากครับ<br><span class="grad">ยินดีด้วย X-VISOR ยุคใหม่</span></h2>
       <p>ได้รับคำตอบแล้ว เริ่มคลิปแรกตามที่พี่ตั้งใจไว้ได้เลย</p>
       <div class="btn-row center"><button class="btn btn--line btn--small" type="button" id="fbNext">ใช้เครื่องนี้ต่อ เริ่มแบบสอบถามสำหรับคนถัดไป</button></div>

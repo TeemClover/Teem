@@ -3,7 +3,7 @@
   const sections = [...document.querySelectorAll('.step[data-pose]')];
   const dots = [...document.querySelectorAll('.meter i')];
   const guide = document.querySelector('.guide');
-  const header = document.querySelector('.bar');
+  const header = document.querySelector('.xc-bar');
   const pose = byId('pose');
   const poseFolder = new URL('.', pose.src);
   let mobile = false;
@@ -25,7 +25,7 @@
     if (index === active) return;
     active = index;
     const { pose: nextPose, talk } = sections[index].dataset;
-    const src = new URL('lucky-' + nextPose + '.webp', poseFolder).href;
+    const src = new URL('lucky-' + nextPose + '.webp?v=b1', poseFolder).href;
     if (pose.src !== src) pose.src = src;
     byId('talk').textContent = talk;
     byId('count').textContent = 'ขั้นที่ ' + (index + 1) + ' จาก ' + sections.length;

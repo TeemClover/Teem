@@ -108,7 +108,7 @@ function startScreen() {
   const resume = S && S.phase === 'play';
   app.innerHTML = `
   <section class="start">
-    <div class="cover"><img src="/xvisor/play/img/cover.webp" alt="" width="900" height="900" fetchpriority="high"></div>
+    <div class="cover"><img src="/xvisor/play/img/cover.webp?v=b1" alt="" width="900" height="900" fetchpriority="high"></div>
     <a class="home" href="/xvisor/">← X-VISOR</a>
     <div class="start-copy">
       <p class="tag">QUEST 3.0 · CLIP EDITION</p>
@@ -140,12 +140,12 @@ function introScreen() {
   const skip = st < 7 ? '<button class="skip" data-intro="skip" type="button">ข้าม ›</button>' : '';
   let body = '';
   if (st === 0) body = `
-    <div class="scene"><img src="/xvisor/img/burden.webp" alt="" class="scene-bg"><div class="scene-copy">
+    <div class="scene"><img src="/xvisor/img/burden.webp?v=b1" alt="" class="scene-bg"><div class="scene-copy">
       <p class="tag">สี่ทุ่มครึ่ง</p><h2>ทุกคืน พี่ต้อง<br>เป็นทุกอย่าง</h2>
       <p class="lead">เขียนบท ตัดต่อ คิดแคปชัน ตอบแชต แล้วยังต้องดูแลลูกค้า</p>
       <button class="btn glow" data-intro="next" type="button">แล้วไงต่อ ›</button></div></div>`;
   else if (st === 1) body = `
-    <div class="scene"><img src="/xvisor/img/focus.webp" alt="" class="scene-bg"><div class="scene-copy">
+    <div class="scene"><img src="/xvisor/img/focus.webp?v=b1" alt="" class="scene-bg"><div class="scene-copy">
       <p class="tag">คืนนั้น</p><h2>พี่ตัดสินใจ<br>เป็น <span class="gold">X-VISOR</span></h2>
       <p class="lead">คนที่ช่วยให้คนอื่นทำนิสัยดีได้ต่อเนื่อง ก่อนเริ่ม มีสอบสั้น ๆ 3 ข้อ</p>
       <button class="btn glow" data-intro="next" type="button">เริ่มสอบ ›</button></div></div>`;
@@ -170,7 +170,7 @@ function introScreen() {
     </div>`;
   else if (st === 6) body = `
     <div class="install">
-      <img class="bot sleep" src="/xvisor/img/bot-1.webp" alt="" width="372" height="520">
+      <img class="bot sleep" src="/xvisor/img/bot-1.webp?v=b1" alt="" width="372" height="520">
       <p class="tag">กำลังติดตั้งคู่หู AI</p>
       <ul class="boot">
         <li style="--d:.2s">วางพรอมต์ลงในแชต</li>
@@ -183,7 +183,7 @@ function introScreen() {
     </div>`;
   else body = `
     <div class="meet">
-      <img class="bot wake" src="/xvisor/img/bot-2.webp" alt="" width="407" height="520">
+      <img class="bot wake" src="/xvisor/img/bot-2.webp?v=b1" alt="" width="407" height="520">
       <p class="say big">สวัสดีครับ! ผมคือคู่หู AI ของพี่ งานหลังบ้านผมช่วยเอง พี่ไปดูแลคน ให้ผมเรียกพี่ว่าอะไรดีครับ</p>
       <label class="name-box"><span>ชื่อเล่นของพี่ (ใช้ลง High Score)</span>
         <input id="nameInput" type="text" maxlength="20" autocomplete="nickname" placeholder="เช่น แดง" value="${esc(store.get(NAME) || '')}"></label>
@@ -309,7 +309,7 @@ function endScreen() {
   const topClip = [...S.clips].filter((c) => c.by === 'me').sort((a, b) => b.earned - a.earned)[0];
   app.innerHTML = `
   <section class="endgame">
-    <img class="bot big" src="/xvisor/img/bot-2.webp" alt="" width="407" height="520">
+    <img class="bot big" src="/xvisor/img/bot-2.webp?v=b1" alt="" width="407" height="520">
     <p class="tag">ครบ 12 เดือน${S.name ? ' · พี่' + esc(S.name) : ''} · ${S.lead ? 'X-LEAD' : 'X-VISOR'}</p>
     <h1><span class="grad">${esc(rank.title)}</span></h1>
     <p class="lead">${esc(rank.note)}</p>
@@ -349,7 +349,7 @@ function render() {
 // ---------- sheets ----------
 function howSheet() {
   openSheet(`
-    <img class="bot mid" src="/xvisor/img/bot-1.webp" alt="" width="372" height="520">
+    <img class="bot mid" src="/xvisor/img/bot-1.webp?v=b1" alt="" width="372" height="520">
     <h2>เล่นยังไงครับ${S.name ? ' พี่' + esc(S.name) : ''}</h2>
     <ol class="howlist">
       <li><b>เดือนละ ${G.MOVES_PER_MONTH} ตา</b>แตะการ์ดด้านล่าง ตาละ 1 อย่าง</li>
@@ -463,7 +463,7 @@ function reportSheet(r, before) {
       <div class="row sum"><span>รายได้เดือนนี้</span><b data-count="${r.income}" data-pre="฿" data-delay="1200">฿0</b></div>
     </div>
     <div class="scorebox step" style="--d:1.35s"><span>คะแนนเดือนนี้ <b>+${num(r.scoreGain)}</b></span><div><small>คะแนนสะสม</small><b data-count="${r.scoreTotal}" data-from="${before}" data-delay="1500">${num(before)}</b></div></div>
-    <div class="lesson step" style="--d:1.6s"><img src="/xvisor/img/bot-3.webp" alt="" width="393" height="520"><div><b>${esc(r.lesson.t)}</b><p>${esc(r.lesson.b)}</p></div></div>
+    <div class="lesson step" style="--d:1.6s"><img src="/xvisor/img/bot-3.webp?v=b1" alt="" width="393" height="520"><div><b>${esc(r.lesson.t)}</b><p>${esc(r.lesson.b)}</p></div></div>
     <button class="btn glow step" style="--d:1.8s" data-close="next" type="button">${last ? 'ดูสรุป 12 เดือน' : 'ไปเดือน ' + (r.month + 1) + ' ▶'}</button>`, 'report');
   if (r.hits) burst(sheet.querySelector('.sheet-card'));
 }

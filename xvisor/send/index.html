@@ -11,10 +11,10 @@
 @font-face{font-family:Plex;src:url('/routinex/absorb/fonts/ibm-plex-sans-thai-thai-700.woff2') format('woff2');font-weight:700;font-display:swap;unicode-range:U+0E00-0E7F}
 @font-face{font-family:Plex;src:url('/routinex/absorb/fonts/ibm-plex-sans-thai-latin-400.woff2') format('woff2');font-weight:400;font-display:swap;unicode-range:U+0000-024F,U+2000-206F}
 @font-face{font-family:Plex;src:url('/routinex/absorb/fonts/ibm-plex-sans-thai-latin-700.woff2') format('woff2');font-weight:700;font-display:swap;unicode-range:U+0000-024F,U+2000-206F}
-:root{--bg:#04100b;--card:#0b1d14;--line:rgba(160,255,200,.18);--ink:#effff5;--muted:#a9c8b6;--clover:#3fd37a;--gold:#ffd166;--bad:#ff8a7a}
+:root{--bg:#040b1f;--card:#0e172c;--line:rgba(122,185,254,.18);--ink:#f7fbfe;--muted:#acc2da;--clover:#73abfe;--gold:#ffd166;--bad:#ff8a7a}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;background:var(--bg)}
-body{margin:0;color:var(--ink);font:400 18px/1.6 Plex,"Leelawadee UI","Noto Sans Thai",system-ui,sans-serif;background:radial-gradient(800px 400px at 80% -10%,#0f3a26,transparent 60%),var(--bg);min-height:100vh}
+body{margin:0;color:var(--ink);font:400 18px/1.6 Plex,"Leelawadee UI","Noto Sans Thai",system-ui,sans-serif;background:radial-gradient(800px 400px at 80% -10%,#1c2d58,transparent 60%),var(--bg);min-height:100vh}
 main{max-width:620px;margin:0 auto;padding:24px 16px 60px}
 .brand{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px;letter-spacing:.06em}
 .brand b{color:var(--gold);letter-spacing:.2em}
@@ -25,14 +25,14 @@ form{display:grid;gap:16px}
 .box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
 label.t{display:block;font-weight:700;margin-bottom:6px}
 .hint{color:var(--muted);font-size:15px;margin:4px 0 0}
-input[type=text],textarea{width:100%;font:inherit;font-size:19px;color:var(--ink);background:#07160f;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+input[type=text],textarea{width:100%;font:inherit;font-size:19px;color:var(--ink);background:#081025;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 textarea{min-height:96px;resize:vertical;font-size:16px}
 input#ref{text-transform:uppercase;letter-spacing:.12em;font-weight:700;font-size:22px}
 .who{margin-top:8px;font-size:16px;min-height:1.5em}
 .who.ok{color:var(--clover)}.who.bad{color:var(--bad)}
 .consent{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;cursor:pointer}
 .consent input{width:26px;height:26px;margin-top:3px;accent-color:var(--clover)}
-button{font:inherit;font-weight:700;font-size:20px;min-height:60px;border:0;border-radius:18px;background:linear-gradient(90deg,var(--clover),#7ff0b0);color:#04210f;cursor:pointer}
+button{font:inherit;font-weight:700;font-size:20px;min-height:60px;border:0;border-radius:18px;background:linear-gradient(90deg,var(--clover),#7ab9fe);color:#0b1738;cursor:pointer}
 button:disabled{opacity:.55;cursor:wait}
 .msg{border-radius:16px;padding:14px 16px;font-size:17px}
 .msg.bad{background:rgba(255,138,122,.12);border:1px solid rgba(255,138,122,.45)}
@@ -44,7 +44,7 @@ button:disabled{opacity:.55;cursor:wait}
 .pick{display:flex;align-items:center;justify-content:center;gap:8px;min-height:64px;border:2px dashed var(--line);border-radius:16px;color:var(--clover);font-weight:700;cursor:pointer}
 .pick input{position:absolute;width:1px;height:1px;opacity:0}
 .files{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
-.files li{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;background:#07160f;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.files li{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;background:#081025;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
 .files .fn{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .files .fs{color:var(--muted);font-size:13px}
 .files select{font:inherit;font-size:15px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 8px;grid-row:span 2}
@@ -54,8 +54,8 @@ button:disabled{opacity:.55;cursor:wait}
 .files li.bad .fs{color:var(--bad)}
 #job{margin-top:10px;font-size:16px}
 [hidden]{display:none!important}
-.receipt{border-top:1px solid var(--line);padding:14px 0;overflow-wrap:anywhere}.receipt strong,.receipt small{display:block}.receipt strong{color:#9cecc5;font-size:21px}.receipt p{margin:6px 0;white-space:pre-line}
-#desk{margin:12px 0 26px;background:linear-gradient(120deg,#133f31,#0b2017);scroll-margin-top:12px}
+.receipt{border-top:1px solid var(--line);padding:14px 0;overflow-wrap:anywhere}.receipt strong,.receipt small{display:block}.receipt strong{color:#7ab9fe;font-size:21px}.receipt p{margin:6px 0;white-space:pre-line}
+#desk{margin:12px 0 26px;background:linear-gradient(120deg,#20355d,#10192f);scroll-margin-top:12px}
 #desk button{font-size:16px;padding:9px 15px;min-height:44px;margin-top:8px;border-radius:14px}
 #desk #forget{background:transparent;color:var(--muted);font-weight:400}
 #desk h2{font-size:23px;margin:0}#desk small{color:var(--muted)}
@@ -64,50 +64,60 @@ button:disabled{opacity:.55;cursor:wait}
 #doneView{padding:24px 0}#form>*{min-width:0}a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
 /* Member workspace */
 main{max-width:740px}
-#desk{position:relative;isolation:isolate;overflow:hidden;border-radius:26px;padding:clamp(16px,4vw,28px);background:radial-gradient(ellipse at 100% 0%,#337d5c,transparent 56%),linear-gradient(135deg,#103f32,#081e19)}
-#desk:before{content:"";position:absolute;z-index:-1;right:3%;top:5px;width:25%;height:124px;background:url('/xvisor/learn/voice/lucky-2.webp') center/contain no-repeat}
+#desk{position:relative;isolation:isolate;overflow:hidden;border-radius:26px;padding:clamp(16px,4vw,28px);background:radial-gradient(ellipse at 100% 0%,#456da9,transparent 56%),linear-gradient(135deg,#1f355d,#0f172d)}
+#desk:before{content:"";position:absolute;z-index:-1;right:3%;top:5px;width:25%;height:124px;background:url('/xvisor/learn/voice/lucky-2.webp?v=b1') center/contain no-repeat}
 #desk h2{font-size:clamp(26px,5vw,36px);letter-spacing:-.025em}
 #deskState,#desk h2,.desk-tag{max-width:73%}
-#deskState{min-height:52px;color:#d6ffb7;font-size:17px}
-.desk-tag{font-size:13px;letter-spacing:.16em;color:#bdf194;font-weight:700}
-#desk .receipt{margin:12px 0;padding:16px;background:#051e19d9;border:1px solid #94d4b533;border-radius:17px}
-#desk .receipt a{color:#c9ff9b}
+#deskState{min-height:52px;color:#8ed5fe;font-size:17px}
+.desk-tag{font-size:13px;letter-spacing:.16em;color:#8ed5fe;font-weight:700}
+#desk .receipt{margin:12px 0;padding:16px;background:#0e172dd9;border:1px solid #9dc8f533;border-radius:17px}
+#desk .receipt a{color:#8ed5fe}
 #desk .receipt[data-state="changes"] strong{color:#ffca87}
-#desk .receipt[data-state="published"]{border-color:#baff91}
+#desk .receipt[data-state="published"]{border-color:#8ed5fe}
 #desk .receipt p{white-space:pre-wrap}
 #desk button{margin-right:4px}
-#desk #forget{color:#cfe2db}
-#desk .next-step{font-size:16px;color:#c6ded5}
-#desk .desk-guide{font-size:15px;color:#daefe8;padding:12px 0;border-top:1px solid #ffffff24}
+#desk #forget{color:#d2deec}
+#desk .next-step{font-size:16px;color:#cadaea}
+#desk .desk-guide{font-size:15px;color:#deebf9;padding:12px 0;border-top:1px solid #ffffff24}
 #desk .desk-guide summary{cursor:pointer;padding:6px 0;font-weight:bold}
-#desk .desk-guide a{color:#c9ff9b}
-#formView .box:focus-within{border-color:#9fea9c}
+#desk .desk-guide a{color:#8ed5fe}
+#formView .box:focus-within{border-color:#7ab9fe}
 #formView h1{margin-top:32px}
-#formView .pick{background:#133b2b}
-#formView label:has(input:checked){border-color:#76c997}
-#desk :focus-visible,.pick:focus-within{outline:3px solid #dcffae;outline-offset:3px}
-main a,main a:visited{color:#bef5ad;text-underline-offset:4px}
+#formView .pick{background:#1f2f55}
+#formView label:has(input:checked){border-color:#85b6fe}
+#desk :focus-visible,.pick:focus-within{outline:3px solid #8ed5fe;outline-offset:3px}
+main a,main a:visited{color:#7ab9fe;text-underline-offset:4px}
 .brand a{display:inline-flex;align-items:center;min-height:44px;font-size:16px;text-decoration:none;font-weight:700}
-#desk .receipt .copy-revision{background:#143b33;color:#d9ffca;border:1px solid #81bc9b}
-#desk .copy-note{color:#cce7da;font-size:15px}
-#studio{margin:16px 0;border-radius:20px;border:1px solid #70cca866;padding:16px;background:linear-gradient(145deg,#103e32,#051c19);scroll-margin-top:14px}
+#desk .receipt .copy-revision{background:#1f3257;color:#e8f3ff;border:1px solid #89aee5}
+#desk .copy-note{color:#cfe2f6;font-size:15px}
+#studio{margin:16px 0;border-radius:20px;border:1px solid #89b8ff66;padding:16px;background:linear-gradient(145deg,#1f345c,#0d162b);scroll-margin-top:14px}
 #studio h3{font-size:22px;margin:4px 0}
 #watchName{overflow-wrap:anywhere}
-#watch{display:block;width:100%;max-height:48vh;border-radius:14px;background:#00120e;margin:12px 0}
+#watch{display:block;width:100%;max-height:48vh;border-radius:14px;background:#050c20;margin:12px 0}
 #studio button,.files .watch-open{min-height:44px;padding:10px 14px;font-size:16px;border-radius:12px}
-.files .watch-open{grid-column:1/-1;border:1px solid #4b8f75;background:#11362b;color:#ccf89d;text-align:left}
-#studio #copyClip,#marks button{background:#21483c;color:#e1ffbc}
+.files .watch-open{grid-column:1/-1;border:1px solid #5c81b7;background:#1e2b4d;color:#8ed5fe;text-align:left}
+#studio #copyClip,#marks button{background:#2b3f64;color:#8ed5fe}
 #studio .mark-line{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 #marks{list-style:none;padding:0;margin:0}
-#marks li{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;border-bottom:1px solid #51806e;padding:8px 0;overflow-wrap:anywhere}
-#clipHint{color:#dcffa1}
+#marks li{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;border-bottom:1px solid #5c769c;padding:8px 0;overflow-wrap:anywhere}
+#clipHint{color:#8ed5fe}
 #desk .clip-note{font-size:16px;color:#bce4ff;overflow-wrap:anywhere}
-#studio :focus-visible{outline:3px solid #c8fa91;outline-offset:3px}
+#studio :focus-visible{outline:3px solid #8ed5fe;outline-offset:3px}
 </style>
-</head>
+<!--xc-css--><link rel="stylesheet" href="/xvisor/xcademy.css?v=103be839d1"><!--/xc-css--></head>
 <body>
+<!--xc-bar--><header class="xc-bar">
+  <div class="xc-in">
+    <a class="xc-brand" href="/xvisor/" aria-label="Xcademy หน้าแรก"><svg viewBox="2540 -23 668 668" aria-hidden="true"><path fill="#5a9dff" d="M3070.4 301.3C3073.8 201.7 3115.6 104.8 3185 35.4L3149.7 -0L2708.3 441.3C2723.2 393.1 2729.4 342.2 2726.3 290.3C2723.9 252 2716.6 214.1 2704.9 177.9L2819.8 292.7L2855.1 257.4L2597.8 -0L2562.4 35.4C2627.9 100.8 2670.5 197.3 2676.3 293.3C2681.1 370.7 2665.1 484.5 2562.4 587.2L2597.8 622.6L3041.5 178.9C3029 217.8 3021.8 258.5 3020.4 299.6C3018.7 348.4 3025.2 396.2 3039.3 441.5L2927.7 329.9L2892.3 365.2L3149.7 622.6L3185 587.2C3107.5 509.7 3066.8 408.1 3070.4 301.3Z"/></svg><span><b>Xcademy</b><small>@myClover.com</small></span></a>
+    <nav class="xc-tabs" aria-label="เมนู">
+      <a href="/xvisor/training/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5 12 5l9 4.5-9 4.5z"/><path d="M7 12v4.5c3 2.4 7 2.4 10 0V12M21 9.5V15"/></svg>ห้องเรียน</a>
+      <a href="/xvisor/team/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19c.4-3.6 2.8-5.4 6-5.4s5.6 1.8 6 5.4M15.5 5.6a3.2 3.2 0 0 1 0 5.8M17.5 14c2.1.7 3.3 2.4 3.5 5"/></svg>ทีม</a>
+      <a href="/xvisor/#start"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="5"/><path d="M12 7V4M9.5 12v2M14.5 12v2"/></svg>ลัคกี้</a>
+      <a href="/xvisor/me/" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-7M21 20H3"/></svg>โต๊ะของฉัน</a>
+    </nav>
+  </div>
+</header><!--/xc-bar-->
 <main>
-  <p class="brand"><a href="/xvisor/">← LUCKY</a> · X-VISOR</p>
   <section class="box" id="desk">
     <div class="desk-tag">LUCKY / MY WORK</div><h2>งานของพี่</h2><p class="hint" id="deskState" role="status"></p>
     <p class="hint">ถ้าใช้เครื่องร่วมกับคนอื่น กดลืมใบรับหลังใช้งาน เมื่อเข้าบัญชีตอนส่ง พี่ดูผลผ่านบัญชีเดิมได้</p>

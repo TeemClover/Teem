@@ -359,6 +359,21 @@
       "permanent": false
     },
     {
+      "source": "/xvisor/team",
+      "destination": "/xvisor/team/",
+      "permanent": false
+    },
+    {
+      "source": "/xcademy",
+      "destination": "/xvisor/",
+      "permanent": false
+    },
+    {
+      "source": "/xcademy/",
+      "destination": "/xvisor/",
+      "permanent": false
+    },
+    {
       "source": "/xvisor/me",
       "destination": "/xvisor/me/",
       "permanent": false

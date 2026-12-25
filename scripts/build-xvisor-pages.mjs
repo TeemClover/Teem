@@ -78,14 +78,10 @@ function render(source, tokens) {
     return tokens[name];
   });
 }
-// The course pages (computer, slides…) share the story page's gold emblem, so it is written once in story.html.
-const homeSource = await readFile(join(X, '_src', 'story.html'), 'utf8');
-const emblem = (homeSource.match(/<svg class="emblem"[\s\S]*?<\/svg>/) || [''])[0];
-if (!emblem) throw new Error('emblem svg not found in xvisor/_src/story.html');
 // One cache key for the shared CSS and JS, taken from their content: every built page asks for the
 // same URL, and a change to any of these files changes the key (then --check asks for a rebuild).
 const assetHash = createHash('sha1');
-for (const file of ['launch.css', 'course.css', 'guide.css', 'site.js', 'learn/lucky-guide.css', 'learn/upgrade.js']) {
+for (const file of ['launch.css', 'course.css', 'guide.css', 'site.js', 'learn/lucky-guide.css', 'learn/upgrade.js', 'xcademy.css', 'desk.css']) {
   assetHash.update(await readFile(join(X, file)));
 }
 const assetV = assetHash.digest('hex').slice(0, 10);
@@ -95,16 +91,21 @@ const entryActions = manifest.entries.map(entry => `          <button class="act
             <span class="action-art" aria-hidden="true"><span class="emo">${entryEmoji[entry.id] || '🍀'}</span></span>
             <span><strong>${esc(entry.label)}</strong><small>${esc(entry.hint)}</small></span><span aria-hidden="true">⧉</span>
           </button>`).join('\n');
-const bar = current => `<header class="bar">
-  <div class="shell">
-    <a class="brand" href="/xvisor/" aria-label="X-VISOR หน้าแรก">
-      ${emblem.replace(/\n\s*/g, '')}
-      <span class="wordmark"><b>X<i>·</i>VISOR</b><small>AI COMPANION</small></span>
-    </a>
-    <nav aria-label="เมนู">
-${[['/xvisor/training/', 'โรงเรียน', 'training'], ['/xvisor/slides/', 'สไลด์', 'slides'], ['/xvisor/tools/', 'เครื่องมือ', 'tools']]
-    .map(([href, label, id]) => `      <a href="${href}"${id === current ? ' aria-current="page"' : ''}>${label}</a>`).join('\n')}
-    </nav>
+// One header for every page: the CloverX sign, Xcademy, and the four places. xvisor/xcademy.css draws it.
+const SIGN = '<svg viewBox="2540 -23 668 668" aria-hidden="true"><path fill="#5a9dff" d="M3070.4 301.3C3073.8 201.7 3115.6 104.8 3185 35.4L3149.7 -0L2708.3 441.3C2723.2 393.1 2729.4 342.2 2726.3 290.3C2723.9 252 2716.6 214.1 2704.9 177.9L2819.8 292.7L2855.1 257.4L2597.8 -0L2562.4 35.4C2627.9 100.8 2670.5 197.3 2676.3 293.3C2681.1 370.7 2665.1 484.5 2562.4 587.2L2597.8 622.6L3041.5 178.9C3029 217.8 3021.8 258.5 3020.4 299.6C3018.7 348.4 3025.2 396.2 3039.3 441.5L2927.7 329.9L2892.3 365.2L3149.7 622.6L3185 587.2C3107.5 509.7 3066.8 408.1 3070.4 301.3Z"/></svg>';
+const PLACES = [
+  ['/xvisor/training/', 'ห้องเรียน', 'training', '<path d="M3 9.5 12 5l9 4.5-9 4.5z"/><path d="M7 12v4.5c3 2.4 7 2.4 10 0V12M21 9.5V15"/>'],
+  ['/xvisor/team/', 'ทีม', 'team', '<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19c.4-3.6 2.8-5.4 6-5.4s5.6 1.8 6 5.4M15.5 5.6a3.2 3.2 0 0 1 0 5.8M17.5 14c2.1.7 3.3 2.4 3.5 5"/>'],
+  ['/xvisor/#start', 'ลัคกี้', 'lucky', '<rect x="4" y="7" width="16" height="12" rx="5"/><path d="M12 7V4M9.5 12v2M14.5 12v2"/>'],
+  ['/xvisor/me/', 'โต๊ะของฉัน', 'me', '<path d="M4 20V11M10 20V5M16 20v-7M21 20H3"/>'],
+];
+const LUCKY = new Set(['tools', 'code', 'ultra', 'pocket', 'assets', 'home']);
+const bar = (current, extra = '') => `<header class="xc-bar">
+  <div class="xc-in">
+    <a class="xc-brand" href="/xvisor/" aria-label="Xcademy หน้าแรก">${SIGN}<span><b>Xcademy</b><small>@myClover.com</small></span></a>
+    <nav class="xc-tabs" aria-label="เมนู">
+${PLACES.map(([href, label, id, icon]) => `      <a href="${href}"${id === current || (id === 'lucky' && LUCKY.has(current)) ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>${label}</a>`).join('\n')}
+    </nav>${extra}
   </div>
 </header>`;
 
@@ -116,8 +117,9 @@ const editSteps = await partial('edit-steps.html');
 const sortPrompt = await partial('sort-prompt.html');
 const upgradeMods = await partial('upgrade-mods.html');
 
+const homeNews = '\n' + await partial('home-news.html');
 const base = {
-  EMBLEM: emblem.replace(/\n\s*/g, ''),
+  BAR: bar(''),
   FOLDER_STEPS: folderSteps,
   START_STEPS: startSteps,
   EDIT_STEPS: editSteps,
@@ -137,27 +139,29 @@ const base = {
 };
 
 const jobs = [
-  ['index.html', 'index.html', base],
+  ['index.html', 'index.html', { ...base, BAR: bar('home', '{{NEWS}}').replace('{{NEWS}}', () => homeNews) }],
   ['story.html', 'story/index.html', base],
-  ['how.html', 'how/index.html', base],
-  ['learn.html', 'learn/index.html', base],
+  ['how.html', 'how/index.html', { ...base, BAR: bar('training') }],
+  ['learn.html', 'learn/index.html', { ...base, BAR: bar('training') }],
   ['tools.html', 'tools/index.html', { ...base, BAR: bar('tools') }],
   ['code.html', 'code/index.html', { ...base, BAR: bar('code') }],
   ['ultra.html', 'ultra/index.html', { ...base, BAR: bar('ultra') }],
+  ['team.html', 'team/index.html', { ...base, BAR: bar('team') }],
   ['me.html', 'me/index.html', { ...base, BAR: bar('me') }],
   ['connect.html', 'connect/index.html', { ...base, BAR: bar('me') }],
   ['training.html', 'training/index.html', { ...base, BAR: bar('training') }],
   ['pocket.html', 'pocket/index.html', { ...base, BAR: bar('pocket') }],
-  ['slides.html', 'slides/index.html', { ...base, BAR: bar('slides') }],
-  ['advance.html', 'advance/index.html', { ...base, BAR: bar('advance') }],
-  ['prep.html', 'prep/index.html', base],
+  ['slides.html', 'slides/index.html', { ...base, BAR: bar('training') }],
+  ['advance.html', 'advance/index.html', { ...base, BAR: bar('training') }],
+  ['prep.html', 'prep/index.html', { ...base, BAR: bar('training') }],
   ['assets.html', 'assets/index.html', { ...base, BAR: bar('assets') }],
-  ['feedback.html', 'feedback/index.html', { ...base, BAR: bar('feedback') }],
+  ['feedback.html', 'feedback/index.html', { ...base, BAR: bar('training') }],
   ['changelog.html', 'changelog/index.html', base],
   ...manifest.lessons.map((lesson, index) => {
     const next = manifest.lessons[index + 1];
     return [`lesson-${lesson.id}.html`, `learn/${lesson.id}/index.html`, {
       ...base,
+      BAR: bar('training'),
       NO: String(lesson.no),
       TITLE: esc(lesson.title),
       MINUTES: String(lesson.minutes),
@@ -188,6 +192,18 @@ for (const [src, out, tokens] of jobs) {
   await mkdir(dirname(target), { recursive: true });
   await writeFile(target, html);
   console.log(`wrote xvisor/${out}`);
+}
+// Pages written by hand (or copied in with their own bundle) keep everything but the header: that comes from here,
+// between two marks, so all of /xvisor has the same one. A fresh copy without the marks gets them on the next build.
+const HAND = [['108', 'tools'], ['108plus', 'tools'], ['send', 'me'], ['board', 'team'], ['motion', 'tools'], ['studio', 'tools']];
+for (const [dir, place] of HAND) {
+  const target = join(X, dir, 'index.html'), current = await readFile(target, 'utf8');
+  const link = `<!--xc-css--><link rel="stylesheet" href="/xvisor/xcademy.css?v=${assetV}"><!--/xc-css-->`, head = `<!--xc-bar-->${bar(place)}<!--/xc-bar-->`;
+  let html = /<!--xc-css-->/.test(current) ? current.replace(/<!--xc-css-->[\s\S]*?<!--\/xc-css-->/, () => link) : current.replace('</head>', () => `${link}</head>`);
+  const old = /<!--xc-bar-->[\s\S]*?<!--\/xc-bar-->|<header class="bar">[\s\S]*?<\/header>/;
+  html = old.test(html) ? html.replace(old, () => head) : html.replace(/<body[^>]*>/, open => `${open}\n${head}`);
+  if (html === current) continue;
+  if (check) { console.log(`OUT OF DATE xvisor/${dir}/index.html (header)`); stale++; } else { await writeFile(target, html); console.log(`wrote xvisor/${dir}/index.html (header)`); }
 }
 if (stale) process.exit(1);
 if (check) console.log('xvisor pages are up to date');

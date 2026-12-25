@@ -26,6 +26,8 @@ export const HUB_SCHEMA = [
   `CREATE TABLE IF NOT EXISTS mc_xvisor_team_replies (
     id TEXT PRIMARY KEY, work_id TEXT NOT NULL, user_id TEXT NOT NULL, text TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`,
   'CREATE INDEX IF NOT EXISTS idx_mc_xvisor_team_replies_work ON mc_xvisor_team_replies(work_id)',
+  `CREATE TABLE IF NOT EXISTS mc_xvisor_cheers (
+    post_key TEXT NOT NULL, user_id TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), PRIMARY KEY (post_key, user_id))`,
 ];
 export async function ensureHub(sql) { for (const q of HUB_SCHEMA) await sql.query(q); }
 

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>เลือก AI ให้ลัคกี้ ตั้งโมเดลให้เก่งที่สุด · X-VISOR</title>
   <meta name="description" content="ลัคกี้พาพี่เลือก AI ที่จ่ายอยู่ ตั้งโมเดลและระดับการคิดให้เก่งที่สุด แล้วใช้หลายค่ายคู่กันแบบคอมโบ">
-  <meta name="theme-color" content="#04100b">
+  <meta name="theme-color" content="#040b1f">
   <link rel="canonical" href="https://www.myclover.com/xvisor/learn/ai/">
   <link rel="stylesheet" href="/xvisor/launch.css?v=20261205lucky">
   <link rel="stylesheet" href="/xvisor/learn/lucky-guide.css?v=20261205lucky">
@@ -14,21 +14,21 @@
     .choice.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     @media (max-width: 420px) { .choice.three { grid-template-columns: minmax(0, 1fr); } }
     .choice .action[data-ai="gemini"] .action-art { background: radial-gradient(circle at 30% 0, #3f6fd8, #1d2f6b); }
-    .choice .action[data-ai="chatgpt"] .action-art { background: radial-gradient(circle at 30% 0, #2f8f73, #134a3a); }
-    .choice .action .tick { display: none; margin-left: auto; color: #b8ed8e; font-weight: 800; }
+    .choice .action[data-ai="chatgpt"] .action-art { background: radial-gradient(circle at 30% 0, #507dbf, #243e6e); }
+    .choice .action .tick { display: none; margin-left: auto; color: #8ed5fe; font-weight: 800; }
     .choice .action[aria-pressed="true"] .tick { display: inline; }
     .model { font-size: 26px; font-weight: 800; color: #f4d58d; letter-spacing: .01em; }
-    .words { display: grid; gap: 6px; margin: 0; padding: 12px; border-radius: 12px; background: #0c2116; }
+    .words { display: grid; gap: 6px; margin: 0; padding: 12px; border-radius: 12px; background: #111a31; }
     .words div { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 8px; }
-    .words dt { font-weight: 800; color: #b8ed8e; }
+    .words dt { font-weight: 800; color: #8ed5fe; }
     .words dd { margin: 0; }
     .lvl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-    .lvl span { padding: 8px 4px; border-radius: 10px; text-align: center; background: #10261a; font-size: 14px; }
+    .lvl span { padding: 8px 4px; border-radius: 10px; text-align: center; background: #141e37; font-size: 14px; }
     .lvl span b { display: block; font-size: 16px; }
-    .lvl .pick { background: #244933; box-shadow: inset 0 0 0 2px #b8ed8e; }
-    .combo { display: grid; gap: 4px; padding: 12px; border-radius: 12px; background: #0c2116; }
+    .lvl .pick { background: #283f6a; box-shadow: inset 0 0 0 2px #8ed5fe; }
+    .combo { display: grid; gap: 4px; padding: 12px; border-radius: 12px; background: #111a31; }
     .combo b { color: #f4d58d; }
-    .combo.mine { box-shadow: inset 0 0 0 2px #b8ed8e; }
+    .combo.mine { box-shadow: inset 0 0 0 2px #8ed5fe; }
     .flow { font-size: 15px; }
     [data-for][hidden] { display: none !important; }
   </style>
@@ -50,7 +50,7 @@
 
     <div class="lesson">
       <aside class="guide" aria-label="ลัคกี้พาพี่ทำทีละขั้น">
-        <img id="pose" src="../voice/lucky-1.webp" width="229" height="320" alt="ลัคกี้ คู่หู AI" fetchpriority="high">
+        <img id="pose" src="../voice/lucky-1.webp?v=b1" width="229" height="320" alt="ลัคกี้ คู่หู AI" fetchpriority="high">
         <p id="talk" class="talk">พี่จ่ายเงินค่ายไหนอยู่ครับ? กดเลือกได้หลายอัน</p>
         <div class="guide-progress">
           <span class="count" id="count">ขั้นที่ 1 จาก 5</span>
@@ -117,7 +117,7 @@
           <h2 id="call-title">เรียกลัคกี้</h2>
           <div>
             <button class="action action-primary" type="button" data-copy="start-prompt">
-              <span class="action-art" aria-hidden="true"><img src="../voice/lucky-1.webp" alt="" width="229" height="320" loading="lazy" decoding="async"></span>
+              <span class="action-art" aria-hidden="true"><img src="../voice/lucky-1.webp?v=b1" alt="" width="229" height="320" loading="lazy" decoding="async"></span>
               <span><strong>คัดลอกข้อความเริ่มลัคกี้</strong><small id="paste-where">วางในแชตใหม่ของแอปที่พี่เลือก</small></span><span aria-hidden="true">⧉</span>
             </button>
             <p class="small copy-status" role="status"></p>
