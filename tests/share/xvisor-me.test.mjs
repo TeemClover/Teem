@@ -18,13 +18,14 @@ const inboxData = (mine = 7) => ({
 
 function world({ user = { id: 'u1', displayName: 'ศรี', memberNo: 'MY-2026-0001', email: 'a@example.test' }, data = inboxData(), v10 = false, clips = '' } = {}) {
   const links = new Map(), hits = new Map(), sent = [], asked = [];
-  const w = { user, data, links, sent, asked, names: {} };
+  const w = { user, data, links, sent, asked, names: {}, watched: {} };
   const sql = { async query(q, p = []) {
     if (/^CREATE/.test(q)) return [];
     if (/mc_share_stat_limits/.test(q)) { const n = (hits.get(p[0]) || 0) + 1; if (n > p[1]) return []; hits.set(p[0], n); return [{ hits: n }]; }
     if (/^SELECT ref,verified/.test(q)) return links.has(p[0]) ? [links.get(p[0])] : [];
     if (/^SELECT 1 FROM mc_xvisor_links WHERE ref=\$1 AND verified AND user_id<>\$2/.test(q)) return [...links].filter(([id, r]) => r.ref === p[0] && r.verified && id !== p[1]);
-    if (/^SELECT 1 FROM mc_xvisor_links WHERE ref=\$1 AND verified$/.test(q)) return [...links.values()].filter(r => r.ref === p[0] && r.verified);
+    if (/^SELECT user_id FROM mc_xvisor_links WHERE ref=\$1 AND verified$/.test(q)) return [...links].filter(([, r]) => r.ref === p[0] && r.verified).map(([user_id]) => ({ user_id }));
+    if (/FROM mc_training_watch WHERE user_id=\$1/.test(q)) return w.watched[p[0]] || [];
     if (/^INSERT INTO mc_xvisor_links/.test(q)) { links.set(p[0], { ref: p[1], verified: p[2] }); return []; }
     if (/^DELETE FROM mc_xvisor_links/.test(q)) { links.delete(p[0]); return []; }
     if (/^UPDATE mc_accounts SET display_name/.test(q)) { w.names[p[1]] = p[0]; return []; }
@@ -117,11 +118,15 @@ test('คำสั่งจากเว็บอื่นถูกปฏิเ�
   const w = world(), ask = { action: 'check', ref: 'AAA111', machine: 'm-aabbccdd' };
   assert.equal((await w.call({ action: 'link', ref: 'AAA111' }, { origin: 'https://evil.example' })).status, 403);
   let r = await w.call(ask, { origin: '' });
-  assert.deepEqual([r.linked, r.clips, r.unlocked], [false, 7, false]);
+  assert.deepEqual([r.linked, r.clips, r.unlocked, r.training], [false, 7, false, null]);
   await w.call({ action: 'link', ref: 'AAA111', machine: 'm-aabbccdd' });
   r = await w.call(ask, { origin: '' });
-  assert.deepEqual(Object.keys(r).filter(k => k !== 'headers').sort(), ['clips', 'goal', 'linked', 'need', 'ok', 'ref', 'status', 'unlocked']);
+  assert.deepEqual(Object.keys(r).filter(k => k !== 'headers').sort(), ['clips', 'goal', 'linked', 'need', 'ok', 'ref', 'status', 'training', 'unlocked']);
   assert.equal(r.unlocked, true);
+  assert.deepEqual([r.training.done, r.training.next.id], [0, 'online']);
+  w.watched.u1 = [{ lesson: 'online', seen: '1'.repeat(151), pct: 100, pos: 0, done_at: '2026-12-26T00:00:00Z' }];
+  r = await w.call(ask, { origin: '' });
+  assert.deepEqual([r.training.done, r.training.next.id, r.training.next.url], [1, 'offline', 'https://www.myclover.com/xvisor/training/#offline']);
   assert.equal((await w.call({ ...ask, machine: 'm-11223344' }, { origin: '' })).status, 403);
   assert.equal((await w.call({ ...ask, machine: 'x' }, { origin: '' })).status, 400);
 });

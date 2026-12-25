@@ -24,7 +24,7 @@ let identityRevision = 0;
 function addStyles() {
   if (document.querySelector('link[data-mc-account-css]')) return;
   const link = document.createElement('link');
-  link.rel = 'stylesheet'; link.href = '/assets/account.css?v=20260809'; link.dataset.mcAccountCss = '1';
+  link.rel = 'stylesheet'; link.href = '/assets/account.css?v=20261225'; link.dataset.mcAccountCss = '1';
   document.head.appendChild(link);
 }
 
@@ -229,7 +229,43 @@ function oauthLink(provider) {
   return `${API}/oauth/${provider}/start?return=${encodeURIComponent(here)}`;
 }
 
+/* The home page and the X-VISOR pages are not games: there the dialog is simply a myClover ID, LINE first. */
+function plainPage() { const path = currentSurfacePath(); return path === '/' || path === '/xvisor' || path.startsWith('/xvisor/'); }
+const VISIT_NOTE = 'เมื่อเข้าระบบ เราจะเก็บว่าคุณเปิดหน้าไหนใน myClover';
+
+function plainMemberHTML() {
+  const path = currentSurfacePath();
+  return `<span class="mc-account-kicker">MYCLOVER ID</span>
+    <h2>สวัสดี ${escapeHTML(user.displayName || 'Clover')}</h2>
+    <div class="mc-account-member"><span>${escapeHTML(user.email || 'เข้าด้วย LINE')}</span>${user.memberNo ? `<br><small>เลขสมาชิก ${escapeHTML(user.memberNo)}</small>` : ''}</div>
+    ${path === '/xvisor/training' ? '' : '<p style="margin-top:16px"><a href="/xvisor/training/">โรงเรียน X-VISOR →</a></p>'}
+    ${path === '/xvisor/me' ? '' : '<p style="margin-top:16px"><a href="/xvisor/me/">ผลงาน X-VISOR ของฉัน →</a></p>'}
+    <button type="button" class="mc-account-logout" data-account-logout>ออกจากระบบ</button>`;
+}
+
+function plainAuthHTML(signup) {
+  const ways = [
+    providers.line ? `<a class="mc-account-provider mc-account-provider--line" href="${oauthLink('line')}">เข้าด้วย LINE</a>` : '',
+    providers.google ? `<a class="mc-account-provider" href="${oauthLink('google')}">เข้าด้วย Google</a>` : '',
+  ].join('');
+  return `<span class="mc-account-kicker">MYCLOVER ID</span>
+    <h2>${signup ? 'สมัคร myClover ID' : 'เข้าสู่ระบบ'}</h2>
+    <p>${signup ? 'ฟรี สมัครครั้งเดียว ใช้ได้ทั้งเว็บ' : 'เคยสมัครทางไหน ให้เข้าทางนั้น'}</p>
+    ${ways ? `<div class="mc-account-providers">${ways}</div><div class="mc-account-divider">หรือใช้อีเมล</div>` : ''}
+    <form class="mc-account-form" data-account-form="${signup ? 'signup' : 'login'}">
+      ${signup ? '<div class="mc-account-field"><label for="mc-account-name">ชื่อที่ให้เราเรียก</label><input id="mc-account-name" name="name" maxlength="80" autocomplete="name" required></div>' : ''}
+      <div class="mc-account-field"><label for="mc-account-email">อีเมล</label><input id="mc-account-email" name="email" type="email" maxlength="120" autocomplete="email" required></div>
+      <div class="mc-account-field"><label for="mc-account-password">รหัสผ่าน <small>อย่างน้อย 8 ตัว</small></label><input id="mc-account-password" name="password" type="password" minlength="8" maxlength="128" autocomplete="${signup ? 'new-password' : 'current-password'}" required></div>
+      ${signup ? '<label class="mc-account-consent"><input type="checkbox" name="consent" required><span>ยินยอมให้ myClover เก็บบัญชีและการใช้งานของฉัน</span></label>' : ''}
+      <button class="mc-account-primary" type="submit">${signup ? 'สมัคร' : 'เข้าสู่ระบบ'}</button>
+    </form>
+    <div class="mc-account-msg" role="status" aria-live="polite"></div>
+    <button type="button" class="mc-account-skip" data-account-mode="${signup ? 'login' : 'signup'}">${signup ? 'มีบัญชีแล้ว เข้าสู่ระบบ' : 'ยังไม่มีบัญชี สมัครใหม่'}</button>
+    <p class="mc-account-soft" style="margin-top:14px;text-align:center">${VISIT_NOTE} · <a href="/privacy/" target="_blank" rel="noopener">ข้อมูลของคุณ</a></p>`;
+}
+
 function memberHTML() {
+  if (plainPage()) return plainMemberHTML();
   const last = storageGet(LAST_SYNC_KEY);
   return `<span class="mc-account-kicker">MYCLOVER ACCOUNT</span>
     <h2>Progress ของคุณกลับบ้านแล้ว</h2>
@@ -237,12 +273,13 @@ function memberHTML() {
       <span>${escapeHTML(user.email || 'บัญชี LINE')}</span>${user.memberNo ? `<small>${escapeHTML(user.memberNo)}</small>` : ''}</div>
     <div class="mc-account-status">☁️ <span>${last ? `Sync ล่าสุด ${new Date(last).toLocaleString('th-TH')}` : 'กำลัง Sync ข้อมูลครั้งแรก…'}</span></div>
     <button type="button" class="mc-account-primary" data-account-sync>Sync ตอนนี้</button>
-    ${currentSurfacePath() === '/xvisor/me' ? '' : '<p class="mc-account-soft"><a href="/xvisor/me/">ผลงาน X-VISOR ของฉัน →</a></p>'}
+    <p class="mc-account-soft"><a href="/xvisor/training/">โรงเรียน X-VISOR →</a> · <a href="/xvisor/me/">ผลงาน X-VISOR ของฉัน →</a></p>
     <button type="button" class="mc-account-logout" data-account-logout>ออกจากระบบ</button>`;
 }
 
 function authHTML(mode) {
   const signup = mode !== 'login';
+  if (plainPage()) return plainAuthHTML(signup);
   const trigger14 = mode === 'signup14';
   return `<span class="mc-account-kicker">OPTIONAL CLOUD SAVE</span>
     <h2>${signup ? (trigger14 ? 'FIRST HAND ครบ 14 ใบแล้ว — เก็บไว้ไหม?' : 'เก็บของที่ปลดไว้ ไม่ให้หายตอนย้ายเครื่อง') : 'กลับมาเอา Progress ของคุณคืน'}</h2>
@@ -263,6 +300,7 @@ function authHTML(mode) {
       ${providers.google ? `<a class="mc-account-provider" href="${oauthLink('google')}">G&nbsp; Continue with Google</a>` : ''}
     </div><p class="mc-account-soft">การกด LINE หรือ Google คือการยินยอมให้เก็บบัญชีและ Progress ตามหน้าข้อมูลของคุณ</p>` : ''}
     <div class="mc-account-msg" role="status" aria-live="polite"></div>
+    <p class="mc-account-soft">${VISIT_NOTE} · <a href="/privacy/" target="_blank" rel="noopener">ข้อมูลของคุณ</a></p>
     <button type="button" class="mc-account-skip" data-account-close>${signup ? 'ไว้ทีหลัง — เล่นต่อโดยเก็บในเครื่องนี้' : 'ปิดหน้าต่าง'}</button>`;
 }
 
@@ -305,13 +343,13 @@ async function submitAuth(form) {
   const button = form.querySelector('button[type="submit"]'); const message = dialog.querySelector('.mc-account-msg');
   const data = Object.fromEntries(new FormData(form));
   if (String(data.password || '').length < 8) { message.textContent = 'รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร'; return; }
-  button.disabled = true; message.textContent = 'กำลังเปิดหีบ Save…';
+  button.disabled = true; message.textContent = plainPage() ? 'กำลังเข้าสู่ระบบ…' : 'กำลังเปิดหีบ Save…';
   try {
     const result = await api(`${API}/${form.dataset.accountForm}`, { method: 'POST', body: JSON.stringify({
       name: data.name || '', email: data.email || '', password: data.password || '', consent: data.consent === 'on',
     }) });
-    identityRevision += 1; user = result.user; storageSet(PROMPT_KEY, '1'); publishUser(); notifyOtherTabs(); await syncProgress({ quiet: true }); paintChip(); open();
-    toast('เรียบร้อย — Progress ในเครื่องถูกผูกกับบัญชีแล้ว ✓');
+    identityRevision += 1; user = result.user; storageSet(PROMPT_KEY, '1'); publishUser(); notifyOtherTabs(); await syncProgress({ quiet: true }); paintChip(); if (plainPage()) close(); else open();
+    toast(plainPage() ? 'เข้าสู่ระบบแล้ว ✓' : 'เรียบร้อย — Progress ในเครื่องถูกผูกกับบัญชีแล้ว ✓');
   } catch (error) { message.textContent = error.message; button.disabled = false; }
 }
 
@@ -322,7 +360,7 @@ export async function logout() {
     await api(`${API}/logout`, { method: 'POST', body: '{}' });
     clearTimeout(syncTimer);
     identityRevision += 1; user = null; publishUser(); notifyOtherTabs(); close(); paintChip();
-    toast('ออกจากระบบแล้ว — Progress ในเครื่องนี้ยังอยู่ครบ');
+    toast(plainPage() ? 'ออกจากระบบแล้ว' : 'ออกจากระบบแล้ว — Progress ในเครื่องนี้ยังอยู่ครบ');
     return true;
   } catch {
     toast('ยังออกจากระบบไม่สำเร็จ กรุณาเชื่อมต่อแล้วลองอีกครั้ง');
@@ -395,7 +433,7 @@ async function boot() {
   if (user) {
     const lastSync = Date.parse(storageGet(LAST_SYNC_KEY));
     if (!Number.isFinite(lastSync) || Date.now() - lastSync > 15000) await syncProgress({ quiet: true });
-    if (new URLSearchParams(location.search).get('account') === 'connected') toast('Login สำเร็จ — ของที่เคยเก็บกลับมาครบแล้ว ✓');
+    if (new URLSearchParams(location.search).get('account') === 'connected') toast(plainPage() ? 'เข้าสู่ระบบแล้ว ✓' : 'Login สำเร็จ — ของที่เคยเก็บกลับมาครบแล้ว ✓');
   }
   const accountState = new URLSearchParams(location.search).get('account');
   if (accountState === 'oauth_error') { open('login'); const msg = dialog.querySelector('.mc-account-msg'); if (msg) msg.textContent = 'เชื่อมบัญชีไม่สำเร็จ ลองใหม่อีกครั้งครับ'; }
@@ -407,5 +445,5 @@ async function boot() {
   window.dispatchEvent(new CustomEvent('mc:account-ready', { detail: { user } }));
 }
 
-window.MC_ACCOUNT = { open, close, syncProgress, get user() { return user; } };
+window.MC_ACCOUNT = { open, close, syncProgress, get user() { return user; }, get providers() { return { ...providers }; } };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true }); else boot();

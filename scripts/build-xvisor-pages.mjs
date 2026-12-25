@@ -102,7 +102,7 @@ const bar = current => `<header class="bar">
       <span class="wordmark"><b>X<i>·</i>VISOR</b><small>AI COMPANION</small></span>
     </a>
     <nav aria-label="เมนู">
-${[['/xvisor/#course', 'ห้องเรียน', 'course'], ['/xvisor/slides/', 'สไลด์', 'slides'], ['/xvisor/tools/', 'เครื่องมือ', 'tools']]
+${[['/xvisor/training/', 'โรงเรียน', 'training'], ['/xvisor/slides/', 'สไลด์', 'slides'], ['/xvisor/tools/', 'เครื่องมือ', 'tools']]
     .map(([href, label, id]) => `      <a href="${href}"${id === current ? ' aria-current="page"' : ''}>${label}</a>`).join('\n')}
     </nav>
   </div>
@@ -145,6 +145,7 @@ const jobs = [
   ['code.html', 'code/index.html', { ...base, BAR: bar('code') }],
   ['ultra.html', 'ultra/index.html', { ...base, BAR: bar('ultra') }],
   ['me.html', 'me/index.html', { ...base, BAR: bar('me') }],
+  ['training.html', 'training/index.html', { ...base, BAR: bar('training') }],
   ['pocket.html', 'pocket/index.html', { ...base, BAR: bar('pocket') }],
   ['slides.html', 'slides/index.html', { ...base, BAR: bar('slides') }],
   ['advance.html', 'advance/index.html', { ...base, BAR: bar('advance') }],

@@ -1,7 +1,8 @@
-import { next, rewrite } from '@vercel/functions';
+import { next, rewrite, waitUntil } from '@vercel/functions';
 import { verifyCourseSession } from './api/_lib/course-access.js';
 import { isPrivateShelfPath } from './shelf/route-policy.js';
 import { publicAssetPath, PUBLIC_ASSET_CACHE_HEADERS } from './routing/public-assets.js';
+import { visitOf } from './api/_lib/member-visits.js';
 import { isPublicClassroomFile, PUBLIC_CLASSROOM_HEADERS } from './routing/public-classroom.js';
 
 export const config = {
@@ -28,6 +29,13 @@ export default async function middleware(request) {
   const normalized = canonicalPath(pathname);
   const privateHeaders = { 'Cache-Control': 'private, no-store', 'CDN-Cache-Control': 'no-store', 'Vercel-CDN-Cache-Control': 'no-store', 'Vary': 'Cookie' };
   if (normalized === null) return new Response('Invalid path', { status: 400, headers: privateHeaders });
+  // A signed-in member opened a page: note it after the answer is on its way, and never let it fail the page.
+  const visit = process.env.MEMBER_VISITS_FROM ? visitOf(request) : null;
+  if (visit) {
+    waitUntil(fetch(new URL('/api/member-visit', request.url), {
+      method: 'POST', headers: { 'Content-Type': 'application/json', cookie: visit.cookie }, body: JSON.stringify({ path: visit.path }),
+    }).catch(() => null));
+  }
   if (pathname === '/api/learn-media' && pathname === normalized) {
     // Preserve validators across the routing layer as origin-request headers.
     // A caller cannot supply the aliases: replace them from real HTTP fields on
