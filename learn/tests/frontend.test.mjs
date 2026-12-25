@@ -14,7 +14,8 @@ const main = {id:'ADV01',title:'ทำ Source',type:'main',order:2,locked:false}
 const courseData = {ok:true,user:{displayName:'ผู้เรียนทดสอบ',emailVerified:true},course:{id:'ai-sauce',title:active.title,summary:active.summary,startLessonId:'FOUNDATION',lessons:[foundation,preview,main]},access:{status:'active'},progress:{lessons:{},completedLessons:0,totalLessons:3,percent:0}};
 const media = '/api/learn-media?courseId=ai-sauce&lessonId=FOUNDATION&assetId=m_safe';
 const lessonData = (id = 'FOUNDATION') => ({ok:true,courseId:'ai-sauce',lesson:{...courseData.course.lessons.find(l=>l.id===id),media:{url:media,captions:[]},resources:[]},access:{status:'active'}});
-const response = (body,status=200) => ({ok:status>=200&&status<300,status,json:async()=>body});
+// Each reply is its own copy, as over the network: the page keeps saved progress on the course it received.
+const response = (body,status=200) => ({ok:status>=200&&status<300,status,json:async()=>structuredClone(body)});
 const defer = () => {let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b;});return{promise,resolve,reject};};
 function viewSpy(){const calls=[];const view=new Proxy({}, {get:(_,key)=>(...args)=>calls.push([key,...args])});return{view,calls};}
 function controller(api,route=()=>({})){const spy=viewSpy(),paths=[];return{...spy,paths,app:createLearner({api,view:spy.view,route,navigate:(...args)=>paths.push(args)})};}
@@ -69,7 +70,7 @@ test('mismatched course/lesson response fails closed',async()=>{
   const c=controller(async action=>action==='courses'?{ok:true,courses:[active]}:action==='course'?courseData:{...lessonData(),courseId:'other'},()=>({courseId:'ai-sauce'}));await c.app.load();assert.equal(c.calls.filter(([k])=>k==='lesson').length,0);assert.equal(c.calls.at(-1)[0],'error');
 });
 test('progress is explicit and account-scoped; denied save is not reported successful',async()=>{
-  const requests=[];let deny=false;const c=controller(async(action,args)=>{requests.push([action,args]);if(action==='courses')return{ok:true,courses:[active]};if(action==='course')return courseData;if(action==='lesson')return lessonData();if(deny)throw Error('offline');return{ok:true,progress:{lessons:{FOUNDATION:{completed:true}}}};},()=>({courseId:'ai-sauce'}));
+  const requests=[];let deny=false;const c=controller(async(action,args)=>{requests.push([action,args]);if(action==='courses')return{ok:true,courses:[active]};if(action==='course')return structuredClone(courseData);if(action==='lesson')return lessonData();if(deny)throw Error('offline');return{ok:true,progress:{lessons:{FOUNDATION:{completed:true}}}};},()=>({courseId:'ai-sauce'}));
   await c.app.load();assert.equal(await c.app.saveProgress(40),true);assert.equal(requests.at(-1)[1].completed,undefined);assert.equal(await c.app.saveProgress(40,true),true);assert.equal(requests.at(-1)[1].completed,true);deny=true;assert.equal(await c.app.saveProgress(42),false);assert.equal(c.calls.at(-1)[0],'progressError');
 });
 
@@ -423,6 +424,22 @@ test('deep link opens the authorized course and requested lesson without fetchin
   assert.deepEqual(c.calls.find(([name])=>name==='account')[1],courseData.user);assert.equal(c.calls.some(([name])=>name==='courses'),false);
   assert.equal(c.calls.filter(([name])=>name==='lesson').at(-1)[1].lesson.id,'EP01');
   assert.equal(await c.app.openCourse('not-owned'),false);assert.equal(requests.length,2);
+});
+test('opening a course without a lesson resumes after the latest finished part, and a named lesson still wins',async()=>{
+  const withProgress=lessons=>({...courseData,progress:{lessons}});
+  const open=async(lessons,route={courseId:'ai-sauce',lessonId:null})=>{const asked=[],c=controller(async(action,args)=>{if(action==='course')return withProgress(lessons);if(action==='lesson'){asked.push(args.lessonId);return lessonData(args.lessonId);}throw Error('unexpected');},()=>route);await c.app.load();return asked;};
+  assert.deepEqual(await open({}),['FOUNDATION']);
+  assert.deepEqual(await open({FOUNDATION:{completed:true}}),['EP01']);
+  assert.deepEqual(await open({FOUNDATION:{completed:true},EP01:{completed:true}}),['ADV01']);
+  assert.deepEqual(await open({FOUNDATION:{completed:true},EP01:{completed:true},ADV01:{completed:true}}),['FOUNDATION']);
+  assert.deepEqual(await open({FOUNDATION:{completed:true}},{courseId:'ai-sauce',lessonId:'ADV01'}),['ADV01']);
+});
+test('free quest summary counts only confirmed work and points to the unfinished lesson',async()=>{
+  const {questState}=await import('../assets/learn-home.js?unit');
+  assert.deepEqual(questState({}),{done:[],xp:0,next:['free-ai','ซอสขวดแรก'],step:0});
+  const s=questState({'free-ai':{done:true},'clip-ai':{cleared:[true,false,false]}});
+  assert.equal(s.xp,600);assert.deepEqual(s.done,['free-ai']);assert.equal(s.next[0],'clip-ai');assert.equal(s.step,1);
+  assert.equal(questState(Object.fromEntries(['free-ai','image-ai','clip-ai','notebooklm','prompts','first-web'].map(id=>[id,{done:true}]))).next,null);
 });
 test('normal library load remains scoped and listed course selection still works',async()=>{
   const requests=[],c=controller(async(action,args)=>{requests.push(action);if(action==='courses')return {ok:true,user:courseData.user,courses:[active]};if(action==='course')return courseData;return lessonData(args.lessonId);});

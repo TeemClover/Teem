@@ -133,6 +133,8 @@
     var done = learned();
     if (done.length < NEED) return false;
     if (isLessonSix()) { save(SEEN, '1'); shown = true; return true; }
+    /* บทฉบับสั้น: รอให้เก็บรางวัลก่อน ไม่เด้งบังตอนกำลังติ๊กงาน */
+    if (document.querySelector('.q-finish:not([data-done="true"])')) return false;
     show(done);
     return true;
   }

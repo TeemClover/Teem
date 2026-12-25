@@ -1,4 +1,4 @@
-import { STATUS, createApi, createLearner, parseRoute, courseRoute, safeAssetUrl, durationLabel, dateLabel, progressSummary, validId } from './learn-core.js?v=guided-0921';
+import { STATUS, createApi, createLearner, parseRoute, courseRoute, safeAssetUrl, durationLabel, dateLabel, progressSummary, validId } from './learn-core.js?v=home-1225';
 import { authRequest, safeReturn, showVerification } from './account-step.js';
 import { renderLessonReading } from './lesson-reading.js?v=guided-0921';
 import { createLessonPlayer } from './lesson-player.js?v=learner-ready-4';
@@ -189,8 +189,11 @@ const view = {
       const card = el('article', '', 'course-card'), art = courseArt(course, index);
       const body = el('div', '', 'course-card-body'); body.append(badge(course.status, course.access?.role), el('h3', course.title), el('p', course.summary || STATUS[course.status].message));
       const expiry = dateLabel(course.expiresAt); if (expiry && course.status === 'active') body.append(el('div', `เรียนได้ถึง ${expiry}`, 'course-card-meta'));
-      const p = progressSummary(course.progress); if (course.status === 'active' && p.total) body.append(el('div', `เรียนจบแล้ว ${p.completed} จาก ${p.total} ตอน`, 'course-card-meta'));
-      const label = course.status === 'active' ? 'เปิดห้องเรียน →' : ['registered', 'pending'].includes(course.status) ? 'ดูสถานะการสมัคร →' : 'ดูสถานะคอร์ส →';
+      const p = progressSummary(course.progress); if (course.status === 'active' && p.total) {
+        const bar = el('progress', '', 'course-card-progress'); bar.max = 100; bar.value = p.percent; bar.setAttribute('aria-label', 'ความคืบหน้าของคอร์ส');
+        body.append(bar, el('div', `เรียนจบแล้ว ${p.completed} จาก ${p.total} ตอน`, 'course-card-meta'));
+      }
+      const label = course.status === 'active' ? (p.completed > 0 && p.completed < p.total ? 'เรียนต่อจากที่ค้าง →' : 'เปิดห้องเรียน →') : ['registered', 'pending'].includes(course.status) ? 'ดูสถานะการสมัคร →' : 'ดูสถานะคอร์ส →';
       const open = link(label, courseRoute(course.id)); open.addEventListener('click', event => { event.preventDefault(); learner.openCourse(course.id); }); body.append(open); card.append(art, body); grid.append(card);
     }
   },

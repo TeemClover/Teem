@@ -104,7 +104,11 @@ export function createLearner({ api, view, route = () => ({}), navigate = () => 
       if (!data.course || data.course.id !== courseId || !Array.isArray(data.course.lessons)) throw new Error('ข้อมูลคอร์สไม่ตรงกับรายการที่เลือก');
       currentCourse = data; view.account(data.user); view.course(data);
       const lessons = data.course.lessons;
-      const selected = lessons.find(l => l.id === lessonId && !l.locked) || lessons.find(l => l.id === data.course.startLessonId && !l.locked) || lessons.find(l => !l.locked);
+      // No lesson named: go to the one after the latest finished part, else the course's own start.
+      const done = data.progress?.lessons || {}, ordered = [...lessons].sort((a, b) => (a.order || 0) - (b.order || 0));
+      const last = ordered.findLastIndex(l => done[l.id]?.completed === true);
+      const resume = last < 0 ? null : ordered.slice(last + 1).find(l => !l.locked && done[l.id]?.completed !== true);
+      const selected = lessons.find(l => l.id === lessonId && !l.locked) || resume || lessons.find(l => l.id === data.course.startLessonId && !l.locked) || lessons.find(l => !l.locked);
       if (selected) {
         if (!updateRoute && selected.id !== lessonId) navigate(courseRoute(courseId, selected.id), true);
         await openLesson(selected.id, updateRoute);

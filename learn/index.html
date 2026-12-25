@@ -7,10 +7,12 @@
   <meta name="theme-color" content="#143c2c">
   <title>ห้องเรียนของฉัน · myClover</title>
   <meta name="description" content="กลับมาเรียนต่อในคอร์สของคุณบน myClover">
-  <link rel="stylesheet" href="/learn/assets/learn.css?v=guided-0921">
+  <link rel="stylesheet" href="/learn/assets/learn.css?v=home-1225">
   <link rel="stylesheet" href="/learn/assets/lesson-tools.css?v=guided-0921">
+  <link rel="stylesheet" href="/learn/assets/learn-home.css?v=home-1225">
   <script type="module" src="/assets/account.js"></script>
-  <script type="module" src="/learn/assets/learn.js?v=guided-0921"></script>
+  <script type="module" src="/learn/assets/learn.js?v=home-1225"></script>
+  <script type="module" src="/learn/assets/learn-home.js?v=home-1225"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">ข้ามไปเนื้อหา</a>
@@ -22,10 +24,31 @@
     <div id="page-status" class="page-status" role="status" aria-live="polite">กำลังเปิดห้องเรียนของคุณ…</div>
     <section id="state-panel" class="state-panel" hidden></section>
     <section id="library" hidden aria-labelledby="library-title">
-      <div class="library-heading"><p class="eyebrow">MY LEARNING</p><h1 id="library-title">ค่อย ๆ เรียน<br><em>แล้วเอาไปใช้จริง</em></h1><p class="lead">คอร์สที่คุณลงทะเบียนไว้ อยู่ตรงนี้<br>เลือกบทที่อยากเรียน แล้วกลับมาต่อเมื่อพร้อม</p></div>
+      <div class="library-heading"><p class="eyebrow">MY LEARNING</p><h1 id="library-title">ค่อย ๆ เรียน<br><em>แล้วเอาไปใช้จริง</em></h1><p class="lead">กดเรียนต่อได้เลย เราจำไว้ให้ว่าค้างตรงไหน</p></div>
       <div class="section-heading"><h2>คอร์สของฉัน</h2><span id="course-count" class="small-label"></span></div>
       <div id="course-grid" class="course-grid"></div>
       <p class="library-footnote">สถานะการเรียนผูกกับบัญชี myClover ของคุณ</p>
+    </section>
+    <section id="my-kitchen" class="my-kitchen" aria-labelledby="kitchen-title">
+      <div class="quest-card">
+        <div class="quest-head"><div><p class="eyebrow">เรียนฟรี 6 บท</p><h2 id="kitchen-title">ครัวของคุณ</h2></div><p id="quest-xp" class="quest-xp" hidden></p></div>
+        <ol id="quest-steps" class="quest-steps">
+          <li><a href="/classroom/free-ai.html" data-quest="free-ai"><b aria-hidden="true">🫙</b><span>ซอส</span></a></li>
+          <li><a href="/classroom/image-ai.html" data-quest="image-ai"><b aria-hidden="true">🥄</b><span>เทส</span></a></li>
+          <li><a href="/classroom/clip-ai.html" data-quest="clip-ai"><b aria-hidden="true">🍳</b><span>ผัด</span></a></li>
+          <li><a href="/classroom/notebooklm.html" data-quest="notebooklm"><b aria-hidden="true">🍱</b><span>แบ่ง</span></a></li>
+          <li><a href="/classroom/prompts.html" data-quest="prompts"><b aria-hidden="true">🧂</b><span>ปรุง</span></a></li>
+          <li><a href="/classroom/first-web.html" data-quest="first-web"><b aria-hidden="true">🍽️</b><span>เสิร์ฟ</span></a></li>
+        </ol>
+        <div class="quest-foot"><p id="quest-note">บทละ 3 ขั้น จับมือทำ ไม่ต้องสมัคร</p><a id="quest-go" class="button button-primary" href="/classroom/free-ai.html">เริ่มทำซอสขวดแรก →</a></div>
+      </div>
+      <h2 class="kit-title">ของเล่นติดครัว</h2>
+      <div class="kit-grid">
+        <a href="/xvisor/studio/"><b aria-hidden="true">🎬</b><span>รูปเดียว เป็นคลิป<small>ไม่ต้องสมัคร รูปอยู่ในเครื่องคุณ</small></span></a>
+        <a href="/classroom/season-commands.html"><b aria-hidden="true">🧂</b><span>คำสั่งลัด<small>แตะเลือก แล้ววางใน AI</small></span></a>
+        <a href="/shelf/"><b aria-hidden="true">🧴</b><span>ชั้นวางซอส<small>สูตรพร้อมใช้สำหรับทีม</small></span></a>
+        <a href="/showcase/house/"><b aria-hidden="true">🏠</b><span>บ้าน 3D จากรูปเก่า<small>หมุนดู เปิดได้ทีละชั้น</small></span></a>
+      </div>
     </section>
     <section id="classroom" hidden aria-labelledby="course-title">
       <a href="/learn/" class="back-link" data-home>← คอร์สของฉัน</a>

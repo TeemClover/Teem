@@ -74,9 +74,8 @@ export const MOTION_PAGES = Object.freeze({
   'ai-source/index.html': story,
   'classroom/index.html': story,
   'classroom/dungeon/index.html': immersive,
-  'classroom/free-ai.html': immersive,
-  'classroom/notebooklm.html': immersive,
-  'classroom/prompts.html': immersive,
+  // Short hands-on lessons (tools/build-classroom-quick.mjs adds this block): nothing waits for a scroll.
+  ...Object.fromEntries(['lesson-0', 'free-ai', 'image-ai', 'clip-ai', 'notebooklm', 'prompts', 'first-web'].map(slug => [`classroom/${slug}.html`, app])),
   'classroom/sauce-cup/index.html': story,
 
   // project room (upstairs)
