@@ -5,8 +5,11 @@
    - เปิดจากลิงก์ของลัคกี้   → มีรหัสเครื่องที่เคยส่งงานของรหัสนี้ → ยืนยันแล้ว เห็นประวัติและแก้ข้อมูลได้
    GET                              ของคนที่ล็อกอินอยู่
    POST {action:'link',ref,machine} ผูก · {action:'save',…} แก้ข้อมูล · {action:'unlink'} เลิกผูก   (จากหน้าเว็บของเราเท่านั้น)
-   POST {action:'check',ref,machine} ลัคกี้บนคอมถามว่าผูกแล้วหรือยัง ครบ 7 คลิปหรือยัง (ต้องมีรหัสเครื่องที่ถูกต้อง) */
+   POST {action:'check',ref,machine} ลัคกี้บนคอมถามว่าผูกแล้วหรือยัง ครบ 7 คลิปหรือยัง (ต้องมีรหัสเครื่องที่ถูกต้อง)
+   POST {action:'product-clips',ref,machine,version} ลัคกี้ขอลิงก์คลิปสินค้าบน Drive: ให้เมื่อผูก myClover ID แล้ว และใช้รุ่นล่าสุด
+     repo นี้เปิดสาธารณะ ลิงก์จึงอยู่ใน env XVISOR_CLIPS = {"folder":"<id>","files":{"RX01":"<id>",…}} ห้ามใส่ไว้ในโค้ด */
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { currentUser, database } from './_lib/core.js';
 import { cleanRef, ensureShareStatSchema, sameOrigin } from './_lib/share-stat.js';
 import { INBOX_URL } from './xvisor-send.js';
@@ -27,6 +30,26 @@ const line = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007
 const lines = (v, max) => String(v == null ? '' : v).replace(/\r/g, '').split('\n').map(l => line(l, 300)).filter(Boolean).join('\n').slice(0, max);
 export const cleanMachine = v => { const s = String(v == null ? '' : v).trim(); return /^m-[a-f0-9]{8,32}$/.test(s) ? s : ''; };
 const link = v => { try { const u = new URL(String(v)); return u.protocol === 'https:' ? u.href.slice(0, 500) : ''; } catch { return ''; } };
+
+// the version of Lucky this site gives out, the one an X-VISOR must have before the product clips open
+const latestVersion = () => JSON.parse(readFileSync(new URL('../xvisor/pack/manifest.json', import.meta.url), 'utf8')).version;
+const parts = v => { const m = /^v?(\d{1,4})\.(\d{1,4})\.(\d{1,4})$/.exec(String(v == null ? '' : v).trim()); return m ? m.slice(1).map(Number) : null; };
+export function isCurrent(version, latest) {
+  const a = parts(version), b = parts(latest);
+  if (!a || !b) return false;
+  const i = a.findIndex((n, k) => n !== b[k]);
+  return i < 0 || a[i] > b[i]; // GitHub may be a few minutes ahead of the site
+}
+// → { folder, files: { RX01: { view, download } } } or null when the setting is missing or broken
+export function clipLinks(raw) {
+  const id = v => (/^[A-Za-z0-9_-]{15,80}$/.test(String(v)) ? String(v) : '');
+  try {
+    const d = JSON.parse(raw), folder = id(d.folder);
+    const files = Object.fromEntries(Object.entries(d.files || {}).filter(([k, v]) => /^[A-Z]{2}\d{2}$/.test(k) && id(v))
+      .map(([k, v]) => [k, { view: `https://drive.google.com/file/d/${v}/view`, download: `https://drive.usercontent.google.com/download?id=${v}&export=download&confirm=t` }]));
+    return folder && Object.keys(files).length ? { folder: `https://drive.google.com/drive/folders/${folder}`, files } : null;
+  } catch { return null; }
+}
 
 export function progress(clips) {
   const n = int(clips);
@@ -52,7 +75,7 @@ export function workOf(data, ref, machine) {
   };
 }
 
-export function createHandler({ key = process.env.LUCKY_FEED_KEY?.trim(), connect = database, ensure = ensureShareStatSchema, userOf = currentUser, fetchImpl = globalThis.fetch } = {}) {
+export function createHandler({ key = process.env.LUCKY_FEED_KEY?.trim(), connect = database, ensure = ensureShareStatSchema, userOf = currentUser, fetchImpl = globalThis.fetch, latest = latestVersion, clips = () => process.env.XVISOR_CLIPS } = {}) {
   let ready;
   const prepare = sql => (ready ||= (async () => { await ensure(sql); for (const q of LINK_SCHEMA) await sql.query(q); })().catch(e => { ready = null; throw e; }));
 
@@ -95,7 +118,8 @@ export function createHandler({ key = process.env.LUCKY_FEED_KEY?.trim(), connec
         body = JSON.parse(raw);
         if (!body || typeof body !== 'object' || Array.isArray(body)) throw new Error('shape');
       } catch { return reply(400, { ok: false, error: 'INVALID_DATA' }); }
-      if (body.action !== 'check' && !sameOrigin(req)) return reply(403, { ok: false, error: 'BAD_ORIGIN' });
+      const fromLucky = body.action === 'check' || body.action === 'product-clips';
+      if (!fromLucky && !sameOrigin(req)) return reply(403, { ok: false, error: 'BAD_ORIGIN' });
     }
     try {
       const sql = connect();
@@ -104,7 +128,7 @@ export function createHandler({ key = process.env.LUCKY_FEED_KEY?.trim(), connec
         ON CONFLICT(bucket) DO UPDATE SET hits=mc_share_stat_limits.hits+1 WHERE mc_share_stat_limits.hits<$2 RETURNING hits`,
       [hash(`me-limit|${new Date().toISOString().slice(0, 13)}|${who}`), HOURLY_LIMIT])).length;
 
-      if (body.action === 'check') {
+      if (body.action === 'check' || body.action === 'product-clips') {
         const ref = cleanRef(body.ref), machine = cleanMachine(body.machine);
         if (!ref || ref === 'CLOVERX' || !machine) return reply(400, { ok: false, error: 'BAD_REF' });
         const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
@@ -112,6 +136,15 @@ export function createHandler({ key = process.env.LUCKY_FEED_KEY?.trim(), connec
         const w = await work(ref, machine);
         if (!w.machineKnown) return reply(403, { ok: false, error: 'UNKNOWN_MACHINE' });
         const rows = await sql.query('SELECT 1 FROM mc_xvisor_links WHERE ref=$1 AND verified', [ref]);
+        if (body.action === 'product-clips') {
+          const base = { ok: true, ref, linked: rows.length > 0, open: false };
+          if (!base.linked) return reply(200, { ...base, why: 'NEED_ID' });
+          const newest = latest();
+          if (!isCurrent(body.version, newest)) return reply(200, { ...base, why: 'NEED_UPDATE', latest: newest });
+          const links = clipLinks(clips());
+          if (!links) return reply(503, { ok: false, error: 'CLIPS_NOT_READY' });
+          return reply(200, { ...base, open: true, latest: newest, ...links });
+        }
         const p = progress(w.clips);
         return reply(200, { ok: true, ref, linked: rows.length > 0, ...p, unlocked: rows.length > 0 && p.unlocked });
       }
