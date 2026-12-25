@@ -18,7 +18,7 @@ const inboxData = (mine = 7) => ({
 
 function world({ user = { id: 'u1', displayName: 'ศรี', memberNo: 'MY-2026-0001', email: 'a@example.test' }, data = inboxData(), v10 = false, clips = '' } = {}) {
   const links = new Map(), hits = new Map(), sent = [], asked = [];
-  const w = { user, data, links, sent, asked, names: {}, watched: {} };
+  const w = { user, data, links, sent, asked, names: {}, watched: {}, kept: [] };
   const sql = { async query(q, p = []) {
     if (/^CREATE/.test(q)) return [];
     if (/mc_share_stat_limits/.test(q)) { const n = (hits.get(p[0]) || 0) + 1; if (n > p[1]) return []; hits.set(p[0], n); return [{ hits: n }]; }
@@ -29,6 +29,8 @@ function world({ user = { id: 'u1', displayName: 'ศรี', memberNo: 'MY-2026
     if (/^INSERT INTO mc_xvisor_links/.test(q)) { links.set(p[0], { ref: p[1], verified: p[2] }); return []; }
     if (/^DELETE FROM mc_xvisor_links/.test(q)) { links.delete(p[0]); return []; }
     if (/^UPDATE mc_accounts SET display_name/.test(q)) { w.names[p[1]] = p[0]; return []; }
+    if (/^INSERT INTO mc_xvisor_posts|^INSERT INTO mc_xvisor_stats|^DELETE FROM mc_xvisor_stats/.test(q)) { w.kept.push([q.slice(0, 30), p]); return []; }
+    if (/FROM mc_xvisor_posts WHERE ref=\$1\)::bigint views/.test(q)) return [{ views: '1200', uncounted: 1, asked: 2 }];
     throw new Error('unexpected query ' + q);
   } };
   const handler = createHandler({
@@ -121,9 +123,10 @@ test('คำสั่งจากเว็บอื่นถูกปฏิเ�
   assert.deepEqual([r.linked, r.clips, r.unlocked, r.training], [false, 7, false, null]);
   await w.call({ action: 'link', ref: 'AAA111', machine: 'm-aabbccdd' });
   r = await w.call(ask, { origin: '' });
-  assert.deepEqual(Object.keys(r).filter(k => k !== 'headers').sort(), ['clips', 'goal', 'linked', 'need', 'ok', 'ref', 'status', 'training', 'unlocked']);
+  assert.deepEqual(Object.keys(r).filter(k => k !== 'headers').sort(), ['clips', 'desk', 'goal', 'linked', 'need', 'ok', 'ref', 'status', 'training', 'unlocked']);
   assert.equal(r.unlocked, true);
   assert.deepEqual([r.training.done, r.training.next.id], [0, 'online']);
+  assert.deepEqual(r.desk, { url: 'https://www.myclover.com/xvisor/me/', views: 1200, uncounted: 1, asked: 2 });
   w.watched.u1 = [{ lesson: 'online', seen: '1'.repeat(151), pct: 100, pos: 0, done_at: '2026-12-26T00:00:00Z' }];
   r = await w.call(ask, { origin: '' });
   assert.deepEqual([r.training.done, r.training.next.id, r.training.next.url], [1, 'offline', 'https://www.myclover.com/xvisor/training/#offline']);

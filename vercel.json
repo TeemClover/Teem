@@ -2080,6 +2080,9 @@
     "api/xvisor-me.js": {
       "maxDuration": 30
     },
+    "api/xvisor-hub.js": {
+      "maxDuration": 30
+    },
     "api/xvisor-training.js": {
       "maxDuration": 30
     }
