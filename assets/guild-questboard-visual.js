@@ -1,4 +1,4 @@
-// Guild X — quest board visual + Party/XTY layout polish.
+// Guild X — quest board visual + TeamBook card layout polish.
 // Scoped to /guild. Does not modify the Hero Clover geometry.
 (() => {
   if (!/^\/guild\/?(?:index\.html)?$/.test(location.pathname)) return;
@@ -65,20 +65,20 @@
         .party-board-window{width:56%;height:72%;bottom:-1%}
       }
       @media(max-width:640px){
-        .party-world{min-height:760px!important}
+        .party-world{min-height:640px!important}
         .party-world .guild-world-copy{padding:28px 22px 26px!important;background:linear-gradient(180deg,rgba(13,13,9,.99) 0%,rgba(13,13,9,.96) 76%,rgba(13,13,9,.55) 91%,transparent 100%)}
         .party-world .guild-world-kicker{margin-bottom:13px!important}
         .party-world .guild-world-copy h3{font-size:44px!important;line-height:1.18!important;margin:12px 0 12px!important;padding-top:.09em!important;padding-bottom:.12em!important}
         .party-world .guild-world-copy .actions{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;margin-top:16px!important}
         .party-world .guild-world-copy .btn,.party-world .guild-world-copy .pill{width:100%!important;min-width:0!important;padding-inline:10px!important;font-size:12px!important}
-        .party-world .guild-world-art{inset:410px 0 0!important}
+        .party-world .guild-world-art{inset:330px 0 0!important}
         .party-board-window{width:63%;height:70%;bottom:-1%;border-radius:18px}
         .party-world .party-pet{width:24%!important;height:32%!important}
         .party-world .pet-pig{left:1%!important;bottom:13%!important}.party-world .pet-dog{right:1%!important;bottom:14%!important}.party-world .pet-crow{left:13%!important;bottom:0!important}.party-world .pet-chicken{right:13%!important;bottom:0!important}
       }
       @media(max-width:420px){
-        .party-world{min-height:790px!important}
-        .party-world .guild-world-art{inset:438px 0 0!important}
+        .party-world{min-height:690px!important}
+        .party-world .guild-world-art{inset:392px 0 0!important}
         .party-world .guild-world-copy .actions{grid-template-columns:1fr!important}
         .party-board-window{width:66%;height:68%}
       }

@@ -1,4 +1,4 @@
-// Guild X — Hall + XTY Party upgrade. Runtime-only, scoped to /guild.
+// Guild X — Hall + Quest Board upgrade. Runtime-only, scoped to /guild.
 // Intentionally does not touch the existing hero artwork geometry.
 (() => {
   if (!/^\/guild\/?(?:index\.html)?$/.test(location.pathname)) return;
@@ -55,6 +55,7 @@
       .mission-flow span{padding:8px 12px;border:1px solid rgba(255,255,255,.10);border-radius:999px;background:rgba(255,255,255,.035);font-size:11px;font-weight:800;color:#c9d2cc}
       .mission-board{position:relative;z-index:10;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:34px;perspective:1200px}
       .mission-card{position:relative;overflow:hidden;min-height:260px;padding:24px;border:1px solid rgba(240,202,107,.17);border-radius:22px;background:linear-gradient(180deg,rgba(28,31,27,.94),rgba(10,13,11,.96));box-shadow:0 20px 48px rgba(0,0,0,.30);transform:translate3d(calc(var(--px)*var(--dx,4px)),calc(var(--py)*var(--dy,4px) + var(--scene)*var(--sy,8px)),0) rotateX(calc(var(--py)*-1deg)) rotateY(calc(var(--px)*1deg));transition:border-color .25s ease,box-shadow .25s ease}
+      .mission-card{display:flex;flex-direction:column;color:inherit;text-decoration:none}.mission-pin{display:block}.mission-type{align-self:flex-start}.mission-board .mission-card p{margin-bottom:20px}.mission-board .mission-meta{margin-top:auto;font-size:13px}.mission-card:focus-visible{outline:3px solid #f0ca6b;outline-offset:3px}
       .mission-card:hover{border-color:rgba(240,202,107,.38);box-shadow:0 26px 64px rgba(0,0,0,.4),0 0 34px rgba(240,202,107,.06)}
       .mission-card:nth-child(1){--dx:-6px;--dy:3px;--sy:-10px}.mission-card:nth-child(2){--dx:4px;--dy:-4px;--sy:7px}.mission-card:nth-child(3){--dx:7px;--dy:5px;--sy:-6px}
       .mission-pin{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff0a8,#dcae42 50%,#76520c 100%);box-shadow:0 4px 10px rgba(0,0,0,.45),0 0 14px rgba(240,202,107,.2);margin-bottom:26px}
@@ -72,7 +73,7 @@
       /* ===== Existing page bridge copy ===== */
       .guild-route-note{display:flex;gap:10px;align-items:center;margin-top:16px;color:#aeb8b1;font-size:12.5px;line-height:1.55}
       .guild-route-note strong{color:#f4d78e}
-      .guild-route-note:before{content:"XTY";display:grid;place-items:center;flex:0 0 44px;height:28px;border-radius:999px;background:rgba(240,202,107,.09);border:1px solid rgba(240,202,107,.18);color:#f4d78e;font:850 10px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em}
+      .guild-route-note:before{content:"QUEST";display:grid;place-items:center;flex:0 0 44px;height:28px;border-radius:999px;background:rgba(240,202,107,.09);border:1px solid rgba(240,202,107,.18);color:#f4d78e;font:850 10px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em}
 
       @keyframes gHallSpin{to{transform:rotate(360deg)}}
       @keyframes gHallCore{0%,100%{filter:drop-shadow(0 20px 38px rgba(0,0,0,.5));scale:1}50%{filter:drop-shadow(0 20px 48px rgba(86,235,161,.20));scale:1.035}}
@@ -108,16 +109,16 @@
     section.innerHTML = `
       <div class="section-head reveal">
         <div class="eyebrow">One Guild · Two Ways To Play</div>
-        <h2>เจอคนใน Hall<br>แล้วออกไป <span class="shine">ตั้งตี้</span></h2>
-        <p>Guild X มี 2 พื้นที่ที่ทำหน้าที่ไม่เหมือนกัน — ห้องโถงมีไว้เจอคน แลก Source และหาเพื่อนร่วมทาง ส่วน Party ใน XTY มีไว้เลือกคน 2–5 คน แล้วเอาภารกิจออกไปเกิดในชีวิตจริง</p>
+        <h2>เจอคนใน Hall<br>แล้วไป <span class="shine">ทำด้วยกัน</span></h2>
+        <p>คุยกันในห้องโถง แล้วเปิดสมุดเล่มเดียวกันทำต่อทุกวัน หรือหยิบภารกิจจากกระดานไปลองได้เลย</p>
       </div>
       <div class="guild-dual-grid">
         <article class="guild-world hall-world reveal">
           <div class="guild-world-copy">
             <div class="guild-world-kicker">Guild Hall · Discord</div>
-            <h3>เจอคน<br><span class="shine">ก่อนตั้งตี้</span></h3>
+            <h3>เจอคน<br><span class="shine">ที่ทำต่อกันได้</span></h3>
             <p>เข้าห้องโถงเพื่อถาม แชร์ Source ขอ feedback หรือหาอีก Path ที่ชิ้นงานของคุณยังขาด ไม่ต้องมีทีมมาก่อน — Hall คือที่ที่คนในบ้านมาเจอกัน</p>
-            <div class="guild-world-points"><span>4 Paths</span><span>Source</span><span>Feedback</span><span>หา Party</span></div>
+            <div class="guild-world-points"><span>4 Paths</span><span>Source</span><span>Feedback</span><span>หาเพื่อนทำ</span></div>
             <div class="actions"><a class="btn primary jsGuild" href="#">เข้า Guild Hall</a></div>
           </div>
           <div class="guild-world-art guild-motion-stage" aria-hidden="true">
@@ -132,21 +133,20 @@
         </article>
         <article class="guild-world party-world reveal delay1">
           <div class="guild-world-copy">
-            <div class="guild-world-kicker">Party · XTY</div>
-            <h3>ตั้งภารกิจ<br><span class="shine">แล้วออกไปทำ</span></h3>
-            <p>ตั้งตี้ 2–5 คน กำหนดว่าอะไรถึงนับเป็น Commit แล้วออกไปเล่นในชีวิตจริง จะเปิดเป็น Public Party ให้คนอื่นมาเจอ หรือใช้รหัสชวนเฉพาะคนก็ได้</p>
-            <div class="guild-world-points"><span>2–5 คน</span><span>Public Party</span><span>Commit</span><span>Message</span><span>React</span></div>
-            <span class="public-badge"><i></i> PUBLIC PARTY · เปิดให้คนเจอได้</span>
-            <div class="actions"><a class="btn gold" href="/xty/?view=public&from=guild">เปิด Mission Board</a><a class="pill" href="/xty/new/?visibility=public&from=guild">+ ตั้งภารกิจ</a></div>
+            <div class="guild-world-kicker">Together · TeamBook</div>
+            <h3>เปิดสมุด<br><span class="shine">แล้วทำด้วยกัน</span></h3>
+            <p>ชวนเพื่อนเข้าสมุดเล่มเดียวกันด้วยรหัส แต่ละคนเลือกสิ่งที่อยากทำเอง แล้วกลับมาลงชื่อทุกวัน</p>
+            <div class="guild-world-points"><span>ชวนด้วยรหัส</span><span>เลือกเองได้</span><span>ลงชื่อทุกวัน</span></div>
+            <div class="actions"><a class="btn gold" href="https://teambook.me/" target="_blank" rel="noopener">เปิด TeamBook</a><a class="pill" href="#party">ดูกระดานภารกิจ</a></div>
           </div>
           <div class="guild-world-art guild-motion-stage" aria-hidden="true">
             <img class="party-dust" loading="lazy" src="/guild/assets/extras/emerald_clover_dust_swirl_overlay.webp" alt="">
             <img class="party-sigil" loading="lazy" src="/guild/assets/extras/radiant_golden_x_energy_sigil.webp" alt="">
             <img class="party-x" loading="lazy" src="/guild/assets/guild-x-mark.webp" alt="">
-            <img class="party-pet pet-pig" loading="lazy" src="/xty/assets/pets/starter-pig.webp" alt="">
-            <img class="party-pet pet-dog" loading="lazy" src="/xty/assets/pets/starter-dog.webp" alt="">
-            <img class="party-pet pet-crow" loading="lazy" src="/xty/assets/pets/starter-crow.webp" alt="">
-            <img class="party-pet pet-chicken" loading="lazy" src="/xty/assets/pets/starter-chicken.webp" alt="">
+            <img class="party-pet pet-pig" loading="lazy" src="/guild/assets/pig.webp" alt="">
+            <img class="party-pet pet-dog" loading="lazy" src="/guild/assets/chicken.webp" alt="">
+            <img class="party-pet pet-crow" loading="lazy" src="/guild/assets/dog.webp" alt="">
+            <img class="party-pet pet-chicken" loading="lazy" src="/guild/assets/crow.webp" alt="">
           </div>
         </article>
       </div>`;
@@ -168,19 +168,18 @@
           <img class="mb-trail-s" loading="lazy" src="/guild/assets/trail-silver.webp" alt="">
         </div>
         <div class="mission-copy">
-          <div class="eyebrow">Mission Board · XTY</div>
-          <h2>ภารกิจไม่ต้องอยู่ในแชต<br><span class="shine">เอามันออกไปทำจริง</span></h2>
-          <p>หัวตี้ตั้งเรื่องอะไรก็ได้ ตั้งกติกาว่าแค่ไหนถึงนับว่า Commit แล้วเลือกว่าจะปักเป็น Public Party หรือส่งรหัสให้คนที่อยากชวนโดยตรง เป้าหมายคือคุยน้อยลง แต่ทำบางอย่างร่วมกันได้จริง</p>
-          <div class="mission-flow"><span>ตั้งภารกิจ</span><span>เลือก 2–5 คน</span><span>ออกไปทำจริง</span><span>COMMIT</span><span>MESSAGE เมื่อจำเป็น</span><span>REACT ได้เต็มที่</span></div>
+          <div class="eyebrow">Quest Board</div>
+          <h2>หยิบไปหนึ่งภารกิจ<br><span class="shine">ได้ของจริงกลับมา</span></h2>
+          <p>ทุกใบเปิดทำได้เลย ไม่ต้องสมัคร ทำเสร็จแล้วเอามาอวดหรือขอ feedback ใน Guild Hall</p>
         </div>
-        <div class="mission-board" aria-label="ตัวอย่างภารกิจที่ใช้ XTY ได้">
-          <article class="mission-card"><div class="mission-pin"></div><span class="mission-type">EXAMPLE · BUILD</span><h3>ทำโปรเจกต์ให้จบ</h3><p>เอางานค้างหนึ่งชิ้นมาตั้งกติกา แล้ว Commit ทุกครั้งที่ส่งของจริง ไม่ต้องเฝ้าแชตทั้งวัน</p><div class="mission-meta"><span>เหมาะกับ <b>MAKER + TASTER</b></span><span>2–5 คน</span></div></article>
-          <article class="mission-card"><div class="mission-pin"></div><span class="mission-type">EXAMPLE · MOVE</span><h3>ออกไปขยับด้วยกัน</h3><p>เดิน วิ่ง ตีแบด หรืออะไรก็ได้ที่ชีวิตจริงเป็นสนามเกม ทำแล้วกลับมากด Commit ให้ตี้เห็น</p><div class="mission-meta"><span>จาก Xircle ก็ส่งมาตั้งตี้ได้</span><span>2–5 คน</span></div></article>
-          <article class="mission-card"><div class="mission-pin"></div><span class="mission-type">EXAMPLE · LEARN</span><h3>เรียนหรือทดลอง 7 วัน</h3><p>ตั้งกติกาเล็กพอที่จะทำซ้ำ แชร์สิ่งจำเป็นเท่านั้น แล้วดูว่าคนในตี้พากันไปได้ไกลแค่ไหน</p><div class="mission-meta"><span><b>THINKER + KEEPER</b></span><span>Public ได้</span></div></article>
+        <div class="mission-board">
+          <a class="mission-card" href="/classroom/free-ai.html"><span class="mission-pin"></span><span class="mission-type">LEARN</span><h3>ทำซอสขวดแรก</h3><p>ให้ AI สัมภาษณ์เรื่องที่คุณรู้ดี แล้วเก็บเป็นไฟล์ที่ AI ทุกตัวอ่านต่อได้</p><span class="mission-meta"><span>ราว <b>10 นาที</b></span><b>เริ่มทำ →</b></span></a>
+          <a class="mission-card" href="/core7/play/"><span class="mission-pin"></span><span class="mission-type">PLAY</span><h3>ท้าเพื่อนเล่น CORE7</h3><p>เลือก 7 ใบ เปิดพร้อมกัน อ่านเกมและอ่านคน ซ้อมกับบอทก่อน หรือสร้างห้องส่งรหัสให้เพื่อน</p><span class="mission-meta"><span><b>1–2 คน</b></span><b>เล่นเลย →</b></span></a>
+          <a class="mission-card" href="/xvisor/studio/"><span class="mission-pin"></span><span class="mission-type">MAKE</span><h3>รูปเดียว เป็นคลิป</h3><p>เลือกรูป 1–3 รูป เล่าด้วยคำของตัวเอง ได้คลิปแนวตั้งฉบับร่าง 15–30 วินาที</p><span class="mission-meta"><span>รูปอยู่ใน <b>เครื่องคุณ</b></span><b>ทำคลิป →</b></span></a>
         </div>
         <div class="mission-cta">
-          <div class="mission-cta-copy"><b>อยากรับภารกิจ ไม่ต้องรอให้รู้จักใครก่อน</b><span>เปิด Public Parties ใน XTY เพื่อดูตี้ที่กำลังหาเพื่อน หรือเริ่มตี้ของตัวเองแล้วปักไว้ให้คนอื่นเจอ</span></div>
-          <div class="actions"><a class="btn primary" href="/xty/?view=public&from=guild">ดู Public Parties</a><a class="btn gold" href="/xty/new/?visibility=public&from=guild">+ ตั้ง Public Party</a></div>
+          <div class="mission-cta-copy"><b>อยากได้ด่านที่ยากกว่านี้</b><span>The Dungeon คือด่านท้ายของ AI ใส่ซอส ลองลงไปดูก่อนได้</span></div>
+          <div class="actions"><a class="btn primary" href="/classroom/dungeon/">ลง Dungeon</a><a class="btn gold" href="/classroom/">ดูครบ 6 บท</a></div>
         </div>
       </article>`;
     return section;
@@ -189,12 +188,12 @@
   function rewriteExistingCopy() {
     // Hero geometry is deliberately untouched. Only copy/links are reframed around Hall + Party.
     const heroActions = document.querySelector('.hero-copy .actions');
-    if (heroActions) heroActions.innerHTML = '<a class="btn primary jsGuild" href="#">เข้า Guild Hall</a><a class="btn gold" href="/xty/?view=public&from=guild">เปิด Party / XTY</a>';
+    if (heroActions) heroActions.innerHTML = '<a class="btn primary jsGuild" href="#">เข้า Guild Hall</a><a class="btn gold" href="#party">ดูกระดานภารกิจ</a>';
 
     const promises = document.querySelectorAll('.hero-copy .promise');
     if (promises.length >= 3) {
-      promises[1].innerHTML = '<b>Guild Hall</b><span>Discord · เจอคน · แชร์ Source · หา Party</span>';
-      promises[2].innerHTML = '<b>Party / XTY</b><span>ตั้งภารกิจ · Public หรือรหัส · ออกไปทำจริง</span>';
+      promises[1].innerHTML = '<b>Guild Hall</b><span>Discord · เจอคน · แชร์ Source · หาเพื่อนทำ</span>';
+      promises[2].innerHTML = '<b>Quest Board</b><span>หยิบภารกิจ · ลงมือทำ · ได้ของจริง</span>';
     }
 
     const nav = document.querySelector('.navlinks');
@@ -202,7 +201,7 @@
       const inside = nav.querySelector('a[href="#inside"]');
       if (inside) inside.textContent = 'Hall';
       if (!nav.querySelector('a[href="#party"]')) {
-        const a = document.createElement('a'); a.href = '#party'; a.textContent = 'Party';
+        const a = document.createElement('a'); a.href = '#party'; a.textContent = 'Quest';
         const hero = nav.querySelector('a[href="#hero"]'); nav.insertBefore(a, hero || null);
       }
     }
@@ -210,20 +209,20 @@
     const dock = document.querySelector('.dock');
     if (dock) {
       const pathLink = dock.querySelector('a[href="#paths"]');
-      if (pathLink) { pathLink.href = '#party'; pathLink.textContent = 'Party'; }
+      if (pathLink) { pathLink.href = '#party'; pathLink.textContent = 'Quest'; }
       const guild = dock.querySelector('.jsGuild'); if (guild) guild.textContent = 'Hall';
     }
 
     const insideHead = document.querySelector('#inside .section-head');
     if (insideHead && !insideHead.querySelector('.guild-route-note')) {
       const note = document.createElement('p'); note.className = 'guild-route-note';
-      note.innerHTML = '<strong>Hall คือที่เจอคน</strong> — ถ้าจะเอาคน 2–5 คนออกไปทำภารกิจจริง ให้ไปตั้ง Party ต่อใน XTY';
+      note.innerHTML = '<strong>ยังไม่รู้จะเริ่มอะไร</strong> หยิบภารกิจจาก <a href="#party">กระดาน</a> ไปทำก่อน แล้วค่อยเอามาคุยกัน';
       insideHead.appendChild(note);
     }
 
     const finalActions = document.querySelector('.final .actions');
-    if (finalActions && !finalActions.querySelector('a[href^="/xty/"]')) {
-      const party = document.createElement('a'); party.className = 'btn gold'; party.href = '/xty/?view=public&from=guild'; party.textContent = 'เปิด Mission Board';
+    if (finalActions && !finalActions.querySelector('a[href="#party"]')) {
+      const party = document.createElement('a'); party.className = 'btn gold'; party.href = '#party'; party.textContent = 'ดูกระดานภารกิจ';
       finalActions.appendChild(party);
     }
   }
