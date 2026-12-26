@@ -1,7 +1,7 @@
 // โต๊ะทำงานของ X-VISOR: ยอดวิวต้องบอกที่มา ไม่เดา · ยอดกับงานตรวจเปิดเฉพาะคนที่ลัคกี้ยืนยัน · ทีมไม่เห็นข้ามทีม
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { canRead, cleanCode, gained, isClip, nameFor, newCode, ownRef, postKey, readViews, refreshViews, teamRoom, tiktokViews, youtubeId, youtubeViews } from '../../api/_lib/xvisor-hub.js';
+import { canRead, cleanCode, gained, isClip, keysFor, mergeSame, nameFor, newCode, ownRef, postKey, readViews, refreshViews, teamRoom, tiktokViews, youtubeId, youtubeViews } from '../../api/_lib/xvisor-hub.js';
 import { createHandler } from '../../api/xvisor-hub.js';
 
 const tiktok = (id, n) => `<script id="__UNIVERSAL_DATA_FOR_REHYDRATION__" type="application/json">${JSON.stringify({ __DEFAULT_SCOPE__: { 'webapp.video-detail': { itemInfo: { itemStruct: { id, stats: { playCount: n }, author: { uniqueId: 'someone' } } } } } })}</script>`;
@@ -10,6 +10,14 @@ test('ลิงก์เดียวกันนับครั้งเดี�
   assert.equal(postKey('https://www.tiktok.com/@a/video/7106594312292453675?is_from_webapp=1'), postKey('https://tiktok.com/@a/video/7106594312292453675/'));
   assert.equal(postKey('https://youtu.be/jNQXAC9IVRw?si=x'), postKey('https://www.youtube.com/shorts/jNQXAC9IVRw'));
   assert.notEqual(postKey('https://www.facebook.com/watch/?v=1'), postKey('https://www.facebook.com/watch/?v=2'));
+  const one = (...urls) => assert.equal(new Set(urls.map(postKey)).size, 1, urls[0]);
+  one('https://www.instagram.com/reel/DfuhSSShJ05/', 'https://www.instagram.com/someone/reel/DfuhSSShJ05/?igsh=x', 'https://instagram.com/reels/DfuhSSShJ05', 'https://www.instagram.com/p/DfuhSSShJ05/');
+  one('https://www.tiktok.com/@a/video/7106594312292453675', 'https://m.tiktok.com/@b.c/video/7106594312292453675', 'https://www.tiktok.com/@a/photo/7106594312292453675');
+  one('https://www.facebook.com/reel/1234567890', 'https://m.facebook.com/watch/?v=1234567890', 'https://www.facebook.com/someone/videos/1234567890/');
+  one('https://www.threads.com/@a/post/DAbc123', 'https://www.threads.net/t/DAbc123');
+  // คนละคลิป และลิงก์แชร์ที่ไม่บอกว่าเป็นคลิปไหน ห้ามรวมเอง
+  const apart = ['https://www.instagram.com/reel/DfuhSSShJ05/', 'https://www.instagram.com/reel/DfuhSSShj05/', 'https://www.instagram.com/share/reel/DfuhSSShJ05/', 'https://www.instagram.com/reels/audio/123456/', 'https://www.instagram.com/reels/audio/123457/', 'https://vt.tiktok.com/ZSaaaaa/', 'https://vt.tiktok.com/ZSbbbbb/', 'https://www.facebook.com/share/r/1AbCdEf/', 'https://www.facebook.com/share/v/1AbCdEf/', 'https://www.facebook.com/permalink.php?story_fbid=1234567890&id=1'];
+  assert.equal(new Set(apart.map(postKey)).size, apart.length);
   for (const bad of ['', 'http://tiktok.com/a', 'javascript:1', 'https://a:b@tiktok.com/x']) assert.equal(postKey(bad), '');
 });
 
@@ -31,7 +39,10 @@ test('ลิงก์สั้นตามได้เฉพาะใน TikTok 
   assert.equal(await go('http://169.254.169.254/latest'), null);
   assert.equal(await go('https://evil.example/video/71065943122'), null);
   assert.equal(seen.length, 2);
-  assert.deepEqual(await go('https://www.tiktok.com/@a/video/71065943122'), { views: 7, author: 'someone', title: '' });
+  assert.deepEqual(await go('https://www.tiktok.com/@a/video/71065943122'), { views: 7, author: 'someone', title: '', key: postKey('https://www.tiktok.com/@a/video/71065943122') });
+  // หน้าคลิปเปิดไม่ได้ แต่ TikTok บอกแล้วว่าลิงก์สั้นคือคลิปไหน
+  const shut = await readViews('https://vt.tiktok.com/abc/', { fetchImpl: async url => url.includes('vt.') ? new Response('', { status: 302, headers: { location: 'https://www.tiktok.com/@a/video/71065943122' } }) : new Response('', { status: 403 }) });
+  assert.deepEqual(shut, { views: null, author: '', title: '', key: postKey('https://www.tiktok.com/@a/video/71065943122') });
   assert.equal(await readViews('https://youtu.be/jNQXAC9IVRw', { fetchImpl: async () => { throw new Error('down'); } }), null);
 });
 
@@ -52,6 +63,26 @@ test('โพสต์ที่อ่านไม่ได้ ไม่ถูก�
   const back = [], many = { async query(q, p) { if (/SET tried_at=now\(\) WHERE key IN/.test(q)) return Array.from({ length: 9 }, (_, i) => ({ key: `k${i}`, url: 'https://youtu.be/jNQXAC9IVRw' })); if (/tried_at=NULL/.test(q)) back.push(...p[0]); return []; } };
   assert.deepEqual(await refreshViews(many, { budget: 0, read: async () => null }), { looked: 4, saved: 0 });
   assert.deepEqual(back, ['k4', 'k5', 'k6', 'k7', 'k8']);
+});
+
+test('แถวเก่าที่จำด้วยรหัสแบบเดิมย้ายครั้งเดียว ลิงก์สั้นที่เปิดแล้วใช้รหัสของคลิปจริง', async () => {
+  const full = 'https://www.tiktok.com/@a/video/71065943122', short = 'https://vt.tiktok.com/abc/', reel = 'https://www.instagram.com/a/reel/DfuhSSShJ05/', asked = [];
+  const sql = { async query(q, p) { asked.push([q, p]); if (/^SELECT key,same/.test(q)) return p[0].includes(postKey(short)) ? [{ key: postKey(short), same: postKey(full) }] : []; if (/WHERE rule</.test(q)) return [{ key: 'old', url: reel }, { key: postKey(full), url: short }]; return []; } };
+  assert.deepEqual([...(await keysFor(sql, [short, full, 'x']))], [[short, postKey(full)], [full, postKey(full)], ['x', '']]);
+  await mergeSame(sql);
+  assert.deepEqual(asked.filter(([q]) => /^WITH f AS/.test(q)).map(([, p]) => p), [['old', postKey(reel)]]);
+  assert.deepEqual(asked.at(-1)[1], [[postKey(full)], 2]);
+});
+
+test('แปะคลิปเดิมด้วยลิงก์อีกแบบ ไม่นับเพิ่มและไม่เข้าคิวซ้ำ', async () => {
+  const full = 'https://www.tiktok.com/@me/video/71065943122';
+  const w = world({ read: async url => url.includes('vt.') ? { views: 5, author: 'me', title: '', key: postKey(full) } : { views: 5, author: 'me', title: '' } });
+  await w.call({ action: 'post', url: full });
+  let r = await w.call({ action: 'post', url: 'https://vt.tiktok.com/abc/' }); assert.deepEqual([r.ok, r.views.posts.length, w.queue.length], [true, 1, 1]);
+  await w.call({ action: 'post', url: 'https://www.instagram.com/reel/DfuhSSShJ05/' });
+  r = await w.call({ action: 'post', url: 'https://www.instagram.com/me/reel/DfuhSSShJ05/' }); assert.deepEqual([r.ok, r.views.posts.length, w.queue.length], [true, 2, 2]);
+  const other = world({ user: { id: 'u2', displayName: 'อื่น' }, read: async () => ({ views: 5, author: 'me', title: '', key: postKey(full) }) }); other.posts.push(...w.posts);
+  assert.equal((await other.call({ action: 'post', url: 'https://vt.tiktok.com/zzz/' })).error, 'POST_TAKEN');
 });
 
 test('รหัสชวนทีมเดายาก และพิมพ์เล็กหรือเว้นวรรคก็เข้าได้', () => {
@@ -167,6 +198,6 @@ test('TikTok ที่ไม่เปิดยอดให้อ่าน: เ�
 
 test('ชื่อช่องของคลิปที่ซ่อนยอด: เชื่อเฉพาะตอนที่ TikTok พาไปเอง พิมพ์ชื่อช่องลงในลิงก์เองไม่ได้', async () => {
   const hidden = async url => url.includes('vt.') ? new Response('', { status: 302, headers: { location: 'https://www.tiktok.com/@mine/video/71065943122' } }) : new Response('<html>');
-  assert.deepEqual(await readViews('https://vt.tiktok.com/abc/', { fetchImpl: hidden }), { views: null, author: 'mine', title: '' });
+  assert.deepEqual(await readViews('https://vt.tiktok.com/abc/', { fetchImpl: hidden }), { views: null, author: 'mine', title: '', key: postKey('https://www.tiktok.com/@mine/video/71065943122') });
   assert.equal(await readViews('https://www.tiktok.com/@mine/video/71065943122', { fetchImpl: hidden }), null);
 });

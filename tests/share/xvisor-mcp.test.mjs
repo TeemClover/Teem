@@ -40,6 +40,7 @@ function world(user = { id: 'u1', displayName: 'ศรี', memberNo: 'MY-1' }) 
     if (/^INSERT INTO mc_xvisor_posts/.test(q)) { for (const x of JSON.parse(p[0])) if (!w.posts.some(y => y.key === x.key)) w.posts.push({ ...x, reported_at: x.at, source: '' }); return []; }
     if (/^WITH p AS \(UPDATE mc_xvisor_posts SET views/.test(q)) { Object.assign(w.posts.find(x => x.key === p[0]), { views: p[1], source: p[2] }); return []; }
     if (/mc_xvisor_post_views|mc_xvisor_stats/.test(q)) return [];
+    if (/^SELECT key,url FROM mc_xvisor_posts WHERE rule<|^SELECT key,same FROM mc_xvisor_post_keys/.test(q)) return []; // tested in xvisor-hub
     throw new Error('unexpected query ' + q);
   } };
   const handler = createHandler({ connect: () => sql, userOf: async () => w.user, ensure: async () => {}, read: async () => ({ views: 1234, author: 'me', title: 'คลิปแรก' }), fetchImpl: async () => { throw new Error('no network'); } });
