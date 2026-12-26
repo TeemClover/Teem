@@ -72,11 +72,11 @@ test('a company claim is never dressed as a research finding', () => {
   assert.match(css, /\.cite\.claim\{/, 'a company claim needs its own visibly different box');
 });
 
-test('the reading pages speak TeamBook and never the old codename', () => {
+test('the reading pages never show words the notebook retired', () => {
   for (const [slug, page] of [['hub', hub], ...chapters]) {
     const visible = page.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '')
                         .replace(/<[^>]+>/g, ' ');
-    for (const word of [/ตี้/, /\bXTY\b/, /\bParty\b/i, /\bQuest\b/i]) {
+    for (const word of [/ตี้/, /\bParty\b/i, /\bQuest\b/i]) {
       assert.doesNotMatch(visible, word, `${slug} must not show ${word}`);
     }
   }

@@ -2,11 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   partyCoverUrl, partyImageSeqFromUrl, partyImageUrl, partyMediaToken, refreshPartyMediaCookie,
 } from '../api/_lib/xty-image.js';
 
-const ROOT = new URL('..', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
 test('private image references stay on member-gated TeamBook routes', () => {
   assert.equal(partyImageUrl('1234567890', 7), '/api/teambook/party/1234567890/image/7');

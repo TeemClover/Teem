@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = new URL('..', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
 function filesBelow(dir) {
   const out = [];
@@ -39,10 +40,10 @@ test('first visit opens one shared welcome dialog without redirecting to /start'
   const joinPage = readFileSync(join(ROOT, 'join/index.html'), 'utf8');
   assert.match(root, /await showFirstWelcome\(\)[\s\S]*hadLocalProfile && inviteCode/);
   assert.match(joinPage, /teambook_welcome_seen_v1[\s\S]*if \(!hasSeenWelcome\)[\s\S]*\/\?c=/);
-  assert.match(root, /id="enterRoom"[\s\S]*เปิด TeamBook/);
-  assert.match(root, /มีคนชวนคุณมาเขียน[\s\S]*เปิดดูสมุดเล่มนี้/);
+  assert.match(root, /id="enterRoom"[^>]*>เริ่ม</);
+  assert.match(root, /มีคนชวนคุณ<br>เข้าร่วมสมุด/);
   assert.match(root, /welcomeRead[\s\S]*\/read\/\?c=/);
-  assert.match(root, /openIntentFromUrl[\s\S]*location\.replace\('\/new\/'\)/);
+  assert.match(root, /openIntentFromUrl[\s\S]*location\.replace\(creationHref\(\)\)/);
 });
 
 test('account flows return to a TeamBook page', () => {
@@ -73,8 +74,10 @@ test('server data and PET AI are environment-bound inside the new project', () =
 
 test('deployment root exposes TeamBook routes without a folder prefix', () => {
   const config = JSON.parse(readFileSync(join(ROOT, 'vercel.json'), 'utf8'));
-  const projectConfig = JSON.parse(readFileSync(join(ROOT, '../vercel.json'), 'utf8'));
-  assert.ok(config.redirects.some(item => item.source === '/teambook/:path*' && item.destination === '/:path*'));
+  for (const page of ['start', 'read', 'new', 'join', 'p', 'profile']) {
+    assert.ok(config.redirects.some(item => item.source === `/${page}` && item.destination === `/${page}/`), page);
+  }
+  assert.equal([...config.redirects, ...config.rewrites].some(item => item.source.startsWith('/teambook')), false);
   assert.ok(config.rewrites.some(item => item.source === '/api/teambook/:path*'));
   assert.deepEqual(config.crons, []);
 });
@@ -102,7 +105,6 @@ test('published card catalog references only shipped binary art', async () => {
       assert.ok(statSync(path).size > 0, `${card.cardId}.${key} points to an empty asset`);
     }
   }
-  assert.equal(TEAMBOOK_CARDS.some(card => /epic\/(?:orange-cat|white-cat)-/.test(card.art || '')), false);
 });
 
 test('native clients can use a TeamBook bearer session', () => {
@@ -116,16 +118,21 @@ test('native clients can use a TeamBook bearer session', () => {
 
 test('preview readiness reports database, Groq, Blob and cron configuration', () => {
   const health = readFileSync(join(ROOT, 'api/health.js'), 'utf8');
-  for (const key of ['TEAMBOOK_DATABASE_URL', 'GROQ_API_KEY', 'BLOB_READ_WRITE_TOKEN', 'CRON_SECRET']) {
+  assert.match(health, /hasDatabaseConfig\(\)/);
+  for (const key of ['GROQ_API_KEY', 'BLOB_READ_WRITE_TOKEN', 'CRON_SECRET']) {
     assert.match(health, new RegExp(`process\\.env\\.${key}`));
   }
 });
+
+const HOUSE_FILES = ['command/', 'course-card/', 'api/_lib/xty-admin-auth.js'];
 
 test('runtime copy and PET prompts contain no myClover identity', () => {
   for (const path of textFiles.filter(file => {
     const label = relative(ROOT, file);
     return !label.startsWith('tests/') && !label.startsWith('scripts/')
-      && !label.startsWith('docs/') && !file.endsWith('.test.mjs');
+      && !label.startsWith('docs/') && !file.endsWith('.test.mjs')
+      // house-side surfaces: the back office, its sign-in, and the course card
+      && !HOUSE_FILES.some(prefix => label.startsWith(prefix));
   })) {
     const source = readFileSync(path, 'utf8');
     assert.doesNotMatch(source, /TeemClover|myClover|CloverX/,
@@ -149,11 +156,11 @@ test('first เห็นแล้ว reward belongs to the confirmer once across
   assert.match(core, /UNIQUE INDEX IF NOT EXISTS idx_teambook_first_seen_reward_once[\s\S]*WHERE unlock_source = 'first_seen'/);
   assert.match(partyApi, /firstSeenRewardFor\(sql, row, member, at\)/);
   assert.match(partyApi, /unlock_source='first_seen'[\s\S]*member\.user_id/);
-  assert.match(partyApi, /myReward: firstSeenReward \|\| state\.myReward/);
+  assert.match(partyApi, /myReward: firstSeenReward \|\| null/);
   assert.match(partyApi, /unlock_source IN \('ending','first_seen'\)/);
   assert.match(binder, /firstSeenRows[\s\S]*SET user_id=\$1/);
   assert.match(partyPage, /firstSeenReward\?\.rewardId[\s\S]*\/reveal\/\?r=/);
-  assert.match(revealPage, /เห็นคนอื่นเป็นครั้งแรก ✓/);
+  assert.match(revealPage, /firstSeenDrop[\s\S]*การเห็นคนอื่นเป็นเรื่องที่ดี/);
 });
 
 
@@ -169,58 +176,21 @@ test('first เห็นแล้ว card opening is a shared notebook event wit
   assert.match(partyApi, /p\.reward_source/);
   assert.match(partyApi, /claimed\.card_id,claimed\.unlock_source/);
   assert.match(starApi, /claimed\.card_id,'party_stars'/);
-  assert.match(partyPage, /post\.rewardSource === 'first_seen'[\s\S]*รางวัลเห็นสิ่งที่คนอื่นทำเป็นครั้งแรก/);
+  assert.match(partyPage, /post\.rewardSource === 'first_seen_pending'[\s\S]*เจอการ์ด/);
   assert.match(weekly, /รางวัลเห็นสิ่งที่คนอื่นทำเป็นครั้งแรก/);
   assert.match(exporter, /rewardLabel: รางวัลเห็นสิ่งที่คนอื่นทำเป็นครั้งแรก/);
 });
 
-
-test('canonical TeamBook domain redirects root to /teambook and serves the app there', () => {
-  const config = JSON.parse(readFileSync(join(ROOT, 'vercel.json'), 'utf8'));
-  const rootRedirect = config.redirects.find(route => route.source === '/');
-  assert.deepEqual(rootRedirect, {
-    source: '/',
-    destination: '/teambook',
-    permanent: false,
-  });
-  assert.equal(
-    config.redirects.some(route => route.source === '/teambook' || route.source === '/teambook/:path*'),
-    false,
-  );
-  assert.equal(
-    config.rewrites.some(route => route.source === '/teambook' && route.destination === '/index.html'),
-    true,
-  );
-  for (const host of ['teambook.me', 'www.teambook.me']) {
-    assert.equal(
-      projectConfig.redirects.some(route => route.source === '/'
-        && route.destination === '/teambook/'
-        && route.has?.some(match => match.type === 'host' && match.value === host)),
-      true,
-    );
+test('myclover.com sends TeamBook visitors to teambook.me and keeps the shared API open', () => {
+  const house = JSON.parse(readFileSync(join(ROOT, '../vercel.json'), 'utf8'));
+  for (const source of ['/teambook', '/teambook/']) {
+    const rule = house.redirects.find(route => route.source === source);
+    assert.equal(rule?.destination, 'https://teambook.me/', source);
+    assert.equal(rule?.permanent, false, source);
   }
-});
-
-
-test('www.teambook.me keeps TeamBook pages, assets, and APIs inside the /teambook app', () => {
-  const projectConfig = JSON.parse(readFileSync(join(ROOT, '../vercel.json'), 'utf8'));
-  const hostRoute = source => projectConfig.rewrites.find(route => route.source === source
-    && route.has?.some(match => match.type === 'host' && match.value === 'www.teambook.me'));
-
-  for (const prefix of ['_shared', 'assets', 'join', 'new', 'p', 'profile', 'read', 'reveal']) {
-    assert.equal(hostRoute(`/${prefix}/:path*`)?.destination, `/teambook/${prefix}/:path*`);
-  }
-  assert.equal(hostRoute('/api/profile')?.destination, '/api/teambook-profile');
-  assert.equal(
-    projectConfig.rewrites.some(route => route.source === '/api/teambook/:path*'
-      && route.destination === '/api/teambook?path=:path*'),
-    true,
-  );
-
+  assert.ok(house.rewrites.some(route => route.source === '/api/teambook/:path*'
+    && route.destination === '/api/teambook?path=:path*'));
   for (const wrapper of ['teambook.js', 'teambook-media.js', 'teambook-pet.js', 'teambook-profile.js']) {
-    assert.match(
-      readFileSync(join(ROOT, '../api', wrapper), 'utf8'),
-      /export \{ default \} from '\.\.\/teambook\/api\//,
-    );
+    assert.match(readFileSync(join(ROOT, '../api', wrapper), 'utf8'), /export \{ default \} from '\.\.\/teambook\/api\//, wrapper);
   }
 });

@@ -2,13 +2,18 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { globSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+// Paths below are relative to the TeamBook folder, wherever the runner was started.
+process.chdir(fileURLToPath(new URL('..', import.meta.url)));
 
 /* The TeamBook vocabulary used to live only in language.js, which rewrote the
    DOM at runtime. The words are baked into the source now, and this is what
    stops them creeping back: anything a person can read on the /xty surface has
    to already be TeamBook before a browser touches it. */
 
-const HTML = globSync('**/*.html').sort();
+// command/ is the private back office: operators read the stored event names there.
+const HTML = globSync('**/*.html').filter(file => !file.startsWith('command/')).sort();
 const MODULES = globSync('_shared/*.js')
   .filter(file => !file.endsWith('language.js') && !file.endsWith('.test.mjs'))
   .sort();
@@ -17,12 +22,12 @@ const MODULES = globSync('_shared/*.js')
    file that has to keep the old words written down. */
 
 const BANNED = [
-  [/ตี้/, 'ตี้ — TeamBook says สมุด'],
+  [/(?<!เ)ตี้(?!ย)/, 'ตี้ — TeamBook says สมุด'],
   [/\bXTY\b/, 'XTY is an internal codename, never public copy'],
   [/\bCommit(?:ted|s)?\b/i, 'Commit — TeamBook says ลงชื่อ'],
   [/\bConfirm(?:ed|s)?\b/i, 'Confirm — TeamBook says เห็นแล้ว'],
   [/\bQuest\b/i, 'Quest — TeamBook says เล่ม'],
-  [/\bParty\b/i, 'Party — TeamBook says สมุด'],
+  [/(?<!first-)\bParty\b(?! Log)/i, 'Party — TeamBook says สมุด'],
 ];
 
 function markupText(html) {

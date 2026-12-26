@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = new URL('..', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const home = readFileSync(join(ROOT, 'index.html'), 'utf8');
 const lobby = readFileSync(join(ROOT, 'public/index.html'), 'utf8');
 const publicHome = readFileSync(join(ROOT, '_shared/home-public-v15.js'), 'utf8');

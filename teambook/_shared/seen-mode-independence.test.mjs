@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = new URL('..', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const trustSeen = readFileSync(join(ROOT, '_shared/trust-seen.js'), 'utf8');
 const firstReceived = readFileSync(join(ROOT, '_shared/first-received-seen.js'), 'utf8');
 const publicSeen = readFileSync(join(ROOT, 'api/teambook-public-seen.js'), 'utf8');

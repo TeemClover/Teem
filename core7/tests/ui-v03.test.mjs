@@ -8,7 +8,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = path => readFileSync(resolve(root, path), 'utf8');
 
 test('match result waits for the final round reveal and uses clear player copy', () => {
-  const source = read('js/match-ui.js');
+  const source = read('js/match-ui-legacy.js');
   assert.match(source, /scheduleFinish\(inReveal\)/);
   assert.match(source, /justRevealed \? 2800 : 1800/);
   assert.match(source, /YOU WIN/);
@@ -16,7 +16,7 @@ test('match result waits for the final round reveal and uses clear player copy',
 });
 
 test('wide match layout can toggle Discard and recent discarded card stays visible', () => {
-  const ui = read('js/match-ui.js');
+  const ui = read('js/match-ui-legacy.js');
   const css = read('css/core7.css');
   assert.match(ui, /class="history-rail"/);
   assert.match(ui, /id="roundDiscard"/);
@@ -40,7 +40,7 @@ test('play landing page contains a live public lobby with refresh and join', () 
 });
 
 test('match table teaches public rules and counts revealed colors for both sides', () => {
-  const ui = read('js/match-ui.js');
+  const ui = read('js/match-ui-legacy.js');
   const css = read('css/core7.css');
   assert.match(ui, /🔴 &gt; 🟢 &gt; 🔵 &gt; 🔴/);
   assert.doesNotMatch(ui, /id="ruleArrow"/);
@@ -53,13 +53,13 @@ test('match table teaches public rules and counts revealed colors for both sides
 });
 
 test('cards support an upward fling with sound and immediate lock', () => {
-  const ui = read('js/match-ui.js');
-  const audio = read('js/audio.js');
-  assert.match(ui, /pointerup/);
-  assert.match(ui, /event\.clientY - startY <= -58/);
-  assert.match(ui, /type: 'lock_choice'/);
-  assert.match(ui, /playSfx\('fling'\)/);
-  assert.match(audio, /fling:/);
+  const table = read('js/match-ui-legacy.js');
+  const physical = read('js/match-ui.js');
+  assert.match(table, /pointerup/);
+  assert.match(table, /const dy = event\.clientY - startY/);
+  assert.match(table, /type: 'lock_choice'/);
+  assert.match(physical, /playSfx\('fling'\)/);
+  assert.match(read('js/audio.js'), /fling:/);
 });
 
 test('timeline aligns both sides and puts dashed discards underneath', () => {
@@ -73,19 +73,19 @@ test('timeline aligns both sides and puts dashed discards underneath', () => {
 
 test('CORE7 logo returns to game home except from the game home itself', () => {
   const ui = read('js/ui.js');
-  assert.match(ui, /const logoHref = onCore7Home \? '\/' : '\/core7\/'/);
+  assert.match(ui, /const logoHref = onCore7Home \? '\/hall\.html#quest' : '\/core7\/'/);
   assert.match(ui, /class="logo" href="\$\{logoHref\}"/);
 });
 
 test('English rules retain the static rules overview image', () => {
   const rules = read('rules/index.html');
-  assert.match(rules, /id="en"[\s\S]*core7-rules-overview\.webp/);
-  assert.match(rules, /FINAL GRAY|Final Gray/);
-  assert.doesNotMatch(rules, /fewer GRAY cards/);
+  assert.match(rules, /id="en"[\s\S]*core7-rule\.webp/);
+  assert.match(rules, /Final Silver/);
+  assert.doesNotMatch(rules, /\bGRAY\b/);
 });
 
 test('small hand cards use artwork with an English-only label and color fallback', () => {
-  const ui = read('js/match-ui.js');
+  const ui = read('js/match-ui-legacy.js');
   const css = read('css/core7.css');
   assert.match(ui, /cardArtHref\(c\.cardId\)/);
   assert.match(ui, /class="hand-card-name"/);
@@ -112,7 +112,7 @@ test('blue text emoji stays a plain circle while card icon stays a water drop', 
 });
 
 test('match table has an expandable Rules control opposite Discard', () => {
-  const ui = read('js/match-ui.js');
+  const ui = read('js/match-ui-legacy.js');
   const css = read('css/core7.css');
   assert.match(ui, /id="rulesBtn"/);
   assert.match(ui, /id="rulesPopover"/);
@@ -123,7 +123,7 @@ test('match table has an expandable Rules control opposite Discard', () => {
 
 test('card back uses the real standard-size CORE7 asset', () => {
   const art = read('js/art.js');
-  assert.match(art, /card-back-core7\.png/);
+  assert.match(art, /\/core7\/assets\/myclover-back\.webp/);
   assert.match(art, /height = Math\.round\(width \* 1\.4\)/);
   assert.match(art, /หลังการ์ด myClover CORE7/);
 });
@@ -131,12 +131,12 @@ test('card back uses the real standard-size CORE7 asset', () => {
 test('landing and tutorial use one optimized rules overview WebP', () => {
   const landing = read('index.html');
   const tutorial = read('tutorial/index.html');
-  assert.match(landing, /core7-rules-overview\.webp/);
+  assert.match(landing, /core7-rule\.webp/);
   assert.doesNotMatch(landing, /colorCycleSVG/);
   assert.doesNotMatch(landing, /cyc-node/);
   assert.match(tutorial, /id="ruleVisual"/);
-  assert.match(tutorial, /core7-rules-overview\.webp/);
-  assert.match(tutorial, /visual: true/);
+  assert.match(tutorial, /core7-rule\.webp/);
+  assert.match(tutorial, /visual: ?true/);
 });
 
 test('landing rules card starts face-down and flips both ways accessibly', () => {
@@ -144,9 +144,9 @@ test('landing rules card starts face-down and flips both ways accessibly', () =>
   const audio = read('js/audio.js');
   assert.match(landing, /id="rulesFlip"/);
   assert.match(landing, /aria-pressed="false"/);
-  assert.match(landing, /card-back-core7\.webp/);
+  assert.match(landing, /\/core7\/assets\/myclover-back\.webp/);
   assert.match(landing, /classList\.toggle\('is-flipped'\)/);
-  assert.match(landing, /Tap to flip back/);
+  assert.match(landing, /rulesFlipHint\.textContent = open/);
   assert.match(landing, /playCardFlip\(!open\)/);
   assert.match(landing, /rules-flip-face\.rules\{transform:rotateY\(180deg\)\}/);
   assert.doesNotMatch(landing, /rules-flip-face\.rules\{[^}]*padding/);
@@ -167,7 +167,7 @@ test('about page keeps Four Roots lore separate from gameplay', () => {
   assert.match(about, /RED<\/span><h3>BODY/);
   assert.match(about, /BLUE<\/span><h3>MIND/);
   assert.match(about, /GREEN<\/span><h3>SOUL/);
-  assert.match(about, /GRAY<\/span><h3>CRAFT/);
+  assert.match(about, /SILVER<\/span><h3>CRAFT/);
   assert.match(about, /ไม่ใช่กติกาที่ต้องจำ/);
 });
 

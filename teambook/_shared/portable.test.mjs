@@ -37,6 +37,8 @@ function clickableLinks(html) {
 test('no TeamBook page links a player back off the domain they are playing on', () => {
   const offenders = [];
   for (const path of pages(TeamBook)) {
+    // The private back office lists the other houses on purpose; players never open it.
+    if (path.slice(TeamBook.length + 1).startsWith('command/')) continue;
     for (const url of clickableLinks(readFileSync(path, 'utf8'))) {
       if (/myclover\.com|teambook\.me/i.test(url)) {
         offenders.push(`${path.slice(TeamBook.length + 1)} → ${url}`);

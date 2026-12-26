@@ -7,16 +7,16 @@ import { readFileSync } from 'node:fs';
    onto a signature. These hold the links in that chain that are easy to
    break from one end without noticing at the other. */
 
-const core = readFileSync('api/_lib/core.js', 'utf8');
-const create = readFileSync('api/_lib/xty-create-v2.js', 'utf8');
-const join = readFileSync('api/_lib/xty-join-v2.js', 'utf8');
-const route = readFileSync('api/teambook/[...path].js', 'utf8');
-const newPage = readFileSync('new/index.html', 'utf8');
-const joinPage = readFileSync('join/index.html', 'utf8');
-const memberActions = readFileSync('api/_lib/xty-member-actions-v2.js', 'utf8');
-const partyPage = readFileSync('p/index.html', 'utf8');
-const publicList = readFileSync('api/teambook-public-list-v13.js', 'utf8');
-const homePublic = readFileSync('_shared/home-public-v15.js', 'utf8');
+const core = readFileSync(new URL('../api/_lib/core.js', import.meta.url), 'utf8');
+const create = readFileSync(new URL('../api/_lib/xty-create-v2.js', import.meta.url), 'utf8');
+const join = readFileSync(new URL('../api/_lib/xty-join-v2.js', import.meta.url), 'utf8');
+const route = readFileSync(new URL('../api/teambook/[...path].js', import.meta.url), 'utf8');
+const newPage = readFileSync(new URL('../new/index.html', import.meta.url), 'utf8');
+const joinPage = readFileSync(new URL('../join/index.html', import.meta.url), 'utf8');
+const memberActions = readFileSync(new URL('../api/_lib/xty-member-actions-v2.js', import.meta.url), 'utf8');
+const partyPage = readFileSync(new URL('../p/index.html', import.meta.url), 'utf8');
+const publicList = readFileSync(new URL('../api/teambook-public-list-v13.js', import.meta.url), 'utf8');
+const homePublic = readFileSync(new URL('../_shared/home-public-v15.js', import.meta.url), 'utf8');
 
 test('the columns the feature needs all exist', () => {
   for (const column of ['activity_mode', 'shared_activity_description', 'shared_activity_color']) {

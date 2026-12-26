@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+// Paths below are relative to the TeamBook folder, wherever the runner was started.
+process.chdir(fileURLToPath(new URL('..', import.meta.url)));
 
 /* The decor library is meant to be picked from by someone who was not here
    when it was built. That only works while the README describes the files

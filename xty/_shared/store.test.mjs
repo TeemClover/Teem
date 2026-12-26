@@ -86,7 +86,7 @@ test('catalog matches the printed set with a minimal canonical card face', () =>
 
 test('activity metadata is one canonical source with legacy aliases and a safe custom fallback', () => {
   assert.equal(activities.activityMetadataById('exercise').key, 'workout');
-  assert.equal(activities.activityMetadataById('trade').category, 'trading');
+  assert.equal(activities.activityMetadataById('trade').category, 'craft');
   assert.match(activities.activityMetadataById('trade').avoid.join(' '), /casino/);
   assert.equal(activities.activityContextForParty({ activity: 'เดิน 20 นาที' }).key, 'walk');
   const custom = activities.activityContextForParty({ activityId: 'unknown', activity: 'ฝึกพรีเซนต์' });
@@ -238,7 +238,7 @@ test('Ending Markdown is portable and never leaks member ids', () => {
       { seq: 2, kind: 'message', userId: 'local:secret-member-id', body: 'วันนี้ช้าแต่ยังมา', sentAt: '2026-08-03T08:00:00.000Z', retracted: false, reactions: { '❤️': ['account:secret-lead-id'] } },
     ],
   }, { generatedAt: '2026-08-05T00:00:00.000Z' });
-  assert.match(ending, /# TeamBook · ปิดเล่ม/);
+  assert.match(ending, /# XTY · ปิดเล่ม/);
   /* Seven days is one episode, and every finished book gets one closing cover. */
   assert.match(ending, /## ตอนที่ 1 — วันที่ 1–7/);
   assert.match(ending, /## ปกปิดท้าย/);

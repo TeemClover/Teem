@@ -148,19 +148,13 @@ test('parties are worked on in parallel, and the liveliest ones come first', asy
     'ตี้ที่เพิ่งมีความเคลื่อนไหวต้องได้คิวก่อน เผื่อรอบถูกตัดกลางทาง');
 });
 
-test('when the time budget runs out the leftovers stay untouched for the next round', async () => {
+test('a slow model never leaves parties behind: the round has no time budget', async () => {
   reset();
-  process.env.XTY_PET_WAKE_BUDGET_MS = '100';
   state.modelDelayMs = 40;
   const out = await wake();
-  delete process.env.XTY_PET_WAKE_BUDGET_MS;
-
-  assert.ok(out.remaining > 0, 'งบเวลาน้อยขนาดนี้ต้องมีตี้เหลือ');
-  assert.equal(out.claimed + out.remaining, PARTY_COUNT, 'ตี้ที่เหลือต้องไม่ถูกจอง');
-  /* หัวใจของข้อนี้: ตี้ที่ยังไม่ได้เริ่ม ต้องไม่ถูกนับว่า "รอบนี้ทำแล้ว"
-     ไม่งั้นมันจะเงียบหายไปอีกหกชั่วโมงโดยไม่มีใครรู้ */
-  assert.equal(state.claims.size, out.claimed);
-  assert.ok(state.claims.size < PARTY_COUNT);
+  assert.equal(out.remaining, 0);
+  assert.equal(out.claimed, PARTY_COUNT);
+  assert.equal(state.claims.size, PARTY_COUNT);
 });
 
 test('a party that blows up gives its turn back instead of eating it', async () => {

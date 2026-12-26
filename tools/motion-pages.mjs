@@ -7,7 +7,7 @@
  * The house (/) links to every page, so each one is an entrance of its own. Every page
  * listed here gets the same site-wide feel from /assets/motion/ (see clover-motion.js for
  * what each profile does). Generated pages are covered through their source:
- *   compass/index.html  ← frontdoor/index.html (npm run sync:frontdoor-root); / (entry/home.html) is exempt
+ *   compass/index.html  ← frontdoor/index.html (npm run sync:frontdoor-root); / ← tour/index.html (same command)
  *   ako/kitchen/<recipe>/            ← ako/kitchen/index.html (npm run build:ako)
  *   forge/ep*                        ← tools/build.py (its head template carries the same block)
  */
@@ -23,8 +23,7 @@ const immersive = {profile: 'immersive'};
 const app = {profile: 'app'};
 
 export const MOTION_PAGES = Object.freeze({
-  // the house at /tour/ and the compass (source of /compass/). The homepage (entry/home.html → /) animates
-  // itself and carries its own prefetch rule, so it does not load this layer (see tests/motion).
+  // the house at /tour/ (also the source of the homepage) and the compass (source of /compass/).
   'tour/index.html': {profile: 'hub'},
   'frontdoor/index.html': app,
 

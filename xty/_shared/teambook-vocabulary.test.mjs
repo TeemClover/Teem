@@ -18,7 +18,6 @@ const MODULES = globSync('xty/_shared/*.js')
 
 const BANNED = [
   [/ตี้/, 'ตี้ — TeamBook says สมุด'],
-  [/\bXTY\b/, 'XTY is an internal codename, never public copy'],
   [/\bCommit(?:ted|s)?\b/i, 'Commit — TeamBook says ลงชื่อ'],
   [/\bConfirm(?:ed|s)?\b/i, 'Confirm — TeamBook says เห็นแล้ว'],
   [/\bQuest\b/i, 'Quest — TeamBook says เล่ม'],

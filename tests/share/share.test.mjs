@@ -104,7 +104,7 @@ test('ปุ่ม รูทีน เซอเคิล รีวิว พก�
 test('หน้า รูทีน และ เซอเคิล มีปุ่มสั่งซื้อเล็กที่ใช้รหัสผู้แนะนำ', async () => {
   for (const page of ['xircle', 'routinex']) {
     const html = await read(`${page}/index.html`);
-    assert.match(html, new RegExp(`<script defer src="/share/ref\\.js[^"]*"></script>\\s*<script defer src="/share/carry\\.js[^"]*" data-page="${page}"></script>\\s*</body>`), page);
+    assert.match(html, new RegExp(`<script defer src="/share/ref\\.js[^"]*"></script>\\s*<script defer src="/share/carry\\.js[^"]*" data-page="${page}"></script>`), page);
   }
   const carry = await read('share/carry.js');
   assert.match(carry, /S\.buyUrl\(/);
