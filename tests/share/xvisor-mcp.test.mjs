@@ -32,7 +32,11 @@ function world(user = { id: 'u1', displayName: 'ศรี', memberNo: 'MY-1' }) 
     if (/^SELECT ref FROM mc_xvisor_posts WHERE key=\$1/.test(q)) return w.posts.filter(x => x.key === p[0]);
     if (/^SELECT key,url,source FROM mc_xvisor_posts/.test(q)) return w.posts.filter(x => x.key === p[0] && x.ref === p[1]);
     if (/^SELECT count\(\*\)::int n FROM mc_xvisor_posts/.test(q)) return [{ n: w.posts.filter(x => x.ref === p[0]).length }];
-    if (/^SELECT key,url,platform,title.* FROM mc_xvisor_posts WHERE ref=\$1/.test(q)) return w.posts.filter(x => x.ref === p[0]).map(x => ({ ...x, views: x.views ?? null }));
+    if (/^SELECT count\(\*\) FILTER/.test(q)) { const mine = w.posts.filter(x => x.ref === p[0]); return [{ counted: mine.filter(x => x.own === 'yes').length, waiting: mine.filter(x => !x.own).length }]; }
+    if (/^SELECT 1 FROM mc_xvisor_posts WHERE own='yes'|mc_lucky_reviews/.test(q)) return [];
+    if (/^SELECT key,url,title FROM mc_xvisor_posts WHERE ref/.test(q)) return w.posts.filter(x => x.ref === p[0] && !x.own && !x.review);
+    if (/^UPDATE mc_xvisor_posts SET review/.test(q)) { for (const x of w.posts) if (p[0].includes(x.key)) x.review = p[1]; return []; }
+    if (/^SELECT p\.key,p\.url,p\.platform.* FROM mc_xvisor_posts p WHERE p\.ref=\$1/.test(q)) return w.posts.filter(x => x.ref === p[0]).map(x => ({ ...x, views: x.views ?? null, counts: x.own === 'yes' }));
     if (/^INSERT INTO mc_xvisor_posts/.test(q)) { for (const x of JSON.parse(p[0])) if (!w.posts.some(y => y.key === x.key)) w.posts.push({ ...x, reported_at: x.at, source: '' }); return []; }
     if (/^WITH p AS \(UPDATE mc_xvisor_posts SET views/.test(q)) { Object.assign(w.posts.find(x => x.key === p[0]), { views: p[1], source: p[2] }); return []; }
     if (/mc_xvisor_post_views|mc_xvisor_stats/.test(q)) return [];
@@ -114,7 +118,9 @@ test('คุยเรื่องคลิปในแชต: เพิ่มล
   const hi = (await w.rpc(key, 'initialize', { protocolVersion: '2025-06-18' })).json.result; assert.equal(hi.protocolVersion, '2025-06-18');
   assert.equal((await w.rpc(key, 'notifications/initialized', {}, null)).status, 202);
   let r = await use('add_clip', { url: 'https://youtu.be/aaaaaaaaaa0' });
-  assert.deepEqual([r.structuredContent.clips, r.structuredContent.need, r.structuredContent.totalViews, r.structuredContent.posts.length], [1, 6, 1234, 1]);
+  assert.deepEqual([r.structuredContent.clips, r.structuredContent.waiting, r.structuredContent.totalViews, r.structuredContent.posts[0].check], [0, 1, 1234, 'wait']);
+  w.posts.find(p => p.ref === ownRef('u1')).own = 'yes'; r = await use('my_clips', {}); assert.deepEqual([r.structuredContent.clips, r.structuredContent.need, r.structuredContent.waiting], [1, 6, 0]);
+  r = await use('add_clip', { url: 'https://youtu.be/aaaaaaaaaa0' });
   assert.deepEqual(JSON.parse(r.content[0].text), r.structuredContent);
   r = await use('add_clip', { url: 'https://www.instagram.com/reel/DAbcd12/' }); const ig = r.structuredContent.posts.find(p => p.platform === 'instagram'); assert.equal(typeof ig.id, 'string');
   r = await use('add_clip', { url: 'https://www.tiktok.com/@a' }); assert.equal(r.isError, true); assert.match(r.content[0].text, /หน้าช่อง/);

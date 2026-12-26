@@ -21,7 +21,7 @@ function world({ user = { id: 'u1', displayName: 'ศรี', memberNo: 'MY-2026
   const links = new Map(), hits = new Map(), sent = [], asked = [];
   const w = { user, data, links, sent, asked, names: {}, watched: {}, kept: [], pasted: {} };
   const sql = { async query(q, p = []) {
-    if (/^CREATE/.test(q)) return [];
+    if (/^(CREATE|ALTER)/.test(q)) return [];
     if (/mc_share_stat_limits/.test(q)) { const n = (hits.get(p[0]) || 0) + 1; if (n > p[1]) return []; hits.set(p[0], n); return [{ hits: n }]; }
     if (/^SELECT ref,verified/.test(q)) return links.has(p[0]) ? [links.get(p[0])] : [];
     if (/^SELECT 1 FROM mc_xvisor_links WHERE ref=\$1 AND verified AND user_id<>\$2/.test(q)) return [...links].filter(([id, r]) => r.ref === p[0] && r.verified && id !== p[1]);
@@ -31,8 +31,10 @@ function world({ user = { id: 'u1', displayName: 'ศรี', memberNo: 'MY-2026
     if (/^DELETE FROM mc_xvisor_links/.test(q)) { links.delete(p[0]); return []; }
     if (/^UPDATE mc_accounts SET display_name/.test(q)) { w.names[p[1]] = p[0]; return []; }
     if (/^INSERT INTO mc_xvisor_posts|^INSERT INTO mc_xvisor_stats|^DELETE FROM mc_xvisor_stats/.test(q)) { w.kept.push([q.slice(0, 30), p]); return []; }
-    if (/FROM mc_xvisor_posts WHERE ref=\$1\)::bigint views/.test(q)) return [{ views: '1200', uncounted: 1, asked: 2 }];
-    if (/^SELECT count\(\*\)::int n FROM mc_xvisor_posts WHERE ref=\$1/.test(q)) return [{ n: (w.pasted[p[0]] || []).length }];
+    if (/FROM mc_xvisor_posts WHERE ref=\$1 AND own<>'no'\)::bigint views/.test(q)) return [{ views: '1200', uncounted: 1, asked: 2 }];
+    if (/^SELECT count\(\*\) FILTER/.test(q)) { const mine = w.pasted[p[0]] || [], ok = mine.filter(x => x.own === 'yes').length; return [{ counted: ok, waiting: mine.length - ok }]; }
+    if (/^SELECT key,url,title FROM mc_xvisor_posts WHERE ref=\$1 AND own=''/.test(q)) return []; // the queue is tested in xvisor-hub and lucky-reviews
+    if (/^UPDATE mc_lucky_reviews SET ref=\$2 WHERE ref=\$1/.test(q)) { w.moved = p; return []; }
     if (/^UPDATE mc_xvisor_posts SET ref=\$2 WHERE ref=\$1/.test(q)) { const moved = w.pasted[p[0]] || []; delete w.pasted[p[0]]; w.pasted[p[1]] = [...(w.pasted[p[1]] || []), ...moved]; return moved; }
     throw new Error('unexpected query ' + q);
   } };
@@ -126,9 +128,9 @@ test('คำสั่งจากเว็บอื่นถูกปฏิเ�
   assert.deepEqual([r.linked, r.clips, r.unlocked, r.training], [false, 7, false, null]);
   await w.call({ action: 'link', ref: 'AAA111', machine: 'm-aabbccdd' });
   r = await w.call(ask, { origin: '' });
-  assert.deepEqual(Object.keys(r).filter(k => k !== 'headers').sort(), ['clips', 'desk', 'goal', 'linked', 'need', 'ok', 'ref', 'status', 'training', 'unlocked']);
+  assert.deepEqual(Object.keys(r).filter(k => k !== 'headers').sort(), ['clips', 'desk', 'goal', 'linked', 'need', 'ok', 'ref', 'status', 'training', 'unlocked', 'waiting']);
   assert.equal(r.unlocked, true);
-  assert.deepEqual([r.training.done, r.training.next.id], [0, 'online']);
+  assert.deepEqual([r.training.done, r.training.next.id], [0, 'meet']);
   assert.deepEqual(r.desk, { url: 'https://www.myclover.com/xvisor/me/', views: 1200, uncounted: 1, asked: 2 });
   w.watched.u1 = [{ lesson: 'online', seen: '1'.repeat(151), pct: 100, pos: 0, done_at: '2026-12-26T00:00:00Z' }];
   r = await w.call(ask, { origin: '' });
@@ -183,15 +185,17 @@ test('Apps Script: me ตอบเฉพาะคนที่ถาม ใช้
   for (const bad of [ago(-3), ago(800), 'เมื่อวาน', '2026-13-45', '']) assert.equal(of(bad), ago(0));
 });
 
-test('แปะลิงก์ไว้ก่อนลัคกี้ยืนยัน: นับเข้า 7 คลิป และย้ายตามรหัสเมื่อยืนยันแล้ว', async () => {
+test('แปะลิงก์ไว้ก่อนลัคกี้ยืนยัน: นับเมื่อทีมดูแล้ว และย้ายตามรหัสพร้อมใบตรวจ', async () => {
   const w = world({ data: inboxData(2) }), mine = ownRef('u1');
   w.pasted[mine] = Array.from({ length: 7 }, (_, i) => ({ url: `https://youtu.be/aaaaaaaaaa${i}`, platform: 'youtube', title: `ก ${i}` }));
+  const early = await w.call({ action: 'link', ref: 'AAA111' }); assert.deepEqual([early.clips, early.waiting, early.unlocked], [2, 7, false]);
+  for (const x of w.pasted[mine]) x.own = 'yes';
   const typed = await w.call({ action: 'link', ref: 'AAA111' });
   assert.deepEqual([typed.verified, typed.clips, typed.unlocked], [false, 7, true]);
   assert.equal(w.pasted[mine].length, 7); assert.equal(w.sent.length, 0); // ยังไม่รู้ว่าเป็นเจ้าของรหัส ห้ามส่งเข้าชีตในชื่อรหัสนั้น
   const sure = await w.call({ action: 'link', ref: 'AAA111', machine: 'm-aabbccdd' });
   assert.deepEqual([sure.verified, sure.clips, sure.made], [true, 7, 2]);
-  assert.equal(w.pasted.AAA111.length, 7);
+  assert.equal(w.pasted.AAA111.length, 7); assert.deepEqual(w.moved, [mine, 'AAA111']);
   const told = w.sent.filter(x => x.action === 'post'); assert.equal(told.length, 7); assert.ok(told.every(x => x.ref === 'AAA111'));
   const lucky = await w.call({ action: 'check', ref: 'AAA111', machine: 'm-aabbccdd' }, { origin: '' });
   assert.equal(lucky.unlocked, true);

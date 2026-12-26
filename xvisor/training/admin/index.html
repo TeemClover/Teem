@@ -94,12 +94,12 @@ td{color:#d5ecdf}td b{color:#fff;font-size:17px}td small{display:block;color:#a3
   const full = p => data.lessons.every(l => p.lessons[l.id]?.done);
   function paint() {
     const { lessons, people, visits } = data;
-    $('tiles').replaceChildren(...[['เข้าเรียน', people.length], ...lessons.map(l => [`ดูจบ ${l.title}`, people.filter(p => p.lessons[l.id]?.done).length]), ['ดูจบครบทุกบท', people.filter(full).length]]
+    $('tiles').replaceChildren(...[['เข้าเรียน', people.length], ...lessons.map(l => [`จบ ${l.title}`, people.filter(p => p.lessons[l.id]?.done).length]), ['ได้ดาวครบ', people.filter(full).length]]
       .map(([label, n]) => { const t = el('div', null, 'tile'); t.append(el('b', `${n} คน`), label); return t; }));
     // of the people who opened a lesson, how many played most of each part
     $('drops').replaceChildren(...lessons.map(l => {
       const box = el('div', null, 'box'), seen = people.filter(p => p.lessons[l.id]);
-      box.append(el('h2', l.title), el('p', seen.length ? `คนที่เปิดบทนี้ ${seen.length} คน ดูแต่ละช่วงกี่คน` : 'ยังไม่มีใครเปิดบทนี้', 'muted'));
+      box.append(el('h2', l.title), el('p', seen.length ? `คนที่เปิดบทนี้ ${seen.length} คน ผ่านแต่ละช่วงกี่คน` : 'ยังไม่มีใครเปิดบทนี้', 'muted'));
       if (seen.length) l.steps.forEach((s, i) => {
         const n = seen.filter(p => p.lessons[l.id].steps[i] >= 60).length, r = el('div', null, 'drop'), track = el('i'), fill = el('em');
         fill.style.width = n / seen.length * 100 + '%'; track.append(fill); r.append(el('span', (s.step ? s.step + '. ' : '') + s.title), track, el('b', `${n} คน`)); box.append(r);
@@ -107,7 +107,7 @@ td{color:#d5ecdf}td b{color:#fff;font-size:17px}td small{display:block;color:#a3
       return box;
     }));
     $('people').replaceChildren(row(['ชื่อ', ...lessons.map(l => l.title), 'เข้าด้วย', 'ดูล่าสุด'], 'th'), ...people.map(p => row([name(p),
-      ...lessons.map(l => { const w = p.lessons[l.id]; return !w ? 'ยังไม่เปิด' : w.done ? [el('span', '✓ ดูจบ', 'ok'), el('small', when(w.doneAt))] : [`${w.pct}%`, el('small', w.pct ? 'ยังไม่จบ' : 'เปิดแล้ว ยังไม่ดู')]; }),
+      ...lessons.map(l => { const w = p.lessons[l.id]; return !w ? 'ยังไม่เปิด' : w.done ? [el('span', '⭐ ได้ดาว', 'ok'), el('small', when(w.doneAt))] : [`${w.pct}%`, el('small', w.pct ? 'ยังไม่จบ' : 'เปิดแล้ว ยังไม่เริ่ม')]; }),
       p.providers.map(x => WAY[x] || x).join(', '), when(p.lastAt)])));
     if (!people.length) $('people').replaceChildren(row(['ยังไม่มีใครเข้าเรียน']));
     $('visits').replaceChildren(row(['ชื่อ', 'มากี่วัน', 'เปิดกี่หน้า', 'หน้าที่เปิดบ่อย', 'ล่าสุด'], 'th'), ...visits.map(v => row([name(v), String(v.days), String(v.hits), v.pages.map(p => el('small', `${p.path} · ${p.hits} ครั้ง`)), when(v.lastAt)])));
@@ -119,7 +119,7 @@ td{color:#d5ecdf}td b{color:#fff;font-size:17px}td small{display:block;color:#a3
     const cell = v => { let s = String(v ?? ''); if (/^[=+\-@\t]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
     const { lessons, people, visits } = data;
     const rows = tab === 'school'
-      ? [['ชื่อ', 'เลขสมาชิก', 'รหัสแนะนำ', 'เข้าด้วย', ...lessons.flatMap(l => [`${l.title} %`, 'ดูจบเมื่อ']), 'ดูล่าสุด'], ...people.map(p => [p.name, p.memberNo, p.ref, p.providers.map(x => WAY[x] || x).join(' '), ...lessons.flatMap(l => [p.lessons[l.id]?.pct ?? '', p.lessons[l.id]?.doneAt || '']), p.lastAt])]
+      ? [['ชื่อ', 'เลขสมาชิก', 'รหัสแนะนำ', 'เข้าด้วย', ...lessons.flatMap(l => [`${l.title} %`, 'ได้ดาวเมื่อ']), 'ดูล่าสุด'], ...people.map(p => [p.name, p.memberNo, p.ref, p.providers.map(x => WAY[x] || x).join(' '), ...lessons.flatMap(l => [p.lessons[l.id]?.pct ?? '', p.lessons[l.id]?.doneAt || '']), p.lastAt])]
       : [['ชื่อ', 'เลขสมาชิก', 'รหัสแนะนำ', 'มากี่วัน', 'เปิดกี่หน้า', 'หน้าที่เปิดบ่อย', 'ล่าสุด'], ...visits.map(v => [v.name, v.memberNo, v.ref, v.days, v.hits, v.pages.map(p => `${p.path} (${p.hits})`).join(' '), v.lastAt])];
     const a = el('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
     a.download = `xvisor-${tab}-${new Date().toLocaleDateString('sv')}.csv`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);

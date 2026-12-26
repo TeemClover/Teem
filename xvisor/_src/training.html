@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#040b1f">
 <title>ห้องเรียน · Xcademy @myClover.com</title>
-<meta name="description" content="ดูคลิปสอนขายทีละขั้น ดูค้างไว้กลับมาดูต่อได้ แล้วซ้อมต่อกับลัคกี้ เข้าเรียนด้วย myClover ID">
+<meta name="description" content="เรียนทำคลิปกับลัคกี้ และเรียนขายกับพี่จา เรียนจบแต่ละบทได้ดาว เรียนฟรีด้วย myClover ID">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="canonical" href="https://www.myclover.com/xvisor/training/">
 <meta property="og:locale" content="th_TH"><meta property="og:type" content="website"><meta property="og:site_name" content="myClover">
 <meta property="og:title" content="ห้องเรียน Xcademy">
-<meta property="og:description" content="คลิปสอนขายทีละขั้น ดูจบแล้วซ้อมต่อกับลัคกี้">
+<meta property="og:description" content="เรียนทำคลิปและเรียนขาย ทีละบท จบบทได้ดาว">
 <meta property="og:url" content="https://www.myclover.com/xvisor/training/">
 <meta property="og:image" content="https://www.myclover.com/xvisor/img/campus/og.jpg?v=1">
 <link rel="preload" href="/routinex/absorb/fonts/ibm-plex-sans-thai-thai-700.woff2" as="font" type="font/woff2" crossorigin>
@@ -22,38 +22,72 @@
 <style>
 .tr-page [hidden]{display:none!important}
 .tr-page main{padding-top:calc(74px + env(safe-area-inset-top));padding-bottom:50px}
+.tr-page .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .tr-hero{position:relative;overflow:hidden;margin:0 0 18px;border-radius:28px;background:#030a1e;box-shadow:inset 0 0 0 1px #2f7dff55}
-.tr-hero img{display:block;width:100%;height:clamp(240px,36vw,430px);object-fit:cover;object-position:50% 40%}
+.tr-hero img{display:block;width:100%;height:clamp(250px,34vw,400px);object-fit:cover;object-position:50% 40%}
 .tr-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#030a1ef2 4%,#030a1e99 36%,#030a1e00 60%)}
-.tr-hero div{position:absolute;z-index:1;left:clamp(18px,4vw,46px);top:50%;translate:0 -50%;max-width:min(64%,440px)}
+.tr-hero div{position:absolute;z-index:1;left:clamp(18px,4vw,46px);top:50%;translate:0 -50%;max-width:min(64%,460px)}
 .tr-hero h1{margin:0;font-size:clamp(38px,6vw,68px);line-height:1.15}.tr-hero p{margin:8px 0 0;font-size:clamp(17px,1.9vw,21px);line-height:1.5;color:#dcebff}
-.tr-in .tr-hero img{height:clamp(120px,15vw,176px);object-position:50% 34%}.tr-in .tr-hero h1{font-size:clamp(28px,3.8vw,42px)}
+.tr-in .tr-hero img{height:clamp(150px,15vw,180px);object-position:50% 34%}.tr-in .tr-hero h1{font-size:clamp(28px,3.8vw,42px)}.tr-in .tr-hero p{margin-top:4px;font-size:17px}
 .tr-box{margin:0 0 18px;padding:clamp(18px,3vw,30px);border-radius:26px;background:#131e37;box-shadow:inset 0 0 0 1px #b9dbfe33}
-.tr-box h2{margin:0 0 6px;font-size:clamp(23px,3vw,32px);line-height:1.3;color:#fff}
+.tr-box h2,.tr-h{margin:0 0 6px;font-size:clamp(23px,3vw,32px);line-height:1.3;color:#fff}
 .tr-box p{margin:6px 0 0;font-size:17px;line-height:1.6;color:#d7e8f9}
 .tr-box .btn-row{margin-top:18px}
-.tr-ways{display:grid;gap:10px;max-width:420px;margin-top:18px}
+.tr-note{font-size:15px!important;line-height:1.55;color:#a8c2dd!important}
+.tr-note a{color:#7ab9fe}
+.tr-h{margin:26px 0 12px}
+/* stars */
+.st{display:inline-flex;gap:3px;font-size:20px;line-height:1;color:#33466e;letter-spacing:0}
+.st .on{color:#ffd166;text-shadow:0 0 12px #ffd16688}
+/* before sign-in */
+.tr-sell{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);gap:20px;align-items:start;margin-bottom:8px}
+.tr-ways{display:grid;gap:10px;margin-top:16px}
 .tr-ways .btn{width:100%;min-height:58px}
 .tr-ways .line{background:#06c755;color:#060e23}
-.tr-note{font-size:15px!important;color:#a8c2dd!important}
-.tr-note a{color:#7ab9fe}
-.tr-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin:0 0 16px;padding:0;list-style:none}
-.tr-tab{appearance:none;width:100%;height:100%;display:grid;grid-template-columns:54px minmax(0,1fr);gap:14px;align-items:center;text-align:left;padding:14px 16px;border:0;border-radius:20px;background:#131e37;box-shadow:inset 0 0 0 1px #b9dbfe33;color:#a8c2dd;font:400 16px/1.45 var(--font);cursor:pointer}
-.tr-tab:hover{background:#1b284a}
-.tr-tab[aria-pressed=true]{background:#1c3f86;box-shadow:inset 0 0 0 2px #7ab9fe,0 0 26px #2f7dff44;color:#dcebff}
-.tr-tab b{display:block;font-size:clamp(17px,2.1vw,21px);line-height:1.35;color:#fff}
-.tr-ring{--p:0;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#16223f 0 21px,transparent 22px),conic-gradient(#7ab9fe calc(var(--p)*1%),#28406d 0);font-weight:700;font-size:15px;color:#fff}
-.tr-ring.done{background:#7ab9fe;color:#060d22;font-size:24px}
-.tr-stage{position:relative;display:grid;grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr);gap:clamp(16px,2vw,26px);align-items:start;margin-bottom:22px;padding:clamp(14px,2.2vw,30px);border-radius:32px;background:radial-gradient(70% 60% at 34% 26%,#1c4aa6 0,#0d2150 46%,#081433 100%);box-shadow:inset 0 0 0 1px #2f7dff66}
+.tr-get{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.tr-get li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:center;font-size:17px;line-height:1.5;color:#d7e8f9}
+.tr-get i{font-style:normal;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:26px;background:#1f3763}
+.tr-get b{display:block;font-size:20px;line-height:1.35;color:#fff}
+.tr-plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:8px}
+.tr-plans .tr-box{margin:0}
+.tr-plans ol{list-style:none;margin:14px 0 0;padding:0}
+.tr-plans li{display:flex;gap:12px;justify-content:space-between;padding:10px 0;border-top:1px solid #b9dbfe22;font-size:17px;line-height:1.4;color:#fff}
+.tr-plans li span{flex:none;font-size:15px;color:#a8c2dd}
+.tr-coach{font-size:15px!important;color:#ffd166!important;margin:0 0 4px!important}
+.tr-office{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,380px);gap:22px 34px;align-items:center}
+.tr-desk{padding:16px;border-radius:22px;background:#040b1f;box-shadow:0 0 0 1px #7ab9fe55,0 18px 50px #2f7bff33;font-size:15px;color:#a8c2dd}
+.tr-desk>small{display:block;font-size:14px;color:#93afd7;margin-bottom:8px}
+.tr-desk .n{display:flex;align-items:baseline;gap:10px;color:#fff;font-size:15px}.tr-desk .n b{font-size:38px;line-height:1.1}
+.tr-desk .g{display:flex;gap:6px;margin:12px 0}.tr-desk .g i{flex:1;height:10px;border-radius:9px;background:#28406d}.tr-desk .g i.on{background:#7ab9fe}
+.tr-desk p{margin:8px 0 0;padding:10px 12px;border-radius:14px;background:#131e37;font-size:16px;color:#fff}
+/* signed in: course → lesson → room */
+.tr-tot{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:6px;font-size:17px;color:#d7e8f9}
+.tr-courses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0;padding:0;list-style:none}
+.tr-course{appearance:none;width:100%;height:100%;text-align:left;padding:20px;border:0;border-radius:24px;background:#131e37;box-shadow:inset 0 0 0 1px #b9dbfe33;color:#d7e8f9;font:400 17px/1.5 var(--font);cursor:pointer}
+.tr-course:hover{background:#1b284a}
+.tr-course[aria-pressed=true]{background:linear-gradient(150deg,#1f3763,#131e37);box-shadow:inset 0 0 0 2px #7ab9fe}
+.tr-course b{display:block;font-size:clamp(20px,2.6vw,26px);line-height:1.3;color:#fff}
+.tr-course .st{margin-top:12px}
+.tr-course em{font-style:normal;font-size:15px;color:#ffd166}
+.tr-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.tr-less{appearance:none;width:100%;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;text-align:left;min-height:68px;padding:12px 16px;border:0;border-radius:18px;background:#131e37;box-shadow:inset 0 0 0 1px #b9dbfe22;color:#a8c2dd;font:400 15px/1.45 var(--font);cursor:pointer}
+.tr-less:hover{background:#1b284a}
+.tr-less[aria-pressed=true]{box-shadow:inset 0 0 0 2px #7ab9fe;background:#1b284a}
+.tr-less b{display:block;font-size:18px;line-height:1.35;color:#fff}
+.tr-less i{font-style:normal;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:18px;color:#fff;background:#28406d}
+.tr-less .star{font-size:30px;line-height:1;color:#33466e}.tr-less .star.on{color:#ffd166;text-shadow:0 0 14px #ffd16688}
+.tr-stage{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr);gap:clamp(16px,2vw,26px);align-items:start;margin:24px 0 18px;padding:clamp(14px,2.2vw,30px);border-radius:32px;background:radial-gradient(70% 60% at 34% 26%,#1c4aa6 0,#0d2150 46%,#081433 100%);box-shadow:inset 0 0 0 1px #2f7dff66;scroll-margin-top:84px}
+.tr-stage.do{grid-template-columns:minmax(0,1fr)}
 .tr-video{position:relative;aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:#020619;box-shadow:0 0 0 2px #5a9bff,0 0 0 7px #0a1a44,0 0 70px #2f7dff88}
-.tr-video iframe,.tr-video #player{position:absolute;inset:0;width:100%;height:100%;border:0}
+.tr-video iframe,.tr-video video,.tr-video #player{position:absolute;inset:0;width:100%;height:100%;border:0}
+.tr-video.tall{width:min(100%,56vh);margin-inline:auto}
 .tr-video .msg{position:absolute;inset:0;display:grid;place-content:center;gap:12px;justify-items:center;padding:20px;text-align:center;font-size:18px;color:#d7e8f9}
-.tr-under{margin-top:26px}
+.tr-under{margin-top:26px}.tr-stage.do .tr-under{margin-top:0}
 .tr-under h2{margin:0;font-size:clamp(23px,3vw,32px);line-height:1.3;color:#fff}
 .tr-under p{margin:4px 0 0;font-size:17px;line-height:1.55;color:#d7e8f9}
 .tr-bar{height:10px;margin-top:14px;border-radius:9px;background:#1e3259;overflow:hidden}
 .tr-bar span{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,#7ab9fe,#ffd166);transition:width .5s}
-.tr-steps{list-style:none;margin:0;padding:6px;border-radius:20px;background:#07122fcc;box-shadow:inset 0 0 0 1px #5a9bff44;max-height:660px;overflow:auto;scrollbar-width:thin;scrollbar-color:#2f5fb4 transparent}
+.tr-steps{list-style:none;margin:0;padding:6px;border-radius:20px;background:#131e37;box-shadow:inset 0 0 0 1px #b9dbfe33;max-height:640px;overflow:auto}
 .tr-steps button{appearance:none;width:100%;display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:start;text-align:left;padding:11px 10px;border:0;border-radius:14px;background:none;color:#d7e8f9;font:400 15px/1.5 var(--font);cursor:pointer}
 .tr-steps button:hover{background:#1b284a}
 .tr-steps button.now{background:#1c4394;box-shadow:inset 0 0 0 1.5px #7ab9fe}
@@ -61,14 +95,18 @@
 .tr-steps i{font-style:normal;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#263d69;color:#d2e7fe;font-weight:700;font-size:16px}
 .tr-steps .ok i{background:#7ab9fe;color:#060d22}
 .tr-steps time{font-size:14px;color:#93afd7;padding-top:3px}
-.tr-win{margin:16px 0 0;background:linear-gradient(135deg,#213c71,#1f3662)}
+.do .tr-steps{max-height:none;padding:8px}.do .tr-steps button{grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:center;min-height:68px;font-size:16px}.do .tr-steps i{width:40px;height:40px;border-radius:12px;font-size:20px}.do .tr-steps b{font-size:19px}
+.tr-win{margin:16px 0 0;background:linear-gradient(135deg,#213c71,#1f3662);text-align:center}
+.tr-win .big{display:block;font-size:84px;line-height:1;color:#ffd166;text-shadow:0 0 40px #ffd166aa;animation:trpop .7s cubic-bezier(.2,1.6,.4,1) both}
+.tr-win .btn-row{justify-content:center}
+@keyframes trpop{from{transform:scale(0) rotate(-90deg)}to{transform:none}}
 .tr-more{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0 0 8px;font-size:17px}
 .tr-more a{color:#7ab9fe;padding:8px 0}
 .tr-who{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:15px;color:#a8c2dd}
 .tr-who button{appearance:none;border:0;background:none;padding:0;font:inherit;color:#7ab9fe;text-decoration:underline;cursor:pointer}
-@media(max-width:900px){.tr-stage{grid-template-columns:minmax(0,1fr)}.tr-steps{max-height:none}}
-@media(max-width:640px){.tr-video{margin-inline:-4px}.tr-stage{border-radius:24px}.tr-hero::after{background:linear-gradient(#030a1e00 20%,#030a1ef2 80%)}.tr-hero div{top:auto;bottom:14px;translate:0;max-width:calc(100% - 36px)}}
-@media(prefers-reduced-motion:reduce){.tr-bar span{transition:none}}
+@media(max-width:900px){.tr-stage,.tr-sell,.tr-office{grid-template-columns:minmax(0,1fr)}.tr-steps{max-height:none}}
+@media(max-width:640px){.tr-courses,.tr-plans{grid-template-columns:minmax(0,1fr)}.tr-stage{border-radius:24px}.tr-hero::after{background:linear-gradient(#030a1e00 10%,#030a1ef2 78%)}.tr-hero div{top:auto;bottom:14px;translate:0;max-width:calc(100% - 36px)}}
+@media(prefers-reduced-motion:reduce){.tr-bar span{transition:none}.tr-win .big{animation:none}}
 </style>
 <link rel="stylesheet" href="/xvisor/xcademy.css?v={{ASSET_V}}">
 </head>
@@ -77,43 +115,84 @@
 {{BAR}}
 
 <main id="main" class="shell" tabindex="-1">
-  <section class="tr-hero"><img src="/xvisor/img/campus/school.webp" width="1080" height="675" alt="" fetchpriority="high"><div><h1>ห้องเรียน</h1><p id="sub">ดูคลิปสอนขายทีละขั้น แล้วซ้อมต่อกับลัคกี้</p></div></section>
+  <section class="tr-hero"><img src="/xvisor/img/campus/school.webp" width="1080" height="675" alt="" fetchpriority="high"><div><h1>ห้องเรียน</h1><p id="sub">ยังไม่เก่งก็เริ่มได้ เรียนทีละบท จบบทได้ดาว</p><p class="tr-tot" id="tot" hidden></p></div></section>
 
   <p class="tr-box" id="wait" role="status">กำลังเปิดห้องเรียน…</p>
-  <section class="tr-box" id="down" hidden><h2>เปิดห้องเรียนไม่ได้ตอนนี้</h2><p>ที่ดูไว้แล้วยังอยู่ครบ ลองใหม่อีกครั้งในไม่กี่นาที</p><div class="btn-row"><button class="btn btn--line" type="button" id="again">ลองใหม่</button></div></section>
+  <section class="tr-box" id="down" hidden><h2>เปิดห้องเรียนไม่ได้ตอนนี้</h2><p>ที่เรียนไว้แล้วยังอยู่ครบ ลองใหม่อีกครั้งในไม่กี่นาที</p><div class="btn-row"><button class="btn btn--line" type="button" id="again">ลองใหม่</button></div></section>
 
-  <section class="tr-box" id="gate" hidden>
-    <h2>เข้าเรียนด้วย myClover ID</h2>
-    <p>ฟรี สมัครครั้งเดียว ใช้ได้ทั้งเว็บ myClover</p>
-    <div class="tr-ways">
-      <a class="btn line" id="viaLine" href="/api/auth/oauth/line/start?return=%2Fxvisor%2Ftraining%2F" rel="nofollow">เข้าด้วย LINE</a>
-      <button class="btn btn--line" type="button" data-account-open="signup">สมัครด้วยอีเมล</button>
-      <button class="btn btn--line" type="button" data-account-open="login">มีบัญชีแล้ว เข้าสู่ระบบ</button>
+  <div id="gate" hidden>
+    <div class="tr-sell">
+      <section class="tr-box" aria-label="สิ่งที่ได้">
+        <ul class="tr-get">
+          <li><i aria-hidden="true">🎬</i><span><b>ทำคลิปรีวิวเป็น</b>ลัคกี้ช่วยคิดเรื่อง เขียนบท และตัดคลิป</span></li>
+          <li><i aria-hidden="true">💬</i><span><b>คุยกับลูกค้าเป็นขั้น</b>พี่จาสอนขายทางแชต และแบบเจอตัว</span></li>
+          <li><i aria-hidden="true">⭐</i><span><b>จบ 1 บท ได้ 1 ดาว</b>เรียนค้างไว้ กลับมาต่อได้ทุกเครื่อง</span></li>
+          <li><i aria-hidden="true">🏢</i><span><b>ได้ออฟฟิศส่วนตัว</b>รวมคลิป ยอดวิว และงานตรวจของพี่</span></li>
+        </ul>
+      </section>
+      <section class="tr-box" id="join">
+        <h2>เรียนฟรี เข้าด้วย myClover ID</h2>
+        <p>สมัครครั้งเดียว เปิดได้ทั้งโรงเรียนและออฟฟิศ</p>
+        <div class="tr-ways">
+          <a class="btn line" id="viaLine" href="/api/auth/oauth/line/start?return=%2Fxvisor%2Ftraining%2F" rel="nofollow">เข้าด้วย LINE</a>
+          <button class="btn btn--line" type="button" data-account-open="signup">สมัครด้วยอีเมล</button>
+          <button class="btn btn--line" type="button" data-account-open="login">มีบัญชีแล้ว เข้าสู่ระบบ</button>
+        </div>
+        <p class="tr-note">เคยสมัครแล้ว ให้เข้าทางเดิม ดาวจะได้อยู่ที่เดียวกัน<br>เราเก็บว่าคุณเรียนถึงไหน และเปิดหน้าไหนใน myClover · <a href="/privacy/">ข้อมูลของคุณ</a></p>
+      </section>
     </div>
-    <p>เคยสมัครไว้แล้ว ให้เข้าทางเดิม ผลงานจะได้อยู่ที่เดียวกัน</p>
-    <p class="tr-note">เมื่อเข้าระบบ เราจะเก็บว่าคุณดูคลิปถึงไหน และเปิดหน้าไหนใน myClover · <a href="/privacy/">ข้อมูลของคุณ</a></p>
-  </section>
+
+    <h2 class="tr-h">2 หลักสูตรที่เปิดแล้ว</h2>
+    <div class="tr-plans" id="plans"></div>
+
+    <section class="tr-box tr-office" style="margin-top:22px">
+      <div>
+        <h2>ออฟฟิศส่วนตัวของพี่</h2>
+        <p>สมัครแล้วได้ทันที เปิดจากมือถือได้</p>
+        <ul class="tr-get" style="margin-top:16px">
+          <li><i aria-hidden="true">📈</i><span><b>ยอดวิวทุกคลิป</b>แปะลิงก์ รวมไว้หน้าเดียว</span></li>
+          <li><i aria-hidden="true">✅</i><span><b>ส่งคลิปให้ทีมดู</b>เห็นคำตอบของทีมในที่เดียวกัน</span></li>
+          <li><i aria-hidden="true">🤝</i><span><b>ชวนเพื่อนเข้าทีม</b>ฝากงานและช่วยกันดูคลิป</span></li>
+        </ul>
+      </div>
+      <div class="tr-desk" role="img" aria-label="ตัวอย่างหน้าออฟฟิศ มียอดวิวรวม จำนวนคลิป ดาว และคำตอบจากทีม">
+        <small>ตัวอย่างหน้าออฟฟิศ</small>
+        <div class="n"><b>2,907</b>วิวรวม</div>
+        <div class="g"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></div>
+        <div>คลิปของพี่ 3 จาก 7 คลิป</div>
+        <p>⭐ เรียนแล้ว 2 ดาว</p>
+        <p>✅ ทีมดูคลิปล่าสุดแล้ว</p>
+      </div>
+    </section>
+    <div class="btn-row" style="justify-content:center;margin:24px 0"><a class="btn btn--glow" href="#join">เริ่มเรียนฟรี</a></div>
+    <p class="tr-note" style="text-align:center">ตัวเลขในภาพเป็นตัวอย่าง ผลลัพธ์แตกต่างกันในแต่ละบุคคล</p>
+  </div>
 
   <div id="room" hidden>
-    <ul class="tr-tabs" id="tabs"></ul>
-    <section class="tr-stage" aria-label="คลิปสอน">
+    <h2 class="tr-h" style="margin-top:0">เลือกหลักสูตร</h2>
+    <ul class="tr-courses" id="courses"></ul>
+    <h2 class="tr-h" id="listTitle"></h2>
+    <ol class="tr-list" id="list"></ol>
+
+    <section class="tr-stage" id="stage" aria-label="บทเรียน" hidden>
       <div>
         <div class="tr-video" id="video"></div>
-        <div class="tr-under"><h2 id="title"></h2><p id="lead"></p>
-          <div class="tr-bar" id="bar" role="progressbar" aria-label="ดูไปแล้ว" aria-valuemin="0" aria-valuemax="100"><span></span></div>
-          <p id="state" role="status"></p></div>
-        <section class="tr-box tr-win" id="win" hidden role="status"><h2 id="winTitle"></h2><p id="winText"></p><div class="btn-row"><button class="btn btn--glow" type="button" id="winGo" hidden></button></div></section>
+        <div class="tr-under"><h2 id="title" tabindex="-1"></h2><p id="lead"></p>
+          <div class="tr-bar" id="bar" role="progressbar" aria-label="เรียนไปแล้ว" aria-valuemin="0" aria-valuemax="100"><span></span></div>
+          <p id="state" role="status"></p>
+          <div class="btn-row" id="pageRow" hidden><a class="btn btn--line" id="page"></a></div></div>
+        <section class="tr-box tr-win" id="win" hidden role="status"><span class="big" aria-hidden="true">★</span><h2 id="winTitle"></h2><p id="winText"></p><div class="btn-row"><button class="btn btn--glow" type="button" id="winGo" hidden></button></div></section>
       </div>
-      <ol class="tr-steps" id="steps" aria-label="เลือกช่วงที่อยากดู"></ol>
+      <ol class="tr-steps" id="steps"></ol>
     </section>
-    <section class="tr-box">
-      <h2>ดูแล้ว ลองซ้อมกับลัคกี้</h2>
-      <p>คัดลอกไปวางในแชต ลัคกี้จะเล่นเป็นลูกค้า แล้วบอกว่าตรงไหนดี ตรงไหนควรปรับ</p>
-      <div class="btn-row"><button class="btn btn--glow" type="button" id="practice" data-copy="text" data-text="" data-status="#practiceStatus">คัดลอกไปซ้อม</button><a class="btn btn--line" href="/xvisor/">ยังไม่มีลัคกี้</a></div>
+    <section class="tr-box" id="tryBox" hidden>
+      <h2>ลองกับลัคกี้ต่อเลย</h2>
+      <p>คัดลอกข้อความ แล้วไปวางในแชตของลัคกี้</p>
+      <div class="btn-row"><button class="btn btn--glow" type="button" id="practice" data-copy="text" data-text="" data-status="#practiceStatus">คัดลอก</button><a class="btn btn--line" href="/xvisor/">ยังไม่มีลัคกี้</a></div>
       <div class="status" id="practiceStatus" role="status" aria-live="polite"></div>
     </section>
-    <nav class="tr-more" aria-label="เรียนต่อ"><a href="/xvisor/team/">เอาไปทำกับทีม วันละคลิป →</a><a href="/xvisor/learn/">เรียนทำคลิปกับลัคกี้ 3 บท →</a><a href="/xvisor/me/">ผลงานของพี่ →</a></nav>
-    <p class="tr-note">ภาพและตัวเลขในคลิปเป็นตัวอย่าง ผลลัพธ์แตกต่างกันในแต่ละบุคคล<br>เราเก็บว่าคุณดูคลิปถึงไหน เพื่อให้กลับมาดูต่อได้ · <a href="/privacy/">ข้อมูลของคุณ</a></p>
+    <nav class="tr-more" aria-label="ไปต่อ" style="margin-top:24px"><a href="/xvisor/me/">ออฟฟิศของพี่ →</a><a href="/xvisor/team/">ลงคลิปกับทีม วันละคลิป →</a><a href="/xvisor/learn/">บทเรียนเสริม ติดตั้งเสียงและเครื่องมือ →</a></nav>
+    <p class="tr-note">ภาพและตัวเลขในคลิปเป็นตัวอย่าง ผลลัพธ์แตกต่างกันในแต่ละบุคคล<br>เราเก็บว่าคุณเรียนถึงไหน เพื่อให้กลับมาต่อได้ · <a href="/privacy/">ข้อมูลของคุณ</a></p>
     <div class="tr-who"><span id="who"></span><button type="button" data-account-open="login">บัญชีของฉัน</button></div>
   </div>
 </main>
@@ -131,7 +210,7 @@
   const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   const show = name => { ['wait', 'down', 'gate', 'room'].forEach(id => { $(id).hidden = id !== name; }); document.body.classList.toggle('tr-in', name === 'room'); };
   const hash = () => location.hash.slice(1);
-  let lessons = [], now = null, player = null, turn = 0, asked = 0, known;
+  let courses = [], course = null, lessons = [], now = null, player = null, turn = 0, asked = 0, known;
   const played = {};            // lesson id → Set of 5-second cells played since this page opened
   let last = null, lastWall = 0, sentAt = 0, dirty = false;
 
@@ -170,7 +249,7 @@
     const body = { action: 'watch', lesson: lesson.id, seen: ranges(played[lesson.id]), pos: Math.floor(player?.getCurrentTime?.() || 0) };
     try {
       const r = await call(body, leaving);
-      lesson.progress = r.progress; tabs(); if (lesson === now) state();
+      lesson.progress = r.progress; shelf(); if (lesson === now) state();
       if (r.justDone) finished(lesson);
     } catch (e) {
       dirty = true;                                   // the same cells go again with the next report
@@ -183,46 +262,77 @@
   addEventListener('pagehide', () => { tick(); send(true); });
 
   /* ── page ── */
-  function tabs() {
-    $('tabs').replaceChildren(...lessons.map(l => {
-      const li = el('li'), b = el('button', null, 'tr-tab'), p = l.progress, ring = el('span', p.done ? '✓' : `${p.pct}%`, 'tr-ring' + (p.done ? ' done' : '')), text = el('span');
-      b.type = 'button'; b.setAttribute('aria-pressed', String(l === now)); ring.style.setProperty('--p', p.pct); ring.setAttribute('aria-hidden', 'true');
-      text.append(el('b', l.title), `${l.kind} · ${Math.round(l.duration / 60)} นาที · ${p.done ? 'ดูจบแล้ว' : p.pct ? `ดูแล้ว ${p.pct}%` : 'ยังไม่ได้ดู'}`);
-      b.append(ring, text); b.onclick = () => { if (l !== now) choose(l); }; li.append(b); return li;
+  const minutes = l => `${Math.max(1, Math.round(l.duration / 60))} นาที`, inCourse = c => lessons.filter(l => l.course === c.id);
+  function stars(on, all) {
+    const box = el('span', null, 'st'); box.setAttribute('role', 'img'); box.setAttribute('aria-label', `ได้ ${on} จาก ${all} ดาว`);
+    for (let i = 0; i < all; i++) box.append(el('span', '★', i < on ? 'on' : '')); return box;
+  }
+  // the courses, and the lessons of the chosen one
+  function shelf() {
+    const won = list => list.filter(l => l.progress.done).length;
+    $('tot').hidden = false; $('tot').replaceChildren(stars(won(lessons), lessons.length), el('span', won(lessons) === lessons.length ? 'ได้ดาวครบแล้ว เก่งมาก' : `ได้แล้ว ${won(lessons)} จาก ${lessons.length} ดาว`));
+    $('courses').replaceChildren(...courses.map(c => {
+      const mine = inCourse(c), li = el('li'), b = el('button', null, 'tr-course');
+      b.type = 'button'; b.setAttribute('aria-pressed', String(c === course)); b.append(el('b', c.title), c.lead, el('br'), stars(won(mine), mine.length), el('br'), el('em', won(mine) === mine.length ? 'เรียนจบหลักสูตรแล้ว 🎓' : `สอนโดย ${c.coach.name} · ${mine.length} บท`));
+      b.onclick = () => { if (c !== course) { course = c; leave(); shelf(); } $('listTitle').scrollIntoView({ block: 'start', behavior: 'smooth' }); }; li.append(b); return li;
     }));
-    const done = lessons.filter(l => l.progress.done).length;
-    $('sub').textContent = done === lessons.length ? `ดูจบครบ ${done} บทแล้ว เก่งมาก` : `ดูจบแล้ว ${done} จาก ${lessons.length} บท`;
+    $('listTitle').textContent = `เลือกบทเรียน · ${course.title}`;
+    $('list').replaceChildren(...inCourse(course).map(l => {
+      const li = el('li'), b = el('button', null, 'tr-less'), p = l.progress, text = el('span'), star = el('span', '★', 'star' + (p.done ? ' on' : ''));
+      b.type = 'button'; b.setAttribute('aria-pressed', String(l === now)); star.setAttribute('aria-hidden', 'true');
+      text.append(el('b', l.title), `${l.kind} · ${minutes(l)} · ${p.done ? 'ได้ดาวแล้ว' : p.pct ? `เรียนแล้ว ${p.pct}%` : 'ยังไม่ได้เรียน'}`);
+      b.append(el('i', l.no), text, star); b.onclick = () => { if (l !== now) choose(l); show2(); }; li.append(b); return li;
+    }));
+  }
+  const show2 = () => $('stage').scrollIntoView({ block: 'start', behavior: 'smooth' });
+  function leave() {
+    if (now) { tick(); send(); } turn++;
+    if (player) { try { player.destroy(); } catch { /* already gone */ } player = null; }
+    now = null; $('stage').hidden = $('tryBox').hidden = true; if (hash()) history.replaceState(null, '', location.pathname);
   }
   function state() {
-    const p = now.progress, missing = p.steps.findIndex(s => s < 90);
+    const p = now.progress, missing = p.steps.findIndex(s => s < 90), left = p.steps.filter(s => s < 90).length;
     $('bar').firstElementChild.style.width = p.pct + '%'; $('bar').setAttribute('aria-valuenow', p.pct);
-    $('state').textContent = p.done ? 'ดูจบแล้ว กลับมาดูซ้ำได้ทุกเมื่อ' : p.pct >= 60 && missing >= 0 ? `ดูแล้ว ${p.pct}% เหลือช่วง “${now.steps[missing].title}”` : p.pct ? `ดูแล้ว ${p.pct}% ครบ 90% นับว่าดูจบ` : 'ดูครบ 90% นับว่าดูจบ ลากข้ามจะไม่นับ';
+    $('state').textContent = p.done ? 'ได้ดาวบทนี้แล้ว กลับมาดูซ้ำได้ทุกเมื่อ' : now.doing ? (left === p.steps.length ? 'ทำแล้วกดติ๊กทีละขั้น ครบแล้วได้ดาว' : `เหลืออีก ${left} ขั้น`) : p.pct >= 60 && missing >= 0 ? `ดูแล้ว ${p.pct}% เหลือช่วง “${now.steps[missing].title}”` : p.pct ? `ดูแล้ว ${p.pct}% ครบ 90% ได้ดาว` : 'ดูครบ 90% ได้ดาว ลากข้ามไม่นับ';
     [...$('steps').children].forEach((li, i) => {
-      const ok = p.steps[i] >= 90, s = now.steps[i];
-      li.firstElementChild.classList.toggle('ok', ok);
-      li.querySelector('i').textContent = ok ? '✓' : s.step || '•';
-      li.querySelector('.sr').textContent = ok ? ' ดูแล้ว' : '';
+      const ok = p.steps[i] >= 90, s = now.steps[i], b = li.firstElementChild;
+      b.classList.toggle('ok', ok); if (now.doing) b.setAttribute('aria-pressed', String(ok));
+      li.querySelector('i').textContent = ok ? '✓' : now.doing ? i + 1 : s.step || '•';
+      li.querySelector('.sr').textContent = ok ? (now.doing ? ' ทำแล้ว' : ' ดูแล้ว') : '';
     });
   }
   function mark(t) {
-    const at = now.steps.findLastIndex ? now.steps.findLastIndex(s => t >= s.at) : now.steps.reduce((k, s, i) => (t >= s.at ? i : k), 0);
+    if (now.doing) return;
+    const at = now.steps.reduce((k, s, i) => (t >= s.at ? i : k), 0);
     [...$('steps').children].forEach((li, i) => { li.firstElementChild.classList.toggle('now', i === at); if (i === at) li.firstElementChild.setAttribute('aria-current', 'true'); else li.firstElementChild.removeAttribute('aria-current'); });
   }
-  function choose(lesson, quiet) {
+  function choose(lesson) {
     if (now) { tick(); send(); }
-    now = lesson; last = null; dirty = false; $('win').hidden = true;
-    if (!quiet || hash()) history.replaceState(null, '', '#' + lesson.id);
-    $('title').textContent = lesson.title; $('lead').textContent = `${lesson.lead} · สอนโดย ${lesson.coach.name} ${lesson.coach.role}`;
+    now = lesson; course = courses.find(c => c.id === lesson.course); last = null; dirty = false; $('win').hidden = true; $('stage').hidden = $('tryBox').hidden = false;
+    history.replaceState(null, '', '#' + lesson.id);
+    $('stage').classList.toggle('do', Boolean(lesson.doing)); $('video').hidden = Boolean(lesson.doing);
+    $('title').textContent = `บทที่ ${lesson.no} · ${lesson.title}`; $('lead').textContent = lesson.lead;
+    $('pageRow').hidden = !lesson.page; if (lesson.page) { $('page').href = lesson.page; $('page').textContent = lesson.pageTitle || 'ดูภาพทีละขั้น'; }
     $('practice').dataset.text = lesson.practice; $('practiceStatus').replaceChildren();
-    $('steps').replaceChildren(...lesson.steps.map(s => {
-      const li = el('li'), b = el('button'), text = el('span'), name = el('b', s.title), sr = el('span', '', 'sr');
-      sr.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)';
-      b.type = 'button'; name.append(sr); text.append(name); if (s.keep) text.append(s.keep);
-      b.append(el('i', s.step || '•'), text, el('time', clock(s.at))); b.onclick = () => jump(s.at); li.append(b); return li;
+    $('steps').setAttribute('aria-label', lesson.doing ? 'ติ๊กขั้นที่ทำแล้ว' : 'เลือกช่วงที่อยากดู');
+    $('steps').replaceChildren(...lesson.steps.map((s, i) => {
+      const li = el('li'), b = el('button'), text = el('span'), name = el('b', s.title);
+      b.type = 'button'; name.append(el('span', '', 'sr')); text.append(name); if (s.keep) text.append(s.keep);
+      b.append(el('i'), text); if (!lesson.doing) b.append(el('time', clock(s.at)));
+      b.onclick = () => (lesson.doing ? check(lesson, i) : jump(s.at)); li.append(b); return li;
     }));
-    tabs(); state(); mark(lesson.progress.pos);
-    call({ action: 'open', lesson: lesson.id }).catch(() => {});
-    mount(lesson);
+    shelf(); state(); mark(lesson.progress.pos);
+    lesson.opened = call({ action: 'open', lesson: lesson.id }).catch(() => {});
+    if (lesson.doing) { turn++; if (player) { try { player.destroy(); } catch { /* already gone */ } player = null; } $('video').replaceChildren(); } else mount(lesson);
+  }
+  // one step at a time, in the order they were pressed
+  let line = Promise.resolve();
+  function check(lesson, step) {
+    const on = lesson.progress.steps[step] < 90, before = lesson.progress.steps[step];
+    lesson.progress.steps[step] = on ? 100 : 0; if (lesson === now) state();
+    line = line.then(() => lesson.opened).then(() => call({ action: 'tick', lesson: lesson.id, step, on })).then(r => {
+      const mine = lesson.progress.steps; lesson.progress = r.progress; lesson.progress.steps = mine; shelf(); if (lesson === now) state(); if (r.justDone) finished(lesson);
+    }).catch(e => { lesson.progress.steps[step] = before; if (lesson === now) { state(); $('state').textContent = 'บันทึกไม่สำเร็จ กดอีกครั้ง'; } if (e.code === 'LOGIN_REQUIRED') load(); });
   }
   function jump(at) {
     if (!player || !player.seekTo) return;
@@ -230,13 +340,27 @@
     if ($('video').getBoundingClientRect().top < 0 || $('video').getBoundingClientRect().bottom > innerHeight) $('video').scrollIntoView({ block: 'center' });
   }
   function finished(lesson) {
-    const next = lessons.find(l => !l.progress.done), go = $('winGo');
-    $('win').hidden = false; $('winTitle').textContent = `ดูจบแล้ว 🎉 ${lesson.title}`;
-    $('winText').textContent = next ? `ต่อด้วย ${next.title} หรือซ้อมบทนี้กับลัคกี้ก่อนก็ได้` : 'ครบทุกบทแล้ว ต่อไปลองซ้อมกับลัคกี้ แล้วเอาไปใช้จริง';
-    go.hidden = !next; if (next) { go.textContent = `ดูบทต่อไป`; go.onclick = () => choose(next); }
+    if (lesson !== now) return;
+    const mine = inCourse(course), all = mine.every(l => l.progress.done), next = mine.find(l => !l.progress.done) || lessons.find(l => !l.progress.done), go = $('winGo');
+    $('win').hidden = false; $('winTitle').textContent = all ? `เรียนจบหลักสูตร “${course.title}” 🎓` : `ได้ดาวดวงที่ ${lessons.filter(l => l.progress.done).length} แล้ว`;
+    $('winText').textContent = next ? `ต่อไป ${next.title}` : 'ได้ดาวครบทุกบทแล้ว ต่อไปเอาไปใช้จริงกับลัคกี้';
+    go.hidden = !next; if (next) { go.textContent = 'เรียนบทต่อไป'; go.onclick = () => { choose(next); show2(); }; }
+    $('win').scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
 
-  /* ── YouTube ── */
+  /* ── the clip: YouTube, or a short film of our own with the same controls ── */
+  function film(lesson) {
+    const v = el('video'), from = lesson.progress.done || lesson.progress.pos > lesson.duration - 6 ? 0 : lesson.progress.pos;
+    Object.assign(v, { controls: true, playsInline: true, preload: 'metadata', poster: lesson.film.poster, src: lesson.film.src }); v.setAttribute('aria-label', `คลิป ${lesson.title}`);
+    if (from) v.addEventListener('loadedmetadata', () => { v.currentTime = from; }, { once: true });
+    const mine = turn;
+    v.addEventListener('playing', () => { if (mine === turn) { last = null; tick(); } });
+    v.addEventListener('pause', () => { if (mine === turn && !v.ended) { tick(); send(); } });
+    v.addEventListener('ended', () => { if (mine === turn) end(lesson); });
+    v.addEventListener('error', () => { if (mine === turn) say('เปิดคลิปไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่', true); });
+    $('video').replaceChildren(v);
+    player = { getPlayerState: () => (v.paused || v.ended ? 2 : 1), getCurrentTime: () => v.currentTime, seekTo: t => { v.currentTime = t; }, playVideo: () => { v.play().catch(() => {}); }, destroy: () => { v.pause(); v.removeAttribute('src'); v.remove(); } };
+  }
   let ready;
   const youtube = () => ready ||= new Promise((ok, no) => {
     if (window.YT && YT.Player) return ok();
@@ -252,6 +376,8 @@
   async function mount(lesson) {
     const mine = ++turn;
     if (player) { try { player.destroy(); } catch { /* already gone */ } player = null; }
+    $('video').classList.toggle('tall', Boolean(lesson.film)); $('video').style.aspectRatio = lesson.film ? lesson.film.ratio : '';
+    if (lesson.film) return film(lesson);
     if (!lesson.video) return say('คลิปบทนี้กำลังมา อ่านหัวข้อด้านข้างไปก่อนได้');
     say('กำลังเปิดคลิป…');
     try { await youtube(); } catch { if (mine === turn) say('เปิดคลิปไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่', true); return; }
@@ -274,6 +400,15 @@
     last = null; send();
   }
 
+  // what the school teaches, for someone who has not joined yet
+  function plans(j) {
+    $('plans').replaceChildren(...j.courses.map(c => {
+      const box = el('section', null, 'tr-box'), list = el('ol'), mine = j.lessons.filter(l => l.course === c.id);
+      list.append(...mine.map(l => { const li = el('li', `${l.no}. ${l.title}`); li.append(el('span', minutes(l))); return li; }));
+      box.append(el('p', `สอนโดย ${c.coach.name} · ${mine.length} บท`, 'tr-coach'), el('h2', c.title), el('p', c.lead), list); return box;
+    }));
+  }
+
   /* ── who is here ── */
   async function load() {
     const n = ++asked;
@@ -281,17 +416,20 @@
       const j = await call();
       if (n !== asked) return;
       if (!j.user) {
-        turn++; if (player) { try { player.destroy(); } catch { /* already gone */ } player = null; } now = null; lessons = [];
+        turn++; if (player) { try { player.destroy(); } catch { /* already gone */ } player = null; } now = null; lessons = []; course = null; $('tot').hidden = true; plans(j);
         const back = encodeURIComponent(HERE + (/^#[a-z]+$/.test(location.hash) ? location.hash : ''));
         $('viaLine').href = `/api/auth/oauth/line/start?return=${back}`;
+        $('sub').textContent = 'ยังไม่เก่งก็เริ่มได้ เรียนทีละบท จบบทได้ดาว';
         return show('gate');
       }
-      lessons = j.lessons; show('room');
+      lessons = j.lessons; courses = j.courses; show('room'); $('sub').textContent = 'เลือกหลักสูตร เลือกบท เรียนจบได้ดาว';
       $('who').textContent = `${j.user.displayName || 'myClover ID'}${j.user.memberNo ? ' · ' + j.user.memberNo : ''}`;
-      choose(lessons.find(l => l.id === hash()) || lessons.find(l => l.progress.pct && !l.progress.done) || lessons.find(l => !l.progress.done) || lessons[0], true);
+      const wanted = lessons.find(l => l.id === hash()), next = lessons.find(l => l.id === j.summary.next?.id);
+      course = courses.find(c => c.id === (wanted || next || lessons[0]).course);
+      if (wanted) { choose(wanted); show2(); } else { now = null; $('stage').hidden = $('tryBox').hidden = true; shelf(); }
     } catch { if (n === asked && !lessons.length) show('down'); }
   }
-  addEventListener('hashchange', () => { const l = lessons.find(x => x.id === hash()); if (l && l !== now) choose(l); });
+  addEventListener('hashchange', () => { const l = lessons.find(x => x.id === hash()); if (l && l !== now) { choose(l); show2(); } });
   $('again').addEventListener('click', () => { show('wait'); load(); });
   const person = user => { const id = user ? user.id || user.memberNo || 'in' : ''; if (id === known) return; const first = known === undefined; known = id; if (!first && id && window.MC_ACCOUNT) window.MC_ACCOUNT.close(); load(); };
   addEventListener('mc:account-ready', e => { person(e.detail.user); if (window.MC_ACCOUNT?.providers?.line === false) $('viaLine').hidden = true; });
