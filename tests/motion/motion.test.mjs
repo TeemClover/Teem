@@ -18,6 +18,11 @@ const fileFor = async href => {
 // Linked from the house, but deliberately without the layer (reason in the value).
 const EXEMPT = {
   'xircle/index.html': 'XIRCLE owns its interactive brand story, optional WebGL and presentation; a shared engine would duplicate motion',
+  'share/index.html': 'the share page is a short link card with its own script',
+  'hamburg/index.html': 'HAMBURG is a brand site with its own app and motion',
+  'airova/index.html': 'AIROVA is a brand site with its own script',
+  'mediral/index.html': 'MEDIRAL is a brand site with its own scroll score',
+  'routinex/absorb/index.html': 'RoutineX Absorb runs its own 3D scroll story',
   'teambook/index.html': 'TeamBook is its own app at teambook.me; on this site the entrance redirects there',
   'xvisor/index.html': 'the X-VISOR home is the Lucky guide hub built from xvisor/_src (the old scroll story lives at /xvisor/story/); it has shipped without the layer since the premium home',
 };
@@ -62,15 +67,13 @@ test('generated entrances keep the block: /compass/ from its source, recipes fro
   for (const file of ['compass/index.html', 'ako/kitchen/chicken-egg-bowl/index.html']) {
     assert.match(await read(file), new RegExp(`clover-motion\\.js\\?v=${MOTION_VERSION}`), file);
   }
-  // the homepage animates itself; its only use for the layer (prefetch) is an inline rule that never touches /tour/
-  const home = await read('index.html');
-  assert.doesNotMatch(home, /clover-motion/);
-  assert.match(home, /<script type="speculationrules">[^<]*"\/tour\/\*"/);
+  // the homepage is built from the tour (npm run sync:frontdoor-root), so it carries the same hub block
+  assert.match(await read('index.html'), /data-profile="hub"/);
   assert.match(await read('tour/index.html'), /data-profile="hub"/);
   const product = await read('xircle/index.html');
-  assert.match(product, /brand-experience\.js/);
+  assert.match(product, /\/xircle\/welcome\.js/);
   assert.doesNotMatch(product, /clover-motion/);
-  assert.match(await read('xircle/brand-experience.js'), /prefers-reduced-motion/);
+  assert.match(await read('xircle/welcome.js'), /prefers-reduced-motion/);
   assert.match(await read('tools/build.py'), new RegExp(`MOTION_VERSION = '${MOTION_VERSION}'`), 'the Forge generator writes the same version');
 });
 

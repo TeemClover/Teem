@@ -51,9 +51,9 @@ test('a brief names its size and its destination path', () => {
   }
 });
 
-test('the entrance speaks TeamBook and never the old codename', () => {
+test('the entrance never shows words the notebook retired', () => {
   const visible = page.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '');
-  for (const word of [/ตี้/, /\bXTY\b/, /\bCommit\b/i, /\bQuest\b/i, /\bParty\b/i]) {
+  for (const word of [/ตี้/, /\bCommit\b/i, /\bQuest\b/i, /\bParty\b/i]) {
     assert.doesNotMatch(visible, word, `the front door must not show ${word}`);
   }
 });

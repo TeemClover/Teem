@@ -43,9 +43,9 @@ globalThis.document = {
   head: el('head'),
 };
 
-const { mountCardPicker, avatarForChoice } = await import('/home/user/Teem/xty/_shared/card-picker.js');
-const { XTY_CARDS } = await import('/home/user/Teem/xty/_shared/cards.js');
-const { XTY_AVATARS } = await import('/home/user/Teem/xty/_shared/avatars.js');
+const { mountCardPicker, avatarForChoice } = await import('./card-picker.js');
+const { XTY_CARDS } = await import('./cards.js');
+const { XTY_AVATARS } = await import('./avatars.js');
 
 function setProfile(cardIds = []) {
   store.mc_xty_profile = JSON.stringify({
@@ -186,7 +186,7 @@ test('selecting reports a choice the caller can act on', () => {
 });
 
 test('the rarest card of an animal wins the portrait', async () => {
-  const { bestCardForSpecies, petSpeciesFor } = await import('/home/user/Teem/xty/_shared/card-picker.js');
+  const { bestCardForSpecies, petSpeciesFor } = await import('./card-picker.js');
   /* Only some animals have a rare printed, so pick one that does. */
   const rare = XTY_CARDS.find(c => c.rarity === 'rare');
   const species = rare.species;
@@ -202,7 +202,7 @@ test('the rarest card of an animal wins the portrait', async () => {
 });
 
 test('a card adds its animal to the Pet seat without removing the free ones', async () => {
-  const { petSpeciesFor } = await import('/home/user/Teem/xty/_shared/card-picker.js');
+  const { petSpeciesFor } = await import('./card-picker.js');
   const card = XTY_CARDS.find(c => c.species === 'pig');
   setProfile([card.cardId]);
 
@@ -214,8 +214,8 @@ test('a card adds its animal to the Pet seat without removing the free ones', as
 });
 
 test('a card resolves to the plain animal for chat and the skin for seats', async () => {
-  const { resolveMemberAvatar } = await import('/home/user/Teem/xty/_shared/card-picker.js');
-  const { avatarById } = await import('/home/user/Teem/xty/_shared/avatars.js');
+  const { resolveMemberAvatar } = await import('./card-picker.js');
+  const { avatarById } = await import('./avatars.js');
 
   const rare = XTY_CARDS.find(c => c.rarity === 'rare');
   const wearing = resolveMemberAvatar(rare.cardId);
@@ -234,8 +234,8 @@ test('a card resolves to the plain animal for chat and the skin for seats', asyn
 });
 
 test('every printed card has its own art, and chat still shows the animal', async () => {
-  const { resolveMemberAvatar } = await import('/home/user/Teem/xty/_shared/card-picker.js');
-  const { avatarById } = await import('/home/user/Teem/xty/_shared/avatars.js');
+  const { resolveMemberAvatar } = await import('./card-picker.js');
+  const { avatarById } = await import('./avatars.js');
   /* Commons used to reuse the avatar drawing; they are painted now, so the
      seat differs from the log at every tier — which is the intent. */
   for (const rarity of ['common', 'rare', 'epic', 'legendary']) {
@@ -248,7 +248,7 @@ test('every printed card has its own art, and chat still shows the animal', asyn
 });
 
 test('the stored avatar is the card when equipped, the animal otherwise', async () => {
-  const { memberAvatarValue } = await import('/home/user/Teem/xty/_shared/card-picker.js');
+  const { memberAvatarValue } = await import('./card-picker.js');
   const card = XTY_CARDS.find(c => c.rarity === 'rare');
 
   setProfile([card.cardId]);

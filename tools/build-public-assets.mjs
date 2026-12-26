@@ -52,7 +52,7 @@ export const PUBLIC_ASSET_FILES = Object.freeze([
   'resume/resume.css', 'resume/resume-restored-work.css', 'resume/resume-upgrade.css',
   'resume/resume.js', 'resume/resume-base.js',
   'xvisor/xvisor-intro-hero.webp', 'xvisor/xircle-entry.css',
-  'xircle/entry.css', 'xircle/experience-v3.css', 'xircle/reference.css', 'xircle/xvisor-path.css',
+  'xircle/reference.css', 'xircle/xvisor-path.css',
   ...['keepsakes','exhibit','rewards','styles','path'].map(name => `frontdoor/${name}.css`),
   'kickstarter/kickstarter-static-story.css', 'kickstarter/kickstarter-story-images.css',
   // Existing videos referenced by public marketing pages. Keep these exact:

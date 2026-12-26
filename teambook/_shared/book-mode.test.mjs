@@ -125,7 +125,7 @@ test('a rule is one line of plain words, kept to a length a card can hold', () =
 });
 
 test('the words shown to a person are the plain ones, not ours', () => {
-  const source = readFileSync('_shared/book-mode.js', 'utf8');
+  const source = readFileSync(new URL('../_shared/book-mode.js', import.meta.url), 'utf8');
   const shown = [SUCCESS_RULE_PROMPT, MODE_COPY[SHARED].title, MODE_COPY[SHARED].blurb,
                  MODE_COPY[INDIVIDUAL].title, MODE_COPY[INDIVIDUAL].blurb,
                  MODE_COPY[SHARED].pickerTitle, MODE_COPY[INDIVIDUAL].pickerTitle].join(' ');

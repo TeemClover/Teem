@@ -34,9 +34,12 @@ export const SITEMAP_PATHS = [
   '/classroom/', '/classroom/lesson-0.html', '/classroom/free-ai.html', '/classroom/image-ai.html', '/classroom/clip-ai.html',
   '/classroom/notebooklm.html', '/classroom/prompts.html', '/classroom/season-commands.html', '/classroom/season-video.html',
   '/classroom/season-agent.html', '/classroom/first-web.html', '/classroom/sauce-cup/', '/classroom/dungeon/',
+  '/classroom/full-lessons.html', '/classroom/awaken/', '/classroom/awaken/notebook/',
   '/tour/', '/resume/', '/meet/', '/courses/',
   '/core7/', '/forge/', '/book/ai-sauce/', '/en/',
   '/ako/kitchen/', ...recipes.sort(),
+  // MEDIRAL product pages (the brand page itself comes from portfolio.clients)
+  ...['cl', 'ac', 'br', 'su', 'po'].map(id => `/mediral/${id}/`),
 ];
 
 const fileFor = p => path.join(ROOT, p.endsWith('/') ? p + 'index.html' : p);

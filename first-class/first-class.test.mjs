@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
 
-const html = await readFile(new URL('./index.html', import.meta.url), 'utf8');
+// The class ran on 18 August 2026. Its page is kept at /class/history/; /first-class/ now sends people to the lessons.
+const html = await readFile(new URL('../class/history/index.html', import.meta.url), 'utf8');
+const entrance = await readFile(new URL('./index.html', import.meta.url), 'utf8');
 const css = await readFile(new URL('./first-class.css', import.meta.url), 'utf8');
 const script = await readFile(new URL('./first-class.js', import.meta.url), 'utf8');
 const metaScript = await readFile(new URL('./meta-pixel.js', import.meta.url), 'utf8');
@@ -31,7 +33,6 @@ test('hero, social preview and registration are ready', async () => {
   assert.match(html, /property="og:image:height" content="756"/);
   assert.match(html, /name="twitter:card" content="summary_large_image"/);
   assert.match(html, /name="twitter:image" content="https:\/\/www\.myclover\.com\/first-class\/assets\/ai-sauce-pilot-social\.jpg"/);
-  assert.match(html, /คอร์สสอน AI ไม่ใช่คอร์สทำอาหาร/);
   assert.match(html, /<section class="registration-card"/);
   assert.match(html, /<form id="registrationForm"/);
   assert.match(html, /<details class="smart-details why-discord">/);
@@ -39,15 +40,11 @@ test('hero, social preview and registration are ready', async () => {
   assert.doesNotMatch(html, /<details[^>]+open/);
 });
 
-test('classroom promotes the current live First Class course', () => {
-  assert.match(classroom, /<a class="liveart" href="\/first-class\/"[^>]*><img src="\/first-class\/assets\/ai-sauce-pilot-social\.jpg" width="1440" height="756"/);
-  assert.match(classroom, /🔴 คลาสสดของบ้าน · AI ใส่ซอส/);
-  assert.match(classroom, /98 นาที · 98 บาท · สดผ่าน Discord/);
-  assert.match(classroom, /อังคาร 18 สิงหาคม 2026 ห้องเปิด 19:00 · เริ่ม 19:30 ตรงเวลา/);
-  assert.match(classroom, /<a href="\/first-class\/">ดูรายละเอียดและลงทะเบียน →<\/a>/);
-  assert.match(classroom, /\.livebody\{padding:20px 24px 22px/);
-  assert.match(classroom, /\.livebody>a\{background:var\(--gold\)/);
-  assert.doesNotMatch(classroom, /รับข่าวคลาสถัดไป/);
+test('the finished class sends visitors to its results in the classroom', () => {
+  assert.match(entrance, /location\.replace\('\/classroom\/#first-class-results'\)/);
+  assert.match(entrance, /name="robots" content="noindex/);
+  assert.match(classroom, /id="first-class-results"/);
+  assert.doesNotMatch(classroom, /href="\/first-class\/"/);
 });
 
 test('Discord has two entry routes and stays optional', () => {

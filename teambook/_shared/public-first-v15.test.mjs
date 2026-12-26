@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = new URL('..', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const onboarding = readFileSync(join(ROOT, '_shared/home-onboarding-v14.js'), 'utf8');
 const create = readFileSync(join(ROOT, 'new/index.html'), 'utf8');
 const joinPage = readFileSync(join(ROOT, 'join/index.html'), 'utf8');
@@ -25,10 +26,10 @@ test('onboarding asks only for a name and assigns a safe Starter look', () => {
 
 test('new-book defaults are shared, public, 3-day and Seen-required without a UI patch', () => {
   assert.match(create, /let activityMode = SHARED;/);
-  assert.match(create, /let verificationMode = 'confirm';/);
-  assert.match(create, /let durationDays = 3;/);
-  assert.match(create, /let visibility = 'public';/);
-  assert.match(duration, /let selected = whiteCatRoute \? 28 : 3;/);
+  assert.match(create, /let verificationMode = compassEntry \? 'trust' : 'confirm';/);
+  assert.match(create, /let durationDays = compassEntry \? 7 : 3;/);
+  assert.match(create, /let visibility = compassEntry \? 'private' : 'public';/);
+  assert.match(duration, /let selected = whiteCatRoute \? 28 : compassEntry \? 7 : 3;/);
 });
 
 test('new-book setup reveals one question at a time and keeps the first cover automatic', () => {

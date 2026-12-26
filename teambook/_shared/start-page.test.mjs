@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+// Paths below are relative to the TeamBook folder, wherever the runner was started.
+process.chdir(fileURLToPath(new URL('..', import.meta.url)));
 
 const page = readFileSync('start/index.html', 'utf8');
 const css = readFileSync('_shared/entry-story.css', 'utf8');

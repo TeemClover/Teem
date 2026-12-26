@@ -5,8 +5,8 @@ import {
   readyNextMatch, setHand, viewFor,
 } from '../backend/room-service.js';
 
-const HAND_A = ['gen-red', 'gen-red', 'gen-red', 'gen-green', 'gen-green', 'gen-blue', 'gen-gray'];
-const HAND_B = ['gen-green', 'gen-green', 'gen-green', 'gen-blue', 'gen-blue', 'gen-red', 'gen-gray'];
+const HAND_A = ['gen-red', 'gen-red', 'gen-red', 'gen-green', 'gen-green', 'gen-blue', 'gen-silver'];
+const HAND_B = ['gen-green', 'gen-green', 'gen-green', 'gen-blue', 'gen-blue', 'gen-red', 'gen-silver'];
 
 function room(mode = 'quick') {
   const r = createRoomState({ roomId: 'room-1', code: '0042', displayName: 'Host', authHash: 'h', mode, now: 1 });

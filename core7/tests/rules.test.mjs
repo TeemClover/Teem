@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import {
   CORE7_RULES_VERSION, resolveColor, resolveRound,
   checkThreeWins, checkHandExhaustion,
-  resolveFinalGray, resolveHistoryTiebreak, resolveFewerGray, resolveMatch,
+  resolveFinalSilver, resolveHistoryTiebreak, resolveFewerSilver, resolveMatch,
   validateHand, MATCH_RESULT_TYPE,
 } from '../js/rules.js';
 
@@ -21,14 +21,14 @@ test('Reverse order flips winner', () => {
   assert.equal(resolveColor('RED', 'BLUE'), 'B');
 });
 test('Same color ties', () => {
-  for (const c of ['RED', 'GREEN', 'BLUE', 'GRAY']) {
+  for (const c of ['RED', 'GREEN', 'BLUE', 'SILVER']) {
     assert.equal(resolveColor(c, c), 'TIE');
   }
 });
-test('Gray ties Red / Green / Blue / Gray (both seats)', () => {
-  for (const c of ['RED', 'GREEN', 'BLUE', 'GRAY']) {
-    assert.equal(resolveColor('GRAY', c), 'TIE');
-    assert.equal(resolveColor(c, 'GRAY'), 'TIE');
+test('Silver ties Red / Green / Blue / Silver (both seats)', () => {
+  for (const c of ['RED', 'GREEN', 'BLUE', 'SILVER']) {
+    assert.equal(resolveColor('SILVER', c), 'TIE');
+    assert.equal(resolveColor(c, 'SILVER'), 'TIE');
   }
 });
 test('Invalid color throws', () => {
@@ -44,7 +44,7 @@ test('Winner loses only the played card; loser must discard extra', () => {
   assert.equal(r.loserMustDiscard, true);
 });
 test('Tie: nobody discards extra, no round win', () => {
-  const r = resolveRound({ a: 'GRAY', b: 'BLUE' });
+  const r = resolveRound({ a: 'SILVER', b: 'BLUE' });
   assert.equal(r.winner, null);
   assert.equal(r.loser, null);
   assert.equal(r.loserMustDiscard, false);
@@ -106,33 +106,33 @@ test('Both empty after decisive final round → last-round winner wins', () => {
   assert.equal(res.resultType, MATCH_RESULT_TYPE.LAST_ROUND);
 });
 
-/* Final Gray */
-test('Final Gray loses to Red', () =>
-  assert.equal(resolveFinalGray({ a: 'GRAY', b: 'RED' }), 'B'));
-test('Final Gray loses to Green', () =>
-  assert.equal(resolveFinalGray({ a: 'GREEN', b: 'GRAY' }), 'A'));
-test('Final Gray loses to Blue', () =>
-  assert.equal(resolveFinalGray({ a: 'GRAY', b: 'BLUE' }), 'B'));
-test('Final Gray vs Gray is not decided by Final Gray rule', () =>
-  assert.equal(resolveFinalGray({ a: 'GRAY', b: 'GRAY' }), null));
-test('Final Gray applies in full match resolution', () => {
+/* Final Silver */
+test('Final Silver loses to Red', () =>
+  assert.equal(resolveFinalSilver({ a: 'SILVER', b: 'RED' }), 'B'));
+test('Final Silver loses to Green', () =>
+  assert.equal(resolveFinalSilver({ a: 'GREEN', b: 'SILVER' }), 'A'));
+test('Final Silver loses to Blue', () =>
+  assert.equal(resolveFinalSilver({ a: 'SILVER', b: 'BLUE' }), 'B'));
+test('Final Silver vs Silver is not decided by Final Silver rule', () =>
+  assert.equal(resolveFinalSilver({ a: 'SILVER', b: 'SILVER' }), null));
+test('Final Silver applies in full match resolution', () => {
   const res = resolveMatch({
     roundWins: { a: 0, b: 0 },
     handCounts: { a: 0, b: 0 },
-    rounds: [{ a: 'GRAY', b: 'RED', result: 'TIE' }],
+    rounds: [{ a: 'SILVER', b: 'RED', result: 'TIE' }],
   });
   assert.equal(res.winner, 'B');
-  assert.equal(res.resultType, MATCH_RESULT_TYPE.FINAL_GRAY);
+  assert.equal(res.resultType, MATCH_RESULT_TYPE.FINAL_SILVER);
 });
 
 /* History tiebreak */
-test('Gray vs Gray final checks history', () => {
+test('Silver vs Silver final checks history', () => {
   const res = resolveMatch({
     roundWins: { a: 1, b: 0 },
     handCounts: { a: 0, b: 0 },
     rounds: [
       { a: 'RED', b: 'GREEN', result: 'A' },
-      { a: 'GRAY', b: 'GRAY', result: 'TIE' },
+      { a: 'SILVER', b: 'SILVER', result: 'TIE' },
     ],
   });
   assert.equal(res.winner, 'A');
@@ -158,28 +158,28 @@ test('History walks newest → oldest and skips ties', () => {
     { result: 'TIE' },
   ]), 'A');
 });
-test('All history ties → fewer starting GRAY wins', () => {
+test('All history ties → fewer starting SILVER wins', () => {
   assert.equal(resolveHistoryTiebreak([{ result: 'TIE' }, { result: 'TIE' }]), null);
-  assert.equal(resolveFewerGray({ a: 1, b: 3 }), 'A');
-  assert.equal(resolveFewerGray({ a: 4, b: 2 }), 'B');
+  assert.equal(resolveFewerSilver({ a: 1, b: 3 }), 'A');
+  assert.equal(resolveFewerSilver({ a: 4, b: 2 }), 'B');
   const res = resolveMatch({
     roundWins: { a: 0, b: 0 },
     handCounts: { a: 0, b: 0 },
     rounds: [
       { a: 'RED', b: 'RED', result: 'TIE' },
-      { a: 'GRAY', b: 'GRAY', result: 'TIE' },
+      { a: 'SILVER', b: 'SILVER', result: 'TIE' },
     ],
-    startingGrayCounts: { a: 1, b: 2 },
+    startingSilverCounts: { a: 1, b: 2 },
   });
   assert.equal(res.winner, 'A');
   assert.equal(res.draw, false);
-  assert.equal(res.resultType, MATCH_RESULT_TYPE.FEWER_GRAY);
+  assert.equal(res.resultType, MATCH_RESULT_TYPE.FEWER_SILVER);
 });
-test('All history ties and equal starting GRAY → DRAW', () => {
+test('All history ties and equal starting SILVER → DRAW', () => {
   const res = resolveMatch({
     roundWins: { a: 0, b: 0 }, handCounts: { a: 0, b: 0 },
     rounds: [{ a: 'RED', b: 'RED', result: 'TIE' }],
-    startingGrayCounts: { a: 2, b: 2 },
+    startingSilverCounts: { a: 2, b: 2 },
   });
   assert.equal(res.winner, null);
   assert.equal(res.draw, true);
@@ -195,7 +195,7 @@ test('checkThreeWins', () => {
 
 /* ── validateHand ── */
 test('Hand must have exactly 7 valid colors', () => {
-  assert.equal(validateHand(['RED', 'RED', 'BLUE', 'BLUE', 'GREEN', 'GREEN', 'GRAY']).ok, true);
+  assert.equal(validateHand(['RED', 'RED', 'BLUE', 'BLUE', 'GREEN', 'GREEN', 'SILVER']).ok, true);
   assert.equal(validateHand(['RED', 'RED', 'BLUE']).ok, false);
   assert.equal(validateHand(['RED', 'RED', 'BLUE', 'BLUE', 'GREEN', 'GREEN', 'PINK']).ok, false);
   assert.equal(validateHand(null).ok, false);

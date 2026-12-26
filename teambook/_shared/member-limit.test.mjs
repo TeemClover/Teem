@@ -4,8 +4,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { normalizeMemberLimit } from './member-limit.js';
 import { memberLimitSql } from '../api/_lib/member-limit.js';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = new URL('..', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
 test('member limits normalize to the shared 1–30 contract', () => {
   assert.equal(normalizeMemberLimit(1), 1);
