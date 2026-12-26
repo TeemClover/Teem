@@ -7,10 +7,11 @@ import { createHash } from 'node:crypto';
 import { currentUser, database } from './_lib/core.js';
 import { ensureShareStatSchema, sameOrigin } from './_lib/share-stat.js';
 import { ensureTraining } from './_lib/xvisor-training.js';
-import { ensureHub, postCount, refOf, viewRoom } from './_lib/xvisor-hub.js';
+import { initReviews } from './_lib/lucky-reviews.js';
+import { clipCount, ensureHub, refOf, viewRoom } from './_lib/xvisor-hub.js';
 import { allow, cut, ensureLinks, LinkError, linksOf, readAsk, refuse, register, resourceCard, RESOURCE, SCOPE, serverCard, SITE, trade, whoHolds } from './_lib/xvisor-link.js';
 import { clipActions, Problem } from './xvisor-hub.js';
-import { LINK_SCHEMA, progress } from './xvisor-me.js';
+import { LINK_SCHEMA, tally } from './xvisor-me.js';
 
 const hash = v => createHash('sha256').update(v).digest('hex');
 const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26'];
@@ -19,18 +20,18 @@ const BY_PATH = { '/mcp': 'mcp', '/mcp/token': 'token', '/mcp/register': 'regist
 const DESK = `${SITE}/xvisor/me/`;
 const SAY = {
   BAD_URL: 'ลิงก์นี้ใช้ไม่ได้ รับลิงก์คลิปจาก TikTok YouTube Instagram Facebook หรือ Threads', NOT_A_CLIP: 'ลิงก์นี้เป็นหน้าช่อง ขอลิงก์ของคลิปเอง', POST_TAKEN: 'ลิงก์นี้มีคนอื่นแปะไว้แล้ว',
-  POST_KNOWN: 'ลิงก์นี้เคยแจ้งไว้แล้ว', NOT_VERIFIED: `ลิงก์นี้อยู่กับรหัสแนะนำที่ยังไม่ยืนยัน เปิด ${DESK}`, TOO_MANY_POSTS: `แปะครบ 100 ลิงก์แล้ว เปิด ${DESK} เพื่อยืนยันรหัสแนะนำก่อน`,
+  POST_KNOWN: 'ลิงก์นี้เคยแจ้งไว้แล้ว', NOT_YOURS: 'ช่องนี้เป็นของสมาชิกอีกคน แปะได้เฉพาะคลิปในช่องของพี่เอง ถ้าเป็นช่องของพี่จริง ทักทีมที่ไลน์ @cloverx', NOT_VERIFIED: `ลิงก์นี้อยู่กับรหัสแนะนำที่ยังไม่ยืนยัน เปิด ${DESK}`, TOO_MANY_POSTS: `แปะครบ 100 ลิงก์แล้ว เปิด ${DESK} เพื่อยืนยันรหัสแนะนำก่อน`,
   SAVE_FAILED: 'บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง', BAD_VIEWS: 'ยอดวิวต้องเป็นเลขจำนวนเต็ม', NOT_FOUND: 'ไม่เจอคลิปนี้ในรายการ เรียก my_clips แล้วใช้ id จากนั้น', AUTO: 'คลิปนี้ระบบอ่านยอดจากหน้าโพสต์ให้เอง ไม่ต้องกรอก',
 };
 
 const CLIPS_OUT = {
   type: 'object', required: ['clips', 'goal', 'need', 'ultraReady', 'totalViews', 'viewsLast7Days', 'posts', 'page'],
   properties: {
-    clips: { type: 'integer', description: 'Clips counted toward Lucky Ultra' }, goal: { type: 'integer' }, need: { type: 'integer', description: 'Clips still needed' }, ultraReady: { type: 'boolean' },
+    clips: { type: 'integer', description: 'Clips counted toward Lucky Ultra: the team has confirmed they are from this person\'s own channel' }, goal: { type: 'integer' }, need: { type: 'integer', description: 'Clips still needed' }, waiting: { type: 'integer', description: 'Clips waiting for the team to check; not counted yet' }, ultraReady: { type: 'boolean' },
     totalViews: { type: 'integer' }, viewsLast7Days: { type: 'integer' }, page: { type: 'string' },
     posts: { type: 'array', items: { type: 'object', properties: {
       id: { type: 'string' }, url: { type: 'string' }, platform: { type: 'string' }, title: { type: 'string' }, addedAt: { type: 'string' }, views: { type: ['integer', 'null'], description: 'null = not known yet, never treat it as zero' },
-      viewsLast7Days: { type: 'integer' }, source: { type: 'string', description: 'auto = read from the public post, self = typed in by the owner' }, readAt: { type: 'string' } } } },
+      viewsLast7Days: { type: 'integer' }, source: { type: 'string', description: 'auto = read from the public post, self = typed in by the owner, team = checked by the CloverX team' }, check: { type: 'string', description: 'ok = counts toward the 7, wait = the team has not checked yet, send = not sent to the team yet (the person presses send on the page), no = not this person\'s own clip, does not count' }, readAt: { type: 'string' } } } },
   },
 };
 const tool = (name, title, description, properties, required, hints) => ({
@@ -40,7 +41,7 @@ const tool = (name, title, description, properties, required, hints) => ({
 });
 export const TOOLS = [
   tool('my_clips', 'ดูยอดคลิปของฉัน', 'Use this when the user asks about their own clips, view counts, or how many more clips open Lucky Ultra. Returns every clip they added with its saved numbers.', {}, [], { readOnlyHint: true }),
-  tool('add_clip', 'เพิ่มลิงก์คลิป', 'Use this when the user gives a link to a clip they posted themselves on TikTok, YouTube, Instagram, Facebook or Threads. Saves it and reads its views at once where the site shows them (TikTok, YouTube).',
+  tool('add_clip', 'เพิ่มลิงก์คลิป', 'Use this when the user gives a link to a clip they posted themselves on TikTok, YouTube, Instagram, Facebook or Threads. Saves it, reads its views at once where the site shows them (TikTok, YouTube), and sends it to the CloverX team to check. It counts toward the 7 after the team confirms it is their own clip.',
     { url: { type: 'string', description: 'https link to one clip, not to a channel', maxLength: 500 }, title: { type: 'string', description: 'Short name of the clip, only if the user gave one', maxLength: 200 } }, ['url'], { openWorldHint: true }),
   tool('refresh_views', 'อ่านยอดใหม่', 'Use this when the user wants the newest view counts. Reads TikTok and YouTube again, each clip at most once an hour.', {}, [], { openWorldHint: true }),
   tool('set_views', 'กรอกยอดวิว', 'Use this when the user states the view count, or shows a screenshot of it, for a clip whose views could not be read automatically (Instagram, Facebook, Threads, or a TikTok clip that hides them; views is null in my_clips). Never guess the number; ask if it is unclear. Get the id from my_clips.',
@@ -51,21 +52,21 @@ const ACTION = { add_clip: 'post', refresh_views: 'views', set_views: 'views-set
 export function createHandler({ connect = database, userOf = currentUser, ensure = ensureShareStatSchema, fetchImpl = globalThis.fetch, read } = {}) {
   const actions = clipActions({ fetchImpl, ...(read ? { read } : {}) });
   let ready;
-  const prepare = sql => (ready ||= (async () => { await ensure(sql); for (const q of LINK_SCHEMA) await sql.query(q); await ensureTraining(sql); await ensureHub(sql); await ensureLinks(sql); })().catch(e => { ready = null; throw e; }));
+  const prepare = sql => (ready ||= (async () => { await ensure(sql); for (const q of LINK_SCHEMA) await sql.query(q); await ensureTraining(sql); await ensureHub(sql); await initReviews(sql); await ensureLinks(sql); })().catch(e => { ready = null; throw e; }));
   const limited = async (sql, who, max) => !(await sql.query(`INSERT INTO mc_share_stat_limits(bucket,hits,expires_at) VALUES($1,1,now()+interval '2 hours')
     ON CONFLICT(bucket) DO UPDATE SET hits=mc_share_stat_limits.hits+1 WHERE mc_share_stat_limits.hits<$2 RETURNING hits`, [hash(`mcp-limit|${new Date().toISOString().slice(0, 13)}|${who}`), max])).length;
 
   async function clips(sql, userId, own) {
     const ref = refOf(userId, own), room = await viewRoom(sql, ref);
     const made = own?.verified ? Number((await sql.query('SELECT clips FROM mc_xvisor_stats WHERE user_id=$1', [userId]))[0]?.clips) || 0 : 0;
-    const p = progress(Math.max(made, await postCount(sql, ref)));
-    return { clips: p.clips, goal: p.goal, need: p.need, ultraReady: p.unlocked, totalViews: room.total, viewsLast7Days: room.week, page: DESK,
-      posts: room.posts.slice(0, 100).map(x => ({ id: x.id, url: x.url, platform: x.platform, title: x.title, addedAt: x.at, views: x.views, viewsLast7Days: x.week, source: x.source, readAt: x.viewsAt })) };
+    const p = tally(made, await clipCount(sql, ref));
+    return { clips: p.clips, goal: p.goal, need: p.need, waiting: p.waiting, ultraReady: p.unlocked, totalViews: room.total, viewsLast7Days: room.week, page: DESK,
+      posts: room.posts.slice(0, 100).map(x => ({ id: x.id, url: x.url, platform: x.platform, title: x.title, addedAt: x.at, views: x.views, viewsLast7Days: x.week, source: x.source, check: x.check, readAt: x.viewsAt })) };
   }
   async function callTool(sql, holder, name, args) {
     const own = (await sql.query('SELECT ref,verified FROM mc_xvisor_links WHERE user_id=$1', [holder.id]))[0];
     try {
-      if (ACTION[name]) await actions[ACTION[name]](sql, { id: holder.id }, args, refOf(holder.id, own), null, own);
+      if (ACTION[name]) await actions[ACTION[name]](sql, { id: holder.id, displayName: holder.display_name || holder.displayName }, args, refOf(holder.id, own), null, own);
       const data = await clips(sql, holder.id, own);
       return { content: [{ type: 'text', text: JSON.stringify(data) }], structuredContent: data };
     } catch (error) {

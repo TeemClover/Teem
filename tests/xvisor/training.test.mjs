@@ -2,12 +2,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { addWatch, askedCells, cells, LESSONS, lessonState, schoolSummary, stepShares, videoIds } from '../../api/_lib/xvisor-training.js';
+import { addWatch, askedCells, cells, COURSES, LESSONS, lessonState, schoolSummary, stepShares, tickStep, videoIds } from '../../api/_lib/xvisor-training.js';
 import { createHandler } from '../../api/xvisor-training.js';
 import { toldAboutVisits, visitOf, visitPath } from '../../api/_lib/member-visits.js';
 import { createHandler as visitHandler } from '../../api/member-visit.js';
 
-const IDS = { online: 'TEST_online', offline: 'TESToffline' }, ON = LESSONS[0], N = cells(ON);
+const IDS = { online: 'TEST_online', offline: 'TESToffline' }, ON = LESSONS.find(l => l.id === 'online'), N = cells(ON);
 const NOW = Date.parse('2026-12-26T05:00:00Z');
 
 function world({ user = { id: 'u1', displayName: 'ศรี', memberNo: 'MY-2026-0001' }, env = {} } = {}) {
@@ -33,8 +33,9 @@ function world({ user = { id: 'u1', displayName: 'ศรี', memberNo: 'MY-2026
 
 test('บทเรียน: เวลาแต่ละช่วงเรียงกัน อยู่ในคลิป และไม่มีคำที่รับปากผล', () => {
   for (const l of LESSONS) {
-    assert.equal(l.steps.filter(s => s.step).length, 8);
-    l.steps.forEach((s, i) => assert.ok(s.at < l.duration && (!i || s.at > l.steps[i - 1].at), `${l.id} ${i}`));
+    assert.ok(COURSES.some(c => c.id === l.course)); assert.match(l.id, /^[a-z]+$/); // the LINE sign-in only brings back a plain #id
+    if (l.course === 'ja') assert.equal(l.steps.filter(s => s.step).length, 8);
+    if (!l.doing) l.steps.forEach((s, i) => assert.ok(s.at < l.duration && (!i || s.at > l.steps[i - 1].at), `${l.id} ${i}`));
     assert.doesNotMatch(JSON.stringify(l), /ไม่ต่างจาก|รับรองผล|หายขาด|การันตี/);
   }
 });
@@ -63,20 +64,21 @@ test('รายช่วงและสรุปให้ลัคกี้ต�
   assert.deepEqual(stepShares(ON, '1'.repeat(9)).slice(0, 2), [100, 0]);
   assert.equal(lessonState(ON, { pct: 91, done_at: '2026-12-26', seen: '' }).pct, 100);
   const s = schoolSummary([{ lesson: 'online', done_at: '2026-12-26', pct: 95 }]);
-  assert.deepEqual([s.done, s.total, s.next.id], [1, 2, 'offline']);
+  assert.deepEqual([s.done, s.stars, s.total, s.next.id], [1, 1, 7, 'offline']); assert.deepEqual(s.courses.map(c => [c.id, c.stars, c.total, c.done]), [['lucky', 0, 5, false], ['ja', 1, 2, false]]);
+  assert.equal(schoolSummary([]).next.id, 'meet');
   assert.equal(schoolSummary(LESSONS.map(l => ({ lesson: l.id, done_at: '2026-12-26' }))).next, null);
 });
 
 test('ไม่ล็อกอิน: เห็นแค่ชื่อบท ไม่มีรหัสคลิป และส่งการดูไม่ได้', async () => {
   const w = world({ user: null }), r = await w.call();
-  assert.equal(r.user, null); assert.equal(r.lessons.length, 2);
+  assert.equal(r.user, null); assert.equal(r.lessons.length, 7); assert.equal(r.courses.length, 2);
   assert.ok(!r.text.includes(IDS.online) && !r.text.includes(IDS.offline)); assert.match(r.headers['Cache-Control'], /no-store/);
   assert.equal((await w.call({ action: 'open', lesson: 'online' })).status, 401);
 });
 
 test('ล็อกอินแล้ว: ได้คลิป ดูจนจบ แล้วบอกว่าจบครั้งเดียว', async () => {
   const w = world();
-  assert.equal((await w.call()).lessons[0].video, IDS.online);
+  assert.equal((await w.call()).lessons.find(l => l.id === 'online').video, IDS.online);
   assert.equal((await w.call({ action: 'watch', lesson: 'online', seen: [[0, 3]] })).status, 409);
   await w.call({ action: 'open', lesson: 'online' });
   w.now += 400_000;
@@ -87,6 +89,17 @@ test('ล็อกอินแล้ว: ได้คลิป ดูจนจ�
   assert.equal(r.justDone, true); assert.equal(r.progress.pct, 100); assert.equal(r.progress.pos, ON.duration);
   assert.equal((await w.call({ action: 'watch', lesson: 'online', seen: [[0, N - 1]] })).justDone, false);
   assert.deepEqual((await w.call()).summary.done, 1);
+});
+
+test('บทแบบทำตาม: ติ๊กครบทุกขั้นได้ดาว เอาติ๊กออกแล้วดาวไม่หาย และใช้คำสั่งดูคลิปแทนไม่ได้', async () => {
+  const START = LESSONS.find(l => l.id === 'start'); assert.deepEqual([START.doing, tickStep(START, '', 0, true).pct], [true, 25]);
+  const w = world(); assert.equal((await w.call({ action: 'tick', lesson: 'start', step: 0, on: true })).status, 409);
+  await w.call({ action: 'open', lesson: 'start' });
+  for (const step of [-1, 4, '0x', null, 'length']) assert.equal((await w.call({ action: 'tick', lesson: 'start', step, on: true })).status, 400, String(step));
+  assert.equal((await w.call({ action: 'watch', lesson: 'start', seen: [[0, 9]] })).status, 400); assert.equal((await w.call({ action: 'tick', lesson: 'online', step: 0, on: true })).status, 400);
+  let r; for (const step of [0, 1, 2, 3]) r = await w.call({ action: 'tick', lesson: 'start', step, on: true });
+  assert.deepEqual([r.justDone, r.progress.done, r.summary.stars], [true, true, 1]);
+  r = await w.call({ action: 'tick', lesson: 'start', step: 1, on: false }); assert.deepEqual([r.justDone, r.progress.done, r.progress.steps, r.summary.stars], [false, true, [100, 0, 100, 100], 1]);
 });
 
 test('คำสั่งจากเว็บอื่นและข้อมูลผิดถูกปฏิเสธ', async () => {

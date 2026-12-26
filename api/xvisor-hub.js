@@ -2,7 +2,7 @@
    GET                                          ยอดวิวของโพสต์ที่แจ้งไว้ · งานที่ส่งให้ทีมตรวจ · ทีมของพี่ · เรียนถึงไหน
    POST {action:'views'}                        อ่านยอดใหม่จาก TikTok กับ YouTube (โพสต์ละไม่เกินชั่วโมงละครั้ง)
    POST {action:'views-set',id,views}           กรอกยอดเองสำหรับช่องที่อ่านให้ไม่ได้ (เฉพาะโพสต์ของตัวเอง)
-   POST {action:'post',url,title}               แปะลิงก์คลิป เห็นยอดทันที ทุกลิงก์นับเข้า 7 คลิปของ Lucky Ultra · {action:'post-delete',id} เอาออก (เฉพาะก่อนยืนยันรหัส)
+   POST {action:'post',url,title}               แปะลิงก์คลิป เห็นยอดทันที และเข้าคิวตรวจของทีม (/lucky ใน Office) ทีมยืนยันว่าเป็นคลิปของเจ้าตัวแล้วจึงนับเข้า 7 คลิปของ Lucky Ultra · {action:'post-delete',id} เอาออก (เฉพาะก่อนยืนยันรหัส)
    POST {action:'team-new',name} · 'team-look'/'team-join',code · 'team-leave' · 'team-code' · 'team-remove',id
    GET ?room=team  (POST ใส่ room:'team')         เพิ่มรอบของทีม คลิปของเพื่อน และคอมมู สำหรับหน้า /xvisor/team/
    POST {action:'round-new',days,open,goal} · 'round-end' (หัวหน้าทีม) · 'round-join',goal · 'round-out' · 'cheer',id
@@ -12,12 +12,12 @@
 import { createHash } from 'node:crypto';
 import { currentUser, database } from './_lib/core.js';
 import { ensureShareStatSchema, sameOrigin } from './_lib/share-stat.js';
-import { initReviews } from './_lib/lucky-reviews.js';
+import { filePosts, initReviews } from './_lib/lucky-reviews.js';
 import { ensureTraining, schoolSummary, watchRows } from './_lib/xvisor-training.js';
-import { bangkokDay, canRead, cleanCode, ensureHub, isClip, leaveTeam, memberOf, nameFor, newCode, newId, postCount, postKey, readViews, refOf, refreshViews, REPLY_MAX, savePosts, saveViews, TEAM_MAX, teamRoom, viewRoom, WORK_MAX } from './_lib/xvisor-hub.js';
+import { bangkokDay, canRead, cleanCode, clipCount, ensureHub, isClip, leaveTeam, memberOf, nameFor, newCode, newId, otherOwner, postCount, postKey, readViews, refOf, refreshViews, REPLY_MAX, saveAuthor, savePosts, saveViews, TEAM_MAX, teamRoom, viewRoom, WORK_MAX } from './_lib/xvisor-hub.js';
 import { canCheer, commuRoom, ensureRounds, GOAL_MAX, leaveRounds, ROUND_DAYS, teamRound } from './_lib/xvisor-round.js';
 import { INBOX_URL, platformOf } from './xvisor-send.js';
-import { LINK_SCHEMA, progress } from './xvisor-me.js';
+import { LINK_SCHEMA, tally } from './xvisor-me.js';
 
 const HOURLY_LIMIT = 200, OWN_MAX = 100;
 const hash = value => createHash('sha256').update(value).digest('hex');
@@ -36,7 +36,7 @@ export function clipActions({ fetchImpl = globalThis.fetch, read = url => readVi
       if (!Number.isSafeInteger(views) || views < 0 || views > 2e9) throw new Problem(400, 'BAD_VIEWS');
       const row = (await sql.query('SELECT key,url,source FROM mc_xvisor_posts WHERE key=$1 AND ref=$2', [String(body.id || ''), ref]))[0];
       if (!row) throw new Problem(404, 'NOT_FOUND');
-      if (canRead(row.url) && row.source === 'auto') throw new Problem(409, 'AUTO'); // the page's own number is better
+      if (row.source === 'team' || (canRead(row.url) && row.source === 'auto')) throw new Problem(409, 'AUTO'); // the page's own number, or the one the team checked, is better
       await saveViews(sql, row.key, views, 'self');
     },
     async post(sql, user, body, ref, me, own) {
@@ -47,6 +47,7 @@ export function clipActions({ fetchImpl = globalThis.fetch, read = url => readVi
       if (taken) { if (taken.ref === ref) return; throw new Problem(409, own && !own.verified && taken.ref === own.ref ? 'NOT_VERIFIED' : 'POST_TAKEN'); }
       if (!own?.verified && await postCount(sql, ref) >= OWN_MAX) throw new Problem(409, 'TOO_MANY_POSTS');
       const got = canRead(url) ? await read(url) : null, name = title || got?.title || '';
+      if (await otherOwner(sql, ref, platform, got?.author)) throw new Problem(409, 'NOT_YOURS');
       if (own?.verified) { // the team's Sheet knows people by referral code
         const res = await fetchImpl(INBOX_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ action: 'post', ref, url, platform, title: name }).toString() });
         const said = await res.json().catch(() => null);
@@ -54,14 +55,18 @@ export function clipActions({ fetchImpl = globalThis.fetch, read = url => readVi
         if (said.skip) throw new Problem(409, 'POST_KNOWN'); // the Sheet has it already; whose it is shows after the next sync
       }
       await savePosts(sql, [{ ref, url, platform, title: name, at: new Date().toISOString() }]);
-      if (got) await saveViews(sql, postKey(url), got.views, 'auto', got.author);
+      if (got && got.views !== null) await saveViews(sql, postKey(url), got.views, 'auto', got.author);
+      else if (got?.author) await saveAuthor(sql, postKey(url), got.author);
+      await filePosts(sql, { ref, owner: user.id, name: user.displayName });
     },
+    async 'check-send'(sql, user, body, ref) { await filePosts(sql, { ref, owner: user.id, name: user.displayName }); },
     // only what was pasted before Lucky confirmed the code; later ones are in the team's Sheet too
     async 'post-delete'(sql, user, body) {
-      const gone = await sql.query('DELETE FROM mc_xvisor_posts WHERE key=$1 AND ref=$2 RETURNING key', [String(body.id || ''), refOf(user.id, null)]);
+      const gone = await sql.query('DELETE FROM mc_xvisor_posts WHERE key=$1 AND ref=$2 RETURNING key,review', [String(body.id || ''), refOf(user.id, null)]);
       if (!gone.length) throw new Problem(404, 'NOT_FOUND');
       await sql.query('DELETE FROM mc_xvisor_post_views WHERE key=$1', [gone[0].key]);
       await sql.query('DELETE FROM mc_xvisor_cheers WHERE post_key=$1', [gone[0].key]);
+      if (gone[0].review) await sql.query("UPDATE mc_lucky_reviews SET state='closed',note='เจ้าของเอาลิงก์ออกแล้ว',version=version+1,updated_at=now() WHERE id=$1 AND state IN ('received','checking') AND jsonb_array_length(payload->'posts')=1", [gone[0].review]);
     },
   };
 }
@@ -78,9 +83,10 @@ export function createHandler({ connect = database, userOf = currentUser, ensure
 
   async function desk(sql, user, room = '') {
     const own = (await sql.query('SELECT ref,verified FROM mc_xvisor_links WHERE user_id=$1', [user.id]))[0], ref = own?.verified ? own.ref : '', mine = refOf(user.id, own);
+    if (ref) await filePosts(sql, { ref, owner: user.id, name: user.displayName }); // without a confirmed code, only when they press send
     const [views, reviews, watched] = await Promise.all([
       viewRoom(sql, mine),
-      sql.query(`SELECT id,state,revision,note,link,updated_at,payload->>'job' AS job,payload->'posts' posts FROM mc_lucky_reviews WHERE owner_id=$1 OR ($2<>'' AND ref=$2) ORDER BY updated_at DESC LIMIT 40`, [user.id, ref]),
+      sql.query(`SELECT id,state,revision,note,link,updated_at,payload->>'job' AS job,payload->>'kind' AS kind,payload->'posts' posts FROM mc_lucky_reviews WHERE owner_id=$1 OR ($2<>'' AND ref=$2) ORDER BY updated_at DESC LIMIT 40`, [user.id, ref]),
       watchRows(sql, user.id),
     ]);
     const made = ref ? Number((await sql.query('SELECT clips FROM mc_xvisor_stats WHERE user_id=$1', [user.id]))[0]?.clips) || 0 : 0;
@@ -89,8 +95,8 @@ export function createHandler({ connect = database, userOf = currentUser, ensure
     const [mates, commu] = room === 'team' ? await Promise.all([me ? teamRound(sql, me.team_id, user.id) : null, commuRoom(sql, user.id)]) : [null, null];
     return {
       ...(room === 'team' ? { today: bangkokDay(Date.now()), round: mates?.round || null, feed: mates?.feed || [], commu } : {}),
-      ok: true, user: { displayName: user.displayName, memberNo: user.memberNo }, linked: Boolean(own), verified: Boolean(ref), ref: own?.ref || '', seven: progress(Math.max(made, await postCount(sql, mine))), views, school, team,
-      reviews: reviews.map(r => ({ id: String(r.id).slice(0, 8), state: r.state, revision: Number(r.revision) || 1, note: r.note || '', link: r.link || '', at: new Date(r.updated_at).toISOString(), job: r.job || '', posts: Array.isArray(r.posts) ? r.posts : [] })),
+      ok: true, user: { displayName: user.displayName, memberNo: user.memberNo }, linked: Boolean(own), verified: Boolean(ref), ref: own?.ref || '', seven: tally(made, await clipCount(sql, mine)), views, school, team,
+      reviews: reviews.map(r => ({ id: String(r.id).slice(0, 8), state: r.state, revision: Number(r.revision) || 1, note: r.note || '', link: r.link || '', at: new Date(r.updated_at).toISOString(), job: r.job || '', kind: r.kind || '', posts: Array.isArray(r.posts) ? r.posts : [] })),
     };
   }
 

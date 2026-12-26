@@ -345,7 +345,7 @@
     e.preventDefault(); const f = e.target, had = new Set((desk.views?.posts || []).map(p => p.id)), j = await act({ action: 'post', url: f.elements.url.value.trim() }, $('addSay'), '', e.submitter);
     if (!j) return; f.reset();
     const p = j.views.posts.find(x => !had.has(x.id));
-    $('addSay').textContent = !p ? 'ลิงก์นี้เคยแปะไว้แล้ว ไฟของวันนี้ใช้คลิปใหม่นะครับ' : p.views !== null ? `ไฟวันนี้ติดแล้ว คลิปนี้ ${num(p.views)} วิว` : 'ไฟวันนี้ติดแล้ว ยอดวิวกรอกเองได้ที่โต๊ะของฉัน';
+    $('addSay').textContent = !p ? 'ลิงก์นี้เคยแปะไว้แล้ว ไฟของวันนี้ใช้คลิปใหม่นะครับ' : p.views !== null ? `ไฟวันนี้ติดแล้ว คลิปนี้ ${num(p.views)} วิว` : 'ไฟวันนี้ติดแล้ว ยอดวิวกรอกเองได้ที่ออฟฟิศของฉัน';
   });
   $('workForm').addEventListener('submit', async e => { e.preventDefault(); const f = e.target; if (await act({ action: 'work-new', text: f.elements.text.value, url: f.elements.url.value, to: f.elements.to.value }, $('workSay'), 'ฝากงานแล้ว', e.submitter)) f.reset(); });
   $('newCode').addEventListener('click', e => act({ action: 'team-code' }, $('peopleSay'), 'เปลี่ยนรหัสแล้ว รหัสเก่าใช้ไม่ได้', e.target));

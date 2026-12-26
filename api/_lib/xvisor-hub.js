@@ -10,6 +10,8 @@ export const HUB_SCHEMA = [
     reported_at TIMESTAMPTZ, views BIGINT, source TEXT NOT NULL DEFAULT '', author TEXT NOT NULL DEFAULT '',
     views_at TIMESTAMPTZ, tried_at TIMESTAMPTZ, created_at TIMESTAMPTZ NOT NULL DEFAULT now())`,
   'CREATE INDEX IF NOT EXISTS idx_mc_xvisor_posts_ref ON mc_xvisor_posts(ref)',
+  // own: '' = the team has not looked yet, 'yes' = the person's own clip, 'no' = someone else's. review = its ticket in the team's queue
+  "ALTER TABLE mc_xvisor_posts ADD COLUMN IF NOT EXISTS own TEXT NOT NULL DEFAULT '', ADD COLUMN IF NOT EXISTS review TEXT NOT NULL DEFAULT ''",
   `CREATE TABLE IF NOT EXISTS mc_xvisor_post_views (
     key TEXT NOT NULL, day DATE NOT NULL, views BIGINT NOT NULL, source TEXT NOT NULL, PRIMARY KEY (key, day))`,
   `CREATE TABLE IF NOT EXISTS mc_xvisor_stats (
@@ -94,7 +96,10 @@ async function readText(res, max = 4_000_000) {
   for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); size += value.length; if (size > max) { await reader.cancel(); break; } }
   return Buffer.concat(parts).toString('utf8');
 }
-/* The public page's own number, or null. Only TikTok and YouTube are ever opened, on every hop of a short link. */
+const handleIn = url => /^\/@([\w.-]{2,40})\//.exec(new URL(url).pathname)?.[1] || '';
+/* The public page's own number, or null. Only TikTok and YouTube are ever opened, on every hop of a short link.
+   A TikTok clip can hide its number from people who are not signed in: then views is null and only the channel is known,
+   and only when TikTok itself sent us to that address: a name typed into a link proves nothing. */
 export async function readViews(url, { fetchImpl = globalThis.fetch, timeout = 5000 } = {}) {
   const signal = AbortSignal.timeout(timeout);
   try {
@@ -107,7 +112,8 @@ export async function readViews(url, { fetchImpl = globalThis.fetch, timeout = 5
       const res = await fetchImpl(next, { headers: BROWSER, signal, redirect: 'manual' });
       if (res.status >= 300 && res.status < 400) { next = new URL(res.headers.get('location') || '', next).href; continue; }
       const id = /\/(?:video|photo)\/(\d{8,})/.exec(new URL(next).pathname)?.[1];
-      return res.ok && id ? tiktokViews(await readText(res), id) : null;
+      const got = res.ok && id ? tiktokViews(await readText(res), id) : null, author = hop ? handleIn(next) : '';
+      return got || (res.ok && id && author ? { views: null, author, title: '' } : null);
     }
   } catch { /* closed, private, or the site did not answer */ }
   return null;
@@ -129,9 +135,22 @@ export async function savePosts(sql, posts) {
    only signed up can paste links at once. 'U-…' never leaves this database: it is not a referral code and never goes to the Sheet. */
 export const ownRef = userId => 'U-' + createHash('sha256').update(`xvisor-own|${userId}`).digest('hex').slice(0, 20).toUpperCase();
 export const refOf = (userId, link) => (link?.verified ? link.ref : ownRef(userId));
+/* What counts toward the 7 clips: a clip the team said is the person's own, and every later clip from that same channel.
+   Everything else waits in the team's queue, so someone else's clip never opens Lucky Ultra. */
+export const COUNTS = `(p.own='yes' OR (p.own='' AND p.author<>'' AND EXISTS (SELECT 1 FROM mc_xvisor_posts q WHERE q.ref=p.ref AND q.own='yes' AND q.platform=p.platform AND q.author=p.author)))`;
+export async function clipCount(sql, ref) {
+  const row = (await sql.query(`SELECT count(*) FILTER (WHERE ${COUNTS})::int counted,count(*) FILTER (WHERE p.own='' AND NOT ${COUNTS})::int waiting FROM mc_xvisor_posts p WHERE p.ref=$1`, [ref]))[0];
+  return { counted: int(row?.counted), waiting: int(row?.waiting) };
+}
+// this channel was already confirmed as another person's
+export const otherOwner = async (sql, ref, platform, author) => Boolean(author) && (await sql.query("SELECT 1 FROM mc_xvisor_posts WHERE own='yes' AND ref<>$1 AND platform=$2 AND author=$3 LIMIT 1", [ref, platform, author])).length > 0;
+export const saveAuthor = (sql, key, author) => sql.query("UPDATE mc_xvisor_posts SET author=$2 WHERE key=$1 AND author=''", [key, String(author).slice(0, 40)]);
 export const postCount = async (sql, ref) => int((await sql.query('SELECT count(*)::int n FROM mc_xvisor_posts WHERE ref=$1', [ref]))[0]?.n);
 // the code was confirmed: what was pasted before moves to it. → the moved posts, for the Sheet
-export const claimPosts = (sql, userId, ref) => sql.query('UPDATE mc_xvisor_posts SET ref=$2 WHERE ref=$1 RETURNING url,platform,title', [ownRef(userId), ref]);
+export async function claimPosts(sql, userId, ref) {
+  await sql.query('UPDATE mc_lucky_reviews SET ref=$2 WHERE ref=$1', [ownRef(userId), ref]);
+  return sql.query('UPDATE mc_xvisor_posts SET ref=$2 WHERE ref=$1 RETURNING url,platform,title', [ownRef(userId), ref]);
+}
 
 export async function saveViews(sql, key, views, source, author = '') {
   await sql.query(`WITH p AS (UPDATE mc_xvisor_posts SET views=$2,source=$3,author=CASE WHEN $4='' THEN author ELSE $4 END,views_at=now(),tried_at=now() WHERE key=$1 RETURNING key)
@@ -149,7 +168,8 @@ export async function refreshViews(sql, { ref = '', limit = 12, every = 6, budge
   await Promise.all([1, 2, 3, 4].map(async () => {
     for (let row = queue.shift(); row; row = Date.now() < end ? queue.shift() : null) {
       const got = await read(row.url);
-      if (got) { await saveViews(sql, row.key, got.views, 'auto', got.author); saved++; }
+      if (got && got.views !== null) { await saveViews(sql, row.key, got.views, 'auto', got.author); saved++; }
+      else if (got?.author) await saveAuthor(sql, row.key, got.author);
     }
   }));
   // out of time: whoever was not reached is first in line next time
@@ -172,16 +192,16 @@ export const bangkokDay = v => { const t = iso(v); return t ? new Date(Date.pars
 
 export async function viewRoom(sql, ref, now = Date.now()) {
   const [posts, history] = await Promise.all([
-    sql.query('SELECT key,url,platform,title,reported_at,views,source,author,views_at FROM mc_xvisor_posts WHERE ref=$1 ORDER BY reported_at DESC NULLS LAST LIMIT 300', [ref]),
+    sql.query(`SELECT p.key,p.url,p.platform,p.title,p.reported_at,p.views,p.source,p.author,p.views_at,p.own,p.review,${COUNTS} AS counts FROM mc_xvisor_posts p WHERE p.ref=$1 ORDER BY p.reported_at DESC NULLS LAST LIMIT 300`, [ref]),
     sql.query(`SELECT v.key,v.day::text AS day,v.views FROM mc_xvisor_post_views v JOIN mc_xvisor_posts p ON p.key=v.key WHERE p.ref=$1 AND v.day > current_date - 60 ORDER BY v.day`, [ref]),
   ]);
   const today = bangkokDay(now), byKey = new Map();
   for (const h of history) { if (!byKey.has(h.key)) byKey.set(h.key, []); byKey.get(h.key).push({ day: h.day, views: int(h.views) }); }
   const list = posts.map(p => {
     const known = p.views !== null && p.views !== undefined, day = bangkokDay(p.reported_at);
-    return { id: p.key, url: p.url, platform: p.platform, title: p.title, at: iso(p.reported_at), views: known ? int(p.views) : null, source: p.source, viewsAt: iso(p.views_at), auto: canRead(p.url), week: gained({ day }, byKey.get(p.key) || [], today) };
+    return { id: p.key, url: p.url, platform: p.platform, title: p.title, at: iso(p.reported_at), views: known ? int(p.views) : null, source: p.source, viewsAt: iso(p.views_at), auto: canRead(p.url), check: p.own === 'no' ? 'no' : p.counts ? 'ok' : p.review ? 'wait' : 'send', week: gained({ day }, byKey.get(p.key) || [], today) };
   });
-  const counted = list.filter(p => p.views !== null);
+  const counted = list.filter(p => p.views !== null && p.check !== 'no');
   return { total: counted.reduce((n, p) => n + p.views, 0), week: counted.reduce((n, p) => n + p.week, 0), counted: counted.length, posts: list };
 }
 
@@ -201,7 +221,7 @@ export async function teamRoom(sql, userId, lessons) {
   if (!me) return null;
   const [members, work, replies] = await Promise.all([
     sql.query(`SELECT m.id,m.user_id,m.joined_at,a.display_name,COALESCE(s.clips,0) clips,COALESCE(s.posts,0) posts,
-        COALESCE((SELECT sum(p.views) FROM mc_xvisor_links l JOIN mc_xvisor_posts p ON p.ref=l.ref WHERE l.user_id=m.user_id AND l.verified),0)::bigint views,
+        COALESCE((SELECT sum(p.views) FROM mc_xvisor_links l JOIN mc_xvisor_posts p ON p.ref=l.ref AND p.own<>'no' WHERE l.user_id=m.user_id AND l.verified),0)::bigint views,
         (SELECT count(*) FROM mc_training_watch w WHERE w.user_id=m.user_id AND w.done_at IS NOT NULL)::int lessons
       FROM mc_xvisor_team_members m JOIN mc_accounts a ON a.id=m.user_id LEFT JOIN mc_xvisor_stats s ON s.user_id=m.user_id
       WHERE m.team_id=$1 ORDER BY m.joined_at LIMIT ${TEAM_MAX}`, [me.team_id]),
@@ -212,7 +232,7 @@ export async function teamRoom(sql, userId, lessons) {
   ]);
   const owner = me.owner_id === userId, name = row => nameFor(row.display_name), who = members.map(m => ownRef(m.user_id));
   // links a member pasted before Lucky confirmed their code count in the team's numbers too
-  const pasted = new Map((await sql.query('SELECT ref,count(*)::int posts,COALESCE(sum(views),0)::bigint views FROM mc_xvisor_posts WHERE ref=ANY($1) GROUP BY ref', [who])).map(o => [o.ref, o]));
+  const pasted = new Map((await sql.query('SELECT ref,count(*)::int posts,COALESCE(sum(views),0)::bigint views FROM mc_xvisor_posts WHERE ref=ANY($1) AND own<>$2 GROUP BY ref', [who, 'no'])).map(o => [o.ref, o]));
   const more = (m, key) => int(m[key]) + int(pasted.get(ownRef(m.user_id))?.[key]), toOf = id => { const m = members.find(x => x.id === id); return m ? name(m) : ''; };
   return {
     name: me.name, code: me.code, owner, me: me.id, lessons,
@@ -245,10 +265,10 @@ export async function hubFeed(sql) {
       LEFT JOIN mc_xvisor_team_members m ON m.user_id=a.id LEFT JOIN mc_xvisor_teams t ON t.id=m.team_id
       LEFT JOIN (SELECT user_id,count(DISTINCT day)::int days,sum(hits)::int hits,max(last_at) last_at FROM mc_member_visits WHERE day > current_date - 30 AND path LIKE '/xvisor/%' GROUP BY user_id) v ON v.user_id=a.id
       WHERE l.user_id IS NOT NULL OR m.user_id IS NOT NULL OR v.user_id IS NOT NULL OR EXISTS (SELECT 1 FROM mc_training_watch w WHERE w.user_id=a.id) LIMIT 5000`),
-    sql.query("SELECT ref,url,platform,title,reported_at,views,source,author,views_at FROM mc_xvisor_posts WHERE views IS NOT NULL AND ref NOT LIKE 'U-%' ORDER BY views DESC LIMIT 5000"),
-    sql.query(`SELECT p.ref,p.key,p.reported_at,v.day::text AS day,v.views FROM mc_xvisor_post_views v JOIN mc_xvisor_posts p ON p.key=v.key WHERE v.day > current_date - 60 AND p.ref NOT LIKE 'U-%' ORDER BY v.day LIMIT 50000`),
-    sql.query("SELECT ref,state,revision,note,payload->>'job' AS job,created_at,updated_at FROM mc_lucky_reviews ORDER BY updated_at DESC LIMIT 1000"),
-    sql.query("SELECT ref,count(*)::int posts,COALESCE(sum(views),0)::bigint views FROM mc_xvisor_posts WHERE ref LIKE 'U-%' GROUP BY ref"), // pasted by people Lucky has not confirmed yet
+    sql.query("SELECT ref,url,platform,title,reported_at,views,source,author,views_at FROM mc_xvisor_posts WHERE views IS NOT NULL AND own<>'no' AND ref NOT LIKE 'U-%' ORDER BY views DESC LIMIT 5000"),
+    sql.query(`SELECT p.ref,p.key,p.reported_at,v.day::text AS day,v.views FROM mc_xvisor_post_views v JOIN mc_xvisor_posts p ON p.key=v.key WHERE v.day > current_date - 60 AND p.own<>'no' AND p.ref NOT LIKE 'U-%' ORDER BY v.day LIMIT 50000`),
+    sql.query("SELECT ref,state,revision,note,payload->>'job' AS job,created_at,updated_at FROM mc_lucky_reviews WHERE ref NOT LIKE 'U-%' ORDER BY updated_at DESC LIMIT 1000"),
+    sql.query("SELECT ref,count(*)::int posts,COALESCE(sum(views),0)::bigint views FROM mc_xvisor_posts WHERE ref LIKE 'U-%' AND own<>'no' GROUP BY ref"), // pasted by people Lucky has not confirmed yet
   ]);
   const today = bangkokDay(Date.now()), byKey = new Map();
   for (const d of days) { if (!byKey.has(d.key)) byKey.set(d.key, { ref: d.ref, day: bangkokDay(d.reported_at), rows: [] }); byKey.get(d.key).rows.push({ day: d.day, views: int(d.views) }); }
