@@ -36,6 +36,7 @@ function world({ user = { id: 'u1', displayName: 'ศรี', memberNo: 'MY-2026
     if (/^SELECT key,url,title FROM mc_xvisor_posts WHERE ref=\$1 AND own=''/.test(q)) return []; // the queue is tested in xvisor-hub and lucky-reviews
     if (/^UPDATE mc_lucky_reviews SET ref=\$2 WHERE ref=\$1/.test(q)) { w.moved = p; return []; }
     if (/^UPDATE mc_xvisor_posts SET ref=\$2 WHERE ref=\$1/.test(q)) { const moved = w.pasted[p[0]] || []; delete w.pasted[p[0]]; w.pasted[p[1]] = [...(w.pasted[p[1]] || []), ...moved]; return moved; }
+    if (/^SELECT key,url FROM mc_xvisor_posts WHERE rule<|^SELECT key,same FROM mc_xvisor_post_keys/.test(q)) return []; // tested in xvisor-hub
     throw new Error('unexpected query ' + q);
   } };
   const handler = createHandler({

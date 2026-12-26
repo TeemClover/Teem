@@ -1,5 +1,5 @@
 import { createHmac, createHash, timingSafeEqual } from 'node:crypto';
-import { COUNTS, ensureHub, nameFor, postKey, saveViews } from './xvisor-hub.js';
+import { COUNTS, ensureHub, keysFor, nameFor, saveViews } from './xvisor-hub.js';
 
 // Receipts grant access to one job only. Never use a public referral code as authentication.
 export const digest = s => createHash('sha256').update(s).digest('hex');
@@ -78,9 +78,9 @@ export async function receive(sql,owner,review) {
 export async function filePosts(sql,{ref,owner=null,name=''}) {
   const rows=await sql.query("SELECT key,url,title FROM mc_xvisor_posts WHERE ref=$1 AND own='' AND review='' ORDER BY reported_at NULLS LAST,key LIMIT 30",[ref]);
   if(!rows.length)return 0;
-  const sent=new Map();
-  for(const r of await sql.query("SELECT id,state,payload->'posts' AS posts FROM mc_lucky_reviews WHERE ref=$1 AND state<>'closed' ORDER BY created_at DESC LIMIT 200",[ref]))
-    for(const url of Array.isArray(r.posts)?r.posts:[]){const k=postKey(url);if(k&&!sent.has(k))sent.set(k,r);}
+  const sent=new Map(),open=(await sql.query("SELECT id,state,payload->'posts' AS posts FROM mc_lucky_reviews WHERE ref=$1 AND state<>'closed' ORDER BY created_at DESC LIMIT 200",[ref])).filter(r=>Array.isArray(r.posts));
+  const known=await keysFor(sql,open.flatMap(r=>r.posts));
+  for(const r of open)for(const url of r.posts){const k=known.get(url);if(k&&!sent.has(k))sent.set(k,r);}
   const fresh=[];
   for(const p of rows){
     const r=sent.get(p.key);
@@ -102,16 +102,22 @@ export async function filePosts(sql,{ref,owner=null,name=''}) {
 export async function fileAll(sql,limit=40) {
   for(const {ref} of await sql.query("SELECT DISTINCT ref FROM mc_xvisor_posts WHERE own='' AND review='' AND ref NOT LIKE 'U-%' LIMIT $1",[limit]))await filePosts(sql,{ref});
 }
-const keysOf=job=>(Array.isArray(job.payload?.posts)?job.payload.posts:[]).map(postKey).filter(Boolean);
+const urlsOf=job=>Array.isArray(job.payload?.posts)?job.payload.posts:[];
+// two links of one clip are one row, so they are asked about once. A pasted-link ticket answers only for the clips filed under it
+const isPasted=job=>job.payload?.kind==='clip';
+async function keysOf(sql,job) {
+  const keys=[...new Set((await keysFor(sql,urlsOf(job))).values())].filter(Boolean);
+  return isPasted(job)&&keys.length?(await sql.query('SELECT key FROM mc_xvisor_posts WHERE key=ANY($1::text[]) AND review=$2',[keys,job.id])).map(p=>p.key):keys;
+}
 async function withLinks(sql,jobs) {
-  const keys=[...new Set(jobs.flatMap(keysOf))];
-  const rows=keys.length?await sql.query(`SELECT p.key,p.ref,p.url,p.views,p.source,p.author,p.views_at,p.own,${COUNTS} AS counts,
+  const known=await keysFor(sql,jobs.flatMap(urlsOf)),keys=[...new Set(known.values())].filter(Boolean);
+  const rows=keys.length?await sql.query(`SELECT p.key,p.ref,p.url,p.views,p.source,p.author,p.views_at,p.own,p.review,${COUNTS} AS counts,
     (p.author<>'' AND EXISTS(SELECT 1 FROM mc_xvisor_posts q WHERE q.platform=p.platform AND q.author=p.author AND q.ref<>p.ref)) AS shared
     FROM mc_xvisor_posts p WHERE p.key=ANY($1::text[])`,[keys]):[];
   const by=new Map(rows.map(r=>[r.key,r]));
-  return jobs.map(job=>({...job,ref:String(job.ref).startsWith('U-')?'':job.ref,links:(job.payload?.posts||[]).flatMap(url=>{
-    const p=by.get(postKey(url));
-    return p&&p.ref===job.ref?[{url,views:p.views===null?null:Number(p.views),source:p.source,author:p.author,viewsAt:p.views_at?new Date(p.views_at).toISOString():'',own:p.own,counts:p.counts===true,shared:p.shared===true}]:[];
+  return jobs.map(job=>({...job,ref:String(job.ref).startsWith('U-')?'':job.ref,links:urlsOf(job).filter((url,i,all)=>all.findIndex(o=>known.get(o)===known.get(url))===i).flatMap(url=>{
+    const p=by.get(known.get(url));
+    return p&&p.ref===job.ref&&(!isPasted(job)||p.review===job.id)?[{url,views:p.views===null?null:Number(p.views),source:p.source,author:p.author,viewsAt:p.views_at?new Date(p.views_at).toISOString():'',own:p.own,counts:p.counts===true,shared:p.shared===true}]:[];
   })}));
 }
 export async function reviewDesk(sql,raw) {
@@ -147,13 +153,13 @@ export async function reviewDesk(sql,raw) {
   const who=typeof reviewer==='string'&&reviewer&&reviewer.length<=60;
   // the clip is the person's own (it counts toward the 7) or it is not; url = only that link of the ticket
   if(action==='own') {
-    const only=raw.url?postKey(raw.url):'';
+    const only=raw.url?(await keysFor(sql,[raw.url])).get(raw.url):'';
     if(!validKey(id)||!Number.isSafeInteger(version)||!who||!['yes','no'].includes(raw.own)||note.length>500||(raw.url&&!only))return {ok:false,error:'INVALID'};
     const row=(await sql.query(`UPDATE mc_lucky_reviews SET version=version+1,updated_at=now(),reviewer=$2,
       history=history||jsonb_build_object('state','own-'||$3::text,'at',updated_at,'by',$2::text,'note',$4::text,'revision',revision)
-      WHERE id=$1 AND version=$5 RETURNING ref,payload`,[id,reviewer,raw.own,only||note,version]))[0];
+      WHERE id=$1 AND version=$5 RETURNING id,ref,payload`,[id,reviewer,raw.own,only||note,version]))[0];
     if(!row)return {ok:false,error:'STALE_OR_RIGHTS'};
-    const keys=keysOf(row),mine=only?keys.filter(k=>k===only):keys;
+    const keys=await keysOf(sql,row),mine=only?keys.filter(k=>k===only):keys;
     await sql.query('UPDATE mc_xvisor_posts SET own=$3 WHERE ref=$1 AND key=ANY($2::text[])',[row.ref,mine,raw.own]);
     // the same channel inside this ticket needs no second answer
     if(raw.own==='yes')await sql.query(`UPDATE mc_xvisor_posts p SET own='yes' WHERE p.ref=$1 AND p.key=ANY($3::text[]) AND p.own='' AND p.author<>''
@@ -169,10 +175,10 @@ export async function reviewDesk(sql,raw) {
   }
   // the team opened the post and typed what it says
   if(action==='views') {
-    const key=postKey(raw.url),views=raw.views;
+    const key=raw.url?(await keysFor(sql,[raw.url])).get(raw.url):'',views=raw.views;
     if(!validKey(id)||!key||!who||!Number.isSafeInteger(views)||views<0||views>2e9)return {ok:false,error:'INVALID'};
-    const row=(await sql.query('SELECT ref,payload FROM mc_lucky_reviews WHERE id=$1',[id]))[0];
-    if(!row||!keysOf(row).includes(key)||!(await sql.query('SELECT 1 FROM mc_xvisor_posts WHERE key=$1 AND ref=$2',[key,row.ref])).length)return {ok:false,error:'INVALID'};
+    const row=(await sql.query('SELECT id,ref,payload FROM mc_lucky_reviews WHERE id=$1',[id]))[0];
+    if(!row||!(await keysOf(sql,row)).includes(key)||!(await sql.query('SELECT 1 FROM mc_xvisor_posts WHERE key=$1 AND ref=$2',[key,row.ref])).length)return {ok:false,error:'INVALID'};
     await saveViews(sql,key,views,'team');
     return {ok:true};
   }
@@ -184,6 +190,7 @@ export async function reviewDesk(sql,raw) {
     WHERE id=$5 AND version=$6 AND state=ANY($7::text[])
     AND ($1 NOT IN ('approved','published') OR payload->>'rights'='true') RETURNING id,ref,payload`,[state,reviewer,note,link,id,version,from]);
   // an approved review is the person's own work: its links count too, unless the team already said otherwise
-  if(rows.length&&state==='approved'&&keysOf(rows[0]).length)await sql.query("UPDATE mc_xvisor_posts SET own='yes' WHERE ref=$1 AND key=ANY($2::text[]) AND own=''",[rows[0].ref,keysOf(rows[0])]);
+  const links=rows.length&&state==='approved'?await keysOf(sql,rows[0]):[];
+  if(links.length)await sql.query("UPDATE mc_xvisor_posts SET own='yes' WHERE ref=$1 AND key=ANY($2::text[]) AND own=''",[rows[0].ref,links]);
   return rows.length?{ok:true}:{ok:false,error:'STALE_OR_RIGHTS'};
 }

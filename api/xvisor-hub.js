@@ -14,7 +14,7 @@ import { currentUser, database } from './_lib/core.js';
 import { ensureShareStatSchema, sameOrigin } from './_lib/share-stat.js';
 import { filePosts, initReviews } from './_lib/lucky-reviews.js';
 import { ensureTraining, schoolSummary, watchRows } from './_lib/xvisor-training.js';
-import { bangkokDay, canRead, cleanCode, clipCount, ensureHub, isClip, leaveTeam, memberOf, nameFor, newCode, newId, otherOwner, postCount, postKey, readViews, refOf, refreshViews, REPLY_MAX, saveAuthor, savePosts, saveViews, TEAM_MAX, teamRoom, viewRoom, WORK_MAX } from './_lib/xvisor-hub.js';
+import { bangkokDay, canRead, cleanCode, clipCount, ensureHub, isClip, keysFor, leaveTeam, memberOf, nameFor, newCode, newId, otherOwner, postCount, readViews, refOf, refreshViews, REPLY_MAX, saveAuthor, savePosts, saveViews, TEAM_MAX, teamRoom, viewRoom, WORK_MAX } from './_lib/xvisor-hub.js';
 import { canCheer, commuRoom, ensureRounds, GOAL_MAX, leaveRounds, ROUND_DAYS, teamRound } from './_lib/xvisor-round.js';
 import { INBOX_URL, platformOf } from './xvisor-send.js';
 import { LINK_SCHEMA, tally } from './xvisor-me.js';
@@ -43,10 +43,16 @@ export function clipActions({ fetchImpl = globalThis.fetch, read = url => readVi
       const url = link(body.url), title = text(body.title, 200), platform = platformOf(url);
       if (!url || !['tiktok', 'instagram', 'facebook', 'youtube', 'threads'].includes(platform)) throw new Problem(400, 'BAD_URL');
       if (!isClip(url)) throw new Problem(400, 'NOT_A_CLIP');
-      const taken = (await sql.query('SELECT ref FROM mc_xvisor_posts WHERE key=$1', [postKey(url)]))[0];
-      if (taken) { if (taken.ref === ref) return; throw new Problem(409, own && !own.verified && taken.ref === own.ref ? 'NOT_VERIFIED' : 'POST_TAKEN'); }
+      let key = (await keysFor(sql, [url])).get(url);
+      const mineAlready = async () => {
+        const taken = (await sql.query('SELECT ref FROM mc_xvisor_posts WHERE key=$1', [key]))[0];
+        if (taken && taken.ref !== ref) throw new Problem(409, own && !own.verified && taken.ref === own.ref ? 'NOT_VERIFIED' : 'POST_TAKEN');
+        return Boolean(taken);
+      };
+      if (await mineAlready()) return;
       if (!own?.verified && await postCount(sql, ref) >= OWN_MAX) throw new Problem(409, 'TOO_MANY_POSTS');
       const got = canRead(url) ? await read(url) : null, name = title || got?.title || '';
+      if (got?.key && got.key !== key) { key = got.key; if (await mineAlready()) return; } // a short link of a clip that is here already
       if (await otherOwner(sql, ref, platform, got?.author)) throw new Problem(409, 'NOT_YOURS');
       if (own?.verified) { // the team's Sheet knows people by referral code
         const res = await fetchImpl(INBOX_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ action: 'post', ref, url, platform, title: name }).toString() });
@@ -54,9 +60,9 @@ export function clipActions({ fetchImpl = globalThis.fetch, read = url => readVi
         if (!said?.ok) throw new Problem(502, 'SAVE_FAILED');
         if (said.skip) throw new Problem(409, 'POST_KNOWN'); // the Sheet has it already; whose it is shows after the next sync
       }
-      await savePosts(sql, [{ ref, url, platform, title: name, at: new Date().toISOString() }]);
-      if (got && got.views !== null) await saveViews(sql, postKey(url), got.views, 'auto', got.author);
-      else if (got?.author) await saveAuthor(sql, postKey(url), got.author);
+      await savePosts(sql, [{ ref, url, platform, title: name, key, at: new Date().toISOString() }]);
+      if (got && got.views !== null) await saveViews(sql, key, got.views, 'auto', got.author);
+      else if (got?.author) await saveAuthor(sql, key, got.author);
       await filePosts(sql, { ref, owner: user.id, name: user.displayName });
     },
     async 'check-send'(sql, user, body, ref) { await filePosts(sql, { ref, owner: user.id, name: user.displayName }); },

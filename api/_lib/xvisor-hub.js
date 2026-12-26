@@ -12,6 +12,9 @@ export const HUB_SCHEMA = [
   'CREATE INDEX IF NOT EXISTS idx_mc_xvisor_posts_ref ON mc_xvisor_posts(ref)',
   // own: '' = the team has not looked yet, 'yes' = the person's own clip, 'no' = someone else's. review = its ticket in the team's queue
   "ALTER TABLE mc_xvisor_posts ADD COLUMN IF NOT EXISTS own TEXT NOT NULL DEFAULT '', ADD COLUMN IF NOT EXISTS review TEXT NOT NULL DEFAULT ''",
+  // rule: which version of postKey() made this row's key. key → same: a short link whose real clip is known
+  'ALTER TABLE mc_xvisor_posts ADD COLUMN IF NOT EXISTS rule INTEGER NOT NULL DEFAULT 1',
+  'CREATE TABLE IF NOT EXISTS mc_xvisor_post_keys (key TEXT PRIMARY KEY, same TEXT NOT NULL)',
   `CREATE TABLE IF NOT EXISTS mc_xvisor_post_views (
     key TEXT NOT NULL, day DATE NOT NULL, views BIGINT NOT NULL, source TEXT NOT NULL, PRIMARY KEY (key, day))`,
   `CREATE TABLE IF NOT EXISTS mc_xvisor_stats (
@@ -31,21 +34,33 @@ export const HUB_SCHEMA = [
   `CREATE TABLE IF NOT EXISTS mc_xvisor_cheers (
     post_key TEXT NOT NULL, user_id TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), PRIMARY KEY (post_key, user_id))`,
 ];
-export async function ensureHub(sql) { for (const q of HUB_SCHEMA) await sql.query(q); }
+export async function ensureHub(sql) {
+  for (const q of HUB_SCHEMA) await sql.query(q);
+  // the pages must open even if this fails; what is left is tried again next time
+  try { await mergeSame(sql); } catch (error) { console.error(JSON.stringify({ route: 'xvisor-hub', event: 'merge-same', message: String(error?.message || error).slice(0, 160) })); }
+}
 
 export const TEAM_MAX = 50, WORK_MAX = 200, REPLY_MAX = 100;
 const iso = v => { const d = v ? new Date(v) : null; return d && !Number.isNaN(d.getTime()) ? d.toISOString() : ''; };
 const int = v => Math.max(0, Math.floor(Number(v) || 0));
 
 /* ---------- โพสต์กับยอดวิว ---------- */
-// the same post however it was copied: no tracking, no www, no last slash. Facebook and YouTube keep the part that names the clip.
+// the same post however it was copied: the site's own id of the clip when the link shows it, else the address without tracking, www and last slash.
+// Links of the share button (vt.tiktok.com, facebook.com/share, fb.watch) hide that id: TikTok's is learned when the link is opened, see keysFor().
+const KEY_RULE = 2;
+const NAMED = [
+  ['tiktok', /^tiktok\.com$/, u => /\/(?:video|photo)\/(\d{8,})/.exec(u.pathname)?.[1]],
+  ['instagram', /^instagram\.com$/, u => /^\/(?:(?!share\/)[\w.]+\/)?(?:reels?|p|tv)\/(?!audio(?:\/|$))([\w-]{4,})/.exec(u.pathname)?.[1]],
+  ['threads', /^threads\.(?:net|com)$/, u => /^\/(?:@[\w.]+\/post|t)\/([\w-]{4,})/.exec(u.pathname)?.[1]],
+  ['facebook', /^(?:web\.|mbasic\.)?facebook\.com$/, u => /^\/(?:reel|[^/]+\/videos(?:\/[^/]+)?)\/(\d{5,})\/?$/.exec(u.pathname)?.[1] || (/^\/(?:watch\/?|video\.php)$/.test(u.pathname) && /^\d{5,}$/.exec(u.searchParams.get('v') || '')?.[0])],
+];
 export function postKey(url) {
   let u; try { u = new URL(url); } catch { return ''; }
   if (u.protocol !== 'https:' || u.username || u.password) return '';
   const host = u.hostname.toLowerCase().replace(/^(?:www|m)\./, '');
   const keep = ['v', 'story_fbid', 'fbid', 'id'].filter(k => u.searchParams.get(k)).map(k => `${k}=${u.searchParams.get(k)}`).join('&');
-  const tube = youtubeId(url);
-  const text = tube ? `youtube|${tube}` : `${host}${u.pathname.replace(/\/+$/, '')}${keep ? `?${keep}` : ''}`;
+  const tube = youtubeId(url), site = NAMED.find(([, at]) => at.test(host)), id = site?.[2](u);
+  const text = tube ? `youtube|${tube}` : id ? `${site[0]}|${id}` : `${host}${u.pathname.replace(/\/+$/, '')}${keep ? `?${keep}` : ''}`;
   return createHash('sha256').update(text).digest('hex').slice(0, 40);
 }
 export function youtubeId(url) {
@@ -99,9 +114,10 @@ async function readText(res, max = 4_000_000) {
 const handleIn = url => /^\/@([\w.-]{2,40})\//.exec(new URL(url).pathname)?.[1] || '';
 /* The public page's own number, or null. Only TikTok and YouTube are ever opened, on every hop of a short link.
    A TikTok clip can hide its number from people who are not signed in: then views is null and only the channel is known,
-   and only when TikTok itself sent us to that address: a name typed into a link proves nothing. */
+   and only when TikTok itself sent us to that address: a name typed into a link proves nothing.
+   key: which clip a short link turned out to be, kept even when the page itself would not open. */
 export async function readViews(url, { fetchImpl = globalThis.fetch, timeout = 5000 } = {}) {
-  const signal = AbortSignal.timeout(timeout);
+  const signal = AbortSignal.timeout(timeout); let key = '';
   try {
     const tube = youtubeId(url);
     if (tube) {
@@ -110,25 +126,76 @@ export async function readViews(url, { fetchImpl = globalThis.fetch, timeout = 5
     }
     for (let hop = 0, next = url; hop < 4 && isTiktok(next); hop++) {
       const res = await fetchImpl(next, { headers: BROWSER, signal, redirect: 'manual' });
-      if (res.status >= 300 && res.status < 400) { next = new URL(res.headers.get('location') || '', next).href; continue; }
+      if (res.status >= 300 && res.status < 400) { next = new URL(res.headers.get('location') || '', next).href; if (isTiktok(next) && /\/(?:video|photo)\/\d{8,}/.test(new URL(next).pathname)) key = postKey(next); continue; }
       const id = /\/(?:video|photo)\/(\d{8,})/.exec(new URL(next).pathname)?.[1];
       const got = res.ok && id ? tiktokViews(await readText(res), id) : null, author = hop ? handleIn(next) : '';
-      return got || (res.ok && id && author ? { views: null, author, title: '' } : null);
+      if (got) return key ? { ...got, key } : got;
+      if (res.ok && id && author) return { views: null, author, title: '', key };
+      break;
     }
   } catch { /* closed, private, or the site did not answer */ }
-  return null;
+  return key ? { views: null, author: '', title: '', key } : null;
 }
 
-// posts as the Sheet has them → remembered here; the first person who reported a link keeps it, as in the Sheet
+/* ---------- คลิปเดียวกัน ลิงก์คนละแบบ = แถวเดียว ---------- */
+// url → the key of its row; a short link that was opened before gives the key of the real clip
+export async function keysFor(sql, urls) {
+  const own = new Map([...new Set(urls)].map(url => [url, postKey(url)]));
+  const keys = [...new Set(own.values())].filter(Boolean);
+  const same = new Map((keys.length ? await sql.query('SELECT key,same FROM mc_xvisor_post_keys WHERE key=ANY($1::text[])', [keys]) : []).map(r => [r.key, r.same]));
+  return new Map([...own].map(([url, key]) => [url, same.get(key) || key]));
+}
+const learn = (sql, key, same) => sql.query('INSERT INTO mc_xvisor_post_keys(key,same) VALUES($1,$2) ON CONFLICT(key) DO UPDATE SET same=EXCLUDED.same', [key, same]);
+/* The row moves to the clip's real key. If that clip is already there the two become one, in one statement:
+   the team's yes beats no answer, which beats no; then whoever reported it first keeps it. The best view count, the history and the cheers stay. */
+const RANK = c => `CASE ${c}.own WHEN 'yes' THEN 2 WHEN '' THEN 1 ELSE 0 END`, SURE = c => `CASE WHEN ${c}.source IN ('auto','team') THEN 2 WHEN ${c}.source='self' THEN 1 ELSE 0 END`;
+const WINS = `(${RANK('EXCLUDED')} > ${RANK('t')} OR (${RANK('EXCLUDED')} = ${RANK('t')} AND COALESCE(EXCLUDED.reported_at,EXCLUDED.created_at) < COALESCE(t.reported_at,t.created_at)))`;
+const BETTER = `(EXCLUDED.views IS NOT NULL AND (t.views IS NULL OR (${SURE('EXCLUDED')},EXCLUDED.views) > (${SURE('t')},t.views)))`;
+const pick = (rule, names) => names.map(n => `${n}=CASE WHEN ${rule} THEN EXCLUDED.${n} ELSE t.${n} END`).join(',');
+const fill = n => `${n}=CASE WHEN ${WINS} THEN COALESCE(NULLIF(EXCLUDED.${n},''),t.${n}) ELSE COALESCE(NULLIF(t.${n},''),EXCLUDED.${n}) END`;
+export async function movePost(sql, from, to) {
+  const row = (await sql.query(`WITH f AS (DELETE FROM mc_xvisor_posts WHERE key=$1 RETURNING *),
+    v AS (DELETE FROM mc_xvisor_post_views WHERE key=$1 RETURNING day,views,source),
+    c AS (DELETE FROM mc_xvisor_cheers WHERE post_key=$1 RETURNING user_id,created_at),
+    vi AS (INSERT INTO mc_xvisor_post_views(key,day,views,source) SELECT $2,day,views,source FROM v ON CONFLICT(key,day) DO UPDATE SET views=GREATEST(mc_xvisor_post_views.views,EXCLUDED.views)),
+    ci AS (INSERT INTO mc_xvisor_cheers(post_key,user_id,created_at) SELECT $2,user_id,created_at FROM c ON CONFLICT DO NOTHING),
+    k AS (INSERT INTO mc_xvisor_post_keys(key,same) SELECT $1,$2 FROM f ON CONFLICT(key) DO UPDATE SET same=EXCLUDED.same),
+    p AS (INSERT INTO mc_xvisor_posts AS t(key,ref,url,platform,title,reported_at,views,source,author,views_at,tried_at,created_at,own,review,rule)
+      SELECT $2,ref,url,platform,title,reported_at,views,source,author,views_at,tried_at,created_at,own,review,${KEY_RULE} FROM f
+      ON CONFLICT(key) DO UPDATE SET ${pick(WINS, ['ref', 'url', 'platform', 'own', 'reported_at', 'created_at'])},${fill('title')},${fill('author')},
+        review=CASE WHEN t.ref=EXCLUDED.ref THEN CASE WHEN ${WINS} THEN COALESCE(NULLIF(EXCLUDED.review,''),t.review) ELSE COALESCE(NULLIF(t.review,''),EXCLUDED.review) END WHEN ${WINS} THEN EXCLUDED.review ELSE t.review END,
+        ${pick(BETTER, ['views', 'source', 'views_at'])},rule=${KEY_RULE})
+    SELECT review AS moved,(SELECT review FROM mc_xvisor_posts WHERE key=$2) AS kept FROM f`, [from, to]))[0];
+  const tickets = [...new Set([row?.moved, row?.kept])].filter(Boolean);
+  // a ticket with nothing left to answer is finished; "N clips" in its name follows what is left
+  if (row && row.kept !== null && row.kept !== undefined && tickets.length) await sql.query(`UPDATE mc_lucky_reviews r SET version=r.version+1,
+      state=CASE WHEN n.open=0 AND r.state IN ('received','checking') THEN 'closed' ELSE r.state END,
+      note=CASE WHEN n.open=0 AND r.state IN ('received','checking') THEN 'ลิงก์นี้เป็นคลิปเดียวกับที่แจ้งไว้แล้ว จึงนับครั้งเดียว' ELSE r.note END,
+      updated_at=CASE WHEN n.open=0 AND r.state IN ('received','checking') THEN now() ELSE r.updated_at END,
+      payload=CASE WHEN n.links>0 AND r.payload->>'job' LIKE 'ลิงก์ที่แจ้งไว้ %' THEN jsonb_set(r.payload,'{job}',to_jsonb('ลิงก์ที่แจ้งไว้ '||n.links||' คลิป')) ELSE r.payload END
+    FROM (SELECT x.id,count(p.key)::int AS links,count(p.key) FILTER (WHERE p.own='')::int AS open FROM unnest($1::text[]) AS x(id) LEFT JOIN mc_xvisor_posts p ON p.review=x.id GROUP BY x.id) n
+    WHERE r.id=n.id AND r.payload->>'kind'='clip'`, [tickets]);
+}
+// rows saved before the present postKey() get their new key once; two that were the same clip all along become one
+export async function mergeSame(sql, limit = 300) {
+  const rows = await sql.query('SELECT key,url FROM mc_xvisor_posts WHERE rule<$1 ORDER BY reported_at NULLS LAST,key LIMIT $2', [KEY_RULE, limit]);
+  if (!rows.length) return;
+  const keys = await keysFor(sql, rows.map(r => r.url)), fine = [];
+  for (const r of rows) { const key = keys.get(r.url); if (!key || key === r.key) fine.push(r.key); else await movePost(sql, r.key, key); }
+  if (fine.length) await sql.query('UPDATE mc_xvisor_posts SET rule=$2 WHERE key=ANY($1::text[])', [fine, KEY_RULE]);
+}
+
+// posts as the Sheet has them → remembered here; the first person who reported a link keeps it, as in the Sheet. key = the real clip, when a short link was just opened
 export async function savePosts(sql, posts) {
-  const rows = new Map();
+  const rows = new Map(), known = await keysFor(sql, posts.map(p => p.url));
   for (const p of posts) {
-    const key = postKey(p.url), ref = String(p.ref || '').toUpperCase();
+    const key = p.key || known.get(p.url), ref = String(p.ref || '').toUpperCase();
+    if (p.key && p.key !== known.get(p.url)) await learn(sql, postKey(p.url), p.key);
     if (key && ref && ref !== 'CLOVERX' && !rows.has(key)) rows.set(key, { key, ref, url: String(p.url).slice(0, 500), platform: String(p.platform || '').toLowerCase().slice(0, 20), title: String(p.title || '').slice(0, 200), at: iso(p.at) || null });
   }
   if (!rows.size) return;
-  await sql.query(`INSERT INTO mc_xvisor_posts(key,ref,url,platform,title,reported_at)
-    SELECT key,ref,url,platform,title,at::timestamptz FROM jsonb_to_recordset($1::jsonb) AS t(key text,ref text,url text,platform text,title text,at text)
+  await sql.query(`INSERT INTO mc_xvisor_posts(key,ref,url,platform,title,reported_at,rule)
+    SELECT key,ref,url,platform,title,at::timestamptz,${KEY_RULE} FROM jsonb_to_recordset($1::jsonb) AS t(key text,ref text,url text,platform text,title text,at text)
     ON CONFLICT(key) DO UPDATE SET title=EXCLUDED.title WHERE mc_xvisor_posts.title='' AND EXCLUDED.title<>'' AND mc_xvisor_posts.ref=EXCLUDED.ref`, [JSON.stringify([...rows.values()])]);
 }
 /* A clip belongs to a referral code once Lucky has confirmed it. Until then it belongs to the myClover ID itself, so someone who
@@ -168,8 +235,10 @@ export async function refreshViews(sql, { ref = '', limit = 12, every = 6, budge
   await Promise.all([1, 2, 3, 4].map(async () => {
     for (let row = queue.shift(); row; row = Date.now() < end ? queue.shift() : null) {
       const got = await read(row.url);
-      if (got && got.views !== null) { await saveViews(sql, row.key, got.views, 'auto', got.author); saved++; }
-      else if (got?.author) await saveAuthor(sql, row.key, got.author);
+      const key = got?.key || row.key;
+      if (key !== row.key) await movePost(sql, row.key, key);
+      if (got && got.views !== null) { await saveViews(sql, key, got.views, 'auto', got.author); saved++; }
+      else if (got?.author) await saveAuthor(sql, key, got.author);
     }
   }));
   // out of time: whoever was not reached is first in line next time
