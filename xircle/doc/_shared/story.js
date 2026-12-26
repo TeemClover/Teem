@@ -48,8 +48,8 @@
     eatMoveSleep:'/xircle/doc/assets/source/brochure-routinex/eat-move-sleep-1063.webp',
     protein:'/xircle/doc/assets/source/brochure-routinex/protein-hmb-650.webp',
     gus:'/xircle/doc/assets/source/brochure-routinex/gus-430.webp',
-    asta:'/xircle/doc/assets/generated/astamega-ingredient.png',
-    vita:'/xircle/doc/assets/generated/vita-matrix-ingredient.png',
+    asta:'/xircle/doc/assets/generated/astamega-ingredient.webp',
+    vita:'/xircle/doc/assets/generated/vita-matrix-ingredient.webp',
     routineBox:'/xircle/doc/assets/source/brochure-routinex/routinex-box-1063.webp',
     metabolic:'/xircle/doc/assets/source/app-ui/metabolic-on-track.webp',
     bodyUi:'/xircle/doc/assets/source/app-ui/body-trend.webp',
@@ -71,7 +71,7 @@
     storyNutrition:'/xircle/doc/assets/generated/story-v2/nutrition-1600.webp',
     storyXos:'/xircle/doc/assets/generated/story-v2/xos-1600.webp',
     storySource:'/xircle/doc/assets/generated/story-v2/source-1600.webp',
-    dataRibbons:'/xircle/doc/assets/generated/story-v2/data-ribbons.png'
+    dataRibbons:'/xircle/doc/assets/generated/story-v2/data-ribbons.webp'
   };
 
   const responsiveSrc=(src)=>{

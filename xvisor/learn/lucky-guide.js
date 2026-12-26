@@ -3,7 +3,7 @@
   const sections = [...document.querySelectorAll('.step[data-pose]')];
   const dots = [...document.querySelectorAll('.meter i')];
   const guide = document.querySelector('.guide');
-  const header = document.querySelector('.xc-bar');
+  const header = document.querySelector('.xc-bar, header.bar');
   const pose = byId('pose');
   const poseFolder = new URL('.', pose.src);
   let mobile = false;

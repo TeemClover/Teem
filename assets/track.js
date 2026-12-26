@@ -12,8 +12,8 @@
 export { trackAct } from '/assets/track-core.js';
 
 const PATCHES = [
-  '/assets/guild-ui-fix.js?v=20260814-3',
-  '/assets/guild-multiplayer-upgrade.js?v=20260814-1',
+  '/assets/guild-ui-fix.js?v=20261226-1',
+  '/assets/guild-multiplayer-upgrade.js?v=20261226-1',
   '/assets/awaken-savepoint-v2.js?v=20260809-1',
   '/assets/account.js',
   '/assets/stat-report.js',

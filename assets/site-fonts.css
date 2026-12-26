@@ -1,0 +1,7 @@
+/* Fonts the site already hosts, for pages that used to ask Google Fonts for the same families. */
+@font-face{font-family:'Noto Sans Thai';font-weight:100 900;font-display:swap;src:url(/assets/fonts/site/noto-sans-thai-thai-var.woff2) format('woff2');unicode-range:U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:'Noto Sans Thai';font-weight:100 900;font-display:swap;src:url(/assets/fonts/site/noto-sans-thai-latin-var.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2190-2193}
+@font-face{font-family:'Mali';font-weight:500;font-display:swap;src:url(/assets/fonts/site/mali-thai-500.woff2) format('woff2');unicode-range:U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:'Mali';font-weight:500;font-display:swap;src:url(/assets/fonts/site/mali-latin-500.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:'Mali';font-weight:600 700;font-display:swap;src:url(/assets/fonts/site/mali-thai-700.woff2) format('woff2');unicode-range:U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:'Mali';font-weight:600 700;font-display:swap;src:url(/assets/fonts/site/mali-latin-700.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
