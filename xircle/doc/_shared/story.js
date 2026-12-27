@@ -1,8 +1,6 @@
 (()=>{
   const head=document.head;
   if(head&&!document.querySelector('link[data-xircle-typography]')){
-    const pre1=document.createElement('link');pre1.rel='preconnect';pre1.href='https://fonts.googleapis.com';head.appendChild(pre1);
-    const pre2=document.createElement('link');pre2.rel='preconnect';pre2.href='https://fonts.gstatic.com';pre2.crossOrigin='anonymous';head.appendChild(pre2);
     const type=document.createElement('link');type.rel='stylesheet';type.href='/xircle/doc/_shared/typography.css?v=20260812-2';type.dataset.xircleTypography='1';head.appendChild(type);
   }
   if(head&&!document.querySelector('link[data-xircle-experience]')){

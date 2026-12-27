@@ -93,7 +93,7 @@ export function demoPage(demo, ctx, {fastwork, VERSION}) {
   const engine = demo.engine;
   const v = f => hash[f] || VERSION;
   const payload = {demo: {slug: demo.slug, title: demo.title, engine, biz: demo.biz}, biz: {name: biz.name, en: biz.en, code: biz.code, domain: biz.domain, about: biz.about}, links, pack};
-  const fontLink = (engine === 'store' || engine === 'menu') && biz.fontUrl ? `<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link rel="stylesheet" href="${esc(biz.fontUrl)}">\n` : '';
+  const fontLink = (engine === 'store' || engine === 'menu') && biz.fontUrl ? `<link rel="stylesheet" href="${esc(biz.fontUrl)}">\n` : '';
   const fine = [demo.fine, engine === 'chat' ? 'LINE เป็นเครื่องหมายการค้าของเจ้าของสิทธิ์ ตัวอย่างนี้จำลองหน้าตาแชต ไม่ได้เชื่อมต่อกับ LINE จริง และคำตอบของ AI ในตัวอย่างเขียนไว้ล่วงหน้า' : '', `${biz.name} (${biz.domain}) เป็นธุรกิจสมมติ ชื่อ ราคา และตัวเลขทั้งหมดในตัวอย่างนี้สร้างขึ้นเพื่อสาธิต ข้อมูลที่ลองกรอกหรือสั่งเก็บอยู่ในเบราว์เซอร์ของคุณเท่านั้น ยังไม่เชื่อมฐานข้อมูลหรือ LINE จริง`].filter(Boolean);
   const title = `${demo.title} · ตัวอย่างระบบ | Teem Clover`;
   return `<!doctype html>

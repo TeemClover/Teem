@@ -8,7 +8,7 @@
       "domain": "khaohomdao.example",
       "about": "ร้านกับข้าวไทยย่านออฟฟิศ มีทั้งนั่งร้าน สั่งกลับบ้าน และอาหารพร้อมทานส่งแช่เย็น",
       "font": "Mitr",
-      "fontUrl": "https://fonts.googleapis.com/css2?family=Mitr:wght@400;500&display=swap",
+      "fontUrl": "/assets/fonts/site/g/mitr-19db81.css",
       "theme": {
         "bg": "#fbf4ea",
         "surface": "#fffaf3",
@@ -29,7 +29,7 @@
       "domain": "nuala.example",
       "about": "แบรนด์สกินแคร์และผลิตภัณฑ์เสริมอาหาร ขายผ่านเว็บ LINE มาร์เก็ตเพลส ไลฟ์สด และร้านค้าที่รับไปขาย",
       "font": "Trirong",
-      "fontUrl": "https://fonts.googleapis.com/css2?family=Trirong:wght@400;600&display=swap",
+      "fontUrl": "/assets/fonts/site/g/trirong-afbba6.css",
       "bodyFont": "Anuphan",
       "theme": {
         "bg": "#f6f1ec",
@@ -51,7 +51,7 @@
       "domain": "maimum.example",
       "about": "ร้านของแต่งบ้าน มีหน้าร้าน 1 สาขา ขายเว็บของร้านเอง และมาร์เก็ตเพลส",
       "font": "Bai Jamjuree",
-      "fontUrl": "https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@400;600&display=swap",
+      "fontUrl": "/assets/fonts/site/g/bai-jamjuree-362800.css",
       "theme": {
         "bg": "#f2efe7",
         "surface": "#fffdf8",

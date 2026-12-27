@@ -2,6 +2,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile, stat} from 'node:fs/promises';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 import {buildSitemap, SITEMAP_PATHS, vercelMatch} from '../../tools/build-sitemap.mjs';
 
 const root = new URL('../../', import.meta.url);
@@ -44,4 +46,18 @@ test('llms.txt is short and only about identity, hiring, published work, free le
   assert.doesNotMatch(llms, /XIRCLE|RoutineX|affiliate/i);
   for (const name of ['Mediral', 'Hamburg Food Fair', 'Homechew', 'X-VISOR', 'Airova']) assert.ok(llms.includes(name), name);
   assert.ok(llms.length < 6000, 'a guide, not a dump');
+});
+
+test('pages load their fonts from this site, not from Google', async () => {
+  const cwd = fileURLToPath(root);
+  const pages = execFileSync('git', ['ls-files', '-z', '*.html', ':!teambook', ':!xty', ':!docs', ':!tests'], {cwd, encoding: 'utf8', maxBuffer: 1 << 26}).split('\0').filter(Boolean);
+  const bad = [];
+  for (const p of pages) {
+    const html = await read(p).catch(() => ''); // a page deleted but not committed yet
+    if (/fonts\.(?:googleapis|gstatic)\.com/.test(html)) bad.push(p);
+    for (const [, css] of html.matchAll(/href="(\/assets\/fonts\/site\/g\/[^"?]+\.css)"/g)) {
+      for (const [, file] of (await read(css.slice(1))).matchAll(/url\((\/[^)]+)\)/g)) if (!await exists(file.slice(1))) bad.push(`${css} -> ${file}`);
+    }
+  }
+  assert.deepEqual(bad, []);
 });
