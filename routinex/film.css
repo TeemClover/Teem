@@ -1,0 +1,32 @@
+/* RoutineX · คลิปเจ้าของเล่าเอง: ตัวนำตัวเดียวของหน้าแรก แล้วค่อยแนะนำโค้ชซิง */
+.film{padding-top:clamp(48px,7vw,88px);scroll-margin-top:55px}
+.film__in{max-width:1080px;margin:auto}
+.film__head{max-width:46em}
+.film__screen{margin-top:clamp(22px,3.4vw,38px)}
+.film .clip{max-width:none;aspect-ratio:16/9;border-radius:clamp(16px,2.4vw,30px);background:#efeeec}
+.film .clip__btn::after{display:none}
+.film__play{position:absolute;z-index:2;left:50%;bottom:clamp(8px,2.4vw,26px);transform:translateX(-50%);display:inline-flex;align-items:center;gap:12px;min-height:48px;padding:8px 22px 8px 9px;border-radius:999px;background:var(--navy);color:#fff;font-size:clamp(15px,1.8vw,19px);font-weight:700;line-height:1.3;white-space:nowrap;box-shadow:0 14px 30px -12px #0a1226b0;transition:background .25s}
+.film__play::before{content:"";flex:none;width:34px;height:34px;border-radius:50%;background:var(--green) linear-gradient(var(--navy-2),var(--navy-2)) no-repeat 0 0/0 0;clip-path:circle()}
+.film__play i{position:absolute;left:21px;border-left:12px solid var(--navy-2);border-top:8px solid transparent;border-bottom:8px solid transparent}
+.film__play b{font-weight:600;font-variant-numeric:tabular-nums;opacity:.8}
+.film .clip__btn:hover .film__play{background:#22305a}
+.film__chap{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.film__chap button{width:100%;height:100%;min-height:52px;display:flex;align-items:center;gap:12px;padding:10px 16px;border:1px solid #ffffff24;border-radius:16px;background:#ffffff0d;color:#fff;font-family:inherit;font-weight:600;font-size:16px;line-height:1.4;text-align:left;cursor:pointer;transition:background .25s,border-color .25s}
+.film__chap b{flex:none;color:var(--green);font-size:14px;font-variant-numeric:tabular-nums}
+.film__chap button:hover,.film__chap [aria-current=true]{background:#ffffff1c;border-color:var(--green)}
+.film .note{margin-top:18px}
+.guide28{display:grid;gap:26px;align-items:center;max-width:980px;margin:auto}
+.guide28__pic{display:block;width:min(220px,58vw);aspect-ratio:4/5;margin:auto;border-radius:24px;overflow:hidden;box-shadow:0 24px 46px -24px #14223c80}
+.guide28__pic img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 14%}
+.guide28__fact{margin-top:16px;font-weight:600;font-size:17px;color:var(--green-ink)}
+.guide28 .btn{margin-top:22px}
+.guide28 .note{margin-top:16px}
+@media(min-width:760px){.guide28{grid-template-columns:240px 1fr;gap:56px}.guide28__pic{width:240px}}
+@media(max-width:760px){
+ .film__chap{display:flex;overflow-x:auto;scroll-snap-type:x proximity;margin-inline:calc(var(--gut)*-1);padding:2px var(--gut) 8px;scrollbar-width:none}
+ .film__chap::-webkit-scrollbar{display:none}
+ .film__chap li{flex:none;scroll-snap-align:center}
+ .film__chap button{white-space:nowrap;border-radius:999px}
+ .film__play{left:4%;bottom:6%;transform:none;min-height:40px;gap:8px;padding:4px 14px 4px 5px;font-size:14px}
+ .film__play::before{width:30px;height:30px}.film__play i{left:17px;border-left-width:10px;border-top-width:7px;border-bottom-width:7px}
+}
