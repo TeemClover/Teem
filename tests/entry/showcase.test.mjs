@@ -38,7 +38,7 @@ test('the businesses are fictional: .example domains only, and no real-looking r
     const raw = await read(`showcase/packs/${d.pack}.json`);
     assert.doesNotMatch(raw, /\b\d{2}-\d-\d{5}-\d-\d{4}\b|\b\d{13}\b/, `${d.pack}: no made-up 13-digit อย. number`);
     assert.doesNotMatch(raw, /\b\d{2}-\d-\d{7,8}\b|\b\d{10}\b/, `${d.pack}: no made-up cosmetic notification number`);
-    assert.doesNotMatch(raw, /https?:\/\/(?!fonts\.googleapis)/, `${d.pack}: no outside links inside demo data`);
+    assert.doesNotMatch(raw, /https?:\/\//, `${d.pack}: no outside links inside demo data`);
   }
 });
 
