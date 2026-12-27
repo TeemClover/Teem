@@ -111,7 +111,7 @@ export async function onRequest({request,env}) {
     const saved=await env.DB.prepare("SELECT reference FROM first_class_registrations WHERE course_id='ai-sauce-pilot-2026-08-18' AND email=?1").bind(email).first();
     return json({ok:true,reference:saved.reference},201);
   }
-  const key=request.headers.get('x-admin-key'),adminKey=env.FIRST_CLASS_ADMIN_KEY||'calling';if(!safeEqual(key,adminKey))return json({ok:false,message:'ไม่มีสิทธิ์เข้าถึง'},401);
+  const key=request.headers.get('x-admin-key'),adminKey=env.FIRST_CLASS_ADMIN_KEY;if(!adminKey||!safeEqual(key,adminKey))return json({ok:false,message:'ไม่มีสิทธิ์เข้าถึง'},401);
   if(request.method==='GET'){
     const result=await env.DB.prepare('SELECT * FROM first_class_registrations ORDER BY created_at DESC LIMIT 500').all();
     return json({ok:true,registrations:(result.results||[]).map(r=>({...r,ai_tools:JSON.parse(r.ai_tools||'[]'),emailDraft:emailDraft(r)}))});

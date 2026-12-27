@@ -1,5 +1,5 @@
 import { database, sendJson } from './core.js';
-import { randomUUID, timingSafeEqual } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { sharedCourseAdminDecision } from './course-admin-auth.js';
 
 const COURSE_ID = 'ai-sauce-pilot-2026-08-18';
@@ -25,17 +25,9 @@ function sameOrigin(req) {
   const host = req.headers['x-forwarded-host'] || req.headers.host;
   return origin === `${proto}://${host}`;
 }
-function equal(a, b) {
-  const aa = Buffer.from(String(a || '')), bb = Buffer.from(String(b || ''));
-  return aa.length === bb.length && timingSafeEqual(aa, bb);
-}
 function authorized(req) {
-  const supplied = req.headers['x-admin-key'];
-  const shared = sharedCourseAdminDecision(supplied, process.env);
-  if (shared !== null) return shared;
-  // Preserve existing access only until a shared course admin key is configured.
-  const configured = process.env.FIRST_CLASS_ADMIN_KEY || '';
-  return equal(supplied, 'calling') || Boolean(configured && equal(supplied, configured));
+  // No built-in password: until a key is set on the server, nobody gets in.
+  return sharedCourseAdminDecision(req.headers['x-admin-key'], process.env) === true;
 }
 function ref() { return `AT-${randomUUID().slice(0, 8).toUpperCase()}`; }
 

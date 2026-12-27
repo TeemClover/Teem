@@ -34,11 +34,8 @@ function equal(a, b) {
   return aa.length === bb.length && timingSafeEqual(aa, bb);
 }
 function authorized(req) {
-  const shared = sharedCourseAdminDecision(req.headers['x-admin-key'], process.env);
-  if (shared !== null) return shared;
-  // Preserve existing access only until a shared course admin key is configured.
-  const wanted = process.env.FIRST_CLASS_ADMIN_KEY || 'calling';
-  return Boolean(wanted && equal(req.headers['x-admin-key'], wanted));
+  // No built-in password: until a key is set on the server, nobody gets in.
+  return sharedCourseAdminDecision(req.headers['x-admin-key'], process.env) === true;
 }
 async function ensureFirstClassSchema(sql) {
   await sql.query(`CREATE TABLE IF NOT EXISTS first_class_registrations (
