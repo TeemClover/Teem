@@ -11,6 +11,7 @@ const metaScript = await readFile(new URL('./meta-pixel.js', import.meta.url), '
 const admin = await readFile(new URL('./admin/index.html', import.meta.url), 'utf8');
 const adminScript = await readFile(new URL('./admin/admin.js', import.meta.url), 'utf8');
 const vercelApi = await readFile(new URL('../api/first-class.js', import.meta.url), 'utf8');
+const reviewApi = await readFile(new URL('../api/_lib/first-class-review.js', import.meta.url), 'utf8');
 const cloudflareApi = await readFile(new URL('../functions/api/first-class.js', import.meta.url), 'utf8');
 const classroom = await readFile(new URL('../classroom/index.html', import.meta.url), 'utf8');
 const privacy = await readFile(new URL('../privacy/index.html', import.meta.url), 'utf8');
@@ -99,8 +100,8 @@ test('success state, admin password and control room remain operational', () => 
   for (const text of ['ดาวน์โหลด CSV', 'First Class Control Room']) assert.match(admin, new RegExp(text));
   assert.match(adminScript, /ยืนยัน 98 บาท/);
   assert.match(adminScript, /ยังไม่แจ้ง Discord/);
-  assert.match(vercelApi, /FIRST_CLASS_ADMIN_KEY \|\| 'calling'/);
-  assert.match(cloudflareApi, /FIRST_CLASS_ADMIN_KEY\|\|'calling'/);
+  for (const api of [vercelApi, cloudflareApi, reviewApi]) assert.doesNotMatch(api, /calling|ADMIN_KEY\s*(?:\|\||\?\?)\s*['"`][^'"`]/, 'no built-in admin password');
+  assert.match(cloudflareApi, /if\(!adminKey\|\|!safeEqual\(key,adminKey\)\)/);
 });
 
 test('Meta browser events use production-only canonical funnel data', () => {

@@ -67,12 +67,10 @@ test('explicit course review key has the same precedence for every API', async (
   for (const { handler } of courseOnly) assert.equal((await request(handler, sharedKey)).statusCode, 200);
 });
 
-test('before shared setup legacy First Class stays available but its fallback never opens Workshop reviews', async () => {
+test('with no key set, First Class stays shut and the owner key still opens only Workshop reviews', async () => {
   const [registrations, firstReviews, workshop] = await handlers({ XTY_ADMIN_PASSWORD: ownerKey });
   for (const { handler } of [registrations, firstReviews]) {
-    assert.equal((await request(handler, 'calling')).statusCode, 200);
-    assert.equal((await request(handler, ownerKey)).statusCode, 401);
-    assert.equal((await request(handler, undefined)).statusCode, 401);
+    for (const wrong of ['calling', ownerKey, '', undefined]) assert.equal((await request(handler, wrong)).statusCode, 401);
   }
   assert.equal((await request(workshop.handler, ownerKey)).statusCode, 200);
   assert.equal((await request(workshop.handler, 'calling')).statusCode, 401);
