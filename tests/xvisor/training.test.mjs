@@ -20,6 +20,17 @@ function world({ user = { id: 'u1', displayName: 'ศรี', memberNo: 'MY-2026
     if (/^UPDATE mc_training_watch/.test(q)) { const r = rows.get(`${p[0]}|${p[1]}`); Object.assign(r, { seen: p[2], pct: p[3], pos: p[4], last_at: at(), done_at: r.done_at || (p[5] ? at() : null) }); return [{ ...r }]; }
     if (/FROM mc_training_watch w JOIN/.test(q)) return [...rows.values()].map(r => ({ ...r, display_name: 'ศรี', member_no: 'MY-2026-0001', ref: 'AAA111', verified: true, providers: 'line' }));
     if (/FROM mc_member_visits v JOIN/.test(q)) return [];
+    // the team page: members, their clips and one person's story
+    if (/^ALTER|^UPDATE mc_xvisor_posts|^SELECT key,url FROM mc_xvisor_posts/.test(q)) return [];
+    if (/FROM mc_accounts a LEFT JOIN mc_xvisor_links l .* WHERE a.id=\$1/s.test(q)) return p[0] === 'u1' ? [{ id: 'u1', created_at: '2026-12-01T00:00:00Z', ref: 'AAA111', verified: true, linked_at: '2026-12-02T00:00:00Z' }] : [];
+    if (/FROM mc_accounts a/.test(q)) return [{ id: 'u1', display_name: 'ศรี', member_no: 'MY-2026-0001', email: 'sri@example.test', created_at: '2026-12-01T00:00:00Z', ref: 'AAA111', verified: true, team: 'ทีมใบไม้', days: 2, hits: 9, stars: 1, opened: 2, providers: 'line' }, { id: 'u2', display_name: 'ใหม่', created_at: '2026-12-25T00:00:00Z', ref: null, verified: null, providers: 'email' }];
+    if (/FROM mc_xvisor_posts GROUP BY ref/.test(q)) return [{ ref: 'AAA111', clips: 3, yes: 1, waiting: 1, views: '1290', last_at: '2026-12-20T00:00:00Z' }];
+    if (/FROM mc_lucky_reviews WHERE state/.test(q)) return [{ n: 4 }];
+    if (/FROM mc_sessions/.test(q)) return [{ created_at: '2026-12-20T00:00:00Z' }];
+    if (/FROM mc_training_watch WHERE user_id/.test(q)) return [{ lesson: 'online', pct: 42, started_at: '2026-12-21T00:00:00Z', last_at: '2026-12-21T01:00:00Z', done_at: null }];
+    if (/FROM mc_member_visits WHERE user_id/.test(q)) return [{ day: '2026-12-22', path: '/xvisor/me/', hits: 2, last_at: '2026-12-22T00:00:00Z' }, { day: '2026-12-22', path: '/', hits: 1, last_at: '2026-12-22T00:00:00Z' }];
+    if (/FROM mc_xvisor_posts WHERE ref/.test(q)) { assert.equal(p[0], 'AAA111'); return [{ url: 'javascript:alert(1)', platform: 'tiktok', own: '', review: 'r1', views: null, reported_at: '2026-12-23T00:00:00Z' }]; }
+    if (/FROM mc_xvisor_team_members/.test(q)) return [];
     throw new Error('unexpected query ' + q);
   } };
   const handler = createHandler({ connect: () => sql, userOf: async () => w.user, now: () => w.now, env: { XVISOR_TRAINING: JSON.stringify(IDS), COURSE_REVIEW_ADMIN_KEY: 'team-key', ...env } });
@@ -117,6 +128,33 @@ test('หน้าของทีมต้องใช้รหัส และ�
   const r = await w.call(null, { url, key: 'team-key' });
   assert.equal(r.people[0].lessons.online.opens, 1); assert.deepEqual(r.people[0].providers, ['line']);
   assert.ok(!r.text.includes(IDS.online));
+});
+
+test('หน้าของทีม: รหัสทะเบียนสมาชิกเดิมก็เข้าได้ เห็นทุกคนแต่ไม่เห็นอีเมล', async () => {
+  const w = world({ env: { MEMBER_ADMIN_PASSWORD: 'registry-key' } }), url = '/api/xvisor-training?admin=1';
+  assert.equal((await w.call(null, { url, key: 'nope' })).status, 401);
+  assert.equal((await w.call(null, { url: url + '&who=u1', key: 'nope' })).status, 401);
+  const r = await w.call(null, { url, key: 'registry-key' });
+  assert.equal(r.status, 200); assert.equal(r.waiting, 4); assert.equal(r.stars, 7);
+  assert.deepEqual(r.members.map(m => [m.name, m.ref, m.team, m.clips, m.waiting, m.views]), [['ใหม่', '', '', 0, 0, 0], ['ศรี', 'AAA111', 'ทีมใบไม้', 3, 1, 1290]]);
+  assert.ok(!r.text.includes('@'));
+  assert.equal((await world().call(null, { url, key: 'registry-key' })).status, 401, 'no registry password set = that way in stays shut');
+});
+
+test('หน้าของทีม: ความเคลื่อนไหวรายคน ล่าสุดอยู่บน ลิงก์แปลกไม่ถูกส่งต่อ', async () => {
+  const w = world(), url = '/api/xvisor-training?admin=1&who=';
+  const { story } = await w.call(null, { url: url + 'u1', key: 'team-key' });
+  assert.deepEqual(story.map(e => e.kind), ['clip', 'visit', 'watch', 'open', 'login', 'lucky', 'join']);
+  assert.equal(story[0].url, ''); assert.equal(story[0].state, 'waiting'); assert.equal(story[1].pages.length, 2); assert.equal(story[2].pct, 42);
+  assert.equal((await w.call(null, { url: url + 'u9', key: 'team-key' })).status, 404);
+  assert.equal((await w.call(null, { url: url + encodeURIComponent("u1' OR 1=1"), key: 'team-key' })).status, 404);
+});
+
+test('ภาพของห้องเรียน: ทุกคอร์ส ทุกตอน และทุกช่วงของคลิปมีภาพของตัวเอง', async () => {
+  const names = ['gate', 'desk', ...COURSES.map(c => 'c-' + c.id), ...LESSONS.flatMap(l => ['l-' + l.id, ...(l.doing ? [] : l.steps.map((_, i) => `${l.id}-${i}`))])];
+  const sizes = new Set();
+  for (const n of names) sizes.add((await readFile(new URL(`../../xvisor/img/school/${n}.webp`, import.meta.url))).toString('base64'));
+  assert.equal(sizes.size, names.length, 'no picture is used twice');
 });
 
 test('ชื่อหน้า: สั้น ไม่เอารหัสห้อง ไม่เอาหน้าของทีมหรือของคนอื่น', () => {

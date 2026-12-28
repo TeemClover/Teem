@@ -3,64 +3,95 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ใครเรียนถึงไหน · โรงเรียน X-VISOR</title>
+<title>ความเคลื่อนไหวสมาชิก · myClover</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#04100b">
+<meta name="theme-color" content="#040b1f">
 <link rel="preload" href="/routinex/absorb/fonts/ibm-plex-sans-thai-thai-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/xvisor/launch.css?v=20261225s">
 <link rel="stylesheet" href="/xvisor/course.css?v=20261225s">
 <style>
 /* Team view of /api/xvisor-training?admin=1. Everything is drawn with textContent only. */
-.ad{padding:36px 0 70px}
-.ad h1{font-size:clamp(30px,5vw,46px);margin-bottom:6px}
-.ad .muted{color:#a3c9b6}
-.login{max-width:460px;margin:30px 0;padding:24px;border-radius:24px;background:#09261e;box-shadow:inset 0 0 0 1px #a8e8c433}
-.login label{display:block;font-weight:700;margin-bottom:8px;color:#fff}
+body.lx{background:#040b1f}
+.ad{padding:32px 0 70px}
+.ad [hidden]{display:none!important}
+.ad h1{font-size:clamp(30px,5vw,44px);line-height:1.3;margin-bottom:4px}
+.ad .muted{color:#a8c2dd}
+.ad .btn--glow{background:#2f7dff;color:#fff;box-shadow:0 0 26px #2f7dff66}
+.ad .btn--line{background:#131e37;color:#fff;box-shadow:inset 0 0 0 1px #7ab9fe66}
+.login{max-width:460px;margin:26px 0;padding:24px;border-radius:24px;background:#131e37;box-shadow:inset 0 0 0 1px #7ab9fe44}
+.login .muted{margin:12px 0 0}.login label{display:block;font-weight:700;margin-bottom:8px;color:#fff}
 .login .row{display:flex;gap:8px}
-.login input{flex:1;min-width:0;font:400 18px/1.4 var(--font);color:#fff;background:#04160f;border:1px solid #6ff0b44d;border-radius:14px;padding:12px 14px}
+.ad input{flex:1;min-width:0;font:400 18px/1.4 var(--font);color:#fff;background:#040b1f;border:1px solid #7ab9fe66;border-radius:14px;padding:12px 14px}
 .err{color:#ffb4b4;margin:10px 0 0;min-height:1.4em}
 .top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:14px 0 18px}
 .pick{display:flex;flex-wrap:wrap;gap:8px}
-.pick button{appearance:none;border:0;box-shadow:inset 0 0 0 1px #a8e8c455;background:#09261e;color:#fff;border-radius:999px;padding:8px 16px;min-height:44px;font:600 16px/1 var(--font);cursor:pointer}
-.pick button[aria-pressed=true]{background:#6ff0b4;color:#04130c}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px}
-.tile{padding:16px 18px;border-radius:20px;background:#09261e;color:#a3c9b6;font-size:15px}
-.tile b{display:block;font-size:34px;line-height:1.2;color:#fff}
-.box{padding:18px 20px;border-radius:20px;background:#09261e;margin-bottom:18px}
+.pick button{appearance:none;border:0;box-shadow:inset 0 0 0 1px #7ab9fe55;background:#131e37;color:#fff;border-radius:999px;padding:8px 16px;min-height:44px;font:600 16px/1.2 var(--font);cursor:pointer}
+.pick button[aria-pressed=true]{background:#2f7dff}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.tile{padding:14px 18px;border-radius:20px;background:#131e37;color:#a8c2dd;font-size:16px}
+.tile b{display:block;font-size:32px;line-height:1.25;color:#fff}
+.todo{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-bottom:16px;padding:16px 20px;border-radius:20px;background:linear-gradient(100deg,#1c4394,#14234a);box-shadow:inset 0 0 0 1px #7ab9fe66}
+.todo b{display:block;font-size:20px;line-height:1.4;color:#fff}.todo span{color:#d7e8f9}
+.find{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}.find input{flex:1 1 240px}
+.who{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.who>li{border-radius:18px;background:#131e37;box-shadow:inset 0 0 0 1px #b9dbfe22;overflow:hidden}
+.who button{appearance:none;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.6fr) auto 20px;gap:6px 16px;align-items:center;width:100%;min-height:66px;padding:12px 18px;border:0;background:none;color:#d7e8f9;font:400 16px/1.45 var(--font);text-align:left;cursor:pointer}
+.who button:hover,.who button[aria-expanded=true]{background:#1b284a}
+.who button b{display:block;color:#fff;font-size:18px;overflow-wrap:anywhere}.who small{color:#a8c2dd;font-size:15px}
+.who .tags{display:flex;flex-wrap:wrap;gap:6px}.who .tags span{padding:4px 11px;border-radius:99px;background:#223a6b;color:#fff;font-size:15px;white-space:nowrap}
+.who .tags .hot{background:#ffd166;color:#241a00;font-weight:700}
+.who time{color:#fff;text-align:right;white-space:nowrap}
+.who button::after{content:"›";font-size:26px;line-height:1;color:#7ab9fe;transition:rotate .2s}.who button[aria-expanded=true]::after{rotate:90deg}
+.story{list-style:none;margin:0;padding:6px 18px 18px 30px}
+.story li{position:relative;display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;padding:9px 0 9px 18px;border-left:2px solid #28406d;color:#d7e8f9;font-size:16px;line-height:1.5}
+.story li::before{content:"";position:absolute;left:-7px;top:16px;width:12px;height:12px;border-radius:50%;background:#7ab9fe}
+.story .ev-star::before{background:#ffd166;box-shadow:0 0 12px #ffd166}
+.story time{color:#a8c2dd;font-size:15px;text-align:left}.story b{color:#fff}.story a{color:#7ab9fe}.story small{display:block;color:#a8c2dd;font-size:15px}
+.more{margin-top:12px}
+.box{padding:18px 20px;border-radius:20px;background:#131e37;margin-bottom:18px}
 .box h2{font-size:21px;margin:0 0 4px}
-.drop{display:grid;grid-template-columns:minmax(150px,280px) 1fr 84px;gap:12px;align-items:center;margin:8px 0;font-size:15px;color:#d5ecdf}
-.drop i{display:block;height:14px;border-radius:7px;background:#123c2f;overflow:hidden}
-.drop em{display:block;height:100%;border-radius:7px;background:#6ff0b4}
+.drop{display:grid;grid-template-columns:minmax(150px,280px) 1fr 84px;gap:12px;align-items:center;margin:8px 0;font-size:15px;color:#d7e8f9}
+.drop i{display:block;height:14px;border-radius:7px;background:#28406d;overflow:hidden}
+.drop em{display:block;height:100%;border-radius:7px;background:#7ab9fe}
 .drop b{text-align:right;color:#fff;font-weight:600}
-.scroll{overflow-x:auto;border-radius:20px;background:#09261e}
+.scroll{overflow-x:auto;border-radius:20px;background:#131e37}
 table{width:100%;border-collapse:collapse;font-size:16px}
-th,td{text-align:left;padding:12px 14px;border-top:1px solid #a8e8c41f;vertical-align:top}
-th{color:#a3c9b6;font-weight:600;font-size:15px;border-top:0;white-space:nowrap}
-td{color:#d5ecdf}td b{color:#fff;font-size:17px}td small{display:block;color:#a3c9b6;font-size:14px}
-.ok{color:#6ff0b4;font-weight:700}
-.empty{padding:28px;text-align:center;color:#a3c9b6}
+th,td{text-align:left;padding:12px 14px;border-top:1px solid #b9dbfe1f;vertical-align:top}
+th{color:#a8c2dd;font-weight:600;font-size:15px;border-top:0;white-space:nowrap}
+td{color:#d7e8f9}td b{color:#fff;font-size:17px}td small{display:block;color:#a8c2dd;font-size:14px}
+.ok{color:#ffd166;font-weight:700}
+.empty{padding:28px;text-align:center;color:#a8c2dd}
+@media(max-width:700px){.who button{grid-template-columns:minmax(0,1fr) auto 20px}.who .tags{grid-column:1/-1;order:5}.story{padding:6px 14px 16px 22px}.story li{grid-template-columns:minmax(0,1fr);gap:0}.todo .btn{width:100%}}
 @media(max-width:640px){.drop{grid-template-columns:1fr 84px}.drop i{grid-column:1/-1;order:3}}
 </style>
 </head>
 <body class="lx">
 <main class="ad">
   <div class="shell" style="max-width:1080px">
-    <h1>ใครเรียนถึงไหน</h1>
-    <p class="muted">โรงเรียน X-VISOR · ดูครบ 90% นับว่าดูจบ ลากข้ามไม่นับ</p>
+    <h1>ความเคลื่อนไหวสมาชิก</h1>
+    <p class="muted">ใครเข้ามา เรียนถึงไหน แปะคลิปอะไร เปิดหน้าไหน</p>
     <form class="login" id="login">
-      <label for="key">รหัสผู้ดูแล</label>
+      <label for="key">รหัสผู้ดูแล myClover</label>
       <div class="row"><input id="key" type="password" autocomplete="current-password" required><button class="btn btn--glow btn--small" type="submit">เปิดดู</button></div>
-      <p class="muted">รหัสเดียวกับหน้าคำตอบหลังเรียน</p>
+      <p class="muted">ใช้รหัสเดิมของทะเบียนสมาชิก หรือของหน้าคำตอบหลังเรียน</p>
       <p class="err" id="loginErr" role="alert"></p>
     </form>
     <section id="dash" hidden>
+      <div class="tiles" id="sum" style="margin-top:18px"></div>
+      <div class="todo"><div><b id="todo"></b><span>ตรวจที่ Lucky Command Center ใช้ล็อกอิน Office</span></div><a class="btn btn--glow btn--small" href="https://x.myclover.com/lucky" target="_blank" rel="noopener">ไปตรวจคลิป</a></div>
       <div class="top">
-        <div class="pick" role="group" aria-label="เลือกดู"><button type="button" data-t="school" aria-pressed="true">ดูคลิปถึงไหน</button><button type="button" data-t="site" aria-pressed="false">เปิดหน้าไหนในเว็บ</button></div>
+        <div class="pick" role="group" aria-label="เลือกดู"><button type="button" data-t="members" aria-pressed="true">สมาชิก</button><button type="button" data-t="school" aria-pressed="false">เรียนถึงไหน</button><button type="button" data-t="site" aria-pressed="false">เปิดหน้าไหน</button></div>
         <div class="btn-row" style="margin:0"><button class="btn btn--line btn--small" type="button" id="reload">โหลดใหม่</button><button class="btn btn--line btn--small" type="button" id="csv">ดาวน์โหลด CSV</button><button class="btn btn--line btn--small" type="button" id="logout">ออก</button></div>
       </div>
       <p class="err" id="loadErr" role="alert"></p>
-      <div id="school"><div class="tiles" id="tiles"></div><div id="drops"></div><div class="scroll"><table id="people"></table></div></div>
+      <div id="members">
+        <div class="find"><input id="q" type="search" placeholder="หาชื่อ เลขสมาชิก รหัสแนะนำ หรือทีม" aria-label="หาสมาชิก"><div class="pick" role="group" aria-label="กรอง"><button type="button" data-f="day" aria-pressed="false">วันนี้</button><button type="button" data-f="week" aria-pressed="false">7 วัน</button><button type="button" data-f="all" aria-pressed="true">ทั้งหมด</button><button type="button" data-f="wait" aria-pressed="false">มีคลิปรอตรวจ</button></div></div>
+        <p class="muted" id="count" role="status"></p>
+        <ul class="who" id="who"></ul>
+        <button class="btn btn--line btn--small more" type="button" id="more" hidden>ดูเพิ่ม</button>
+      </div>
+      <div id="school" hidden><p class="muted">ดูครบ 90% นับว่าดูจบ ลากข้ามไม่นับ</p><div class="tiles" id="tiles"></div><div id="drops"></div><div class="scroll"><table id="people"></table></div></div>
       <div id="site" hidden><p class="muted">สมาชิกที่เข้าสู่ระบบ 30 วันล่าสุด คนที่ไม่ได้เข้าสู่ระบบไม่มีในนี้</p><div class="scroll"><table id="visits"></table></div></div>
     </section>
   </div>
@@ -69,64 +100,127 @@ td{color:#d5ecdf}td b{color:#fff;font-size:17px}td small{display:block;color:#a3
 (() => {
   const $ = id => document.getElementById(id);
   const el = (tag, text, cls) => { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; };
-  const WAY = { line: 'LINE', google: 'Google', email: 'อีเมล', password: 'อีเมล' };
+  const WAY = { line: 'LINE', google: 'Google', email: 'อีเมล', password: 'อีเมล' }, SITE = { tiktok: 'TikTok', youtube: 'YouTube', instagram: 'Instagram', facebook: 'Facebook', threads: 'Threads' };
+  const PAGE = { '/': 'หน้าแรก myClover', '/xvisor/': 'ลัคกี้', '/xvisor/training/': 'ห้องเรียน', '/xvisor/me/': 'ออฟฟิศ', '/xvisor/team/': 'ทีม', '/xvisor/play/': 'เกม X-VISOR', '/xvisor/ultra/': 'Lucky Ultra', '/routinex/': 'RoutineX', '/xircle/': 'Xircle', '/welcome/': 'ต้อนรับ' };
   const when = v => v ? new Date(v).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
-  let key = '', data = null, tab = 'school';
+  const DAY = 86400000, day = v => new Date(v).toLocaleDateString('sv', { timeZone: 'Asia/Bangkok' });
+  const ago = v => { const m = Math.max(0, Math.floor((Date.now() - new Date(v)) / 60000)); return m < 1 ? 'เมื่อกี้' : m < 60 ? `${m} นาทีก่อน` : m < 1440 ? `${Math.floor(m / 60)} ชม.ก่อน` : m < 43200 ? `${Math.floor(m / 1440)} วันก่อน` : new Date(v).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' }); };
+  let key = '', data = null, tab = 'members', filter = 'all', shown = 50, open = '';
   try { key = sessionStorage.getItem('courseReviewAdminKey') || ''; } catch { /* private mode */ }
 
+  async function ask(more = '') {
+    const res = await fetch('/api/xvisor-training?admin=1' + more, { cache: 'no-store', credentials: 'same-origin', headers: { 'x-admin-key': key } });
+    const body = await res.json().catch(() => ({}));
+    if (res.status === 401) { logout('รหัสไม่ถูกต้อง'); return null; }
+    if (!res.ok || !body.ok) throw new Error('โหลดไม่สำเร็จ ลองใหม่อีกครั้ง');
+    return body;
+  }
   async function load() {
     $('loadErr').textContent = '';
     try {
-      const res = await fetch('/api/xvisor-training?admin=1', { cache: 'no-store', credentials: 'same-origin', headers: { 'x-admin-key': key } });
-      const body = await res.json().catch(() => ({}));
-      if (res.status === 401) return logout('รหัสไม่ถูกต้อง');
-      if (!res.ok || !body.ok) throw new Error('โหลดไม่สำเร็จ ลองใหม่อีกครั้ง');
+      // a header can only carry plain letters
+      if (/[^\x20-\x7e]/.test(key)) return logout('รหัสไม่ถูกต้อง ตรวจว่าแป้นพิมพ์เป็นภาษาอังกฤษ');
+      const body = await ask(); if (!body) return;
       try { sessionStorage.setItem('courseReviewAdminKey', key); } catch { /* private mode */ }
       data = body; $('login').hidden = true; $('dash').hidden = false; paint();
     } catch (error) { ($('dash').hidden ? $('loginErr') : $('loadErr')).textContent = error.message; }
   }
   function logout(message = '') {
-    key = ''; data = null; try { sessionStorage.removeItem('courseReviewAdminKey'); } catch { /* private mode */ }
+    key = ''; data = null; open = ''; try { sessionStorage.removeItem('courseReviewAdminKey'); } catch { /* private mode */ }
     $('dash').hidden = true; $('login').hidden = false; $('loginErr').textContent = message; $('key').value = ''; $('key').focus();
   }
   const row = (cells, tag = 'td') => { const tr = el('tr'); cells.forEach(c => { const td = el(tag); td.append(...(Array.isArray(c) ? c : [c]).filter(x => x !== '' && x != null)); tr.append(td); }); return tr; };
   const name = p => [el('b', p.name || 'ไม่ได้ตั้งชื่อ'), el('small', [p.memberNo, p.ref && `รหัสแนะนำ ${p.ref}`].filter(Boolean).join(' · '))];
   const full = p => data.lessons.every(l => p.lessons[l.id]?.done);
+  const tile = (label, n) => { const t = el('div', null, 'tile'); t.append(el('b', `${n.toLocaleString()} คน`), label); return t; };
+
+  /* ── members, the one seen last on top ── */
+  const today = m => day(m.lastAt) === day(Date.now()), week = v => v && Date.now() - new Date(v) < 7 * DAY;
+  const FILTER = { day: today, week: m => week(m.lastAt), all: () => true, wait: m => m.waiting > 0 };
+  const picked = () => { const q = $('q').value.trim().toLowerCase(); return data.members.filter(FILTER[filter]).filter(m => !q || [m.name, m.memberNo, m.ref, m.team].join(' ').toLowerCase().includes(q)); };
+  function tell(e) {
+    const b = t => el('b', t);
+    switch (e.kind) {
+      case 'join': return ['สมัคร myClover ID'];
+      case 'login': return ['เข้าสู่ระบบ'];
+      case 'lucky': return ['เชื่อมลัคกี้กับ myClover ID'];
+      case 'team': return ['เข้าทีม ', b(e.title)];
+      case 'open': return ['เปิดบทเรียน ', b(e.title)];
+      case 'watch': return ['เรียน ', b(e.title), ` ถึง ${e.pct}%`];
+      case 'star': return ['★ เรียนจบ ', b(e.title)];
+      case 'visit': return ['เปิด ' + e.pages.reduce((n, p) => n + p.hits, 0) + ' ครั้ง', el('small', e.pages.slice(0, 8).map(p => `${PAGE[p.path] || p.path}${p.hits > 1 ? ` ×${p.hits}` : ''}`).join(' · '))];
+      case 'clip': {
+        const site = SITE[e.platform] || 'คลิป', a = e.url ? el('a', `คลิป ${site}`) : b(`คลิป ${site}`); if (e.url) Object.assign(a, { href: e.url, target: '_blank', rel: 'noopener noreferrer' });
+        return ['แจ้ง ', a, el('small', [{ yes: 'ทีมยืนยันแล้ว', no: 'ไม่นับ', waiting: 'รอตรวจ', none: 'ยังไม่เข้าคิวตรวจ' }[e.state], e.views != null && `${e.views.toLocaleString()} วิว`].filter(Boolean).join(' · '))];
+      }
+      default: return [e.kind];
+    }
+  }
+  async function story(m, box) {
+    box.replaceChildren(el('p', 'กำลังโหลด…', 'empty'));
+    try {
+      const r = await ask('&who=' + encodeURIComponent(m.id)); if (!r) return;
+      const list = el('ol', null, 'story');
+      list.append(...r.story.map(e => { const li = el('li', null, 'ev-' + e.kind), what = el('div'); what.append(...tell(e)); li.append(el('time', when(e.at)), what); return li; }));
+      box.replaceChildren(list);
+    } catch (error) { box.replaceChildren(el('p', error.message, 'empty')); }
+  }
+  function people() {
+    const list = picked();
+    $('count').textContent = `${list.length.toLocaleString()} คน กดที่ชื่อเพื่อดูว่าทำอะไรไปบ้าง`;
+    $('who').replaceChildren(...list.slice(0, shown).map(m => {
+      const li = el('li'), b = el('button'), who = el('span'), chips = el('span', null, 'tags'), box = el('div'), chip = (t, c) => chips.append(el('span', t, c));
+      b.type = 'button'; box.hidden = true; box.id = 'm-' + m.id; b.setAttribute('aria-controls', box.id);
+      who.append(el('b', m.name), el('small', [m.memberNo, m.team && `ทีม ${m.team}`].filter(Boolean).join(' · ')));
+      if (m.waiting) chip(`รอตรวจ ${m.waiting} คลิป`, 'hot'); if (m.opened) chip(`★ ${m.stars}/${data.stars}`); if (m.clips) chip(`${m.clips} คลิป`); if (m.views) chip(`${m.views.toLocaleString()} วิว`); if (m.days) chip(`มา ${m.days} วัน`);
+      b.append(who, chips, el('time', ago(m.lastAt)));
+      const set = on => { b.setAttribute('aria-expanded', String(on)); box.hidden = !on; if (on) { open = m.id; if (!box.firstChild) story(m, box); } else if (open === m.id) open = ''; };
+      b.onclick = () => set(box.hidden); set(open === m.id); li.append(b, box); return li;
+    }));
+    if (!list.length) $('who').replaceChildren(el('li', 'ไม่มีสมาชิกในกลุ่มนี้', 'empty'));
+    $('more').hidden = list.length <= shown;
+  }
   function paint() {
-    const { lessons, people, visits } = data;
-    $('tiles').replaceChildren(...[['เข้าเรียน', people.length], ...lessons.map(l => [`จบ ${l.title}`, people.filter(p => p.lessons[l.id]?.done).length]), ['ได้ดาวครบ', people.filter(full).length]]
-      .map(([label, n]) => { const t = el('div', null, 'tile'); t.append(el('b', `${n} คน`), label); return t; }));
+    const { lessons, people: pupils, visits, members } = data;
+    $('sum').replaceChildren(tile('เคลื่อนไหววันนี้', members.filter(today).length), tile('ใน 7 วัน', members.filter(m => week(m.lastAt)).length), tile('สมัครใหม่ 7 วัน', members.filter(m => week(m.joinedAt)).length), tile('เข้าห้องเรียน', members.filter(m => m.opened).length), tile('สมาชิกทั้งหมด', members.length));
+    $('todo').textContent = data.waiting ? `มีงานรอตรวจ ${data.waiting} งาน` : 'ไม่มีงานรอตรวจ';
+    people();
+    $('tiles').replaceChildren(tile('เข้าเรียน', pupils.length), ...lessons.map(l => tile(`จบ ${l.title}`, pupils.filter(p => p.lessons[l.id]?.done).length)), tile('ได้ดาวครบ', pupils.filter(full).length));
     // of the people who opened a lesson, how many played most of each part
     $('drops').replaceChildren(...lessons.map(l => {
-      const box = el('div', null, 'box'), seen = people.filter(p => p.lessons[l.id]);
-      box.append(el('h2', l.title), el('p', seen.length ? `คนที่เปิดบทนี้ ${seen.length} คน ผ่านแต่ละช่วงกี่คน` : 'ยังไม่มีใครเปิดบทนี้', 'muted'));
+      const box = el('div', null, 'box'), seen = pupils.filter(p => p.lessons[l.id]);
+      box.append(el('h2', l.title), el('p', seen.length ? `คนที่เปิดตอนนี้ ${seen.length} คน ผ่านแต่ละช่วงกี่คน` : 'ยังไม่มีใครเปิดตอนนี้', 'muted'));
       if (seen.length) l.steps.forEach((s, i) => {
         const n = seen.filter(p => p.lessons[l.id].steps[i] >= 60).length, r = el('div', null, 'drop'), track = el('i'), fill = el('em');
         fill.style.width = n / seen.length * 100 + '%'; track.append(fill); r.append(el('span', (s.step ? s.step + '. ' : '') + s.title), track, el('b', `${n} คน`)); box.append(r);
       });
       return box;
     }));
-    $('people').replaceChildren(row(['ชื่อ', ...lessons.map(l => l.title), 'เข้าด้วย', 'ดูล่าสุด'], 'th'), ...people.map(p => row([name(p),
-      ...lessons.map(l => { const w = p.lessons[l.id]; return !w ? 'ยังไม่เปิด' : w.done ? [el('span', '⭐ ได้ดาว', 'ok'), el('small', when(w.doneAt))] : [`${w.pct}%`, el('small', w.pct ? 'ยังไม่จบ' : 'เปิดแล้ว ยังไม่เริ่ม')]; }),
+    $('people').replaceChildren(row(['ชื่อ', ...lessons.map(l => l.title), 'เข้าด้วย', 'ดูล่าสุด'], 'th'), ...pupils.map(p => row([name(p),
+      ...lessons.map(l => { const w = p.lessons[l.id]; return !w ? 'ยังไม่เปิด' : w.done ? [el('span', '★ ได้ดาว', 'ok'), el('small', when(w.doneAt))] : [`${w.pct}%`, el('small', w.pct ? 'ยังไม่จบ' : 'เปิดแล้ว ยังไม่เริ่ม')]; }),
       p.providers.map(x => WAY[x] || x).join(', '), when(p.lastAt)])));
-    if (!people.length) $('people').replaceChildren(row(['ยังไม่มีใครเข้าเรียน']));
-    $('visits').replaceChildren(row(['ชื่อ', 'มากี่วัน', 'เปิดกี่หน้า', 'หน้าที่เปิดบ่อย', 'ล่าสุด'], 'th'), ...visits.map(v => row([name(v), String(v.days), String(v.hits), v.pages.map(p => el('small', `${p.path} · ${p.hits} ครั้ง`)), when(v.lastAt)])));
+    if (!pupils.length) $('people').replaceChildren(row(['ยังไม่มีใครเข้าเรียน']));
+    $('visits').replaceChildren(row(['ชื่อ', 'มากี่วัน', 'เปิดกี่หน้า', 'หน้าที่เปิดบ่อย', 'ล่าสุด'], 'th'), ...visits.map(v => row([name(v), String(v.days), String(v.hits), v.pages.map(p => el('small', `${PAGE[p.path] || p.path} · ${p.hits} ครั้ง`)), when(v.lastAt)])));
     if (!visits.length) $('visits').replaceChildren(row(['ยังไม่มีข้อมูล เริ่มนับจากคนที่เข้าสู่ระบบหลังเปิดใช้']));
     document.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === tab)));
-    $('school').hidden = tab !== 'school'; $('site').hidden = tab !== 'site';
+    ['members', 'school', 'site'].forEach(id => { $(id).hidden = tab !== id; });
   }
   function csv() {
     const cell = v => { let s = String(v ?? ''); if (/^[=+\-@\t]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
-    const { lessons, people, visits } = data;
-    const rows = tab === 'school'
-      ? [['ชื่อ', 'เลขสมาชิก', 'รหัสแนะนำ', 'เข้าด้วย', ...lessons.flatMap(l => [`${l.title} %`, 'ได้ดาวเมื่อ']), 'ดูล่าสุด'], ...people.map(p => [p.name, p.memberNo, p.ref, p.providers.map(x => WAY[x] || x).join(' '), ...lessons.flatMap(l => [p.lessons[l.id]?.pct ?? '', p.lessons[l.id]?.doneAt || '']), p.lastAt])]
+    const { lessons, people: pupils, visits } = data, ways = p => p.providers.map(x => WAY[x] || x).join(' ');
+    const rows = tab === 'members'
+      ? [['ชื่อ', 'เลขสมาชิก', 'รหัสแนะนำ', 'ทีม', 'เข้าด้วย', 'สมัครเมื่อ', 'ล่าสุด', 'ดาว', 'คลิป', 'ยืนยันแล้ว', 'รอตรวจ', 'วิว', 'มากี่วันใน 30 วัน'], ...picked().map(m => [m.name, m.memberNo, m.ref, m.team, ways(m), m.joinedAt, m.lastAt, m.stars, m.clips, m.confirmed, m.waiting, m.views, m.days])]
+      : tab === 'school'
+      ? [['ชื่อ', 'เลขสมาชิก', 'รหัสแนะนำ', 'เข้าด้วย', ...lessons.flatMap(l => [`${l.title} %`, 'ได้ดาวเมื่อ']), 'ดูล่าสุด'], ...pupils.map(p => [p.name, p.memberNo, p.ref, ways(p), ...lessons.flatMap(l => [p.lessons[l.id]?.pct ?? '', p.lessons[l.id]?.doneAt || '']), p.lastAt])]
       : [['ชื่อ', 'เลขสมาชิก', 'รหัสแนะนำ', 'มากี่วัน', 'เปิดกี่หน้า', 'หน้าที่เปิดบ่อย', 'ล่าสุด'], ...visits.map(v => [v.name, v.memberNo, v.ref, v.days, v.hits, v.pages.map(p => `${p.path} (${p.hits})`).join(' '), v.lastAt])];
     const a = el('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
-    a.download = `xvisor-${tab}-${new Date().toLocaleDateString('sv')}.csv`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    a.download = `myclover-${tab}-${new Date().toLocaleDateString('sv')}.csv`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
   $('login').addEventListener('submit', e => { e.preventDefault(); key = $('key').value; $('loginErr').textContent = ''; if (key) load(); });
   $('reload').addEventListener('click', load); $('csv').addEventListener('click', csv); $('logout').addEventListener('click', () => logout());
+  $('q').addEventListener('input', () => { shown = 50; people(); }); $('more').addEventListener('click', () => { shown += 50; people(); });
   document.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.t; paint(); }));
+  document.querySelectorAll('[data-f]').forEach(b => b.addEventListener('click', () => { filter = b.dataset.f; shown = 50; document.querySelectorAll('[data-f]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); people(); }));
   if (key) load(); else $('key').focus();
 })();
 </script>
