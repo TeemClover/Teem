@@ -195,3 +195,14 @@ test('หน้าเรียนไม่มีรหัสคลิปอย�
   assert.match(page, /oauth\/line\/start/); assert.match(page, /data-account-open="signup"/); assert.match(page, /data-account-open="login"/);
   assert.match(page, /strict-origin-when-cross-origin/); assert.match(page, /noindex/); assert.match(page, /ผลลัพธ์แตกต่างกันในแต่ละบุคคล/);
 });
+
+test('the waiting scene has enough different thoughts, can be turned both ways, and promises nothing', async () => {
+  const page = await readFile(new URL('../../xvisor/training/index.html', import.meta.url), 'utf8');
+  const lines = [...page.matchAll(/^ {4}\['(โชคดีวันนี้|แนวคิดดี ๆ|เคล็ดลับสั้น ๆ)', '([^']+)'\],$/gm)];
+  assert.ok(lines.length >= 18);
+  assert.equal(new Set(lines.map(l => l[2])).size, lines.length);
+  assert.equal(new Set(lines.map(l => l[1])).size, 3);
+  for (const [, , text] of lines) assert.doesNotMatch(text, /รวย|รายได้|การันตี|หายป่วย|รักษา|ลดน้ำหนัก|\d+ ?บาท/);
+  for (const id of ['luck-back', 'luck-next', 'enter']) assert.match(page, new RegExp(`id="${id}"`));
+  assert.match(page, /gate-s\.webp\?v=2 1280w/);
+});

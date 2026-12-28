@@ -22,13 +22,56 @@
 <style>
 .tr-page [hidden]{display:none!important}
 .tr-page main{padding-top:calc(74px + env(safe-area-inset-top));padding-bottom:50px}
+.tr-page main:focus{outline:0}
+.tr-page img[src*="/c-ja."]{object-position:60% 6%!important}
 .tr-page .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .tr-hero{position:relative;overflow:hidden;margin:0 0 18px;border-radius:28px;background:#030a1e;box-shadow:inset 0 0 0 1px #2f7dff55}
 .tr-hero img{display:block;width:100%;height:clamp(250px,34vw,400px);object-fit:cover;object-position:50% 0}
 .tr-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#030a1ef2 4%,#030a1e99 36%,#030a1e00 60%)}
 .tr-hero>div{position:absolute;z-index:1;left:clamp(18px,4vw,46px);top:50%;translate:0 -50%;max-width:min(64%,460px)}
 .tr-hero h1{margin:0;font-size:clamp(38px,6vw,68px);line-height:1.15}.tr-hero p{margin:8px 0 0;font-size:clamp(17px,1.9vw,21px);line-height:1.5;color:#dcebff}
-.tr-in .tr-hero{display:none}
+.tr-in .tr-hero,.tr-load .tr-hero,.tr-load>footer{display:none}
+/* while the room opens: a four-leaf clover lights leaf by leaf, with one good thought to read */
+.hl{--S:min(270px,62vw,36svh);position:relative;min-height:calc(100svh - 124px - env(safe-area-inset-top));display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.hl::before{content:"";position:fixed;inset:0;background:radial-gradient(60vmax 46vmax at 50% 38%,#123a86 0,#0a1c48 46%,#040b1f00 100%)}
+.hl>*{position:relative}
+.hl-core{width:var(--S);height:var(--S);margin:calc(var(--S)*.1) 0 calc(var(--S)*.13 + 24px)}
+.hl-core>*{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.hl-core .halo{inset:-34%;width:auto;height:auto;border-radius:50%;background:radial-gradient(circle,#2f7dff66,transparent 62%);animation:hl-pulse 2.8s ease-in-out infinite alternate}
+.hl-core .clover{animation:hl-breathe 2.8s ease-in-out infinite alternate}
+.hl-core .edge{fill:#0d2557;stroke:#7ab9fe;stroke-opacity:.75;stroke-width:1.2;stroke-linejoin:round}
+.hl-core .leaves path{transform-origin:50px 34px;fill:url(#hl-blue);opacity:0;scale:.6;transition:opacity .5s,scale .7s cubic-bezier(.2,1.5,.4,1),fill .4s}
+.hl[data-leaf="1"] .leaves g:nth-of-type(-n+1) path,.hl[data-leaf="2"] .leaves g:nth-of-type(-n+2) path,.hl[data-leaf="3"] .leaves g:nth-of-type(-n+3) path,.hl[data-leaf="4"] .leaves path{opacity:1;scale:.88}
+.hl[data-leaf="4"] .leaves path{fill:url(#hl-gold)}
+.hl-core .ring{inset:-13%;width:126%;height:126%;fill:none;stroke:#7ab9fe66;stroke-width:.5;stroke-dasharray:.6 4.4;animation:hl-turn 26s linear infinite}
+.hl-core .orbit{inset:-13%;width:auto;height:auto;animation:hl-turn 3.6s linear infinite}
+.hl-core .orbit::before{content:"★";position:absolute;left:50%;top:0;translate:-50% -50%;font-size:22px;line-height:1;color:#ffd166;text-shadow:0 0 14px #ffd166}
+.hl-core .lucky{inset:9% 0 auto;width:auto;height:88%;margin:auto;object-fit:contain;filter:drop-shadow(0 14px 22px #020817aa);animation:hl-float 2.6s ease-in-out infinite alternate}
+.hl-core .jump,.hl[data-leaf="4"] .wave{visibility:hidden}.hl[data-leaf="4"] .jump{visibility:visible}
+.hl-core .spark{width:7px;height:7px;inset:auto;border-radius:50%;background:#bfe0ff;box-shadow:0 0 12px #7ab9fe;opacity:0;animation:hl-spark 4s linear infinite}
+.hl-core .spark:nth-of-type(3n){background:#ffe39a;box-shadow:0 0 12px #ffd166}
+.hl-say{margin:0;font-size:18px;font-weight:600;line-height:1.5;color:#cfe5ff}
+.hl-bar{display:block;width:min(200px,50vw);height:3px;margin:10px 0 22px;border-radius:3px;background:#7ab9fe33;overflow:hidden}
+.hl-bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#7ab9fe,#ffd166);transform-origin:0 50%;scale:.25 1;transition:scale .7s}
+.hl[data-leaf="2"] .hl-bar i{scale:.5 1}.hl[data-leaf="3"] .hl-bar i{scale:.78 1}.hl[data-leaf="4"] .hl-bar i{scale:1 1}
+.hl-card{width:min(620px,100%);display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:10px;align-items:center;padding:18px 14px;border-radius:26px;background:#0b1a3de6;box-shadow:inset 0 0 0 1px #7ab9fe55,0 18px 44px #02081799;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.hl-card button{width:52px;height:52px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;color:#cfe5ff;background:#1b3a7a;cursor:pointer}
+.hl-card button:hover{background:#2f7dff;color:#fff}.hl-card button:focus-visible{outline:3px solid #ffd166;outline-offset:3px}
+.hl-msg{min-height:5.6em;display:flex;flex-direction:column;justify-content:center;cursor:pointer;font-size:clamp(20px,2.3vw,25px);line-height:1.45;color:#fff;text-wrap:balance}
+.hl-msg b{display:block;margin-bottom:4px;font-size:16px;font-weight:600;color:#ffd166}
+.hl-msg .ph{display:inline-block}.hl-msg.in>*{animation:hl-in .45s both}.hl-msg.back>*{--x:-22px}
+.hl .btn{min-height:58px;margin-top:18px;padding-inline:34px;animation:hl-in .4s both}
+.hl.out{pointer-events:none}.hl.out>*{opacity:0;transition:opacity .32s}.hl.out .hl-core{scale:1.5;transition:opacity .36s,scale .4s ease-in}
+.tr-page.hl-done #gate,.tr-page.hl-done #room,.tr-page.hl-done .tr-hero{animation:hl-show .5s both}
+@keyframes hl-pulse{from{opacity:.55;scale:.94}to{opacity:1;scale:1.05}}
+@keyframes hl-breathe{to{scale:1.035}}
+@keyframes hl-turn{to{rotate:360deg}}
+@keyframes hl-float{from{translate:0 5px;rotate:-2deg}to{translate:0 -7px;rotate:3deg}}
+@keyframes hl-spark{0%{opacity:0;translate:0 14px}25%{opacity:1}100%{opacity:0;translate:0 -60px}}
+@keyframes hl-in{from{opacity:0;translate:var(--x,22px) 0}}
+@keyframes hl-show{from{opacity:0}}
+@media(max-height:620px){.hl{--S:min(170px,34svh)}.hl-bar{margin-bottom:14px}}
+@media(prefers-reduced-motion:reduce){.hl *,.hl-msg.in>*{animation:none!important;transition:none!important}.hl-core .spark{display:none}}
 .tr-box{margin:0 0 18px;padding:clamp(18px,3vw,30px);border-radius:26px;background:#131e37;box-shadow:inset 0 0 0 1px #b9dbfe33}
 .tr-box h2,.tr-h{margin:0 0 6px;font-size:clamp(23px,3vw,32px);line-height:1.3;color:#fff}
 .tr-box p{margin:6px 0 0;font-size:17px;line-height:1.6;color:#d7e8f9}
@@ -155,7 +198,7 @@
 </style>
 <link rel="stylesheet" href="/xvisor/xcademy.css?v=ad543cea8a">
 </head>
-<body class="lx tr-page">
+<body class="lx tr-page tr-load">
 <a class="skip" href="#main">ข้ามไปที่เนื้อหา</a>
 <header class="xc-bar">
   <div class="xc-in">
@@ -176,12 +219,31 @@
 <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3.5 3.500v17h17M7.5 15.500l4-4.5 3 2.5 5-6.500M15.5 7h4v4"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.8 2.800L16.2 9.5"/></symbol>
 <symbol id="i-team" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.4-4 3-6 6.5-6s6.1 2 6.5 6M15.5 4.800a3.5 3.5 0 0 1 0 6.400M18 14.500c2 .8 3.2 2.6 3.5 5.5"/></symbol>
+<linearGradient id="hl-blue" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#7ab9fe"/><stop offset="1" stop-color="#1f5fe0"/></linearGradient>
+<linearGradient id="hl-gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe39a"/><stop offset="1" stop-color="#e9a93a"/></linearGradient>
 </defs></svg>
 
 <main id="main" class="shell" tabindex="-1">
-  <section class="tr-hero"><img src="/xvisor/img/school/gate.webp?v=1" width="1280" height="720" alt="" fetchpriority="high"><div><h1>ห้องเรียน</h1><p id="sub">ยังไม่เก่งก็เริ่มได้ เรียนทีละตอน จบตอนได้ดาว</p></div></section>
+  <section class="tr-hero"><img src="/xvisor/img/school/gate.webp?v=2" srcset="/xvisor/img/school/gate-s.webp?v=2 1280w, /xvisor/img/school/gate.webp?v=2 2400w" sizes="(max-width:640px) 160vw, min(100vw,1240px)" width="2400" height="1350" alt=""><div><h1>ห้องเรียน</h1><p id="sub">ยังไม่เก่งก็เริ่มได้ เรียนทีละตอน จบตอนได้ดาว</p></div></section>
 
-  <p class="tr-box" id="wait" role="status">กำลังเปิดห้องเรียน…</p>
+  <section class="hl" id="wait" data-leaf="1" aria-label="กำลังเปิดห้องเรียน">
+    <div class="hl-core" id="scene" aria-hidden="true">
+      <div class="halo"></div>
+      <svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48"/></svg>
+      <svg class="clover" viewBox="10 10 80 80"><path class="edge" transform="rotate(0 50 50)" d="M50 50C40 44 30 36 30 26c0-7 5-12 11-12 4 0 7 2 9 6 2-4 5-6 9-6 6 0 11 5 11 12 0 10-10 18-20 24z"/><path class="edge" transform="rotate(90 50 50)" d="M50 50C40 44 30 36 30 26c0-7 5-12 11-12 4 0 7 2 9 6 2-4 5-6 9-6 6 0 11 5 11 12 0 10-10 18-20 24z"/><path class="edge" transform="rotate(180 50 50)" d="M50 50C40 44 30 36 30 26c0-7 5-12 11-12 4 0 7 2 9 6 2-4 5-6 9-6 6 0 11 5 11 12 0 10-10 18-20 24z"/><path class="edge" transform="rotate(270 50 50)" d="M50 50C40 44 30 36 30 26c0-7 5-12 11-12 4 0 7 2 9 6 2-4 5-6 9-6 6 0 11 5 11 12 0 10-10 18-20 24z"/><svg class="leaves" x="0" y="0" width="100" height="100" viewBox="0 0 100 100"><g transform="rotate(0 50 50)"><path d="M50 50C40 44 30 36 30 26c0-7 5-12 11-12 4 0 7 2 9 6 2-4 5-6 9-6 6 0 11 5 11 12 0 10-10 18-20 24z"/></g><g transform="rotate(90 50 50)"><path d="M50 50C40 44 30 36 30 26c0-7 5-12 11-12 4 0 7 2 9 6 2-4 5-6 9-6 6 0 11 5 11 12 0 10-10 18-20 24z"/></g><g transform="rotate(180 50 50)"><path d="M50 50C40 44 30 36 30 26c0-7 5-12 11-12 4 0 7 2 9 6 2-4 5-6 9-6 6 0 11 5 11 12 0 10-10 18-20 24z"/></g><g transform="rotate(270 50 50)"><path d="M50 50C40 44 30 36 30 26c0-7 5-12 11-12 4 0 7 2 9 6 2-4 5-6 9-6 6 0 11 5 11 12 0 10-10 18-20 24z"/></g></svg></svg>
+      <div class="orbit"></div>
+      <img class="lucky wave" src="/xvisor/learn/voice/lucky-1.webp?v=b1" width="229" height="320" alt="" fetchpriority="high">
+      <img class="lucky jump" src="/xvisor/learn/voice/lucky-2.webp?v=b1" width="250" height="320" alt="">
+    </div>
+    <p class="hl-say" id="say-wait" role="status">ลัคกี้กำลังเปิดไฟห้องเรียน</p>
+    <span class="hl-bar" aria-hidden="true"><i></i></span>
+    <div class="hl-card" id="luck" role="group" aria-label="ข้อความดี ๆ จากลัคกี้">
+      <button type="button" id="luck-back" aria-label="ข้อความก่อนหน้า"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button>
+      <div class="hl-msg" id="luck-text"></div>
+      <button type="button" id="luck-next" aria-label="ข้อความต่อไป"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.500 5 7 7-7 7"/></svg></button>
+    </div>
+    <button class="btn" type="button" id="enter" hidden>เข้าห้องเรียน</button>
+  </section>
   <section class="tr-box" id="down" hidden><h2>เปิดห้องเรียนไม่ได้ตอนนี้</h2><p>ที่เรียนไว้แล้วยังอยู่ครบ ลองใหม่อีกครั้งในไม่กี่นาที</p><div class="btn-row"><button class="btn btn--line" type="button" id="again">ลองใหม่</button></div></section>
 
   <div id="gate" hidden>
@@ -275,7 +337,7 @@
   const $ = id => document.getElementById(id), API = '/api/xvisor-training', SEG = 5, HERE = '/xvisor/training/';
   const el = (tag, text, cls) => { const x = document.createElement(tag); if (text != null) x.textContent = text; if (cls) x.className = cls; return x; };
   const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-  const show = name => { ['wait', 'down', 'gate', 'room'].forEach(id => { $(id).hidden = id !== name; }); document.body.classList.toggle('tr-in', name === 'room'); };
+  const show = name => { ['wait', 'down', 'gate', 'room'].forEach(id => { $(id).hidden = id !== name; }); document.body.classList.toggle('tr-in', name === 'room'); document.body.classList.toggle('tr-load', name === 'wait'); };
   const hash = () => location.hash.slice(1);
   let courses = [], course = null, lessons = [], nextId = '', now = null, player = null, turn = 0, asked = 0, known;
   const played = {};            // lesson id → Set of 5-second cells played since this page opened
@@ -339,7 +401,7 @@
     const box = el('span', null, 'nx-pic'), img = el('img');
     Object.assign(img, { alt: '', width: big ? 1280 : 480, height: big ? 720 : 270, loading: big ? 'eager' : 'lazy', fetchPriority: big ? 'high' : 'auto', decoding: big ? 'sync' : 'async' });
     img.onerror = () => img.remove();
-    img.src = `/xvisor/img/school/${name}.webp?v=1`; box.append(img); return box;
+    img.src = `/xvisor/img/school/${name}.webp?v=2`; box.append(img); return box;
   }
   const button = (text, cls, act) => { const b = el('button', text, cls); b.type = 'button'; b.onclick = act; return b; };
   const bar = pct => { const b = el('span', null, 'nx-bar'), i = el('i'); i.style.width = pct + '%'; b.append(i); return b; };
@@ -537,11 +599,81 @@
     }));
   }
 
+  /* ── while the room opens: one good thought at a time, in a new order every visit ── */
+  const LUCK = [
+    ['โชคดีวันนี้', 'ขอให้วันนี้มีใครสักคนพูดกับพี่ว่า ขอบคุณนะ'],
+    ['โชคดีวันนี้', 'โคลเวอร์สี่ใบหายาก คนที่ตั้งใจแบบพี่ก็หายากเหมือนกัน'],
+    ['โชคดีวันนี้', 'ขอให้คนที่พี่คิดถึง ตอบแชตพี่วันนี้'],
+    ['โชคดีวันนี้', 'โชคดีชอบแวะมาหาคนที่กำลังลงมือทำ'],
+    ['โชคดีวันนี้', 'ขอให้วันนี้พี่ได้คุยกับคนดี ๆ อย่างน้อยหนึ่งคน'],
+    ['โชคดีวันนี้', 'พี่เปิดมาเรียนวันนี้ แค่นี้ก็เป็นวันที่ดีแล้ว'],
+    ['โชคดีวันนี้', 'ขอให้วันนี้มีเรื่องเล็ก ๆ ที่ทำให้พี่ยิ้มได้'],
+    ['แนวคิดดี ๆ', 'ไม่ต้องรอพร้อม เริ่มก่อนแล้วจะพร้อมขึ้นเอง'],
+    ['แนวคิดดี ๆ', 'ฟังเขาให้จบก่อน แล้วค่อยแนะนำ'],
+    ['แนวคิดดี ๆ', 'คนลืมราคาได้ แต่จำได้ว่าเราดูแลเขาดีแค่ไหน'],
+    ['แนวคิดดี ๆ', 'คลิปแรกไม่ต้องสวย แค่ได้ลงก็ชนะตัวเองแล้ว'],
+    ['แนวคิดดี ๆ', 'เรื่องจริงของพี่ ไม่มีใครเล่าแทนได้'],
+    ['แนวคิดดี ๆ', 'ช่วยคนตรงหน้าให้ดีก่อน คนต่อไปจะตามมา'],
+    ['แนวคิดดี ๆ', 'วันนี้ช้าได้ พักได้ แค่อย่าลืมกลับมา'],
+    ['เคล็ดลับสั้น ๆ', 'เรียนวันละตอนก็พอ จบหนึ่งตอนได้หนึ่งดาว'],
+    ['เคล็ดลับสั้น ๆ', 'จดประโยคที่ชอบไว้หนึ่งประโยค แล้วลองใช้วันนี้เลย'],
+    ['เคล็ดลับสั้น ๆ', 'ถ่ายคลิปใกล้หน้าต่าง ได้แสงสวยโดยไม่ต้องซื้อไฟ'],
+    ['เคล็ดลับสั้น ๆ', 'ก่อนอัดคลิป ลองเล่าให้เพื่อนฟังหนึ่งรอบ จะพูดลื่นขึ้น'],
+    ['เคล็ดลับสั้น ๆ', 'ก่อนทักลูกค้า นึกถึงเรื่องที่เคยคุยกันไว้ก่อน'],
+    ['เคล็ดลับสั้น ๆ', 'ไม่รู้จะเริ่มตรงไหน พิมพ์ถามลัคกี้ได้เลย'],
+  ];
+  for (let i = LUCK.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [LUCK[i], LUCK[k]] = [LUCK[k], LUCK[i]]; }
+  let luckAt = 0, held = false, arriving = null, auto = 0, openedAt = performance.now();
+  const luck = step => {
+    luckAt = (luckAt + step + LUCK.length) % LUCK.length;
+    const box = $('luck-text'), [kind, text] = LUCK[luckAt];
+    box.className = 'hl-msg'; const line = el('span');
+    // a line may only break between phrases, never inside one
+    text.replaceAll(' ๆ', '\u00a0ๆ').split(' ').forEach((part, i) => { if (i) line.append(' '); line.append(el('span', part, 'ph')); });
+    box.replaceChildren(el('b', kind.replaceAll(' ๆ', '\u00a0ๆ')), line); void box.offsetWidth; box.classList.add('in'); box.classList.toggle('back', step < 0);
+  };
+  const roll = () => { clearInterval(auto); auto = setInterval(() => luck(1), 5200); };
+  // someone who turns the messages is reading: they stop moving by themselves, and the room waits for the button
+  const turnLuck = step => { held = true; clearInterval(auto); $('luck-text').setAttribute('aria-live', 'polite'); luck(step); if (arriving) $('enter').hidden = false; };
+  $('luck-back').addEventListener('click', () => turnLuck(-1));
+  $('luck-next').addEventListener('click', () => turnLuck(1));
+  let swipe = null, swiped = false;
+  $('luck').addEventListener('pointerdown', e => { swipe = e.clientX; swiped = false; });
+  $('luck').addEventListener('pointerup', e => { const d = swipe === null ? 0 : e.clientX - swipe; swipe = null; if (Math.abs(d) > 40) { swiped = true; turnLuck(d < 0 ? 1 : -1); } });
+  $('luck').addEventListener('click', e => { if (swiped) { swiped = false; e.stopPropagation(); } }, true);
+  $('luck-text').addEventListener('click', () => turnLuck(1));
+  for (let i = 0; i < 12; i++) {
+    const s = el('i', null, 'spark'), a = Math.random() * 6.28, r = 38 + Math.random() * 26;
+    s.style.cssText = `left:${50 + Math.cos(a) * r}%;top:${54 + Math.sin(a) * r}%;animation-duration:${3.2 + Math.random() * 3}s;animation-delay:-${Math.random() * 6}s`;
+    $('scene').append(s);
+  }
+  const leaf = n => { if (!arriving) $('wait').dataset.leaf = n; };
+  const pause = ms => new Promise(r => setTimeout(r, ms));
+  function wait() { arriving = null; held = false; openedAt = performance.now(); $('enter').hidden = true; $('wait').classList.remove('out'); $('say-wait').textContent = 'ลัคกี้กำลังเปิดไฟห้องเรียน'; leaf(2); roll(); show('wait'); }
+  // the answer is here: light the last leaf, leave time to read one message, then open
+  function arrive() {
+    if ($('wait').hidden) return Promise.resolve();
+    return arriving ||= (async () => {
+      let first = true;
+      try { first = !sessionStorage.getItem('tr-hello'); sessionStorage.setItem('tr-hello', '1'); } catch {}
+      $('wait').dataset.leaf = 4; $('say-wait').textContent = 'ห้องเรียนพร้อมแล้ว';
+      if (held) $('enter').hidden = false;
+      const pressed = new Promise(r => $('enter').addEventListener('click', r, { once: true }));
+      await Promise.race([pressed, pause(Math.max(450, (first ? 2600 : 900) - (performance.now() - openedAt))).then(() => held && pressed)]);
+      clearInterval(auto); $('wait').classList.add('out'); document.body.classList.add('hl-done');
+      await pause(360);
+      if (held) $('main').focus({ preventScroll: true });
+    })();
+  }
+  luck(0); roll();
+
   /* ── who is here ── */
   async function load() {
     const n = ++asked;
     try {
       const j = await call();
+      if (n !== asked) return;
+      await arrive();
       if (n !== asked) return;
       if (!j.user) {
         stop(); now = null; lessons = []; course = null; plans(j);
@@ -554,8 +686,8 @@
       if (now) { stop(); now = null; } route();
     } catch { if (n === asked && !lessons.length) show('down'); }
   }
-  $('again').addEventListener('click', () => { show('wait'); load(); });
-  const person = user => { const id = user ? user.id || user.memberNo || 'in' : ''; if (id === known) return; const first = known === undefined; known = id; if (!first && id && window.MC_ACCOUNT) window.MC_ACCOUNT.close(); load(); };
+  $('again').addEventListener('click', () => { wait(); load(); });
+  const person = user => { const id = user ? user.id || user.memberNo || 'in' : ''; if (id === known) return; const first = known === undefined; known = id; leaf(2); setTimeout(leaf, 700, 3); if (!first && id && window.MC_ACCOUNT) window.MC_ACCOUNT.close(); load(); };
   addEventListener('mc:account-ready', e => { person(e.detail.user); if (window.MC_ACCOUNT?.providers?.line === false) $('viaLine').hidden = true; });
   addEventListener('mc:account-changed', e => { if (known !== undefined) person(e.detail.user); });
   setTimeout(() => { if (known === undefined) person(null); }, 9000);
