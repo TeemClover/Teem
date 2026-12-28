@@ -13,7 +13,7 @@
 <meta property="og:title" content="ห้องเรียน Xcademy">
 <meta property="og:description" content="เรียนทำคลิปและเรียนขาย ทีละบท จบบทได้ดาว">
 <meta property="og:url" content="https://www.myclover.com/xvisor/training/">
-<meta property="og:image" content="https://www.myclover.com/xvisor/img/campus/og.jpg?v=1">
+<meta property="og:image" content="https://www.myclover.com/xvisor/img/school/og.jpg?v=1">
 <link rel="preload" href="/routinex/absorb/fonts/ibm-plex-sans-thai-thai-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/xvisor/launch.css?v={{ASSET_V}}">
 <link rel="stylesheet" href="/xvisor/course.css?v={{ASSET_V}}">
@@ -24,14 +24,11 @@
 .tr-page main{padding-top:calc(74px + env(safe-area-inset-top));padding-bottom:50px}
 .tr-page .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .tr-hero{position:relative;overflow:hidden;margin:0 0 18px;border-radius:28px;background:#030a1e;box-shadow:inset 0 0 0 1px #2f7dff55}
-.tr-hero img{display:block;width:100%;height:clamp(250px,34vw,400px);object-fit:cover;object-position:50% 40%}
+.tr-hero img{display:block;width:100%;height:clamp(250px,34vw,400px);object-fit:cover;object-position:50% 0}
 .tr-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#030a1ef2 4%,#030a1e99 36%,#030a1e00 60%)}
 .tr-hero>div{position:absolute;z-index:1;left:clamp(18px,4vw,46px);top:50%;translate:0 -50%;max-width:min(64%,460px)}
 .tr-hero h1{margin:0;font-size:clamp(38px,6vw,68px);line-height:1.15}.tr-hero p{margin:8px 0 0;font-size:clamp(17px,1.9vw,21px);line-height:1.5;color:#dcebff}
-.tr-in .tr-hero img{height:clamp(300px,27vw,340px);object-position:50% 38%}.tr-in .tr-hero h1{font-size:clamp(30px,3.8vw,44px)}.tr-in .tr-hero p{margin-top:4px;font-size:17px}
-.tr-next{margin-top:16px;padding:14px 16px 16px;border-radius:20px;background:#0a1c46e6;box-shadow:inset 0 0 0 1.5px #5a9bff88,0 14px 40px #020717cc}
-.tr-hero .tr-next>small{display:block;font-size:15px;color:#ffd166}.tr-next>b{display:block;margin:2px 0 12px;font-size:clamp(19px,2vw,23px);line-height:1.35;color:#fff}
-.tr-next .btn{min-height:52px;width:100%}
+.tr-in .tr-hero{display:none}
 .tr-box{margin:0 0 18px;padding:clamp(18px,3vw,30px);border-radius:26px;background:#131e37;box-shadow:inset 0 0 0 1px #b9dbfe33}
 .tr-box h2,.tr-h{margin:0 0 6px;font-size:clamp(23px,3vw,32px);line-height:1.3;color:#fff}
 .tr-box p{margin:6px 0 0;font-size:17px;line-height:1.6;color:#d7e8f9}
@@ -72,33 +69,56 @@
 .tr-desk .g{display:flex;gap:6px;margin:12px 0}.tr-desk .g i{flex:1;height:10px;border-radius:9px;background:#28406d}.tr-desk .g i.on{background:#7ab9fe}
 .tr-desk p{display:flex;gap:9px;align-items:center;margin:8px 0 0;padding:10px 12px;border-radius:14px;background:#131e37;font-size:16px;color:#fff}
 .tr-desk p .ic{width:21px;height:21px;color:#7ab9fe}.tr-desk p .gold{color:#ffd166}
-/* signed in: course → lesson → room */
-.tr-tot{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:6px;font-size:17px;color:#d7e8f9}
-.tr-courses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0;padding:0;list-style:none}
-.tr-course{appearance:none;display:flex;flex-direction:column;overflow:hidden;width:100%;height:100%;text-align:left;padding:0;border:0;border-radius:24px;background:#131e37;box-shadow:inset 0 0 0 1px #b9dbfe33;color:#d7e8f9;font:400 17px/1.5 var(--font);cursor:pointer}
-.tr-course .tr-pic{width:100%;height:clamp(132px,15vw,176px)}
-.tr-course .in{display:block;padding:6px 20px 20px}
-.tr-course:hover{background:#1b284a;--under:#1b284a}.tr-course:hover img{scale:1.05}
-.tr-course[aria-pressed=true]{--under:#1b3263;background:linear-gradient(#1b3263,#14234a);box-shadow:0 0 0 2px #7ab9fe,0 0 34px #2f7dff66}
-.tr-course b{display:block;font-size:clamp(20px,2.6vw,26px);line-height:1.3;color:#fff}
-.tr-course .st{margin-top:12px}
-.tr-course em{font-style:normal;font-size:15px;color:#ffd166}
-.tr-list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
-/* the lessons are one road: the line fills as stars are won */
-.tr-list li{position:relative}
-.tr-list li:not(:last-child)::after{content:"";position:absolute;z-index:1;left:36.5px;top:calc(50% + 24px);height:calc(100% - 36px);width:3px;border-radius:3px;background:#28406d}
-.tr-list li.ok:not(:last-child)::after{background:linear-gradient(#ffd166,#7ab9fe)}
-.tr-less{appearance:none;width:100%;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;text-align:left;min-height:68px;padding:12px 16px;border:0;border-radius:18px;background:#131e37;box-shadow:inset 0 0 0 1px #b9dbfe22;color:#a8c2dd;font:400 15px/1.45 var(--font);cursor:pointer}
-.tr-less:hover{background:#1b284a}
-.tr-less[aria-pressed=true]{box-shadow:inset 0 0 0 2px #7ab9fe;background:#1b284a}
-.tr-less b{display:block;font-size:18px;line-height:1.35;color:#fff}
-.tr-less i{font-style:normal;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:18px;color:#fff;background:#28406d}
-.tr-list .ok i{background:#ffd166;color:#241a00;box-shadow:0 0 18px #ffd16666}
-.tr-list .next i{background:#2f7dff;box-shadow:0 0 0 5px #2f7dff40,0 0 24px #2f7dffaa}
-.tr-list .next .tr-less{background:#182a55;box-shadow:inset 0 0 0 1.5px #5a9bffaa}
-.tr-less .tag{padding:7px 14px;border-radius:99px;background:#2f7dff;color:#fff;font-size:15px;font-weight:700;white-space:nowrap}
-.tr-less .star{font-size:30px;line-height:1;color:#33466e}.tr-less .star.on{color:#ffd166;text-shadow:0 0 14px #ffd16688}
-.tr-stage{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr);gap:clamp(16px,2vw,26px);align-items:start;margin:24px 0 18px;padding:clamp(14px,2.2vw,30px);border-radius:32px;background:radial-gradient(70% 60% at 34% 26%,#1c4aa6 0,#0d2150 46%,#081433 100%);box-shadow:inset 0 0 0 1px #2f7dff66;scroll-margin-top:84px}
+/* signed in: a wall of covers → one course and its episodes → the clip */
+.nx-pic{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;background:#0d2150}
+.nx-pic img{display:block;width:100%;height:100%;object-fit:cover;transition:scale .5s}
+.nx-top{position:relative;overflow:hidden;border-radius:28px;background:#030a1e;box-shadow:inset 0 0 0 1px #2f7dff55}
+.nx-top>.nx-pic{aspect-ratio:auto;height:clamp(380px,40vw,500px);margin-left:22%}.nx-top>.nx-pic img{object-position:50% 30%}
+.nx-top::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#030a1e 22%,#030a1ea6 40%,#030a1e00 62%),linear-gradient(#030a1e00 60%,#030a1ecc)}
+.nx-top>div{position:absolute;z-index:1;left:clamp(18px,4vw,48px);bottom:clamp(20px,4vw,46px);width:min(520px,calc(100% - 36px))}
+.nx-top small{display:block;font-size:16px;font-weight:700;color:#ffd166}
+.nx-top h2{margin:4px 0 6px;font-size:clamp(32px,5vw,56px);line-height:1.2;color:#fff;text-wrap:balance}
+.tr-page h2[tabindex="-1"]:focus-visible{outline:none!important}
+.nx-top p{margin:0;font-size:clamp(17px,1.7vw,20px);line-height:1.5;color:#dcebff}
+.nx-top .btn-row{margin-top:18px}.nx-top .btn{min-height:54px;padding-inline:26px}
+.nx-top .nx-bar{position:static;width:min(320px,100%);margin-top:14px;border-radius:9px}
+.nx-back{appearance:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:0 0 10px;padding:0 6px;border:0;background:none;color:#9fd0ff;font:600 17px/1 var(--font);cursor:pointer}
+.nx-back:hover{color:#fff}
+.tr-tot{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:16px 0 0;font-size:17px;color:#d7e8f9}
+.nx-row{margin-top:28px}
+.nx-row>header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.nx-row h2{margin:0;flex:1;font-size:clamp(22px,2.6vw,28px);line-height:1.35;color:#fff}
+.nx-row header button{appearance:none;min-height:44px;border:0;background:none;color:#7ab9fe;font:600 16px/1 var(--font);cursor:pointer}
+.nx-row header .go{width:44px;border-radius:50%;background:#131e37;color:#fff;font-size:22px;box-shadow:inset 0 0 0 1px #b9dbfe33}.nx-row header .go:hover{background:#1c4394}
+.nx-line{list-style:none;display:flex;gap:14px;margin:0 -8px;padding:8px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:8px;scrollbar-width:none}
+.nx-line::-webkit-scrollbar{display:none}
+.nx-line>li{flex:none;width:min(74vw,318px);scroll-snap-align:start}.nx-line.big>li{width:max(300px,calc((100% - 30px)/2))}
+.nx-card{appearance:none;position:relative;display:block;width:100%;padding:0;border:0;border-radius:18px;overflow:hidden;text-align:left;background:#0d2150;color:#fff;font:400 16px/1.45 var(--font);cursor:pointer;box-shadow:0 0 0 1px #b9dbfe2b;transition:box-shadow .2s,translate .2s}
+.nx-card::after{content:"";position:absolute;inset:0;background:linear-gradient(#030a1e00 38%,#030a1ee0 82%)}
+.nx-card:hover,.nx-ep:hover .nx-play{box-shadow:0 0 0 2px #7ab9fe,0 0 34px #2f7dff88}.nx-card:hover{translate:0 -3px}.nx-card:hover img,.nx-ch:hover img,.nx-ep:hover .nx-play img{scale:1.06}
+.nx-card .in{position:absolute;z-index:1;left:16px;right:16px;bottom:14px}
+.nx-card b{display:block;font-size:19px;line-height:1.35;text-shadow:0 1px 8px #030a1e}.big .nx-card b{font-size:clamp(25px,3.1vw,34px);line-height:1.25}
+.nx-card .in span{color:#dcebff}.nx-card .st,.nx-card .in .st span{color:#ffffff4d}.nx-card .in .st .on{color:#ffd166}
+.big .nx-card .in{left:20px;bottom:18px}.big .nx-card .in>span{display:block}.big .nx-card .in>.st{display:inline-flex;margin-top:8px}
+.nx-tag{position:absolute;z-index:1;top:10px;padding:5px 10px;border-radius:9px;background:#030a1ed9;color:#fff;font-size:14px;font-weight:600;line-height:1.3}
+.nx-tag.no{left:10px;background:#2f7dff}.nx-tag.len{right:10px}.nx-tag.ok{left:10px;background:#ffd166;color:#241a00}
+.nx-bar{position:absolute;z-index:2;left:0;right:0;bottom:0;display:block;height:6px;background:#ffffff38;overflow:hidden}.nx-bar i{display:block;height:100%;background:#ffd166}
+/* inside a course */
+.nx-ep{margin-top:22px;padding:clamp(14px,2vw,22px);border-radius:26px;background:#131e37;box-shadow:inset 0 0 0 1px #b9dbfe2b}
+.nx-ep .head{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(16px,2.4vw,30px);align-items:center}
+.nx-play{appearance:none;position:relative;display:block;width:100%;padding:0;border:0;border-radius:18px;overflow:hidden;background:none;cursor:pointer;box-shadow:0 0 0 1px #b9dbfe33;transition:box-shadow .2s}
+.nx-play .go{position:absolute;z-index:1;left:50%;top:50%;translate:-50% -50%;width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:#2f7dffe6;box-shadow:0 0 0 6px #2f7dff44,0 0 40px #2f7dff}
+.nx-play .go::before{content:"";margin-left:6px;border:13px solid transparent;border-left:21px solid #fff;border-right:0}
+.nx-ep h3{margin:0 0 4px;font-size:clamp(24px,2.9vw,34px);line-height:1.3;color:#fff;text-wrap:balance}
+.nx-ep p{margin:0;font-size:17px;line-height:1.55;color:#d7e8f9}.nx-ep small{display:block;margin-bottom:4px;font-size:16px;font-weight:700;color:#ffd166}
+.nx-ep .btn-row{margin-top:16px}
+.nx-ep h4{margin:22px 0 10px;font-size:18px;color:#fff}
+.nx-chs{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px 12px;margin:0;padding:0}
+.nx-ch{appearance:none;display:block;width:100%;padding:0;border:0;background:none;text-align:left;color:#fff;font:600 16px/1.4 var(--font);cursor:pointer}
+.nx-ch .nx-pic{margin-bottom:8px;border-radius:12px;box-shadow:0 0 0 1px #b9dbfe33}.nx-ch:hover .nx-pic{box-shadow:0 0 0 2px #7ab9fe,0 0 22px #2f7dff88}
+.nx-ch .nx-tag,.tr-steps .nx-tag{top:auto;bottom:6px;right:6px;padding:2px 7px;border-radius:7px}
+.nx-ch .nx-tag.no{top:6px;left:6px;right:auto;bottom:auto}.nx-ch .nx-tag.ok{top:6px;left:6px;right:auto;bottom:auto}
+.tr-stage{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(330px,1fr);gap:clamp(16px,2vw,26px);align-items:start;margin:0 0 18px;padding:clamp(14px,2.2vw,30px);border-radius:32px;background:radial-gradient(70% 60% at 34% 26%,#1c4aa6 0,#0d2150 46%,#081433 100%);box-shadow:inset 0 0 0 1px #2f7dff66;scroll-margin-top:84px}
 .tr-stage.do{grid-template-columns:minmax(0,1fr)}
 .tr-video{position:relative;aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:#020619;box-shadow:0 0 0 2px #5a9bff,0 0 0 7px #0a1a44,0 0 70px #2f7dff88}
 .tr-video iframe,.tr-video video,.tr-video #player{position:absolute;inset:0;width:100%;height:100%;border:0}
@@ -116,19 +136,22 @@
 .tr-steps b{display:block;font-size:17px;line-height:1.4;color:#fff}
 .tr-steps i{font-style:normal;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#263d69;color:#d2e7fe;font-weight:700;font-size:16px}
 .tr-steps .ok i{background:#7ab9fe;color:#060d22}
+.tr-steps .pics{grid-template-columns:124px minmax(0,1fr);gap:12px;align-items:center;padding:8px}.tr-steps .pics .nx-pic{border-radius:10px}.tr-steps .pics i{position:absolute;z-index:1;left:5px;top:5px;width:26px;height:26px;font-size:14px}.tr-steps .pics b{font-size:16px}
 .tr-steps time{font-size:14px;color:#93afd7;padding-top:3px}
 .do .tr-steps{max-height:none;padding:8px}.do .tr-steps button{grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:center;min-height:68px;font-size:16px}.do .tr-steps i{width:40px;height:40px;border-radius:12px;font-size:20px}.do .tr-steps b{font-size:19px}
 .tr-win{margin:16px 0 0;background:linear-gradient(135deg,#213c71,#1f3662);text-align:center}
 .tr-win .big{display:block;font-size:84px;line-height:1;color:#ffd166;text-shadow:0 0 40px #ffd166aa;animation:trpop .7s cubic-bezier(.2,1.6,.4,1) both}
 .tr-win .btn-row{justify-content:center}
 @keyframes trpop{from{transform:scale(0) rotate(-90deg)}to{transform:none}}
+.nx-then{margin:0 0 18px}.nx-then .nx-line>li{width:min(86vw,420px)}
+.tr-plans li{align-items:center}.tr-plans li .nx-pic{flex:none;width:104px;border-radius:10px}.tr-plans li b{flex:1;font-weight:600}
 .tr-more{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0 0 8px;font-size:17px}
 .tr-more a{color:#7ab9fe;padding:8px 0}
 .tr-who{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:15px;color:#a8c2dd}
 .tr-who button{appearance:none;border:0;background:none;padding:0;font:inherit;color:#7ab9fe;text-decoration:underline;cursor:pointer}
-@media(max-width:900px){.tr-stage,.tr-sell,.tr-office{grid-template-columns:minmax(0,1fr)}.tr-steps{max-height:none}}
-@media(max-width:640px){.tr-in .tr-hero img{height:470px;object-position:50% 0;object-fit:cover}.tr-in .tr-hero::after{background:linear-gradient(#030a1e00 28%,#030a1ee6 50%,#030a1e 72%)}.tr-get p,.tr-get span,.tr-hero p,.tr-less b{text-wrap:balance}.tr-in .tr-hero>div{max-width:none;right:18px}.tr-courses,.tr-plans{grid-template-columns:minmax(0,1fr)}.tr-stage{border-radius:24px}.tr-hero::after{background:linear-gradient(#030a1e00 10%,#030a1ef2 78%)}.tr-hero>div{top:auto;bottom:14px;translate:0;max-width:calc(100% - 36px)}}
-@media(prefers-reduced-motion:reduce){.tr-bar span,.tr-pic img{transition:none}.tr-course:hover img{scale:none}.tr-win .big{animation:none}}
+@media(max-width:900px){.nx-chs{display:flex;overflow-x:auto;margin:0 -8px;padding:4px 8px;scroll-snap-type:x proximity;scroll-padding:8px;scrollbar-width:none}.nx-chs li{flex:none;width:min(46vw,220px);scroll-snap-align:start}.tr-stage,.tr-sell,.tr-office{grid-template-columns:minmax(0,1fr)}.tr-steps{max-height:none}}
+@media(max-width:640px){.nx-row header .go{display:none}.nx-line.big>li{width:86vw}.nx-top>.nx-pic{height:auto;aspect-ratio:4/3;margin:0}.nx-top>.nx-pic img{object-position:50% 0}.nx-top::after{background:linear-gradient(#030a1e00 26%,#030a1e 58%)}.nx-top>div{position:relative;left:0;bottom:0;width:auto;margin-top:-46px;padding:0 18px 20px}.nx-top .btn{width:100%}.nx-ep .head{grid-template-columns:minmax(0,1fr)}.nx-ep .btn{width:100%}.tr-get p,.tr-get span,.tr-hero p,.tr-less b{text-wrap:balance}.tr-plans{grid-template-columns:minmax(0,1fr)}.tr-stage{border-radius:24px}.tr-hero::after{background:linear-gradient(#030a1e00 10%,#030a1ef2 78%)}.tr-hero>div{top:auto;bottom:14px;translate:0;max-width:calc(100% - 36px)}}
+@media(prefers-reduced-motion:reduce){.tr-bar span,.tr-pic img,.nx-pic img,.nx-card{transition:none}.nx-card:hover{translate:none}.nx-card:hover img,.nx-ch:hover img,.nx-ep:hover .nx-play img{scale:none}.tr-win .big{animation:none}}
 </style>
 <link rel="stylesheet" href="/xvisor/xcademy.css?v={{ASSET_V}}">
 </head>
@@ -146,8 +169,7 @@
 </defs></svg>
 
 <main id="main" class="shell" tabindex="-1">
-  <section class="tr-hero"><img src="/xvisor/img/campus/school.webp" width="1080" height="675" alt="" fetchpriority="high"><div><h1>ห้องเรียน</h1><p id="sub">ยังไม่เก่งก็เริ่มได้ เรียนทีละบท จบบทได้ดาว</p><p class="tr-tot" id="tot" hidden></p>
-    <div class="tr-next" id="next" hidden><small id="nextNote"></small><b id="nextTitle"></b><button class="btn btn--glow" type="button" id="nextGo"></button></div></div></section>
+  <section class="tr-hero"><img src="/xvisor/img/school/gate.webp?v=1" width="1280" height="720" alt="" fetchpriority="high"><div><h1>ห้องเรียน</h1><p id="sub">ยังไม่เก่งก็เริ่มได้ เรียนทีละตอน จบตอนได้ดาว</p></div></section>
 
   <p class="tr-box" id="wait" role="status">กำลังเปิดห้องเรียน…</p>
   <section class="tr-box" id="down" hidden><h2>เปิดห้องเรียนไม่ได้ตอนนี้</h2><p>ที่เรียนไว้แล้วยังอยู่ครบ ลองใหม่อีกครั้งในไม่กี่นาที</p><div class="btn-row"><button class="btn btn--line" type="button" id="again">ลองใหม่</button></div></section>
@@ -158,7 +180,7 @@
         <ul class="tr-get">
           <li><i aria-hidden="true"><svg class="ic"><use href="#i-film"/></svg></i><span><b>ทำคลิปรีวิวเป็น</b>ลัคกี้ช่วยคิดเรื่อง เขียนบท และตัดคลิป</span></li>
           <li><i aria-hidden="true"><svg class="ic"><use href="#i-chat"/></svg></i><span><b>คุยกับลูกค้าเป็นขั้น</b>พี่จาสอนขายทางแชต และแบบเจอตัว</span></li>
-          <li><i aria-hidden="true" class="gold"><svg class="ic"><use href="#i-star"/></svg></i><span><b>จบ 1 บท ได้ 1 ดาว</b>เรียนค้างไว้ กลับมาต่อได้ทุกเครื่อง</span></li>
+          <li><i aria-hidden="true" class="gold"><svg class="ic"><use href="#i-star"/></svg></i><span><b>จบ 1 ตอน ได้ 1 ดาว</b>เรียนค้างไว้ กลับมาต่อได้ทุกเครื่อง</span></li>
           <li><i aria-hidden="true"><svg class="ic"><use href="#i-desk"/></svg></i><span><b>ได้ออฟฟิศส่วนตัว</b>รวมคลิป ยอดวิว และงานตรวจของพี่</span></li>
         </ul>
       </section>
@@ -174,7 +196,7 @@
       </section>
     </div>
 
-    <h2 class="tr-h">2 หลักสูตรที่เปิดแล้ว</h2>
+    <h2 class="tr-h">คอร์สที่เปิดแล้ว</h2>
     <div class="tr-plans" id="plans"></div>
 
     <section class="tr-box tr-office" style="margin-top:22px">
@@ -187,7 +209,7 @@
           <li><i aria-hidden="true"><svg class="ic"><use href="#i-team"/></svg></i><span><b>ชวนเพื่อนเข้าทีม</b>ฝากงานและช่วยกันดูคลิป</span></li>
         </ul>
       </div>
-      <div class="tr-show"><span class="tr-pic"><img src="/xvisor/img/campus/desk.webp" width="1080" height="675" alt="" loading="lazy"></span>
+      <div class="tr-show"><span class="tr-pic"><img src="/xvisor/img/school/desk.webp?v=1" width="1280" height="720" alt="" loading="lazy"></span>
       <div class="tr-desk" role="img" aria-label="ตัวอย่างหน้าออฟฟิศ มียอดวิวรวม จำนวนคลิป ดาว และคำตอบจากทีม">
         <small>ตัวอย่างหน้าออฟฟิศ</small>
         <div class="n"><b>2,907</b>วิวรวม</div>
@@ -202,12 +224,12 @@
   </div>
 
   <div id="room" hidden>
-    <h2 class="tr-h" style="margin-top:0">เลือกหลักสูตร</h2>
-    <ul class="tr-courses" id="courses"></ul>
-    <h2 class="tr-h" id="listTitle"></h2>
-    <ol class="tr-list" id="list"></ol>
-
-    <section class="tr-stage" id="stage" aria-label="บทเรียน" hidden>
+    <h2 class="sr">ห้องเรียน</h2>
+    <div id="home"></div>
+    <div id="inside" hidden></div>
+    <div id="watch" hidden>
+    <button class="nx-back" type="button" id="back"></button>
+    <section class="tr-stage" id="stage" aria-label="บทเรียน">
       <div>
         <div class="tr-video" id="video"></div>
         <div class="tr-under"><h2 id="title" tabindex="-1"></h2><p id="lead"></p>
@@ -218,12 +240,14 @@
       </div>
       <ol class="tr-steps" id="steps"></ol>
     </section>
-    <section class="tr-box" id="tryBox" hidden>
+    <div class="nx-then" id="then" hidden></div>
+    <section class="tr-box" id="tryBox">
       <h2>ลองกับลัคกี้ต่อเลย</h2>
       <p>คัดลอกข้อความ แล้วไปวางในแชตของลัคกี้</p>
       <div class="btn-row"><button class="btn btn--glow" type="button" id="practice" data-copy="text" data-text="" data-status="#practiceStatus">คัดลอก</button><a class="btn btn--line" href="/xvisor/">ยังไม่มีลัคกี้</a></div>
       <div class="status" id="practiceStatus" role="status" aria-live="polite"></div>
     </section>
+    </div>
     <nav class="tr-more" aria-label="ไปต่อ" style="margin-top:24px"><a href="/xvisor/me/">ออฟฟิศของพี่ →</a><a href="/xvisor/team/">ลงคลิปกับทีม วันละคลิป →</a><a href="/xvisor/learn/">บทเรียนเสริม ติดตั้งเสียงและเครื่องมือ →</a></nav>
     <p class="tr-note">ภาพและตัวเลขในคลิปเป็นตัวอย่าง ผลลัพธ์แตกต่างกันในแต่ละบุคคล<br>เราเก็บว่าคุณเรียนถึงไหน เพื่อให้กลับมาต่อได้ · <a href="/privacy/">ข้อมูลของคุณ</a></p>
     <div class="tr-who"><span id="who"></span><button type="button" data-account-open="login">บัญชีของฉัน</button></div>
@@ -243,7 +267,7 @@
   const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   const show = name => { ['wait', 'down', 'gate', 'room'].forEach(id => { $(id).hidden = id !== name; }); document.body.classList.toggle('tr-in', name === 'room'); };
   const hash = () => location.hash.slice(1);
-  let courses = [], course = null, lessons = [], now = null, player = null, turn = 0, asked = 0, known;
+  let courses = [], course = null, lessons = [], nextId = '', now = null, player = null, turn = 0, asked = 0, known;
   const played = {};            // lesson id → Set of 5-second cells played since this page opened
   let last = null, lastWall = 0, sentAt = 0, dirty = false;
 
@@ -282,7 +306,7 @@
     const body = { action: 'watch', lesson: lesson.id, seen: ranges(played[lesson.id]), pos: Math.floor(player?.getCurrentTime?.() || 0) };
     try {
       const r = await call(body, leaving);
-      lesson.progress = r.progress; shelf(); if (lesson === now) state();
+      lesson.progress = r.progress; nextId = r.summary?.next?.id || ''; if (lesson === now) state(); else paint();
       if (r.justDone) finished(lesson);
     } catch (e) {
       dirty = true;                                   // the same cells go again with the next report
@@ -300,48 +324,93 @@
     const box = el('span', null, 'st'); box.setAttribute('role', 'img'); box.setAttribute('aria-label', `ได้ ${on} จาก ${all} ดาว`);
     for (let i = 0; i < all; i++) box.append(el('span', '★', i < on ? 'on' : '')); return box;
   }
-  const PIC = { lucky: 'studio', ja: 'team' };
-  function picture(c) {
-    const box = el('span', null, 'tr-pic'), img = el('img');
-    Object.assign(img, { src: `/xvisor/img/campus/${PIC[c.id] || 'school'}.webp`, alt: '', width: 1080, height: 675 }); box.append(img); return box;
+  // every cover is /xvisor/img/school/<name>.webp: c-<course>, l-<lesson>, <lesson>-<part>. A new lesson without one yet shows plain navy.
+  function pic(name, big) {
+    const box = el('span', null, 'nx-pic'), img = el('img');
+    Object.assign(img, { alt: '', width: big ? 1280 : 480, height: big ? 720 : 270, loading: big ? 'eager' : 'lazy', fetchPriority: big ? 'high' : 'auto', decoding: big ? 'sync' : 'async' });
+    img.onerror = () => img.remove();
+    img.src = `/xvisor/img/school/${name}.webp?v=1`; box.append(img); return box;
   }
-  const upNext = () => inCourse(course).find(l => !l.progress.done) || lessons.find(l => !l.progress.done);
-  // the one thing to do now, always at the top
-  function ahead() {
-    const l = upNext(); $('next').hidden = !l || Boolean(now); if (!l) return;
-    const begun = l.progress.pct > 0, first = !begun && !lessons.some(x => x.progress.done || x.progress.pct);
-    $('nextNote').textContent = begun ? `เรียนค้างไว้ ${l.progress.pct}%` : first ? 'เริ่มที่บทนี้' : `บทต่อไป · ${minutes(l)}`;
-    $('nextTitle').textContent = l.title; $('nextGo').textContent = begun ? 'เรียนต่อ' : 'เริ่มเรียน';
-    $('nextGo').onclick = () => { choose(l); show2(); };
+  const button = (text, cls, act) => { const b = el('button', text, cls); b.type = 'button'; b.onclick = act; return b; };
+  const bar = pct => { const b = el('span', null, 'nx-bar'), i = el('i'); i.style.width = pct + '%'; b.append(i); return b; };
+  const won = list => list.filter(l => l.progress.done).length, begun = l => !l.progress.done && l.progress.pct > 0;
+  const upNext = c => { const list = c ? inCourse(c) : lessons; return (!c && list.find(l => l.id === nextId)) || list.find(begun) || list.find(l => !l.progress.done); };
+  const verb = l => (l.progress.done ? 'ดูอีกครั้ง' : begun(l) ? 'เรียนต่อ' : l.doing ? 'เริ่มทำตาม' : 'เริ่มดู');
+
+  // a row that slides sideways; the arrows appear only when there is more to see
+  function row(title, items, { big, all } = {}) {
+    const box = el('section', null, 'nx-row'), head = el('header'), line = el('ul', null, 'nx-line' + (big ? ' big' : ''));
+    head.append(el('h2', title)); if (all) head.append(button('ดูทั้งคอร์ส', '', all));
+    const arrows = [['‹', 'เลื่อนไปทางซ้าย', -1], ['›', 'เลื่อนไปทางขวา', 1]].map(([t, name, way]) => { const b = button(t, 'go', () => line.scrollBy({ left: way * line.clientWidth * .8, behavior: 'smooth' })); b.setAttribute('aria-label', name); b.hidden = true; head.append(b); return b; });
+    line.append(...items.map(x => { const li = el('li'); li.append(x); return li; })); box.append(head, line);
+    new ResizeObserver(() => arrows.forEach(b => { b.hidden = line.scrollWidth <= line.clientWidth + 4; })).observe(line);
+    return box;
   }
-  // the courses, and the lessons of the chosen one
-  function shelf() {
-    const won = list => list.filter(l => l.progress.done).length, soon = upNext(); ahead();
-    $('tot').hidden = false; $('tot').replaceChildren(stars(won(lessons), lessons.length), el('span', won(lessons) === lessons.length ? 'ได้ดาวครบแล้ว เก่งมาก' : `ได้แล้ว ${won(lessons)} จาก ${lessons.length} ดาว`));
-    $('courses').replaceChildren(...courses.map(c => {
-      const mine = inCourse(c), li = el('li'), b = el('button', null, 'tr-course');
-      b.type = 'button'; b.setAttribute('aria-pressed', String(c === course)); const text = el('span', null, 'in'); b.append(picture(c), text); text.append(el('b', c.title), c.lead, el('br'), stars(won(mine), mine.length), el('br'), el('em', won(mine) === mine.length ? 'เรียนจบหลักสูตรแล้ว' : `สอนโดย ${c.coach.name} · ${mine.length} บท`));
-      b.onclick = () => { if (c !== course) { course = c; leave(); shelf(); } $('listTitle').scrollIntoView({ block: 'start', behavior: 'smooth' }); }; li.append(b); return li;
-    }));
-    $('listTitle').textContent = course.title;
-    $('list').replaceChildren(...inCourse(course).map(l => {
-      const li = el('li'), b = el('button', null, 'tr-less'), p = l.progress, text = el('span'), star = el('span', '★', 'star' + (p.done ? ' on' : ''));
-      b.type = 'button'; b.setAttribute('aria-pressed', String(l === now)); star.setAttribute('aria-hidden', 'true');
-      text.append(el('b', l.title), `${l.kind} · ${minutes(l)}${!p.done && p.pct ? ` ·\u00a0${p.pct}%` : ''}`);
-      li.className = p.done ? 'ok' : l === soon ? 'next' : '';
-      b.append(el('i', p.done ? '✓' : l.no), text, l === soon && l !== now ? el('span', p.pct ? 'เรียนต่อ' : 'เริ่ม', 'tag') : star); b.onclick = () => { if (l !== now) choose(l); show2(); }; li.append(b); return li;
-    }));
+  function lessonCard(l) {
+    const b = button(null, 'nx-card', () => go(l.id, {})), text = el('span', null, 'in');
+    text.append(el('b', l.title)); b.append(pic('l-' + l.id), el('span', l.progress.done ? '★ ได้ดาวแล้ว' : `ตอนที่ ${l.no}`, 'nx-tag ' + (l.progress.done ? 'ok' : 'no')), el('span', minutes(l), 'nx-tag len'), text);
+    if (begun(l)) b.append(bar(l.progress.pct)); return b;
   }
-  const show2 = () => $('stage').scrollIntoView({ block: 'start', behavior: 'smooth' });
-  function leave() {
-    if (now) { tick(); send(); } turn++;
-    if (player) { try { player.destroy(); } catch { /* already gone */ } player = null; }
-    now = null; $('stage').hidden = $('tryBox').hidden = true; if (lessons.length) ahead(); if (hash()) history.replaceState(null, '', location.pathname);
+  function courseCard(c) {
+    const mine = inCourse(c), b = button(null, 'nx-card', () => go(c.id)), text = el('span', null, 'in');
+    text.append(el('b', c.title), el('span', c.lead), stars(won(mine), mine.length)); b.append(pic('c-' + c.id), el('span', `${mine.length} ตอน`, 'nx-tag len'), text); return b;
   }
+  function billboard(image, small, title, lead, buttons, pct) {
+    const box = el('section', null, 'nx-top'), text = el('div'), acts = el('div', null, 'btn-row'), h = el('h2', title); h.tabIndex = -1;
+    text.append(el('small', small), h, el('p', lead)); if (pct) text.append(bar(pct)); acts.append(...buttons); text.append(acts); box.append(pic(image, true), text); return box;
+  }
+  function home() {
+    const l = upNext(), c = l && courses.find(x => x.id === l.course), fresh = !lessons.some(x => x.progress.done || x.progress.pct), n = won(lessons), tot = el('p', null, 'tr-tot');
+    tot.append(stars(n, lessons.length), el('span', n === lessons.length ? 'ได้ดาวครบแล้ว เก่งมาก' : `ได้แล้ว ${n} จาก ${lessons.length} ดาว`));
+    const rest = lessons.filter(x => begun(x) && x !== l);
+    $('home').replaceChildren(
+      l ? billboard('l-' + l.id, begun(l) ? `เรียนค้างไว้ ${l.progress.pct}%` : fresh ? 'เริ่มที่ตอนนี้' : `ตอนต่อไป · ${c.title}`, l.title, l.lead, [button('▶ ' + verb(l), 'btn btn--glow', () => go(l.id, {})), button('ดูทั้งคอร์ส', 'btn btn--line', () => go(c.id))], l.progress.pct)
+        : billboard('c-' + courses[0].id, 'ได้ดาวครบทุกตอน', 'เรียนจบครบแล้ว', 'กลับมาดูซ้ำได้ทุกเมื่อ', []),
+      tot, ...(rest.length ? [row('เรียนค้างไว้', rest.map(lessonCard))] : []),
+      row('เลือกคอร์ส', courses.map(courseCard), { big: true }),
+      ...courses.map(x => row(x.title, inCourse(x).map(lessonCard), { all: () => go(x.id) })));
+  }
+  function inside() {
+    const mine = inCourse(course), l = upNext(course), back = button('‹ ทุกคอร์ส', 'nx-back', () => go(''));
+    $('inside').replaceChildren(back,
+      billboard('c-' + course.id, `สอนโดย ${course.coach.name} · ${mine.length} ตอน`, course.title, course.lead, [button('▶ ' + (l ? `${verb(l)} ตอนที่ ${l.no}` : 'ดูอีกครั้ง'), 'btn btn--glow', () => go((l || mine[0]).id, {}))]),
+      ...mine.map(x => {
+        const box = el('section', null, 'nx-ep'), head = el('div', null, 'head'), text = el('div'), play = button(null, 'nx-play', () => go(x.id, {})), acts = el('div', null, 'btn-row'), p = x.progress;
+        play.setAttribute('aria-label', `${verb(x)} ${x.title}`); play.append(pic('l-' + x.id), el('span', null, 'go'), el('span', minutes(x), 'nx-tag len')); if (begun(x)) play.append(bar(p.pct));
+        acts.append(button(verb(x), 'btn ' + (x === l ? 'btn--glow' : 'btn--line'), () => go(x.id, {})));
+        text.append(el('small', p.done ? `★ ตอนที่ ${x.no} ได้ดาวแล้ว` : `ตอนที่ ${x.no} · ${x.kind}${p.pct ? ` · ${p.pct}%` : ''}`), el('h3', x.title), el('p', x.lead), acts); head.append(play, text); box.append(head);
+        if (!x.doing) {
+          const list = el('ol', null, 'nx-chs');
+          list.append(...x.steps.map((s, i) => {
+            const li = el('li'), b = button(null, 'nx-ch', () => go(x.id, { at: s.at })), box2 = pic(`${x.id}-${i}`), ok = p.steps[i] >= 90;
+            if (ok || s.step) box2.append(el('span', ok ? '✓' : s.step, 'nx-tag ' + (ok ? 'ok' : 'no'))); box2.append(el('span', clock(s.at), 'nx-tag')); b.append(box2, s.title); if (ok) b.append(el('span', ' ดูแล้ว', 'sr')); li.append(b); return li;
+          }));
+          box.append(el('h4', 'เลือกดูเฉพาะช่วง'), list);
+        }
+        return box;
+      }));
+  }
+
+  /* ── where we are is in the address, so the phone's back button works ── */
+  let start = null;
+  function go(id, how) { start = how || null; history.pushState(null, '', id ? '#' + id : location.pathname); route(true); }
+  const paint = () => { if (!$('home').hidden) home(); else if (!$('inside').hidden) inside(); };
+  function route(moved) {
+    if (!lessons.length) return;
+    const l = lessons.find(x => x.id === hash()), c = courses.find(x => x.id === hash()), how = start; start = null;
+    if (l && l === now) { if (how?.at != null) jump(how.at); return; }
+    if (l) choose(l, how); else { leave(); course = c || null; }
+    $('watch').hidden = !l; $('inside').hidden = Boolean(l) || !c; $('home').hidden = Boolean(l || c); paint();
+    if (!moved) return;
+    scrollTo(0, 0); (l ? $('title') : (c ? $('inside') : $('home')).querySelector('h2'))?.focus({ preventScroll: true });
+  }
+  addEventListener('popstate', () => route(true));
+  function stop() { turn++; if (player) { try { player.destroy(); } catch { /* already gone */ } player = null; } }
+  function leave() { if (!now) return; tick(); send(); stop(); now = null; $('video').replaceChildren(); }
   function state() {
     const p = now.progress, missing = p.steps.findIndex(s => s < 90), left = p.steps.filter(s => s < 90).length;
     $('bar').firstElementChild.style.width = p.pct + '%'; $('bar').setAttribute('aria-valuenow', p.pct);
-    $('state').textContent = p.done ? 'ได้ดาวบทนี้แล้ว กลับมาดูซ้ำได้ทุกเมื่อ' : now.doing ? (left === p.steps.length ? 'ทำแล้วกดติ๊กทีละขั้น ครบแล้วได้ดาว' : `เหลืออีก ${left} ขั้น`) : p.pct >= 60 && missing >= 0 ? `ดูแล้ว ${p.pct}% เหลือช่วง “${now.steps[missing].title}”` : p.pct ? `ดูแล้ว ${p.pct}% ครบ 90% ได้ดาว` : 'ดูครบ 90% ได้ดาว ลากข้ามไม่นับ';
+    $('state').textContent = p.done ? 'ได้ดาวตอนนี้แล้ว กลับมาดูซ้ำได้ทุกเมื่อ' : now.doing ? (left === p.steps.length ? 'ทำแล้วกดติ๊กทีละขั้น ครบแล้วได้ดาว' : `เหลืออีก ${left} ขั้น`) : p.pct >= 60 && missing >= 0 ? `ดูแล้ว ${p.pct}% เหลือช่วง “${now.steps[missing].title}”` : p.pct ? `ดูแล้ว ${p.pct}% ครบ 90% ได้ดาว` : 'ดูครบ 90% ได้ดาว ลากข้ามไม่นับ';
     [...$('steps').children].forEach((li, i) => {
       const ok = p.steps[i] >= 90, s = now.steps[i], b = li.firstElementChild;
       b.classList.toggle('ok', ok); if (now.doing) b.setAttribute('aria-pressed', String(ok));
@@ -354,24 +423,25 @@
     const at = now.steps.reduce((k, s, i) => (t >= s.at ? i : k), 0);
     [...$('steps').children].forEach((li, i) => { li.firstElementChild.classList.toggle('now', i === at); if (i === at) li.firstElementChild.setAttribute('aria-current', 'true'); else li.firstElementChild.removeAttribute('aria-current'); });
   }
-  function choose(lesson) {
+  function choose(lesson, how) {
     if (now) { tick(); send(); }
-    now = lesson; course = courses.find(c => c.id === lesson.course); last = null; dirty = false; $('win').hidden = true; $('stage').hidden = $('tryBox').hidden = false;
-    history.replaceState(null, '', '#' + lesson.id);
+    now = lesson; course = courses.find(c => c.id === lesson.course); last = null; dirty = false; $('win').hidden = true;
+    $('back').textContent = '‹ ' + course.title; $('back').onclick = () => go(course.id);
     $('stage').classList.toggle('do', Boolean(lesson.doing)); $('video').hidden = Boolean(lesson.doing);
-    $('title').textContent = `บทที่ ${lesson.no} · ${lesson.title}`; $('lead').textContent = lesson.lead;
+    $('title').textContent = `ตอนที่ ${lesson.no} · ${lesson.title}`; $('lead').textContent = lesson.lead;
     $('pageRow').hidden = !lesson.page; if (lesson.page) { $('page').href = lesson.page; $('page').textContent = lesson.pageTitle || 'ดูภาพทีละขั้น'; }
     $('practice').dataset.text = lesson.practice; $('practiceStatus').replaceChildren();
     $('steps').setAttribute('aria-label', lesson.doing ? 'ติ๊กขั้นที่ทำแล้ว' : 'เลือกช่วงที่อยากดู');
     $('steps').replaceChildren(...lesson.steps.map((s, i) => {
       const li = el('li'), b = el('button'), text = el('span'), name = el('b', s.title);
       b.type = 'button'; name.append(el('span', '', 'sr')); text.append(name); if (s.keep) text.append(s.keep);
-      b.append(el('i'), text); if (!lesson.doing) b.append(el('time', clock(s.at)));
+      if (lesson.doing) b.append(el('i'), text); else { const p = pic(`${lesson.id}-${i}`); p.append(el('i'), el('span', clock(s.at), 'nx-tag')); b.className = 'pics'; b.append(p, text); }
       b.onclick = () => (lesson.doing ? check(lesson, i) : jump(s.at)); li.append(b); return li;
     }));
-    shelf(); state(); mark(lesson.progress.pos);
+    const then = inCourse(course)[inCourse(course).indexOf(lesson) + 1]; $('then').hidden = !then; $('then').replaceChildren(...(then ? [row('ตอนต่อไป', [lessonCard(then)])] : []));
+    state(); mark(how?.at ?? lesson.progress.pos);
     lesson.opened = call({ action: 'open', lesson: lesson.id }).catch(() => {});
-    if (lesson.doing) { turn++; if (player) { try { player.destroy(); } catch { /* already gone */ } player = null; } $('video').replaceChildren(); } else mount(lesson);
+    if (lesson.doing) { stop(); $('video').replaceChildren(); } else mount(lesson, how);
   }
   // one step at a time, in the order they were pressed
   let line = Promise.resolve();
@@ -379,7 +449,7 @@
     const on = lesson.progress.steps[step] < 90, before = lesson.progress.steps[step];
     lesson.progress.steps[step] = on ? 100 : 0; if (lesson === now) state();
     line = line.then(() => lesson.opened).then(() => call({ action: 'tick', lesson: lesson.id, step, on })).then(r => {
-      const mine = lesson.progress.steps; lesson.progress = r.progress; lesson.progress.steps = mine; shelf(); if (lesson === now) state(); if (r.justDone) finished(lesson);
+      const mine = lesson.progress.steps; lesson.progress = r.progress; lesson.progress.steps = mine; nextId = r.summary?.next?.id || ''; if (lesson === now) state(); else paint(); if (r.justDone) finished(lesson);
     }).catch(e => { lesson.progress.steps[step] = before; if (lesson === now) { state(); $('state').textContent = 'บันทึกไม่สำเร็จ กดอีกครั้ง'; } if (e.code === 'LOGIN_REQUIRED') load(); });
   }
   function jump(at) {
@@ -389,16 +459,17 @@
   }
   function finished(lesson) {
     if (lesson !== now) return;
-    const mine = inCourse(course), all = mine.every(l => l.progress.done), next = mine.find(l => !l.progress.done) || lessons.find(l => !l.progress.done), go = $('winGo');
-    $('win').hidden = false; $('winTitle').textContent = all ? `เรียนจบหลักสูตร “${course.title}” 🎓` : `ได้ดาวดวงที่ ${lessons.filter(l => l.progress.done).length} แล้ว`;
-    $('winText').textContent = next ? `ต่อไป ${next.title}` : 'ได้ดาวครบทุกบทแล้ว ต่อไปเอาไปใช้จริงกับลัคกี้';
-    go.hidden = !next; if (next) { go.textContent = 'เรียนบทต่อไป'; go.onclick = () => { choose(next); show2(); }; }
+    const mine = inCourse(course), all = mine.every(l => l.progress.done), next = mine.find(l => !l.progress.done) || lessons.find(l => !l.progress.done), btn = $('winGo');
+    $('win').hidden = false; $('winTitle').textContent = all ? `เรียนจบคอร์ส “${course.title}” 🎓` : `ได้ดาวดวงที่ ${lessons.filter(l => l.progress.done).length} แล้ว`;
+    $('winText').textContent = next ? `ต่อไป ${next.title}` : 'ได้ดาวครบทุกตอนแล้ว ต่อไปเอาไปใช้จริงกับลัคกี้';
+    btn.hidden = !next; if (next) { btn.textContent = 'เรียนตอนต่อไป'; btn.onclick = () => go(next.id, {}); }
     $('win').scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
 
   /* ── the clip: YouTube, or a short film of our own with the same controls ── */
-  function film(lesson) {
-    const v = el('video'), from = lesson.progress.done || lesson.progress.pos > lesson.duration - 6 ? 0 : lesson.progress.pos;
+  const from0 = (lesson, how, tail) => how?.at ?? (lesson.progress.done || lesson.progress.pos > lesson.duration - tail ? 0 : lesson.progress.pos);
+  function film(lesson, how) {
+    const v = el('video'), from = from0(lesson, how, 6);
     Object.assign(v, { controls: true, playsInline: true, preload: 'metadata', poster: lesson.film.poster, src: lesson.film.src }); v.setAttribute('aria-label', `คลิป ${lesson.title}`);
     if (from) v.addEventListener('loadedmetadata', () => { v.currentTime = from; }, { once: true });
     const mine = turn;
@@ -406,7 +477,7 @@
     v.addEventListener('pause', () => { if (mine === turn && !v.ended) { tick(); send(); } });
     v.addEventListener('ended', () => { if (mine === turn) end(lesson); });
     v.addEventListener('error', () => { if (mine === turn) say('เปิดคลิปไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่', true); });
-    $('video').replaceChildren(v);
+    $('video').replaceChildren(v); if (how) v.play().catch(() => {});
     player = { getPlayerState: () => (v.paused || v.ended ? 2 : 1), getCurrentTime: () => v.currentTime, seekTo: t => { v.currentTime = t; }, playVideo: () => { v.play().catch(() => {}); }, destroy: () => { v.pause(); v.removeAttribute('src'); v.remove(); } };
   }
   let ready;
@@ -421,20 +492,19 @@
     if (again) { const b = el('button', 'ลองใหม่', 'btn btn--line btn--small'); b.type = 'button'; b.onclick = () => mount(now); box.append(b); }
     $('video').replaceChildren(box);
   }
-  async function mount(lesson) {
-    const mine = ++turn;
-    if (player) { try { player.destroy(); } catch { /* already gone */ } player = null; }
+  async function mount(lesson, how) {
+    stop(); const mine = turn;
     $('video').classList.toggle('tall', Boolean(lesson.film)); $('video').style.aspectRatio = lesson.film ? lesson.film.ratio : '';
-    if (lesson.film) return film(lesson);
-    if (!lesson.video) return say('คลิปบทนี้กำลังมา อ่านหัวข้อไปก่อนได้');
+    if (lesson.film) return film(lesson, how);
+    if (!lesson.video) return say('คลิปตอนนี้กำลังมา อ่านหัวข้อไปก่อนได้');
     say('กำลังเปิดคลิป…');
     try { await youtube(); } catch { if (mine === turn) say('เปิดคลิปไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่', true); return; }
     if (mine !== turn) return;
     const spot = el('div'); spot.id = 'player'; $('video').replaceChildren(spot);
-    const from = lesson.progress.done || lesson.progress.pos > lesson.duration - 15 ? 0 : lesson.progress.pos;
+    const from = from0(lesson, how, 15);
     player = new YT.Player(spot, {
       host: 'https://www.youtube-nocookie.com', videoId: lesson.video, width: '100%', height: '100%',
-      playerVars: { playsinline: 1, rel: 0, start: from, hl: 'th', origin: location.origin },
+      playerVars: { playsinline: 1, rel: 0, start: from, autoplay: how ? 1 : 0, hl: 'th', origin: location.origin },
       events: {
         onStateChange: e => { if (mine !== turn) return; if (e.data === 1) { last = null; tick(); } else if (e.data === 2) { tick(); send(); } else if (e.data === 0) { end(lesson); } },
         onError: () => { if (mine === turn) say('เปิดคลิปนี้ไม่ได้ตอนนี้ แจ้งทีมที่ไลน์ @cloverx ได้เลย', true); },
@@ -451,9 +521,9 @@
   // what the school teaches, for someone who has not joined yet
   function plans(j) {
     $('plans').replaceChildren(...j.courses.map(c => {
-      const box = el('section', null, 'tr-box'), list = el('ol'); box.append(picture(c)); const mine = j.lessons.filter(l => l.course === c.id);
-      list.append(...mine.map(l => { const li = el('li', `${l.no}. ${l.title}`); li.append(el('span', minutes(l))); return li; }));
-      box.append(el('p', `สอนโดย ${c.coach.name} · ${mine.length} บท`, 'tr-coach'), el('h2', c.title), el('p', c.lead), list); return box;
+      const box = el('section', null, 'tr-box'), list = el('ol'), top = pic('c-' + c.id); top.className = 'tr-pic'; box.append(top); const mine = j.lessons.filter(l => l.course === c.id);
+      list.append(...mine.map(l => { const li = el('li'); li.append(pic('l-' + l.id), el('b', l.title), el('span', minutes(l))); return li; }));
+      box.append(el('p', `สอนโดย ${c.coach.name} · ${mine.length} ตอน`, 'tr-coach'), el('h2', c.title), el('p', c.lead), list); return box;
     }));
   }
 
@@ -464,20 +534,16 @@
       const j = await call();
       if (n !== asked) return;
       if (!j.user) {
-        turn++; if (player) { try { player.destroy(); } catch { /* already gone */ } player = null; } now = null; lessons = []; course = null; $('tot').hidden = $('next').hidden = true; plans(j);
+        stop(); now = null; lessons = []; course = null; plans(j);
         const back = encodeURIComponent(HERE + (/^#[a-z]+$/.test(location.hash) ? location.hash : ''));
         $('viaLine').href = `/api/auth/oauth/line/start?return=${back}`;
-        $('sub').textContent = 'ยังไม่เก่งก็เริ่มได้ เรียนทีละบท จบบทได้ดาว';
         return show('gate');
       }
-      lessons = j.lessons; courses = j.courses; show('room'); $('sub').textContent = 'เลือกหลักสูตร เลือกบท เรียนจบได้ดาว';
+      lessons = j.lessons; courses = j.courses; show('room'); nextId = j.summary.next?.id || '';
       $('who').textContent = `${j.user.displayName || 'myClover ID'}${j.user.memberNo ? ' · ' + j.user.memberNo : ''}`;
-      const wanted = lessons.find(l => l.id === hash()), next = lessons.find(l => l.id === j.summary.next?.id);
-      course = courses.find(c => c.id === (wanted || next || lessons[0]).course);
-      if (wanted) { choose(wanted); show2(); } else { now = null; $('stage').hidden = $('tryBox').hidden = true; shelf(); }
+      if (now) { stop(); now = null; } route();
     } catch { if (n === asked && !lessons.length) show('down'); }
   }
-  addEventListener('hashchange', () => { const l = lessons.find(x => x.id === hash()); if (l && l !== now) { choose(l); show2(); } });
   $('again').addEventListener('click', () => { show('wait'); load(); });
   const person = user => { const id = user ? user.id || user.memberNo || 'in' : ''; if (id === known) return; const first = known === undefined; known = id; if (!first && id && window.MC_ACCOUNT) window.MC_ACCOUNT.close(); load(); };
   addEventListener('mc:account-ready', e => { person(e.detail.user); if (window.MC_ACCOUNT?.providers?.line === false) $('viaLine').hidden = true; });
