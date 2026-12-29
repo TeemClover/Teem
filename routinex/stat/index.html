@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="same-origin">
-  <title>สถิติการใช้งาน · RoutineX และ Xircle | myClover</title>
+  <title>สถิติการใช้งาน · RoutineX Xircle และรีวิว | myClover</title>
   <link rel="icon" href="/favicon.ico">
-  <link rel="stylesheet" href="./report.css?v=1">
-  <script type="module" src="./report.js?v=1"></script>
+  <link rel="stylesheet" href="./report.css?v=2">
+  <script type="module" src="./report.js?v=2"></script>
 </head>
 <body>
   <header><div class="wrap row">
@@ -20,7 +20,7 @@
     <noscript>กรุณาเปิด JavaScript เพื่อดูรายงาน</noscript>
     <section id="gate" hidden>
       <div class="welcome">
-        <small>ROUTINEX &nbsp; / &nbsp; XIRCLE</small>
+        <small>ROUTINEX &nbsp; / &nbsp; XIRCLE &nbsp; / &nbsp; REVIEW</small>
         <h1>คนดูเลื่อนถึงไหน<br>แล้วกดอะไรต่อ</h1>
         <p>ดูทีละหน้า ตั้งแต่เปิดกล่อง<br>จนถึงกดสั่งซื้อหรือเปิดบทเรียน</p>
         <img src="/xvisor/learn/voice/lucky-2.webp" alt="Lucky">
@@ -37,19 +37,32 @@
     <div id="report" hidden>
       <div id="sample" hidden>ข้อมูลจำลองสำหรับดูตัวอย่างเท่านั้น</div>
       <div class="row heading">
-        <div><small>ROUTINEX &nbsp; / &nbsp; XIRCLE</small><h1>การใช้งานแต่ละหน้า</h1></div>
+        <div><small>ROUTINEX &nbsp; / &nbsp; XIRCLE &nbsp; / &nbsp; REVIEW</small><h1>การใช้งานแต่ละหน้า</h1></div>
         <div class="row" id="period" role="group" aria-label="ช่วงเวลา">
           <button value="1">วันนี้</button><button value="7">7 วัน</button><button value="30">30 วัน</button><button value="90">90 วัน</button>
         </div>
       </div>
-      <div class="row tools"><span id="stamp"></span><div class="row"><button id="refresh">↻ อัปเดต</button><button id="csv">ดาวน์โหลด CSV</button></div></div>
+      <div class="row tools"><span id="stamp"></span><div class="row"><button id="mine" aria-pressed="false">ไม่นับเครื่องนี้</button><button id="refresh">↻ อัปเดต</button><button id="csv">ดาวน์โหลด CSV</button></div></div>
       <p class="hint">เลือกหน้าเพื่อดูรายละเอียด · ตัวเลขใต้ชื่อคือจำนวนครั้งที่เปิด</p>
       <nav id="pages" aria-label="เลือกหน้า"></nav>
       <div class="row sub"><h2 id="name"></h2><a id="visit" target="_blank" rel="noopener noreferrer">เปิดหน้านี้ ↗</a></div>
       <div id="kpis"></div>
-      <p id="insight" aria-live="polite"></p>
+      <div id="first" aria-live="polite"><small>จุดที่ควรแก้ก่อน</small><b id="fix"></b><p id="why"></p></div>
+      <p id="insight"></p>
       <div id="detail">
+        <section class="path">
+          <h2>จากเปิดหน้าถึงสั่งซื้อ</h2><p>จำนวนครั้งที่ไปถึงแต่ละขั้น แถบสีส้มคือขั้นที่คนหายมากที่สุด<br>ปุ่มสั่งซื้อกดได้ตลอดทาง ขั้นสุดท้ายจึงมากกว่าขั้นก่อนหน้าได้</p>
+          <ol id="funnel"></ol>
+        </section>
+        <section id="clipbox" class="path" hidden>
+          <h2>คลิปคุณทอม</h2><p id="clipsum"></p>
+          <div class="two"><div id="clip"></div><div id="parts"></div></div>
+        </section>
         <div class="grid">
+          <section class="actions">
+            <h2>มาจากไหน</h2><p>ช่องทางที่เปิดหน้านี้ และกี่ครั้งที่กดสั่งซื้อหรือทักถาม</p>
+            <div class="table"><table><thead><tr><th>ช่องทาง</th><th>เปิด</th><th>สั่งซื้อหรือถาม</th></tr></thead><tbody id="origins"></tbody></table></div>
+          </section>
           <section>
             <h2>เลื่อนถึงไหน</h2><p>จำนวนครั้งที่เปิดแล้วเลื่อนถึงอย่างน้อยระดับนี้</p>
             <div id="depths"></div>
@@ -69,6 +82,7 @@
         </div>
       </div>
       <footer>นับการเปิดหน้า รวมการโหลดซ้ำ · เปอร์เซ็นต์วัดจากต้นถึงท้ายระยะที่เลื่อนได้ รวมการข้ามด้วยลิงก์ จึงไม่ยืนยันว่าอ่านจบหรือชำระเงินแล้ว<br>
+      เวลาในหน้านับเฉพาะตอนจอเปิดและยังเลื่อน แตะ หรือฟังคลิปอยู่ · กดสั่งซื้อคือกดไปหน้าสั่งซื้อ ยังไม่ใช่ยอดขาย<br>
       เริ่มนับเมื่อเปิดใช้ระบบ บันทึก 80 เหตุการณ์แรกต่อหน้า เก็บข้อมูล 90 วัน ไม่เชื่อมตัวบุคคลข้ามหน้า และไม่นับเบราว์เซอร์ที่เปิด DNT หรือ GPC</footer>
     </div>
   </main>

@@ -4,10 +4,11 @@
   const params = new URLSearchParams(location.search);
   const ref = window.MyCloverShare?.clean(params.get('ref'));
   const page = location.pathname.startsWith('/xircle/') ? 'xircle' : 'routinex';
+  const kept = location.pathname.startsWith('/routinex/v1/'); // the earlier pages, kept to look at: never counted
   const carry = link => {
     if (!ref || !link || !link.getAttribute('href')?.startsWith('/')) return;
     const url = new URL(link.href);
-    if (url.origin !== location.origin || !/^\/(?:routinex\/(?:absorb\/|build\/|control\/|daily\/|start\/)?|xircle\/|review\/)$/.test(url.pathname)) return;
+    if (url.origin !== location.origin || !/^\/(?:routinex\/(?:v1\/)?(?:absorb\/|build\/|control\/|daily\/|start\/)?|xircle\/|review\/)$/.test(url.pathname)) return;
     if (!url.searchParams.has('ref')) {
       url.searchParams.set('ref', ref);
       link.href = url.pathname + url.search + url.hash;
@@ -16,7 +17,7 @@
   document.querySelectorAll('a[href]').forEach(carry);
   document.addEventListener('click', e => carry(e.target.closest('a')), true);
   const report = target => {
-    if (!target || !window.fetch || navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
+    if (!target || kept || !window.fetch || navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
     fetch('/api/share-stat', {
       method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer',
       headers: { 'Content-Type': 'application/json' }, keepalive: true,

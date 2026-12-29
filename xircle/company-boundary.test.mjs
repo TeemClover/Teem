@@ -41,28 +41,36 @@ test('opening film and nine episodes ship in both orientations with local covers
  const local=[...html.matchAll(/(?:src|poster|data-src)="(\/xircle\/[^"?#]+)/g)].map(match=>match[1]);
  assert.ok(new Set(local).size>=25,'covers, previews and product images are self-hosted');
  for(const path of new Set(local))await access(new URL(path.replace('/xircle/',''),import.meta.url));
- const stage=html.match(/<a class="film-stage"[\s\S]*?<\/a>/)?.[0]||'';
- assert.match(stage,/<source media="\(min-width:821px\)" srcset="\/xircle\/assets\/welcome\/film-live\.webp"/,'wide screens get the montage still behind Play');
- await access(new URL('assets/welcome/film-live.webp',import.meta.url));
- const live=stage.match(/<video class="film-live"[^>]*>/)?.[0]||'';
- assert.match(live,/data-src="\/xircle\/assets\/welcome\/film-live\.mp4"/,'the hero montage is self-hosted');
- assert.match(live,/\bmuted\b[^>]*\bloop\b/,'the hero montage is silent');
- assert.match(live,/aria-hidden="true"/,'the hero montage is decoration; the link text carries the meaning');
- const shots=live.match(/data-cues="([^"]+)"/)[1].split(',').length;
- assert.equal(live.match(/data-names="([^"]+)"/)[1].split('|').length,shots,'one feature name per montage shot');
- assert.equal([...stage.matchAll(/<i(?: class="on")?><\/i>/g)].length,shots,'one progress mark per montage shot');
+ // pictures and clips that belong to one of the two layouts: every one of them ships, also the tall scenes shared with /routinex/
+ const shared=[...html.matchAll(/(?:srcset|data-tall)="(\/(?:xircle|routinex)\/[^"?# ]+)/g)].map(match=>match[1]);
+ assert.ok(shared.length>=8,'narrow screens get upright pictures and clips');
+ for(const path of new Set(shared))await access(new URL('..'+path,import.meta.url));
+ const hero=html.match(/<section class="hero"[\s\S]*?<\/section>/)?.[0]||'';
+ const stage=hero.match(/<a class="film-stage"[\s\S]*?<\/a>/)?.[0]||'';
  assert.match(stage,/class="film-label">[^<]*2 นาที/,'the stage itself invites the visitor to play the two-minute film');
- assert.match(stage,/<canvas class="film-soft"[^>]*aria-hidden="true"[\s\S]*<canvas class="film-lens"[^>]*aria-hidden="true"/,'the frosted top and the pointer lens are decoration');
+ const cards=[...hero.matchAll(/<li class="dk[^"]*" data-pos="(\d)"><a href="#try" data-go="(\w+)"><img src="(\/xircle\/assets\/welcome\/day-\d\d-\d+)\.webp" alt="([^"]+)"[^>]*><video ([^>]*)><\/video>/g)];
+ assert.deepEqual(cards.map(card=>card[2]),['home','food','move','sleep'],'the hero tells one day in four cards');
+ for(const [,pos,go,file,alt,video] of cards){
+  assert.ok(alt.length>8,`card ${pos} is described`);
+  assert.ok(html.includes(`data-shot="${go}"`),`card ${pos} opens a screen of the hands-on chapter`);
+  assert.match(video,/\bmuted\b/,'the hero clips are silent');assert.match(video,/aria-hidden="true"/,'the hero clips are decoration; the still carries the meaning');
+  assert.ok(video.includes(`data-src="${file}.mp4"`),'the clip belongs to its own still');
+ }
+ assert.match(hero,/class="hero-note">[^<]*ภาพจำลอง/,'the hero pictures are labelled as presentation scenes');
+ assert.match(hero,/<a class="btn btn-go" href="https:\/\/buy\.xircle\.health\/[^"]*" data-carry="buy" target="_blank" rel="noopener">/,'the order button leads to the official shop and carries the referral');
  const js=await read('welcome.js');
- assert.match(js,/narrowMq\.matches && !reduce\(\) && !\(navigator\.connection && navigator\.connection\.saveData\)/,'the hero montage stays off on narrow screens, with reduced motion and with data saver');
+ assert.match(js,/seen && !d\.hidden && !reduce\(\) && !\(navigator\.connection && navigator\.connection\.saveData\)/,'the hero clips stay off out of view, with reduced motion and with data saver');
 });
 
 test('Band scroll sequence ships every frame the runtime asks for and generated scenes are labelled',async()=>{
  const html=await read('index.html'),js=await read('welcome.js');
- const count=Number(js.match(/SEQ_FRAMES\s*=\s*(\d+)/)?.[1]);
- assert.ok(count>=24,'the runtime declares how many frames it draws');
- for(let i=0;i<count;i++)await access(new URL(`assets/welcome/band-seq/f${String(i).padStart(3,'0')}.webp`,import.meta.url));
- await assert.rejects(access(new URL(`assets/welcome/band-seq/f${String(count).padStart(3,'0')}.webp`,import.meta.url)),'no stray frames');
+ const sets=[...js.matchAll(/\['([a-z])', (\d+), \d+\]/g)].map(m=>[m[1],Number(m[2])]);
+ assert.deepEqual(sets.map(([set])=>set),['m','w'],'the runtime declares a narrow and a wide set');
+ for(const [set,count] of sets){
+  assert.ok(count>=24,'the runtime declares how many frames it draws');
+  for(let i=0;i<count;i++)await access(new URL(`assets/welcome/band-turn/${set}${String(i).padStart(2,'0')}.webp`,import.meta.url));
+  await assert.rejects(access(new URL(`assets/welcome/band-turn/${set}${String(count).padStart(2,'0')}.webp`,import.meta.url)),'no stray frames');
+ }
  assert.match(html,/<canvas[^>]+id="band-seq"[^>]+aria-hidden="true"/);
  assert.match(js,/saveData/,'the sequence is skipped for data saver');
  assert.match(html,/class="scene-note"[^>]*>[^<]*ภาพจำลอง/,'the Band sequence is labelled as a presentation scene');
@@ -74,12 +82,15 @@ test('Band scroll sequence ships every frame the runtime asks for and generated 
  assert.match(allday,/24\/7/,'the 24/7 card says the Band can stay on');
  assert.match(allday,/ชาร์จสัปดาห์ละครั้ง/,'the 24/7 card carries the owner\'s weekly-charge line');
  assert.doesNotMatch(html,/แบตเตอรี่[^<]{0,40}\d+\s*วัน/,'no battery-day figure is printed while the official pages disagree');
- for(const clip of ['band-montage.mp4','sleep-night.mp4','scale-ripple.mp4','food-scan.mp4','habit-week.mp4'])assert.ok(html.includes(`data-src="/xircle/assets/welcome/${clip}"`),`highlight clip ${clip}`);
+ for(const clip of ['hl-band-w-1.mp4','hl-food-w-1.mp4','hl-sleep-w-1.mp4','hl-week-w-1.mp4'])assert.ok(highlights.includes(`data-src="/xircle/assets/welcome/${clip}"`),`highlight clip ${clip}`);
+ for(const video of highlights.matchAll(/<video[^>]*>/g))assert.match(video[0],/data-tall="[^"]+\.mp4"/,'every highlight clip has an upright version for narrow screens');
  const sleep=html.match(/<article class="hl-card hl-sleep"[\s\S]*?<\/article>/)?.[0]||'';
- assert.match(sleep,/<video[^>]+data-once[^>]+data-cues="[\d.,]+"/,'the sleep film plays once and names where each stage starts');
+ assert.match(sleep,/<article class="hl-card hl-sleep" data-night="[\d.]+" data-cues="[\d.,]+"/,'the night runs on its own clock and names where each stage starts');
+ const cues=sleep.match(/data-cues="([^"]+)"/)[1].split(',').map(Number);
+ assert.deepEqual(cues,[...cues].sort((a,b)=>a-b),'the stages come in order');assert.ok(cues[0]===0&&cues.at(-1)<1,'the cues are fractions of the night');
  const sleepRows=new Set([...sleep.matchAll(/data-row="(\w+)"/g)].map(m=>m[1]));
  const cueRows=sleep.match(/data-rows="([^"]+)"/)[1].split(',');
- assert.equal(sleep.match(/data-cues="([^"]+)"/)[1].split(',').length,cueRows.length,'every shot of the sleep film names the row of the app screen it lights');
+ assert.equal(sleep.match(/data-cues="([^"]+)"/)[1].split(',').length,cueRows.length,'every stage of the night names the row of the app screen it lights');
  for(const row of cueRows)assert.ok(sleepRows.has(row),`the sleep screen has a ${row} row`);
  assert.deepEqual([...sleepRows],['awake','light','rem','deep'],'the sleep screen lists the four stages in the app\'s order');
  assert.match(sleep,/class="app-sleep"[^>]*aria-label="[^"]*ตัวเลขตัวอย่าง/,'the sleep screen is labelled as an example');
@@ -102,7 +113,7 @@ test('Band scroll sequence ships every frame the runtime asks for and generated 
  assert.match(food,/class="macro-title">รวมทั้งมื้อ</,'the totals are labelled as the sum of the meal');
  assert.match(html,/class="macro"[^>]*aria-label="[^"]*ตัวเลขตัวอย่าง/,'food numbers are labelled as examples');
  assert.equal([...html.matchAll(/<ul class="week"[^>]*>(.*?)<\/ul>/gs)][0][1].split('<li').length-1,7,'the Habit Score card shows seven days');
- assert.match(html,/class="hl-score"[^>]*>.*?ตัวอย่าง/s,'the Habit Score number is labelled as an example');
+ assert.match(maxage,/class="hud-note"[^>]*>[^<]*ตัวเลขตัวอย่าง/,'the Habit Score number is labelled as an example');
  const hud=[...html.matchAll(/<li class="hud-[lr]"[^>]*><b>([^<]+)<\/b>/g)].map(match=>match[1]);
  for(const value of ['น้ำหนัก','ไขมันในร่างกาย','มวลกล้ามเนื้อ','มวลกระดูก','ปริมาณน้ำในร่างกาย'])assert.ok(hud.includes(value),`HUD names ${value}`);
 });
