@@ -375,3 +375,8 @@ a.card:hover{transform:translateY(-4px);box-shadow:0 20px 40px -24px #1c254266;b
 .is-start .h2{line-height:1.36}
 .is-start .stat{padding-inline:8px}
 .is-start .stat b{font-size:clamp(17px,4.9vw,36px);white-space:nowrap}
+@supports(width:1cqi){.is-start .stats{container-type:inline-size}.is-start .stat b{font-size:clamp(17px,5.4cqi,36px)}}   /* แท็บเล็ตมีคลิปอยู่ข้าง ๆ ช่องจึงแคบ คิดขนาดจากช่อง ไม่ใช่จากจอ */
+@media(min-width:760px) and (max-width:860px){.is-start .coach{gap:30px}}
+.is-start .nb{display:inline-block;white-space:nowrap;margin:0}   /* วลีที่ห้ามตัดกลาง: Safari ตัดคำไทยผิดที่ เช่น น้ำ/หนัก */
+.is-start a .nb{text-decoration:inherit}
+@media(max-width:340px){.is-start h3 .nb{display:inline;white-space:normal}}

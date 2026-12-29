@@ -29,7 +29,7 @@ h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0;padding:0}
 ul,ol{list-style:none}
 :focus-visible{outline:3px solid var(--leaf-2);outline-offset:3px;border-radius:8px}
 /* inline-block: Safari ไม่ยอมขึ้นบรรทัดก่อนข้อความ nowrap ถ้าเป็น inline ธรรมดา */
-.nb{display:inline-block;white-space:nowrap}
+.nb,.steps span.nb,.coach span.nb{display:inline-block;white-space:nowrap}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .skip{position:fixed;left:12px;top:-80px;z-index:99;background:var(--cream);color:var(--ink);padding:12px 18px;border-radius:12px}
 .skip:focus{top:12px}
@@ -301,6 +301,7 @@ video::-webkit-media-controls-start-playback-button{display:none!important;-webk
 .coach img{width:112px;height:150px;object-fit:cover;object-position:50% 22%;border-radius:18px}
 .coach b{display:block;font-weight:600;font-size:19px;line-height:1.4}
 .coach span{display:block;font-size:15.5px;line-height:1.5;color:var(--mute-d);margin-top:3px}
+.coach span.nb{margin:0}
 .coach em{display:inline-block;font-style:normal;font-weight:600;font-size:15.5px;margin-top:8px;color:var(--leaf-2)}
 .days .fine{margin-top:12px}
 

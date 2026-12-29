@@ -181,7 +181,8 @@
     const show = (i) => {
       const b = nuts[at = i], put = (s, t) => { $(s, card).textContent = t; };
       nuts.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      put('b', $('b', b).textContent); put('small', b.dataset.form); put('p', b.dataset.fn); put('strong', b.dataset.day);
+      put('b', $('b', b).textContent); put('small', b.dataset.form); const [fa, fb] = b.dataset.fn.split('|'), nb = d.createElement('span'); nb.className = 'nb'; nb.textContent = fb || ''; $('p', card).replaceChildren(fa, nb);   // ครึ่งหลังเป็นวลีเดียว ไม่ให้ตัดกลางคำ
+      put('strong', b.dataset.day);
     };
     const tour = () => { clearInterval(timer); if (open && seen && !mine && !calm.matches && !d.hidden) timer = setInterval(() => show((at + 1) % nuts.length), 2600); };
     const burst = () => { if (open) return; open = true; vita.classList.add('open'); setTimeout(() => count(vita), 450); setTimeout(tour, 1800); };
