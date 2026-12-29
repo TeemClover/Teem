@@ -195,7 +195,7 @@ for (const [src, out, tokens] of jobs) {
 }
 // Pages written by hand (or copied in with their own bundle) keep everything but the header: that comes from here,
 // between two marks, so all of /xvisor has the same one. A fresh copy without the marks gets them on the next build.
-const HAND = [['108', 'tools'], ['108plus', 'tools'], ['send', 'me'], ['board', 'team'], ['motion', 'tools'], ['studio', 'tools']];
+const HAND = [['108', 'tools'], ['108plus', 'tools'], ['send', 'me'], ['board', 'team'], ['motion', 'tools'], ['studio', 'tools'], ['studio/talk', 'tools']];
 for (const [dir, place] of HAND) {
   const target = join(X, dir, 'index.html'), current = await readFile(target, 'utf8');
   const link = `<!--xc-css--><link rel="stylesheet" href="/xvisor/xcademy.css?v=${assetV}"><!--/xc-css-->`, head = `<!--xc-bar-->${bar(place)}<!--/xc-bar-->`;
