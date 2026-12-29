@@ -23,7 +23,7 @@
 <script defer src="/xvisor/learn/upgrade.js?v={{ASSET_V}}"></script>
 <script type="module" src="/xircle/xvisor-path.js?v=20260910-1"></script>
 <script type="module" src="/assets/front-door/outcomes.js"></script>
-<link rel="stylesheet" href="/xvisor/workbench.css?v=137">
+<link rel="stylesheet" href="/xvisor/workbench.css?v=138">
 <link rel="stylesheet" href="/xvisor/xcademy.css?v={{ASSET_V}}">
 </head>
 <body class="lx lucky-guide hub">
@@ -64,6 +64,7 @@
     </div>
     <div class="wb-actions wb-one">
       <button class="wb-main" type="button" data-copy="start" data-status="#wb-status" id="primaryCopy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="3"/><path d="M16 8V6a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3h1"/></svg><span><b>คัดลอกข้อความเริ่มลัคกี้</b><small>ข้อความเดียว ใช้ได้ทั้งคอมและมือถือ</small></span><i class="wb-finger" aria-hidden="true">👆</i></button>
+      <a class="wb-tools" href="/xvisor/tools/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM9 9V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v3M4 13.5h16M10 12v3h4v-3"/></svg><span><b>กล่องเครื่องมือลัคกี้</b><small>ทำคลิป ส่งงาน หาลูกค้า รวมไว้ที่เดียว</small></span><i aria-hidden="true">→</i></a>
     </div>
     <ol class="wb-steps" aria-label="4 ขั้น">
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="3"/><path d="M16 8V6a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3h1"/></svg><span>กดคัดลอก</span></li>
@@ -77,12 +78,14 @@
     <a class="wb-photo" href="/xvisor/studio/"><span><b>มีแค่รูปเดียว ก็ได้คลิป</b><small>ทำในมือถือหรือคอมเครื่องนี้ ไม่ต้องมี AI รูปไม่ถูกอัปโหลด</small></span><i aria-hidden="true">→</i></a>
   </section>
 
-  <figure class="film film-lucky" id="film">
-    <video controls playsinline preload="none" poster="/xvisor/img/lucky/lucky-12-duo.jpg" width="864" height="1080" aria-label="คลิปลัคกี้ทำอะไรได้บ้าง 12 อย่าง 2 นาที 43 วินาที มีเสียงพูด">
-      <source src="/xvisor/img/lucky/lucky-12-duo.mp4" type="video/mp4">
-    </video>
-    <figcaption>ลัคกี้ทำอะไรได้บ้าง · 2 นาที 43 วินาที</figcaption>
-  </figure>
+  <a class="wb-film" id="film" href="/xvisor/img/lucky/lucky-12-duo.mp4" aria-haspopup="dialog">
+    <span class="wb-film-text"><b>ลัคกี้<br>ทำอะไรได้บ้าง</b><small>12 อย่างที่ลัคกี้ช่วยพี่ได้ ลัคกี้พาดูเองทีละปุ่ม</small><span class="wb-film-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>ดูคลิป 2:43 นาที</span></span>
+    <img src="/xvisor/img/lucky/lucky-12-duo.jpg" width="864" height="1080" alt="" loading="lazy">
+  </a>
+  <dialog class="wb-cinema" id="cinema" aria-label="คลิปลัคกี้ทำอะไรได้บ้าง">
+    <video controls playsinline preload="none" poster="/xvisor/img/lucky/lucky-12-duo.jpg" src="/xvisor/img/lucky/lucky-12-duo.mp4" width="864" height="1080" aria-label="คลิปลัคกี้ทำอะไรได้บ้าง 12 อย่าง 2 นาที 43 วินาที มีเสียงพูด"></video>
+    <button type="button" aria-label="ปิดคลิป">✕</button>
+  </dialog>
 
   <section class="lv" id="levels" aria-labelledby="lvTitle">
     <p class="eyebrow">3 ระดับการทำคลิป</p>
@@ -239,6 +242,20 @@
     const v = document.createElement('video'); Object.assign(v, { muted: true, loop: true, playsInline: true, src: '/xvisor/img/campus/campus.mp4?v=1' }); v.setAttribute('aria-hidden', 'true');
     v.addEventListener('playing', () => document.querySelector('.xc-stage picture').after(v), { once: true }); v.play().catch(() => {});
   });
+})();
+(() => {
+  // the clip opens over the whole screen; without dialog support the link simply opens the file
+  const open = document.getElementById('film'), cinema = document.getElementById('cinema'), video = cinema.querySelector('video');
+  if (!cinema.showModal) return;
+  open.addEventListener('click', event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    cinema.showModal();
+    document.documentElement.style.overflow = 'hidden';
+    video.play().catch(() => {});
+  });
+  cinema.addEventListener('close', () => { video.pause(); document.documentElement.style.overflow = ''; });
+  cinema.addEventListener('click', event => { if (event.target !== video) cinema.close(); });
 })();
 (() => {
   const updates = document.getElementById('lucky-updates');

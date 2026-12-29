@@ -103,3 +103,36 @@
 .hub .workbench .wb-head .wb-info{max-width:none;margin-bottom:0}
 @media(max-width:530px){.workbench .wb-head{grid-template-columns:minmax(0,1fr) 34vw;align-items:end;gap:0 12px}.workbench .wb-copy{display:contents}.hub .workbench .wb-head .wb-label{grid-column:1;grid-row:1}.hub .workbench .wb-head :is(h1,.wb-h){grid-column:1;grid-row:2}.workbench .wb-head .wb-art{grid-column:2;grid-row:1 / span 2}.hub .workbench .wb-head .wb-info{grid-column:1 / -1;grid-row:3;margin-top:12px}}
 @media(max-width:530px){.hub .workbench .wb-head .wb-info br{display:none}}
+
+/* the toolbox stands next to the start button, so it is on the first screen */
+@media(max-width:940px){.hub .wb-actions.wb-one{gap:18px}}
+@media(min-width:941px){.hub .wb-actions.wb-one{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}}
+.hub .wb-actions.wb-one .wb-tools{padding:22px;border-radius:24px;background:linear-gradient(150deg,#2f6fe0,#234f9f);color:#fff;box-shadow:inset 0 0 0 2px #8ed5fe,0 18px 40px -18px #000c}
+.hub .wb-actions.wb-one .wb-tools:hover{background:#edf5fe;color:#1b2a50}
+.hub .wb-actions.wb-one .wb-tools b{font-size:clamp(20px,2.2vw,25px)}
+.hub .wb-actions.wb-one .wb-tools small{font-size:16px;opacity:1}
+.hub .wb-actions.wb-one .wb-tools svg{background:#ffffff26;color:#fff}
+.hub .wb-actions.wb-one .wb-tools:hover svg{background:#2a4e9120;color:#1f407f}
+
+/* the Lucky clip: a banner as wide as the boxes around it; pressing it opens the clip over the whole screen */
+.hub .wb-film{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;min-height:430px;margin:0 0 28px;border-radius:32px;overflow:hidden;background:#03060f;border:1px solid #7ab9fe33;color:#fbfcfe;text-decoration:none}
+.hub .wb-film img{grid-column:2;grid-row:1;width:100%;height:100%;position:absolute;inset:0;object-fit:cover;object-position:50% 80%;-webkit-mask:linear-gradient(90deg,#0000,#000 30%);mask:linear-gradient(90deg,#0000,#000 30%);transition:transform .5s ease}
+.hub .wb-film{isolation:isolate}
+.wb-film-text{grid-column:1;grid-row:1;position:relative;z-index:1;display:grid;justify-items:start;gap:12px;padding:34px 0 34px 40px}
+.wb-film-text b{font-size:clamp(30px,4vw,48px);line-height:1.25}
+.wb-film-text small{font-size:18px;line-height:1.5;color:#d2e6fc}
+.wb-film-go{display:inline-flex;align-items:center;gap:10px;margin-top:8px;padding:14px 24px 14px 18px;border-radius:999px;background:#8ed5fe;color:#1b2a50;font-weight:700;font-size:19px}
+.wb-film-go svg{width:28px;height:28px;fill:currentColor}
+.hub .wb-film:hover .wb-film-go{background:#edf5fe}
+.hub .wb-film:focus-visible{outline:3px solid #ffd166;outline-offset:3px}
+.wb-cinema{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#02050d;overflow:hidden}
+.wb-cinema video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#02050d}
+.wb-cinema button{position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;width:52px;height:52px;border:0;border-radius:50%;background:#fffffff0;color:#1b2a50;font-size:22px;cursor:pointer}
+@media(max-width:760px){
+  .hub .wb-film{grid-template-columns:1fr;min-height:0;border-radius:24px}
+  .hub .wb-film img{position:static;grid-column:1;grid-row:1;height:auto;aspect-ratio:864/780;object-position:50% 100%;-webkit-mask:linear-gradient(#000 70%,#0000);mask:linear-gradient(#000 70%,#0000)}
+  .wb-film-text{grid-row:2;padding:0 20px 24px;margin-top:-28px}
+  .wb-film-text small{font-size:16px}
+  .wb-film-go{width:100%;justify-content:center;margin-top:4px}
+}
+@media(prefers-reduced-motion:no-preference) and (hover:hover){.hub .wb-film:hover img{transform:scale(1.02)}}
