@@ -5,12 +5,18 @@
 // marks     จังหวะที่หน้าเว็บบอกเองผ่าน event "rx:mark" เช่น คลิปดูถึงครึ่ง (ในข้อมูลขึ้นต้นด้วย m_)
 // funnel    เส้นทางจากเปิดหน้าถึงสั่งซื้อ เรียงตามหน้า ใช้ในหน้ารายงาน
 // old       รหัสของหน้ารุ่นก่อน 29 ธ.ค. 2569 เก็บไว้อ่านข้อมูลเดิม ห้ามเอารหัสเดิมไปใช้ความหมายใหม่
+// since     เวลาที่หน้ารุ่นนี้ขึ้นเว็บ รายงานนับตั้งแต่เวลานี้ จึงไม่ปนกับหน้าเดิม
+// until     เวลาที่หน้ารุ่นก่อนเลิกใช้ ก่อนหน้านั้นคือ "หน้าเดิม" ในรายงาน ใช้เทียบว่าหน้าใหม่ดีขึ้นไหม
+// past      หัวข้อของหน้ารุ่นก่อน เรียงตามหน้า
 export const limit = 80;
 // เครื่องของทีมงานปิดการนับได้จากหน้ารายงาน เก็บแค่ค่านี้ค่าเดียวในเครื่อง ไม่มีรหัสเครื่องหรือรหัสคน
 export const off = 'myclover.stat.off';
 const rows = (keys, make) => Object.fromEntries(keys.map(make));
 const rooms = ['absorb','build','control','daily'];
 const letters = 'ABCD';
+// หน้าแรก ห้อง A B C D และ Xircle: ยกเครื่อง 29 ธ.ค. แล้วย้ายรีวิวกับเพิ่มปุ่มสั่งซื้อ 30 ธ.ค. จึงเริ่มนับใหม่
+// แก้หน้าครั้งใหญ่รอบหน้า ให้เลื่อน since กับ until มาเป็นเวลาที่ขึ้นเว็บรอบนั้น
+const version = { since:'2026-12-30T04:10:00+07:00', until:'2026-12-29T21:10:00+07:00' };
 
 // ช่องทางที่มา บอกได้แค่ประเภท ไม่เก็บที่อยู่เว็บหรือลิงก์
 export const sources = {
@@ -19,7 +25,7 @@ export const sources = {
 };
 // ปุ่มที่นับว่า "สั่งซื้อ" กับ "ทักถาม" ใช้ความหมายเดียวกันทุกหน้า
 export const goals = {
-  buy:['buyhero','buyfaq','buyclip','buydock','buyend','float','buy','topbuy','endbuy','kitbuy','quickbuy'],
+  buy:['buyhero','buyfaq','buyclip','buylook','buydock','buyend','float','buy','topbuy','endbuy','kitbuy','quickbuy'],
   ask:['ask1','ask2','ask3','ask4','line'],
 };
 
@@ -46,7 +52,7 @@ const topics = {
 };
 // ปุ่มสั่งซื้อ ถามก่อน และแผ่นคำถาม หน้าตาเดียวกันทั้งหน้าแรกและห้อง
 const closing = asks => ({
-  buyfaq:['#faq [data-buy]','สั่งซื้อ · ในคำถาม'], buydock:['#dock [data-buy]','สั่งซื้อ · แถบล่าง'], buyend:['#order [data-buy]','สั่งซื้อ · ท้ายหน้า'],
+  buyhero:['.first-buy','สั่งซื้อ · จอแรก'], buyfaq:['#faq [data-buy]','สั่งซื้อ · ในคำถาม'], buydock:['#dock [data-buy]','สั่งซื้อ · แถบล่าง'], buyend:['#order [data-buy]','สั่งซื้อ · ท้ายหน้า'],
   askdock:['#dock [data-ask]','เปิดแผ่นถามก่อน · แถบล่าง'], askend:['#order [data-ask]','เปิดแผ่นถามก่อน · ท้ายหน้า'],
   ...rows(asks,(q,i)=>['ask'+(i+1),['#ask .asks a:nth-of-type('+(i+1)+')','ทักถาม · '+q]]),
   gotbox:['a.film__start,.foot a[href^="/routinex/start/"]','ได้กล่องแล้ว'],
@@ -75,7 +81,8 @@ function product(page,i) {
   const own = room[page], last = page==='daily';
   const beats = last ? [2,3] : [2,3,4];
   return {
-    title:letters[i]+' · '+['Absorb','Build','Control','Daily'][i], path:'/routinex/'+page+'/',
+    title:letters[i]+' · '+['Absorb','Build','Control','Daily'][i], path:'/routinex/'+page+'/', ...version,
+    past:[...chapters.map(n=>'s_ch'+n),'s_lab','s_glance','s_topics',...(page==='build'?[]:['s_faq']),'s_end','s_next'],
     sections:{
       story:['#story','ฉากเข้าไปดูข้างใน'], quiz:['#quiz','คำถามชวนคิด'], pack:['#pack',page==='control'?'แอปและอุปกรณ์':'ซองจริง'],
       ...(last?{vita:['#vita','ในแคปซูล Vita Matrix'],worth:['#worth','ความคุ้ม 3 เม็ด']}:{use:['#use',page==='control'?'เริ่มจากตรงไหน':'กินยังไง']}),
@@ -101,7 +108,7 @@ function product(page,i) {
       ...(last?[['เห็นในแคปซูล Vita Matrix','s_vita','เรื่องแอสตาแซนธินอาจกินที่มาก ลองสลับ Vita Matrix ขึ้นก่อน']]:[]),
       ['เห็นคำถามที่พบบ่อย','s_faq','เนื้อหากลางหน้าอาจยาวไป'],['เห็นปุ่มสั่งซื้อท้ายหน้า','s_order','คนอ่านคำถามแล้วออก ดูว่าคำถามไหนถูกเปิดมากที่สุด'],goal],
     old:{
-      ...rows(chapters,n=>['s_ch'+n,'เรื่องราว · ตอน '+(n+1)]), s_lab:'ทดลองใช้งาน', s_glance:'ข้อมูลสรุป', s_topics:'เลือกอ่านเพิ่มเติม', s_end:'สรุปท้ายห้อง',
+      ...rows(chapters,n=>['s_ch'+n,'เรื่องราว · ตอน '+(n+1)]), s_lab:'ทดลองใช้งาน', s_glance:'ข้อมูลสรุป', s_topics:'เลือกอ่านเพิ่มเติม', s_end:'สรุปท้ายห้อง', ...(last?{s_next:'ไปหน้าถัดไป'}:{}),
       topbuy:'สั่งซื้อ · แถบบน', endbuy:'สั่งซื้อ · ท้ายห้อง', buy:'สั่งซื้อ · เนื้อหา', read:'สลับโหมดอ่าน', sources:'ดูแหล่งข้อมูล', replay:'ดูซ้ำ',
       more:'ข้ามไปส่วนรายละเอียด', story:'ดูเรื่องราว', ...rows(chapters,n=>['go'+n,'ข้ามไปตอน '+(n+1)]), ...rows([1,2,3,4,5,6,7,8],n=>['faq'+n,'คำถามที่ '+n+' (หน้าเดิม)']),
       info:'ดูคำอธิบาย', water:'ทดลอง · น้ำ 150 มล.', light:'ทดลอง · น้ำ 250–300 มล.', ...rows(['เวย์','ถั่วเหลือง','ถั่วลันเตา'],(name,j)=>['gram'+j,'ทดลองเพิ่ม · '+name]),
@@ -115,11 +122,11 @@ const days = [0,3,7,14,21,28];
 const parts = [[0,'กินเองมา 6 เดือน'],[29,'5 มาตรฐานที่ใช้คัดสาร'],[91,'ในซองมีอะไรบ้าง'],[152,'ทำไมซองเดียวพอ'],[184,'ทำไมกินอย่างเดียวไม่พอ'],[238,'ค่าร่างกายที่วัดไว้']];
 export const pages = {
   routinex:{
-    title:'RoutineX', path:'/routinex/',
+    title:'RoutineX', path:'/routinex/', ...version, past:['s_top',...rooms.map(k=>'s_'+k),'s_all','s_quick','s_coach','s_clip','s_recap','s_end'],
     sections:{
-      film:['#film','คลิปคุณทอม'], quick:['#quick','สรุป 1 นาที'], inbox:['#inbox','เปิดกล่องดูข้างใน'],
+      film:['#film','คลิปคุณทอม'], quick:['#quick','สรุป 1 นาที'], proof:['#proof','รีวิวผู้ใช้จริง'], inbox:['#inbox','เปิดกล่องดูข้างใน'],
       ...rows(rooms,(key,i)=>[key,['#'+letters[i].toLowerCase(),'แนะนำ '+letters[i]+' · '+key]]),
-      coach:['#coach','โค้ชและวันแรก'], proof:['#proof','รีวิวผู้ใช้จริง'], faq:['#faq','คำถามก่อนสั่งซื้อ'], order:['#order','สั่งซื้อ · ท้ายหน้า'],
+      coach:['#coach','โค้ชและวันแรก'], faq:['#faq','คำถามก่อนสั่งซื้อ'], order:['#order','สั่งซื้อ · ท้ายหน้า'],
     },
     actions:{
       play:['[data-film-play]','เล่นคลิปคุณทอม'], noclip:['.film__skip','ข้ามคลิป อ่านสรุป'],
@@ -136,8 +143,8 @@ export const pages = {
     marks:{ play:'เล่นคลิปคุณทอม', v10:'ฟังรวม 10%', v25:'ฟังรวม 25%', v50:'ฟังรวม 50%', v75:'ฟังรวม 75%', v90:'ฟังรวม 90%', end:'ถึงท้ายคลิป',
       ...rows(parts,([,name],i)=>['c'+i,'ฟัง · '+name]) },
     clip:['play','v10','v25','v50','v75','v90'],
-    funnel:[['เห็นคลิปคุณทอม','s_film'],['เห็นสรุป 1 นาที','s_quick','คนออกตั้งแต่จอแรก ลองเปลี่ยนประโยคเปิดหรือภาพของคลิป'],['เปิดกล่องดูข้างใน','s_inbox','สรุป 1 นาทีอาจยาวไป ลองตัดให้สั้นลง'],
-      ['อ่านถึงห้อง D','s_daily','ช่วง A B C D อาจยาวไป ดูว่าคนหยุดที่ห้องไหน'],['เห็นรีวิว','s_proof','ลองย้ายรีวิวขึ้นมาก่อนช่วง A B C D'],
+    funnel:[['เห็นคลิปคุณทอม','s_film'],['เห็นสรุป 1 นาที','s_quick','คนออกตั้งแต่จอแรก ลองเปลี่ยนประโยคเปิดหรือภาพของคลิป'],['เห็นรีวิว','s_proof','สรุป 1 นาทีอาจยาวไป ลองตัดให้สั้นลง'],
+      ['เปิดกล่องดูข้างใน','s_inbox','รีวิวอาจยังไม่ชวนเลื่อนต่อ ลองเปลี่ยนคลิปหรือลดความสูงของช่วงนี้'],['อ่านถึงห้อง D','s_daily','ช่วง A B C D อาจยาวไป ดูว่าคนหยุดที่ห้องไหน'],
       ['เห็นปุ่มสั่งซื้อท้ายหน้า','s_order','คนอ่านคำถามแล้วออก ดูว่าคำถามไหนถูกเปิดมากที่สุด'],goal],
     old:{
       s_top:'เปิดกล่อง (หน้าเดิม)', s_all:'ชุดรวม (หน้าเดิม)', s_clip:'คลิปเปิดกล่อง (หน้าเดิม)', s_recap:'ทบทวน A B C D (หน้าเดิม)', s_end:'สั่งซื้อและรีวิว (หน้าเดิม)',
@@ -170,7 +177,7 @@ export const pages = {
     old:{},
   },
   xircle:{
-    title:'Xircle', path:'/xircle/',
+    title:'Xircle', path:'/xircle/', ...version, past:['intro','demo','features','day','band','scale','app','tour','start','more'].map(k=>'s_'+k),
     sections:{
       intro:['#overview','ภาพเปิด'], demo:['#try','ลองใช้ก่อนโหลด'], features:['#highlights','ฟีเจอร์เด่น'],
       ...rows([['all','Band'],['hud','Scale'],['scan','AI Food Scan'],['sleep','การนอน'],['habit','MaxAge']],([k,name],i)=>['card'+(i+1),['#highlights .hl-'+k,'การ์ด · '+name]]),
@@ -179,7 +186,8 @@ export const pages = {
     },
     actions:{
       lang:['#lang','เปลี่ยนภาษา'], film:['.film-stage','เล่นวิดีโอแนะนำ'],
-      buyhero:['#overview [data-carry="buy"]','สั่งซื้อ · ภาพเปิด'], buyend:['#order [data-carry="buy"]','สั่งซื้อ · ท้ายหน้า'],
+      buyhero:['#overview [data-carry="buy"]','สั่งซื้อ · ภาพเปิด'], buyclip:['#video-dialog [data-carry="buy"]','สั่งซื้อ · ใต้คลิป'],
+      buylook:['.look-buy','สั่งซื้อ · เลือกสี Band'], buyend:['#order [data-carry="buy"]','สั่งซื้อ · ท้ายหน้า'],
       ...rows([['home','เริ่มวัน'],['food','กิน'],['move','ขยับ'],['sleep','นอน']],([k,name])=>['deck'+k,['#deck [data-go="'+k+'"]','ภาพเปิด · '+name]]),
       trial:['#overview .hero-next','ลองใช้แอป · ภาพเปิด'], dish:['#try .xc-dishes button','ลองกดเมนูอาหาร'], dots:['.hl-dot','เลื่อนการ์ดฟีเจอร์'],
       ...rows(['band','scale','app','tour','more','start','try'],(k,i)=>['go'+k,['a[href="#'+k+'"]','ไปที่ '+['Band','Scale','แอป','บทเรียน','เรียนรู้ต่อ','เริ่มใช้งาน','ทดลอง'][i]]]),

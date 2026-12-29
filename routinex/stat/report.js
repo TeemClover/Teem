@@ -1,5 +1,5 @@
 import {limit,off,pages} from '../../share/room-map.js';
-import {ENOUGH,example,from,label,n,pct,summarize,time} from './summary.js?v=2';
+import {ENOUGH,example,from,label,n,pct,summarize,time} from './summary.js?v=3';
 
 const $ = id => document.getElementById(id);
 const node = (tag,text,cls) => {
@@ -8,7 +8,9 @@ const node = (tag,text,cls) => {
   if (cls) el.className = cls;
   return el;
 };
-let days=7, page='routinex', data, demo=false, busy=false;
+// span = ช่วงเวลาที่เลือก เป็นจำนวนวัน หรือ 'old' เมื่อดูหน้ารุ่นก่อน
+let span='7', page='routinex', data, demo=false, busy=false;
+const date = at => new Date(at).toLocaleString('th-TH',{timeZone:'Asia/Bangkok',dateStyle:'medium',timeStyle:'short'})+' น.';
 const period = [...$('period').querySelectorAll('button')];
 const buttons = {};
 for(const [id,config] of Object.entries(pages)){
@@ -19,38 +21,37 @@ for(const [id,config] of Object.entries(pages)){
   $('pages').append(btn);
 }
 function render(){
-  const {views,avg,clicked,bottom,sections,steps,actions,recent,now,before,funnel,drop,clip,parts,origins} = summarize(data,page);
+  const {views,avg,clicked,bottom,sections,steps,actions,recent,now,before,base,funnel,drop,clip,parts,origins} = summarize(data,page);
+  const old=span==='old', {since,until}=pages[page];
   for(const [key,btn] of Object.entries(buttons)){
     btn.setAttribute('aria-pressed',key===page);
     btn.querySelector('b').textContent=n(data.depths.reduce((sum,r)=>sum+(r.page===key?r.views:0),0));
   }
-  for(const b of period) b.setAttribute('aria-pressed',Number(b.value)===days);
+  for(const b of period) b.setAttribute('aria-pressed',b.value===span);
   $('stamp').textContent=demo?'ตัวอย่าง · เลือกดูได้ทั้ง '+Object.keys(pages).length+' หน้า':'เวลาไทย · อัปเดต '+new Date(data.generatedAt).toLocaleString('th-TH',{timeZone:'Asia/Bangkok',dateStyle:'short',timeStyle:'short'});
   $('name').textContent=pages[page].title;
   $('visit').href=pages[page].path;
+  $('visit').hidden=old;
+  $('version').textContent=old?(until?'หน้าเดิม ถึง '+date(until):'หน้านี้ไม่มีรุ่นก่อน'):since?'นับเฉพาะหน้าใหม่ ตั้งแต่ '+date(since):'';
   $('kpis').replaceChildren();
   const kpi=(title,value,sub)=>{
     const box=node('div',title);
     box.append(node('b',value),node('span',sub));
     $('kpis').append(box);
   };
-  // เทียบกับช่วงก่อนหน้าที่ยาวเท่ากัน บอกเฉพาะเมื่อช่วงก่อนมีข้อมูลพอ
-  const than=(part,key)=>{
-    if(before.views<ENOUGH || !views) return '';
-    const diff=Math.round(1000*(part/views-before[key]/before.views))/10;
-    return ' · '+(diff>0?'▲ ':diff<0?'▼ ':'เท่าเดิม ')+(diff?n(Math.abs(diff))+' จุด':'');
-  };
+  // เทียบกับหน้าเดิม หรือช่วงก่อนหน้าที่ยาวเท่ากัน บอกเฉพาะเมื่อมีข้อมูลพอ
+  const than=key=>base?' · '+base.name+' '+pct(base[key],base.views):'';
   kpi('เปิดหน้า',n(views),before.views?'ช่วงก่อนหน้า '+n(before.views)+' ครั้ง':'ครั้ง รวมการเปิดซ้ำ');
-  kpi('อยู่ในหน้านี้',time(now.secs),now.secs?'ค่ากลาง ครึ่งหนึ่งอยู่นานกว่านี้':'เริ่มนับหลังอัปเดตหน้า');
-  kpi('ถึงท้ายหน้า',pct(bottom,views),n(bottom)+' ครั้ง'+than(bottom,'bottom'));
-  kpi('กดสั่งซื้อ',pct(now.buy,views),n(now.buy)+' ครั้ง'+than(now.buy,'buy'));
-  kpi('ทักถาม',pct(now.ask,views),n(now.ask)+' ครั้ง'+than(now.ask,'ask'));
+  kpi('อยู่ในหน้านี้',time(now.secs),now.secs?'ค่ากลาง ครึ่งหนึ่งอยู่นานกว่านี้':old?'หน้าเดิมไม่ได้เก็บเวลา':'ยังไม่มีข้อมูล');
+  kpi('ถึงท้ายหน้า',pct(bottom,views),n(bottom)+' ครั้ง'+than('bottom'));
+  kpi('กดสั่งซื้อ',pct(now.buy,views),n(now.buy)+' ครั้ง'+than('buy'));
+  kpi('ทักถาม',pct(now.ask,views),n(now.ask)+' ครั้ง'+than('ask'));
   $('detail').hidden=!views;
   $('csv').disabled=!views || busy;
   for(const id of ['funnel','clip','parts','origins','depths','sections','events','recent']) $(id).replaceChildren();
-  $('first').hidden=!views;
+  $('first').hidden=!views || old;
   if(!views){
-    $('insight').textContent='ยังไม่มีข้อมูลของหน้านี้ในช่วงที่เลือก ลองเปลี่ยนช่วงเวลาหรือเลือกหน้าอื่น';
+    $('insight').textContent=old?'ไม่มีข้อมูลหน้าเดิมของหน้านี้ เลือกช่วงเวลาด้านบนเพื่อดูหน้าปัจจุบัน':'ยังไม่มีข้อมูลของหน้านี้ในช่วงที่เลือก ลองเปลี่ยนช่วงเวลาหรือเลือกหน้าอื่น';
     return;
   }
   // จุดที่ควรแก้ก่อน: ขั้นที่คนหายมากที่สุด พร้อมสิ่งที่ลองทำได้
@@ -67,6 +68,7 @@ function render(){
     track.append(bar);
     $(id).append(row,track);
   }
+  $('orange').hidden=!drop;
   funnel.forEach((s,i)=>{
     const li=node('li',null,drop?.i===i?'worst':s.code==='goal'?'goal':'');
     li.style.setProperty('--w',Math.min(100,100*s.views/views)+'%');
@@ -95,7 +97,7 @@ function render(){
     $('origins').append(tr);
   }
   if(!origins.length){
-    const tr=node('tr'), td=node('td','เริ่มนับหลังอัปเดตหน้า');
+    const tr=node('tr'), td=node('td',old?'หน้าเดิมไม่ได้เก็บช่องทาง':'ยังไม่มีข้อมูล');
     td.colSpan=3;tr.append(td);$('origins').append(tr);
   }
   steps.forEach(s=>meter('depths',s.at?s.at+'%':'เปิดหน้า',s.views));
@@ -137,7 +139,7 @@ function show(){
   $('sample').hidden=!demo;
   $('exit').textContent=demo?'ปิดตัวอย่าง':'ออกจากระบบ';
   $('exit').hidden=$('report').hidden=false;
-  $('refresh').hidden=demo;
+  $('refresh').hidden=$('before').hidden=demo;
   render();
 }
 async function request(url,body){
@@ -147,7 +149,7 @@ async function request(url,body){
   if(!res.ok) throw Object.assign(new Error(),{status:res.status});
   return res.json();
 }
-async function load(range=days,action){
+async function load(range=span,action){
   if(busy) return;
   busy=true;
   $('status').textContent='กำลังโหลด…';
@@ -160,10 +162,10 @@ async function load(range=days,action){
       await request('/api/backoffice-auth',action==='login'?{action,password}:{action});
       if(action==='logout'){gate();$('status').textContent='';return;}
     }
-    const result=demo?example(range):await request('/api/share-stat?report=journey&days='+range);
+    const result=demo?example(Number(range)):await request('/api/share-stat?report=journey&days='+(range==='old'?'90&set=old':range));
     if(!Array.isArray(result.depths)) throw new Error();
     data=result;
-    days=range;
+    span=range;
     show();
     $('status').textContent='';
   }catch(err){
@@ -183,15 +185,15 @@ async function load(range=days,action){
     $('csv').disabled=!data || !summarize(data,page).views;
   }
 }
-$('auth').onsubmit=e=>{e.preventDefault();load(days,'login');};
-$('exit').onclick=()=>demo?gate():load(days,'logout');
-$('demo').onclick=()=>{demo=true;$('password').value='';load();};
+$('auth').onsubmit=e=>{e.preventDefault();load(span,'login');};
+$('exit').onclick=()=>demo?gate():load(span,'logout');
+$('demo').onclick=()=>{demo=true;$('password').value='';load(span==='old'?'7':span);};
 $('refresh').onclick=()=>load();
-period.forEach(b=>b.onclick=()=>load(Number(b.value)));
+period.forEach(b=>b.onclick=()=>load(b.value));
 $('csv').onclick=()=>{
   const {steps,sections,actions,views,funnel,clip,parts,origins}=summarize(data,page);
   const rows=[['หน้า','ช่วงวัน','ประเภท','รายการ','จำนวนการเปิด','สัดส่วน','จำนวนกด']];
-  const add=(type,title,r)=>rows.push([pages[page].title,days,type,title,r.views,pct(r.views,views),r.hits??'']);
+  const add=(type,title,r)=>rows.push([pages[page].title,span==='old'?'หน้าเดิม':span,type,title,r.views,pct(r.views,views),r.hits??'']);
   funnel.forEach(s=>add('เส้นทาง',s.title,s));
   [...(clip||[]),...(parts||[])].forEach(s=>add('คลิป',label(page,s.code),s));
   origins.forEach(s=>add('ที่มา',from(s.source),s));
@@ -201,21 +203,25 @@ $('csv').onclick=()=>{
   const csv=rows.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n');
   const a=node('a');
   a.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));
-  a.download=(demo?'DEMO-':'')+page+'-'+days+'d.csv';
+  a.download=(demo?'DEMO-':'')+page+'-'+(span==='old'?'old':span+'d')+'.csv';
   a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
-// เครื่องของทีมงานไม่นับรวมกับลูกค้า ตั้งครั้งเดียวต่อเบราว์เซอร์
-const mine=()=>{
-  let skip=false;
-  try{skip=!!localStorage.getItem(off);}catch{$('mine').hidden=true;}
-  $('mine').setAttribute('aria-pressed',skip);
-  $('mine').textContent=skip?'✓ ไม่นับเครื่องนี้แล้ว':'ไม่นับเครื่องนี้';
+// เครื่องของทีมงานไม่นับรวมกับลูกค้า ทั้งรายงานนี้และสถิติหน้าแชร์ ตั้งครั้งเดียวต่อเบราว์เซอร์ กดได้โดยไม่ต้องล็อกอิน
+const mine=[...document.querySelectorAll('[data-mine]')];
+const own=()=>{
+  let skip=false, ready=true;
+  try{skip=!!localStorage.getItem(off);}catch{ready=false;}
+  for(const b of mine){
+    b.hidden=!ready;
+    b.setAttribute('aria-pressed',skip);
+    b.textContent=skip?'✓ ไม่นับเครื่องนี้แล้ว':'ไม่นับเครื่องนี้';
+  }
 };
-$('mine').onclick=()=>{
+for(const b of mine) b.onclick=()=>{
   try{if(localStorage.getItem(off)) localStorage.removeItem(off); else localStorage.setItem(off,'1');}catch{/* เบราว์เซอร์ปิดที่เก็บ */}
-  mine();
+  own();
 };
-mine();
+own();
 window.addEventListener('pageshow',e=>{if(e.persisted){gate();load();}});
 load();

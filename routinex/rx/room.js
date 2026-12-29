@@ -25,7 +25,7 @@
   if (dive) {
     const pin = $('.dive__pin', dive), says = $$('.say', dive), dots = $$('.dots i', dive);
     const ring = $('.port', dive), hit = $('.port__hit', dive), tag = hit && $('span', hit);
-    const L = $$('.lay', dive).map((el) => ({ el, inn: $('.lay__in', el), v: $('video[data-layer]', el), night: el.classList.contains('is-night'), fx: +el.dataset.fx || .5, fy: +el.dataset.fy || .6, label: el.dataset.port || '' }));
+    const L = $$('.lay', dive).map((el) => ({ el, inn: $('.lay__in', el), v: $('video[data-layer]', el), night: el.classList.contains('is-night'), dusk: el.dataset.foot ? el.dataset.foot === 'night' : el.classList.contains('is-night'), fx: +el.dataset.fx || .5, fy: +el.dataset.fy || .6, label: el.dataset.port || '' }));
     const n = L.length, R0 = 42, FROM = .34, LEN = .46, HOLD = .4, ALL = n - 1 + HOLD;   // HOLD: ฉากสุดท้ายอยู่ต่ออีกนิดก่อนปล่อย
     let vw = 1, vh = 1, raf = 0, started = false, playing = '', beat = -1;
 
@@ -43,11 +43,12 @@
       }
       /* ข้อความของฉากถัดไปขึ้นเมื่อวงกลมคลุมที่ของมันครบแล้วเท่านั้น จึงไม่มีช่วงที่ตัวหนังสือลอยอยู่บนภาพของฉากเก่า */
       const box = (e) => { const r = e.getBoundingClientRect(); return [r.left - p.left, r.top - p.top - 8, r.right - p.left, r.bottom - p.top + 8]; };
-      const bar = $('.rbar', pin), top = bar && box(bar);
+      const bar = $('.rbar', pin), top = bar && box(bar), note = $('.ai', pin), low = note && box(note);
       L.forEach((l, i) => {
         const nxt = L[i + 1]; if (!nxt) return;
         nxt.say = Math.max(...[says[i + 1], ...$$('.hud', says[i + 1])].map((e) => far(l, box(e))));
         nxt.top = top ? far(l, top) : 0;
+        nxt.low = low ? far(l, low) : 0;
       });
     }
 
@@ -72,6 +73,18 @@
       l.inn.style.transformOrigin = `${x - l.x0}px ${y - l.y0}px`;
       l.inn.style.transform = s === 1 ? 'none' : `scale(${s.toFixed(4)})`;
     };
+
+    /* ป้ายใต้ช่องกลมย้ายขึ้นไปอยู่เหนือช่อง ถ้าจอเตี้ยจนป้ายไปทับปุ่มสั่งซื้อหรือคำชวนเลื่อน */
+    const row = [$('.first-buy', pin), $('.cue', pin)];
+    function lift(k) {
+      hit.classList.remove('is-up');
+      const a = tag.getBoundingClientRect();
+      hit.classList.toggle('is-up', row.some((e, i) => {
+        if (!e || (i && k) || !e.getClientRects().length) return false;
+        const b = e.getBoundingClientRect();
+        return a.right > b.left - 6 && a.left < b.right + 6 && a.bottom > b.top - 4 && a.top < b.bottom;
+      }));
+    }
 
     function draw() {
       raf = 0;
@@ -108,7 +121,7 @@
       if (hit) {
         const on = !last && q < .03 && !calm.matches;
         if (hit.hidden === on) hit.hidden = !on;
-        if (on && hit._k !== k) { hit._k = k; hit.style.left = cur.x + 'px'; hit.style.top = cur.y + 'px'; tag.textContent = cur.label; hit.setAttribute('aria-label', cur.label); }
+        if (on && hit._k !== k) { hit._k = k; hit.style.left = cur.x + 'px'; hit.style.top = cur.y + 'px'; tag.textContent = cur.label; hit.setAttribute('aria-label', cur.label); lift(k); }
       }
       const full = (r) => q >= 1 || (calm.matches ? q > .8 : rad >= r);
       const at = nxt && full(nxt.say) ? k + 1 : q < .12 ? k : -1;
@@ -119,6 +132,9 @@
       }
       const night = (nxt && full(nxt.top) ? nxt : cur).night;
       if (pin._n !== night) { pin._n = night; pin.classList.toggle('is-night', night); }
+      /* แถวล่างของบางฉากมืดหรือสว่างไม่เท่าด้านบน (data-foot) */
+      const dusk = (nxt && full(nxt.low) ? nxt : cur).dusk;
+      if (pin._f !== dusk) { pin._f = dusk; pin.classList.toggle('foot-night', dusk); }
       videos(last ? [k] : q >= 1 ? [k + 1] : [k, k + 1]);
     }
     const ask = () => { raf ||= requestAnimationFrame(draw); };

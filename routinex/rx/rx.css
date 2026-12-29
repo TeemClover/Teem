@@ -102,9 +102,16 @@ video::-webkit-media-controls-start-playback-button{display:none!important;-webk
 @keyframes ping{0%{transform:scale(1);opacity:.65}80%,100%{transform:scale(1.55);opacity:0}}
 .play b{display:block;font-weight:600;font-size:19.5px;line-height:1.35}
 .play small{display:block;font-size:14px;line-height:1.4;color:var(--mute)}
-.film__skip{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:8px;font-size:16px;text-decoration:none;color:var(--cream)}
-.film__skip svg{width:17px;height:17px;animation:nod 1.9s ease-in-out infinite}
+/* แถวล่างของฉากแรก: ซ้ายบอกว่าเลื่อนไปเจออะไร ขวาเป็นปุ่มสั่งซื้อ (จอกว้าง ปุ่มไปอยู่ท้ายแถบบน) พ้นฉากแรกแล้ว .dock รับช่วงต่อ */
+.film__skip,.film__more,.cue{display:grid;grid-template-columns:auto auto;justify-content:start;align-content:center;align-items:center;gap:0 8px;width:fit-content;min-height:50px;font-weight:600;font-size:16.5px;line-height:1.45;text-decoration:none;color:var(--cream)}
+.film__skip{margin-top:14px}
+:is(.film__skip,.film__more,.cue) small{grid-column:1/-1;font-weight:400;font-size:14px;line-height:1.45;opacity:.86}
+:is(.film__skip,.film__more,.cue) svg{width:17px;height:17px;animation:nod 1.9s ease-in-out infinite}
 @keyframes nod{50%{transform:translateY(4px)}}
+.first-buy{position:absolute;z-index:5;right:var(--pad);bottom:calc(20px + var(--sab) + var(--gap,0px));display:flex;align-items:center;gap:8px;min-height:50px;padding:6px 18px 6px 21px;border-radius:999px;font-weight:600;font-size:18.7px;line-height:1.3;text-decoration:none;color:#fff;background:var(--leaf);box-shadow:0 14px 30px -12px rgba(6,24,14,.7),inset 0 1px 0 rgba(255,255,255,.28);transition:transform .25s var(--ease),background .2s}
+.first-buy svg{width:21px;height:21px;flex:none}
+.first-buy:active{transform:scale(.96)}
+@media (hover:hover){.first-buy:hover{background:#278a38}}
 
 /* ตอนเล่น: เฟรม 16:9 กับสารบัญ */
 .film__on{position:absolute;inset:0;z-index:3;display:none;flex-direction:column;padding-top:calc(58px + var(--sat));background:rgba(10,29,21,.72);-webkit-backdrop-filter:blur(26px) saturate(1.2);backdrop-filter:blur(26px) saturate(1.2)}
@@ -115,17 +122,16 @@ video::-webkit-media-controls-start-playback-button{display:none!important;-webk
 .film__frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .toc{flex:1 1 auto;min-height:0;overflow:auto;padding:12px var(--pad) 4px;overscroll-behavior:auto}
 .toc__h{font-size:14.5px;color:var(--mute-d);margin-bottom:4px}
-.toc button{position:relative;display:flex;align-items:baseline;gap:14px;width:100%;min-height:51px;padding:11px 0;font-size:17.5px;line-height:1.5;color:var(--mute-d);border-bottom:1px solid var(--line-d);transition:color .2s}
+.toc button{position:relative;display:flex;align-items:baseline;gap:14px;width:100%;min-height:48px;padding:10px 0;font-size:17.5px;line-height:1.5;color:var(--mute-d);border-bottom:1px solid var(--line-d);transition:color .2s}
 .toc li:last-child button{border-bottom:0}
 .toc button span:first-child{flex:none;width:40px;font-size:14.5px;font-variant-numeric:tabular-nums;opacity:.8}
 .toc button::after{content:'';position:absolute;left:0;bottom:-1px;height:2px;width:100%;background:var(--leaf-2);transform-origin:0 50%;transform:scaleX(var(--p,0));opacity:0;border-radius:2px}
 .toc button[aria-current=true]{color:#fff;font-weight:600}
 .toc button[aria-current=true]::after{opacity:1}
 .film__note{flex:none;padding:8px var(--pad) 0;font-size:13.5px;line-height:1.55;color:var(--mute-d)}
-.film__more{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 var(--pad) var(--sab);font-size:15.5px;text-decoration:none;color:var(--cream);background:linear-gradient(0deg,rgba(10,29,21,.8),rgba(10,29,21,0))}
-.film__more svg{width:16px;height:16px;animation:nod 1.9s ease-in-out infinite}
+.film__more{flex:none;margin:10px var(--pad) calc(20px + var(--sab))}
 .film__end{display:none;padding:22px var(--pad) calc(22px + var(--sab));gap:12px;flex:1;flex-direction:column;justify-content:center}
-.film__end h2{font-weight:600;font-size:clamp(1.9rem,8.4vw,2.8rem);line-height:1.28}
+.film__end h2{font-weight:600;font-size:clamp(1.6rem,8.4vw,2.8rem);line-height:1.28}
 .film__end p{color:var(--mute-d);margin-bottom:8px}
 .film.is-done .film__end{display:flex}
 .film.is-done .toc,.film.is-done .film__more,.film.is-done .film__frame,.film.is-done .film__note{display:none}
@@ -134,7 +140,7 @@ video::-webkit-media-controls-start-playback-button{display:none!important;-webk
   .film.is-on:not(.is-done){height:100vh;height:100svh;min-height:0}
   .film.is-on:not(.is-done) .film__on{display:flex;align-items:center;justify-content:center;padding:0;background:#000}
   .film.is-on:not(.is-done) .film__frame{width:auto;height:100%;max-width:100%;border-radius:0}
-  .film.is-on:not(.is-done) :is(.film__bar,.toc,.film__note,.film__more){display:none}
+  .film.is-on:not(.is-done) :is(.film__bar,.toc,.film__note,.film__more,.first-buy){display:none}
 }
 
 /* แถบกำลังเล่น เมื่อเลื่อนลงไปอ่านต่อ */
@@ -150,7 +156,7 @@ video::-webkit-media-controls-start-playback-button{display:none!important;-webk
 .now button svg{width:18px;height:18px}
 
 /* ---------- 2 · สรุปคลิป 1 นาที ---------- */
-.brief{padding:66px 0 60px;background:var(--cream)}
+.brief{padding:66px 0 0;background:var(--cream)}
 .brief .h2{margin:0 0 8px}
 .brief .lead{margin-bottom:26px}
 .nums{display:grid}
@@ -310,10 +316,15 @@ video::-webkit-media-controls-start-playback-button{display:none!important;-webk
 .proof .h2{margin:0 0 12px}
 .reel{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:var(--pad);padding:26px var(--pad) 24px;margin:0 calc(var(--pad)*-1);scrollbar-width:none}
 .reel::-webkit-scrollbar{display:none}
+.reel[hidden]{display:none}
+.reel[hidden]~.btn{margin-top:28px}
 /* ชื่ออยู่ใต้ภาพ ไม่วางบนภาพ เพราะปกคลิปของแต่ละคนมีตัวหนังสือของเขาอยู่แล้ว */
 .tile{position:relative;flex:0 0 min(40vw,190px);scroll-snap-align:start;color:inherit;text-decoration:none}
 .tile img{display:block;width:100%;aspect-ratio:9/15;object-fit:cover;border-radius:20px;background:var(--sand);box-shadow:0 18px 40px -26px rgba(10,29,21,.7)}
-.tile span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:10px 4px 0;font-size:14.5px;line-height:1.45;font-weight:600}
+.tile span,i.tile::after{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;height:2.9em;margin:10px 4px 0;font-size:14.5px;line-height:1.45;font-weight:600}
+/* กรอบจองที่ระหว่างรอรีวิว สูงเท่าใบจริงพอดี */
+i.tile::before{content:'';display:block;aspect-ratio:9/15;border-radius:20px;background:var(--sand)}
+i.tile::after{content:''}
 .tile i{position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:50%;background:rgba(10,29,21,.55);color:#fff;display:grid;place-items:center}
 .tile i svg{width:15px;height:15px;margin-left:2px}
 .tile em{position:absolute;left:10px;top:10px;height:26px;padding:0 10px;border-radius:999px;font-style:normal;font-size:12.5px;line-height:26px;font-weight:600;background:rgba(10,29,21,.55);color:#fff}
@@ -376,30 +387,32 @@ dialog.sheet[open]{animation:sheet .45s var(--ease)}
   :root{--pad:40px}
   body{font-size:18px}
   .film{height:min(100svh,900px);display:grid}
-  .film__bg{left:auto;right:max(40px,calc(50vw - 560px));top:50%;translate:0 -50%;bottom:auto;width:min(400px,41svh);height:min(760px,78svh);border-radius:34px;box-shadow:0 60px 120px -40px rgba(0,0,0,.7)}
+  .film__bg{left:auto;right:max(40px,calc(50vw - 560px));top:calc(50% + 16px);translate:0 -50%;bottom:auto;width:min(400px,40svh);height:min(760px,75svh);border-radius:34px;box-shadow:0 60px 120px -40px rgba(0,0,0,.7)}
   .film::before{z-index:-3;background:radial-gradient(70% 90% at 78% 46%,#1d5a43 0,rgba(29,90,67,0) 70%)}
-  .film__bar{left:max(40px,calc(50vw - 560px));right:max(40px,calc(50vw - 560px))}
+  .film{--in:max(40px,calc(50vw - 560px))}
+  .film__bar{left:var(--in);right:var(--in);top:22px}
+  .film__nav{min-height:48px;padding-right:148px}
+  .first-buy{width:132px;min-height:48px;padding:6px 10px;justify-content:center;top:22px;bottom:auto;right:var(--in)}
   .segs{display:none}
   .film__txt{left:max(40px,calc(50vw - 560px));right:auto;width:min(560px,48vw);bottom:auto;top:50%;translate:0 -50%}
   .play{width:auto;display:inline-flex;padding-right:34px}
-  .film__skip{justify-content:flex-start}
   /* ตอนเล่น: คลิปใหญ่ที่สุดเท่าที่ความสูงจอให้ สารบัญอยู่ขวา คำเตือนอยู่ใต้คลิป (ใช้ grid เพื่อไม่ให้ข้อความยาวมาบีบคลิป) */
-  .film__on,.film.is-on .film__bar{--in:max(40px,calc(50vw - 750px))}
+  .film.is-on:not(.is-done){--in:max(40px,calc(50vw - 750px))}
   .film__on{padding:84px var(--in) 26px}
   .film.is-on .film__on{display:grid;grid-template:"v t" auto "n t" auto/minmax(0,calc((min(100svh,900px) - 172px)*16/9)) clamp(236px,22vw,300px);column-gap:clamp(24px,2.6vw,40px);justify-content:center;align-content:center}
-  .film.is-on .film__bar{left:var(--in);right:var(--in)}
   .film__bg{transition:opacity .45s}
   .film.is-on .film__bg{opacity:0}
   .film__frame{grid-area:v;border-radius:22px;overflow:hidden;box-shadow:0 50px 110px -50px rgba(0,0,0,.85)}
   .toc{grid-area:t;align-self:center;padding:0}
   .film__note{grid-area:n;padding:14px 4px 0}
-  .film.is-done .film__on{display:flex;padding-inline:max(40px,calc(50vw - 560px))}
+  .film.is-done .film__on{display:flex}
   .film.is-done .film__bg{opacity:1}
   .film__end{max-width:560px;padding:0}
   .film__more{display:none}
   .now{left:auto;right:24px;width:420px}
   .dock{left:auto;right:24px;bottom:24px;margin:0;width:340px}
-  .brief{padding:120px 0}
+  .brief{padding:120px 0 0}
+  .proof{padding:110px 0}
   .nums{grid-template-columns:1fr 1fr;column-gap:64px}
   .num:nth-last-child(2){border-bottom:1px solid var(--line)}
   .num--hot{margin:0;padding:24px;border-radius:24px}
@@ -439,8 +452,11 @@ dialog.sheet[open]{animation:sheet .45s var(--ease)}
   .h2{font-size:min(2.5rem,5.6vw)}
   .lead{font-size:16.5px}
   .film{height:100vh;height:100svh;min-height:0}
-  .film__bg{right:var(--pad);width:46svh;height:80svh;border-radius:20px}
-  .film__bar{left:var(--pad);right:var(--pad);top:10px}
+  .film__bg{right:var(--pad);top:calc(50% + 24px);width:44svh;height:calc(100svh - 76px);border-radius:20px}
+  .film{--in:var(--pad)}
+  .film__bar{top:8px}
+  .film__nav{min-height:42px;padding-right:128px}
+  .first-buy{width:114px;min-height:42px;font-size:17px;top:8px}
   .film__txt{left:var(--pad);width:min(560px,62vw);top:calc(50% + 18px)}
   .film__who{font-size:14px}
   .film h1{font-size:min(11.4svh,5.3vw);line-height:1.3;margin:2px 0 4px}
@@ -460,7 +476,7 @@ dialog.sheet[open]{animation:sheet .45s var(--ease)}
   .dock{right:var(--pad);bottom:10px;width:244px;padding:5px;gap:4px}
   .dock .btn{--h:42px;font-size:16.5px;padding:4px 10px}.dock .btn--ghost{font-size:15.5px}
   .now{right:var(--pad);width:340px}
-  .brief,.faq{padding:56px 0}
+  .brief{padding:56px 0 0}.faq,.proof{padding:56px 0}
   .nums{column-gap:36px}
   .abcd__stack{padding-bottom:56px}
   .faq .wrap{column-gap:36px}

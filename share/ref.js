@@ -54,10 +54,16 @@
     } catch (e) { return ''; }
   }
 
+  /* เครื่องของทีมงานที่กด "ไม่นับเครื่องนี้" ในหน้า /routinex/stat/ ไม่ส่งสถิติ (ชื่อค่าเดียวกับ off ใน room-map.js)
+     ปุ่มสั่งซื้อและรหัสผู้แนะนำทำงานเหมือนเดิม */
+  function off() {
+    try { return !!localStorage.getItem('myclover.stat.off'); } catch (e) { return false; }
+  }
+
   /* ส่งเหตุการณ์ไปเก็บที่ /api/share-stat ไม่รอผล ไม่ทำให้หน้าเว็บช้า */
   function track(kind, page, target, ref) {
     try {
-      if (!root.fetch || !root.location || !/^https?:$/.test(root.location.protocol)) return;
+      if (off() || !root.fetch || !root.location || !/^https?:$/.test(root.location.protocol)) return;
       root.fetch('/api/share-stat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -70,6 +76,6 @@
 
   root.MyCloverShare = {
     DEFAULT_REF: DEFAULT_REF, clean: clean, fromInput: fromInput, buyUrl: buyUrl, shareUrl: shareUrl,
-    withRef: withRef, track: track,
+    withRef: withRef, track: track, off: off,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

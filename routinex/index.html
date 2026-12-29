@@ -22,9 +22,9 @@
 <link rel="preload" href="/routinex/rx/media/tom-1.webp" as="image" type="image/webp" fetchpriority="high">
 <link rel="preload" href="/routinex/absorb/fonts/ibm-plex-sans-thai-thai-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/routinex/absorb/fonts/ibm-plex-sans-thai-thai-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/routinex/rx/rx.css?v=6">
+<link rel="stylesheet" href="/routinex/rx/rx.css?v=7">
 <script defer src="/routinex/routine.js?v=20261213"></script>
-<script defer src="/routinex/rx/rx.js?v=5"></script>
+<script defer src="/routinex/rx/rx.js?v=6"></script>
 <script defer src="/routinex/sell.js?v=20261129"></script>
 <!-- แตะปุ่มเข้าห้อง: เบราว์เซอร์เตรียมหน้าไว้ก่อน เปิดแล้วขึ้นทันที -->
 <script type="speculationrules">{"prefetch":[{"where":{"href_matches":["/routinex/absorb/*","/routinex/build/*","/routinex/control/*","/routinex/daily/*","/routinex/start/*"]},"eagerness":"moderate"}]}</script>
@@ -60,7 +60,7 @@
       <span class="play__ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.6v14.8a1 1 0 0 0 1.5.9l12-7.4a1 1 0 0 0 0-1.8l-12-7.4a1 1 0 0 0-1.5.9Z"/></svg></span>
       <span><b>ฟังคุณทอมเล่าเอง</b><small>5 นาที เลือกฟังเฉพาะเรื่องที่สนใจได้</small></span>
     </button>
-    <a class="film__skip" href="#quick" data-room-event="quick">ยังไม่มีเวลา อ่านสรุป 1 นาที
+    <a class="film__skip" href="#quick" data-room-event="quick"><small>ยังไม่มีเวลา</small>อ่านสรุป 1 นาที
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
   </div>
 
@@ -77,16 +77,17 @@
         <li><button type="button" data-at="238"><span>3:58</span><span>ค่าร่างกายที่วัดไว้</span></button></li>
       </ol>
     </div>
-    <p class="film__note">คุณทอมคุมอาหาร ออกกำลังกาย และนอนให้พอควบคู่กันไปด้วย ผลลัพธ์แตกต่างกันในแต่ละบุคคล</p>
-    <a class="film__more" href="#quick">เลื่อนลงอ่านไปด้วยได้ คลิปเล่นต่อให้
+    <p class="film__note">คุณทอมคุมอาหาร ออกกำลังกาย และนอนให้พอควบคู่กันไปด้วย <span class="nb">ผลลัพธ์แตกต่างกัน</span><span class="nb">ในแต่ละบุคคล</span></p>
+    <a class="film__more" href="#quick"><small>คลิปเล่นต่อให้</small>เลื่อนลงอ่านต่อได้
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
     <div class="film__end">
       <h2>ฟังจบแล้ว<br>ไปดูของจริงในกล่องกัน</h2>
-      <p>คุณทอมคุมอาหาร ออกกำลังกาย และนอนให้พอควบคู่กันไปด้วย ผลลัพธ์แตกต่างกันในแต่ละบุคคล</p>
+      <p>คุณทอมคุมอาหาร ออกกำลังกาย และนอนให้พอควบคู่กันไปด้วย <span class="nb">ผลลัพธ์แตกต่างกัน</span><span class="nb">ในแต่ละบุคคล</span></p>
       <a class="btn btn--go" href="#inbox">เปิดกล่องดูข้างใน</a>
       <button class="btn btn--ghost" type="button" data-film-again>ฟังอีกครั้ง</button>
     </div>
   </div>
+  <a class="first-buy" href="https://buy.xircle.health/?ref=CLOVERX&amp;openExternalBrowser=1" target="_blank" rel="noopener" data-buy>สั่งซื้อ<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h8.3a1.6 1.6 0 0 0 1.6-1.2L20.5 8H6.4"/><circle cx="9.5" cy="19.5" r="1.3" fill="currentColor"/><circle cx="16.5" cy="19.5" r="1.3" fill="currentColor"/></svg></a>
 </section>
 
 <div class="read" aria-hidden="true"></div>
@@ -118,7 +119,19 @@
   </div>
 </section>
 
-<!-- ============ 3 · เปิดกล่อง ============ -->
+<!-- ============ 3 · รีวิว ============ -->
+<section class="proof" id="proof" aria-labelledby="proof-title" data-reviews>
+  <div class="wrap">
+    <h2 class="h2 rise" id="proof-title"><i>อย่าเพิ่งเชื่อเรา</i>ฟังจากคนที่<br>ใช้อยู่จริง</h2>
+    <p class="lead rise">คลิปจากเจ้าของช่องแต่ละท่าน บน TikTok YouTube Instagram และ Facebook</p>
+    <div class="reel" data-reel aria-busy="true"><i class="tile"></i><i class="tile"></i><i class="tile"></i><i class="tile"></i><i class="tile"></i><i class="tile"></i></div>
+    <noscript><style>.reel{display:none}</style></noscript>
+    <a class="btn btn--ink btn--wide rise" href="/review/" data-proof-all><span>ดูคลิปรีวิว<span data-count></span></span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </div>
+</section>
+
+<!-- ============ 4 · เปิดกล่อง ============ -->
 <section class="scene" id="inbox" data-scene data-step="1" aria-label="ในกล่อง RoutineX มีอะไร">
   <div class="scene__pin">
     <div class="scene__box loop">
@@ -145,7 +158,7 @@
   </div>
 </section>
 
-<!-- ============ 4 · A B C D ============ -->
+<!-- ============ 5 · A B C D ============ -->
 <section class="abcd" id="abcd" aria-labelledby="abcd-title">
   <div class="wrap abcd__head on-dark">
     <h2 class="h2 rise" id="abcd-title"><i>บนฝากล่องมี 4 ข้อ</i>สามข้ออยู่ในซอง<br>อีกข้ออยู่ที่คุณ</h2>
@@ -214,7 +227,7 @@
   </div>
 </section>
 
-<!-- ============ 5 · 28 วันกับคนดูแล ============ -->
+<!-- ============ 6 · 28 วันกับคนดูแล ============ -->
 <section class="days" id="coach" aria-labelledby="days-title">
   <div class="wrap on-dark">
     <h2 class="h2 rise" id="days-title"><i>ถ้าทำไม่ครบล่ะ</i>มีคนคอยดู<br>ไปด้วยกัน 28 วัน</h2>
@@ -232,17 +245,6 @@
       <span><b>โค้ชซิงมีคลิปพาทำ</b><span>เคยหนัก 104 กิโล ใช้เวลา<span class="nb">หนึ่งปีดูแลตัวเอง</span><span class="nb">จนเหลือ 67</span> <span class="nb">แล้วดูแลคนอื่น</span><span class="nb">ต่อมาสิบกว่าปี</span></span><em>ดูแผน 28 วัน →</em></span>
     </a>
     <p class="fine rise">ตัวเลขนี้เป็นเรื่องของโค้ชเองจากการดูแลตัวเองต่อเนื่อง ผลลัพธ์ของแต่ละคนแตกต่างกัน</p>
-  </div>
-</section>
-
-<!-- ============ 6 · รีวิว ============ -->
-<section class="proof" id="proof" aria-labelledby="proof-title" data-reviews>
-  <div class="wrap">
-    <h2 class="h2 rise" id="proof-title"><i>อย่าเพิ่งเชื่อเรา</i>ฟังจากคนที่<br>ใช้อยู่จริง</h2>
-    <p class="lead rise">คลิปจากเจ้าของช่องแต่ละท่าน บน TikTok YouTube Instagram และ Facebook</p>
-    <div class="reel" data-reel hidden></div>
-    <a class="btn btn--ink btn--wide rise" href="/review/" data-proof-all><span>ดูคลิปรีวิว<span data-count></span></span>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
   </div>
 </section>
 
