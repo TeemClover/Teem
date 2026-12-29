@@ -259,6 +259,7 @@
     const want = (proof.dataset.reviews || 'routinex').split(' ');
     const reel = $('[data-reel]', proof);
     const load = async () => {
+      let ok = false;
       try {
         const r = await fetch('/review/api/items/?top=40&p=' + want[0], { credentials: 'omit' });
         if (!r.ok) return;
@@ -283,6 +284,7 @@
         for (const x of pick) { const k = (x.by || x.name).replace(/^@/, ''); if (seen.has(k)) continue; seen.add(k); list.push(x); if (list.length === 5) break; }
         if (list.length < 3) return;
         list.push(ourClip);
+        const cards = [];
         for (const x of list) {
           const a = d.createElement('a');
           a.className = 'tile';
@@ -294,10 +296,14 @@
           const i = d.createElement('i'); i.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.6v14.8a1 1 0 0 0 1.5.9l12-7.4a1 1 0 0 0 0-1.8l-12-7.4a1 1 0 0 0-1.5.9Z"/></svg>';
           a.append(img, s, i);
           if (x.team) { const t = d.createElement('em'); t.textContent = x.team; a.append(t); }
-          reel.append(a);
+          cards.push(a);
         }
-        reel.hidden = false;
-      } catch { /* โหลดรีวิวไม่ได้ ปุ่มไปหน้ารีวิวยังใช้ได้ */ }
+        reel.replaceChildren(...cards);
+        ok = true;
+      } catch { /* โหลดรีวิวไม่ได้ ปุ่มไปหน้ารีวิวยังใช้ได้ */ } finally {
+        /* กรอบเปล่าในหน้าจองที่ไว้ก่อน เนื้อหาข้างล่างจึงไม่ขยับตอนรีวิวมาถึง ถ้าไม่มา เก็บกรอบออก */
+        reel.removeAttribute('aria-busy'); reel.hidden = !ok;
+      }
     };
     if ('IntersectionObserver' in w) { const io = new IntersectionObserver((es) => { if (es[0].isIntersecting) { io.disconnect(); load(); } }, { rootMargin: '900px 0px' }); io.observe(proof); } else load();
   }

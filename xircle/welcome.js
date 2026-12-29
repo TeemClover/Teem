@@ -483,8 +483,10 @@
   const tourLayout = () => { if (!eps.length) return; if (narrowMq.matches) { stop(tv); setRail(cur); } else { stop(railVid); railVid.remove(); setEp(cur); } };
 
   /* ── player ── */
-  const dlg = $('#video-dialog'), pFrame = $('#player-frame'), pTitle = $('#player-title'), pYt = $('#player-yt'), pNav = $('#player-nav'), pPos = $('#player-pos');
+  const dlg = $('#video-dialog'), pFrame = $('#player-frame'), pTitle = $('#player-title'), pYt = $('#player-yt'), pNav = $('#player-nav'), pPos = $('#player-pos'), pGo = $('#player-go');
   let lastFocus = null, playingEp = -1;
+  // the row under the picture: lessons step through the nine episodes, the overview film leads to the order page
+  const under = row => { pNav.hidden = row !== pNav; pGo.hidden = row !== pGo; dlg.classList.toggle('has-go', row === pGo); };
   const canDialog = !!(dlg && typeof dlg.showModal === 'function');
   function openVideo(id, title, vertical) {
     if (!canDialog || !YT_ID.test(id)) return false;
@@ -507,7 +509,7 @@
     playingEp = (i + eps.length) % eps.length;
     const e = eps[playingEp], vertical = narrowMq.matches;
     auto = false;
-    pNav.hidden = false; pPos.textContent = `${e.n} / ${eps.length}`;
+    under(pNav); pPos.textContent = `${e.n} / ${eps.length}`;
     narrowMq.matches ? markEp(playingEp) : setEp(playingEp);
     const url = new URL(location.href);
     url.searchParams.set('ep', e.n);
@@ -530,7 +532,7 @@
       const a = e.target.closest('[data-ep],[data-play]');
       if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const en = lang === 'en'; // the episodes are Thai-only and hidden in English; the film has an English upload
-      const ok = a.dataset.ep ? (!en && openEpisode(+a.dataset.ep - 1)) : (pNav.hidden = true, openVideo((en && a.dataset.playEn) || a.dataset.play, (en && a.dataset.titleEn) || a.dataset.title || 'วิดีโอ', false));
+      const ok = a.dataset.ep ? (!en && openEpisode(+a.dataset.ep - 1)) : (under(a.matches('.film-stage') ? pGo : null), openVideo((en && a.dataset.playEn) || a.dataset.play, (en && a.dataset.titleEn) || a.dataset.title || 'วิดีโอ', false));
       if (ok) e.preventDefault();
     });
   }

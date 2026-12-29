@@ -17,7 +17,7 @@
   document.querySelectorAll('a[href]').forEach(carry);
   document.addEventListener('click', e => carry(e.target.closest('a')), true);
   const report = target => {
-    if (!target || kept || !window.fetch || navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
+    if (!target || kept || window.MyCloverShare?.off?.() || !window.fetch || navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
     fetch('/api/share-stat', {
       method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer',
       headers: { 'Content-Type': 'application/json' }, keepalive: true,

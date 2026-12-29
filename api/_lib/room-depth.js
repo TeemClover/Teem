@@ -42,6 +42,12 @@ async function ensureViews(sql) {
   try { await schemas.get(sql); } catch (err) { schemas.delete(sql); throw err; }
 }
 
+// เวลาเริ่มและเลิกใช้ของแต่ละหน้า มาจากค่าคงที่ใน room-map.js หน้าที่ไม่ได้กำหนดไว้นับทั้งหมด
+const edge = key => {
+  const times = Object.entries(pages).filter(([,p])=>p[key]).map(([page,p])=>[page,new Date(p[key]).toISOString()]);
+  return `coalesce(('${JSON.stringify(Object.fromEntries(times))}'::jsonb->>page)::timestamptz,'-infinity')`;
+};
+
 export function createViewStore(sql) {
   return {
     async accept(req, {page,visit,depth,secs,from,trail,clicked}) {
@@ -67,10 +73,11 @@ export function createViewStore(sql) {
       return true;
     },
 
-    async report(days) {
+    /** old = ดูหน้ารุ่นก่อน (ก่อน until) ปกติดูเฉพาะหน้ารุ่นนี้ (ตั้งแต่ since) สองรุ่นไม่ปนกัน */
+    async report(days, old = false) {
       await ensureViews(sql);
       const since = n => `(date_trunc('day',now() AT TIME ZONE 'Asia/Bangkok') - ($1::int*${n}-1)*interval '1 day') AT TIME ZONE 'Asia/Bangkok'`;
-      const range = `at >= ${since(1)}`;
+      const range = `at >= ${since(1)} AND ${old ? `at < ${edge('until')}` : `at >= ${edge('since')}`}`;
       const has = n => `EXISTS(SELECT 1 FROM unnest(trail) AS item(entry) WHERE split_part(entry,':',1)=ANY($${n}::text[]))`;
       const [depths,events,recent,totals,origins] = await Promise.all([
         sql.query(`SELECT page,depth,count(*)::int views,count(*) FILTER (WHERE clicked)::int clicks
@@ -81,17 +88,19 @@ export function createViewStore(sql) {
         sql.query(`SELECT page,to_char(at AT TIME ZONE 'Asia/Bangkok','DD/MM HH24:MI') stamp,depth,secs,source,trail FROM
           (SELECT page,at,depth,secs,source,trail,row_number() OVER(PARTITION BY page ORDER BY at DESC) AS rn
            FROM mc_room_views WHERE ${range}) ranked WHERE rn<=20 ORDER BY at DESC`,[days]),
-        // ช่วงที่เลือก (cur) เทียบกับช่วงก่อนหน้าที่ยาวเท่ากัน
-        sql.query(`SELECT page,cur,count(*)::int views,count(*) FILTER (WHERE depth=100)::int bottom,
+        // now = ช่วงที่เลือก · old = หน้ารุ่นก่อนทั้งหมด · before = ช่วงก่อนหน้าที่ยาวเท่ากัน มีเมื่อเป็นหน้ารุ่นนี้ทั้งช่วง
+        sql.query(`SELECT page,part,count(*)::int views,count(*) FILTER (WHERE depth=100)::int bottom,
           count(*) FILTER (WHERE buy)::int buy,count(*) FILTER (WHERE ask)::int ask,count(*) FILTER (WHERE buy OR ask)::int goal,
           (percentile_cont(0.5) WITHIN GROUP (ORDER BY secs) FILTER (WHERE secs>0))::int secs
-          FROM (SELECT page,depth,secs,(${range}) AS cur,${has(2)} AS buy,${has(3)} AS ask FROM mc_room_views WHERE at >= ${since(2)}) AS seen
-          GROUP BY page,cur`,[days,goals.buy,goals.ask]),
+          FROM (SELECT page,depth,secs,${has(2)} AS buy,${has(3)} AS ask,
+            CASE WHEN ${range} THEN 'now' WHEN at < ${edge('until')} THEN 'old'
+              WHEN at < ${since(1)} AND at >= ${since(2)} AND ${edge('since')} <= ${since(2)} THEN 'before' END AS part FROM mc_room_views) AS seen
+          WHERE part IS NOT NULL GROUP BY page,part`,[days,goals.buy,goals.ask]),
         sql.query(`SELECT page,source,count(*)::int views,count(*) FILTER (WHERE goal)::int goal
           FROM (SELECT page,source,(${has(2)} OR ${has(3)}) AS goal FROM mc_room_views WHERE ${range} AND source<>'') AS seen
           GROUP BY page,source`,[days,goals.buy,goals.ask])
       ]);
-      return {days,depths,events,recent,totals,origins,generatedAt:new Date().toISOString()};
+      return {days,old,depths,events,recent,totals,origins,generatedAt:new Date().toISOString()};
     }
   };
 }

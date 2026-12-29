@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {goals,kindOf,limit,nameOf,off,pages,sources} from './room-map.js';
 import {track,depth,sourceOf} from './room-depth.js';
 import {validateView,createViewStore} from '../api/_lib/room-depth.js';
+import {createHandler} from '../api/share-stat.js';
 import {ENOUGH,example,summarize,pct,time} from '../routinex/stat/summary.js';
 
 const valid = {page:'xircle',visit:crypto.randomUUID(),depth:72,secs:48,from:'line',trail:['s_demo:15','food:15','ep4:72','ep4:53']};
@@ -32,10 +33,49 @@ test('the same small vocabulary covers all eight routes, with no tracker inside 
   const longest=Object.values(pages).flatMap(codes).reduce((a,b)=>b.length>a.length?b:a);
   assert.ok(JSON.stringify({...valid,depth:100,secs:3600,from:'instagram',trail:Array(limit).fill(longest+':100')}).length<2000,longest);
 });
+// Every link to the order page, with the ids around it.
+function orderLinks(html) {
+  const open=[], found=[];
+  for (const [,end,tag,attrs] of html.replace(/<!--[\s\S]*?-->|<(script|style)[\s\S]*?<\/\1>/g,'').matchAll(/<(\/?)([a-z][a-z0-9]*)((?:"[^"]*"|[^">])*)>/g)) {
+    if (end) { const i=open.findLastIndex(o=>o.tag===tag); if (i>=0) open.length=i; continue; }
+    const at=name=>attrs.match(new RegExp(' '+name+'="([^"]*)"'))?.[1];
+    const el={tag,id:at('id'),classes:(at('class')||'').split(' '),buy:/ data-buy(?=[\s>]|$)/.test(attrs),carry:at('data-carry')};
+    if (tag==='a' && (el.buy || el.carry==='buy')) found.push({...el,inside:open.map(o=>o.id).filter(Boolean)});
+    if (!/^(area|br|circle|hr|img|input|line|link|meta|path|rect|source|use)$/.test(tag) && !attrs.endsWith('/')) open.push(el);
+  }
+  return found;
+}
+const meets = (el,selector) => {
+  const [,area,name,attr] = selector.match(/^(?:#([\w-]+) )?(?:\.([\w-]+)|\[(data-buy|data-carry="buy")\])$/) || [];
+  return (name ? el.classes.includes(name) : attr==='data-buy' ? el.buy : attr ? el.carry==='buy' : false) && (!area || el.inside.includes(area));
+};
+test('every order link has a code that counts as an order, and the first screen always has one',()=>{
+  const first={routinex:'film',absorb:'story',build:'story',control:'story',daily:'story',xircle:'overview'};
+  for (const [page,area] of Object.entries(first)) {
+    const html=readFileSync(new URL('..'+pages[page].path+'index.html',import.meta.url),'utf8');
+    const links=orderLinks(html);
+    assert.ok(links.length>=3,page);
+    const found=links.map(el=>Object.entries(pages[page].actions).find(([,[selector]])=>meets(el,selector))?.[0]);
+    for (const code of found) assert.ok(goals.buy.includes(code),page+' order link counted as '+code);
+    assert.equal(new Set(found).size,found.length,page+' tells its order links apart');
+    assert.equal(found[0],'buyhero',page);
+    assert.ok(links[0].inside.includes(area),page+' first screen');
+  }
+  const xircle=readFileSync(new URL('../xircle/index.html',import.meta.url),'utf8');
+  assert.ok(orderLinks(xircle).some(el=>el.inside.includes('video-dialog')));          // under the overview film
+});
+test('on the home page the reviews follow the one-minute summary',()=>{
+  const html=readFileSync(new URL('../routinex/index.html',import.meta.url),'utf8');
+  const at=Object.keys(pages.routinex.sections).map(key=>html.indexOf(`id="${pages.routinex.sections[key][0].slice(1)}"`));
+  assert.ok(at.every(i=>i>0));
+  assert.deepEqual(at,[...at].sort((a,b)=>a-b));                                          // the map lists sections in page order
+  assert.deepEqual(Object.keys(pages.routinex.sections).slice(0,4),['film','quick','proof','inbox']);
+});
 test('codes from the page before 29 Dec stay readable and are never reused',()=>{
   for (const [page,p] of Object.entries(pages)) for (const code of Object.keys(p.old)) {
     assert.ok(code.startsWith('s_')?!Object.hasOwn(p.sections,code.slice(2)):!Object.hasOwn(p.actions,code),page+' '+code);
   }
+  for (const [page,p] of Object.entries(pages)) for (const code of p.past || []) assert.ok(kindOf(page,code)==='s' && nameOf(page,code),page+' '+code);
   for (const [page,trail] of [['routinex',['s_top:0','box:3','s_all:20','kitbuy:44']],['daily',['s_ch1:4','item2:30','topbuy:30']]]) {
     const {secs,from,...before}=valid;
     assert.deepEqual(validateView({...before,page,trail}),{...before,page,trail,secs:0,from:'',clicked:true});
@@ -169,6 +209,7 @@ test('page totals distinguish clicks from views, include zeroes and use cumulati
     assert.equal(s.steps[0].views,s.views);
     assert.equal(s.steps.at(-1).views,s.bottom);
     assert.ok(s.steps.every((r,i)=>!i || s.steps[i-1].views>=r.views));
+    assert.equal(s.base.name,pages[page].until?'หน้าเดิม':'ช่วงก่อน');
     assert.equal(s.funnel[0].views,s.views);
     assert.equal(s.funnel.length,pages[page].funnel.length+1);
     assert.equal(s.now.views,s.views);
@@ -176,11 +217,55 @@ test('page totals distinguish clicks from views, include zeroes and use cumulati
   }
   assert.equal(summarize({depths:[],events:[],recent:[]},'build').views,0);
 });
+test('visits to the earlier pages and to the present ones are never added together',async()=>{
+  const timed=Object.entries(pages).filter(([,p])=>p.since);
+  assert.deepEqual(timed.map(([page])=>page),['routinex','absorb','build','control','daily','xircle']);
+  for(const [page,{since,until,past}] of timed){
+    for(const t of [since,until]) assert.match(t,/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\+07:00$/,page);   // Thai time, written out
+    assert.ok(Date.parse(until)<=Date.parse(since) && past.length,page);
+  }
+  const ask=async(days,old)=>{const seen=[];await createViewStore({query:async(q,args)=>{if(args)seen.push(q);return [];}}).report(days,old);return seen;};
+  const start=new Date(pages.routinex.since).toISOString(), end=new Date(pages.routinex.until).toISOString();
+  const now=await ask(7), before=await ask(90,true);
+  assert.equal(now.length,5);assert.equal(before.length,5);
+  for(const q of now) assert.ok(q.includes(`"routinex":"${start}"`) && /AND at >= coalesce\(/.test(q));
+  for(const q of before) assert.ok(q.includes(`"routinex":"${end}"`) && /AND at < coalesce\(/.test(q));
+  for(const q of [...now,...before]) assert.doesNotMatch(q,/"(review|start)":/);                     // these two never changed: count everything
+  assert.deepEqual((({days,old})=>({days,old}))(await createViewStore({query:async()=>[]}).report(90,true)),{days:90,old:true});
+});
+test('only the visit report can ask for the earlier pages, and only after signing in',async()=>{
+  const calls=[], store=name=>()=>({report:async(...args)=>{calls.push([name,...args]);return {};}});
+  let session={id:1};
+  const handler=createHandler({connect:()=>({}),authenticate:async()=>session,ensureAuth:async()=>{},ensure:async()=>{},store:store('share'),views:store('visits')});
+  const get=async url=>{
+    const res={setHeader(){},end(){}};
+    await handler({method:'GET',url,headers:{cookie:'mc_backoffice_session=x',host:'www.myclover.com'}},res);
+    return res.statusCode;
+  };
+  for(const q of ['?report=journey&days=7','?report=journey&days=90&set=old','?days=0&set=old','?report=journey&days=0']) await get('/api/share-stat'+q);
+  assert.deepEqual(calls,[['visits',7,false],['visits',90,true],['share',0,false]]);
+  session=null;
+  assert.equal(await get('/api/share-stat?report=journey&days=90&set=old'),401);
+  assert.equal(calls.length,3);
+});
+test('the earlier pages are read with their own headings, and only the present ones get advice',()=>{
+  const row=(part,views,buy)=>({page:'routinex',part,views,bottom:0,buy,ask:0,goal:buy,secs:null});
+  const data={depths:[{page:'routinex',depth:50,views:200,clicks:20}],recent:[],totals:[row('now',200,20)],
+    events:[['s_top',200],['s_absorb',90],['s_clip',30],['float',12]].map(([code,views])=>({page:'routinex',code,views,hits:views}))};
+  const old=summarize({...data,old:true},'routinex');
+  assert.deepEqual(old.sections.slice(0,2),[{code:'s_top',views:200},{code:'s_absorb',views:90}]);
+  assert.equal(old.funnel[1].views,200);assert.equal(old.funnel.at(-1).views,20);
+  assert.equal(old.drop,null);assert.equal(old.base,null);assert.equal(old.clip,undefined);
+  assert.equal(summarize({...data,old:true},'review').sections.length,0);
+  // The present page is compared with the earlier one, then with the period before once that has expired.
+  const now=(...rest)=>summarize({...data,totals:[row('now',40,8),...rest]},'routinex').base;
+  assert.deepEqual([now(row('old',200,20),row('before',60,3)).name,now(row('old',ENOUGH-1,2),row('before',60,3)).name,now(row('old',4,1))],['หน้าเดิม','ช่วงก่อน',null]);
+});
 test('the report names the step that loses most people, and stays quiet on small numbers',()=>{
   const at=(film,quick,inbox)=>summarize({depths:[{page:'routinex',depth:50,views:film,clicks:0}],recent:[],
     events:[['s_film',film],['s_quick',quick],['s_inbox',inbox],['s_daily',inbox],['s_proof',inbox],['s_order',inbox]].map(([code,views])=>({page:'routinex',code,views,hits:views}))},'routinex');
   const s=at(100,90,40);
-  assert.equal(s.drop.to.code,'s_inbox');
+  assert.equal(s.drop.to.code,'s_proof');
   assert.equal(pct(s.drop.rate,1),'55.6%');
   assert.ok(s.drop.to.hint);
   assert.equal(at(100,100,100).drop,null);          // the last step is buying: low is normal, never named as the fault
