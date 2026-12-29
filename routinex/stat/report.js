@@ -1,5 +1,5 @@
 import {limit,off,pages} from '../../share/room-map.js';
-import {ENOUGH,example,from,label,n,pct,summarize,time} from './summary.js';
+import {ENOUGH,example,from,label,n,pct,summarize,time} from './summary.js?v=2';
 
 const $ = id => document.getElementById(id);
 const node = (tag,text,cls) => {

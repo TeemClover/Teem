@@ -61,10 +61,13 @@ export function example(days) {
     for(let v=0;v<count;v++){
       const depth = Math.min(100,((v*43+i*17)%113));
       const trail = codes.map((code,j)=>[code,Math.round(100*j/codes.length)]).filter(([,at])=>at<=depth);
-      marks.forEach((code,j)=>{if((v*5+i)%(marks.length+4)>j+2)trail.push([code,Math.min(depth,2)]);});
-      const clicked = v%3!==0;
-      if(clicked) trail.push([actions[(v*7+Math.floor(v/3))%actions.length],depth]);
-      if(clicked && v%5===0) trail.push([actions[0],depth]);
+      const far = j => (v*5+i)%(marks.length+4)>j+2;
+      const clicked = v%3!==0, film = page==='routinex', plays = film && v%3===1; // หน้าแรก: ฟังถึงไหนนับเฉพาะครั้งที่กดเล่น
+      marks.forEach((code,j)=>{if(film ? plays && (!j || far(j)) : far(j))trail.push([code,Math.min(depth,2)]);});
+      const rest = film ? actions.slice(1) : actions;
+      if(plays) trail.push(['play',2]);
+      if(clicked) trail.push([rest[(v*7+Math.floor(v/3))%rest.length],depth]);
+      if(clicked && !film && v%5===0) trail.push([actions[0],depth]);
       const unique = new Set();
       for(const [code] of trail){
         const row = totals.get(code) || {page,code,hits:0,views:0};

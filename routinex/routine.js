@@ -55,11 +55,12 @@
       const id = clip.dataset.yt;
       if (!/^[\w-]{11}$/.test(id)) return;
       const f = d.createElement('iframe');
-      f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0&modestbranding=1`;
+      f.src = `https://www.youtube-nocookie.com/embed/${id}?enablejsapi=1&origin=${encodeURIComponent(location.origin)}&autoplay=1&playsinline=1&rel=0&modestbranding=1`;
       f.title = clip.dataset.title || 'คลิป RoutineX';
       f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
       f.allowFullscreen = true;
       f.referrerPolicy = 'strict-origin-when-cross-origin';
+      window.MyCloverClips?.listen(f);
       btn.replaceWith(f);
       clip.dispatchEvent(new CustomEvent('clip:play', { bubbles: true, detail: { id } }));
     });
