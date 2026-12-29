@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#040b1f">
 <title>ห้องเรียน · Xcademy @myClover.com</title>
-<meta name="description" content="เรียนทำคลิปกับลัคกี้ และเรียนขายกับพี่จา เรียนจบแต่ละบทได้ดาว เรียนฟรีด้วย myClover ID">
+<meta name="description" content="เรียนขายกับพี่จา 8 ขั้น และรู้จักลัคกี้ คู่หู AI เรียนจบแต่ละบทได้ดาว เรียนฟรีด้วย myClover ID">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="canonical" href="https://www.myclover.com/xvisor/training/">
 <meta property="og:locale" content="th_TH"><meta property="og:type" content="website"><meta property="og:site_name" content="myClover">
 <meta property="og:title" content="ห้องเรียน Xcademy">
-<meta property="og:description" content="เรียนทำคลิปและเรียนขาย ทีละบท จบบทได้ดาว">
+<meta property="og:description" content="เรียนขายกับพี่จา 8 ขั้น ทีละบท จบบทได้ดาว">
 <meta property="og:url" content="https://www.myclover.com/xvisor/training/">
 <meta property="og:image" content="https://www.myclover.com/xvisor/img/school/og.jpg?v=1">
 <link rel="preload" href="/routinex/absorb/fonts/ibm-plex-sans-thai-thai-700.woff2" as="font" type="font/woff2" crossorigin>
@@ -123,7 +123,7 @@
 .nx-top::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#030a1e 22%,#030a1ea6 40%,#030a1e00 62%),linear-gradient(#030a1e00 60%,#030a1ecc)}
 .nx-top>div{position:absolute;z-index:1;left:clamp(18px,4vw,48px);bottom:clamp(20px,4vw,46px);width:min(520px,calc(100% - 36px))}
 .nx-top small{display:block;font-size:16px;font-weight:700;color:#ffd166}
-.nx-top h2{margin:4px 0 6px;font-size:clamp(32px,5vw,56px);line-height:1.2;color:#fff;text-wrap:balance}
+.nx-top h2{margin:10px 0 6px;font-size:clamp(32px,5vw,56px);line-height:1.2;color:#fff;text-wrap:balance}
 .tr-page h2[tabindex="-1"]:focus-visible{outline:none!important}
 .nx-top p{margin:0;font-size:clamp(17px,1.7vw,20px);line-height:1.5;color:#dcebff}
 .nx-top .btn-row{margin-top:18px}.nx-top .btn{min-height:54px;padding-inline:26px}
@@ -149,6 +149,14 @@
 .nx-tag{position:absolute;z-index:1;top:10px;padding:5px 10px;border-radius:9px;background:#030a1ed9;color:#fff;font-size:14px;font-weight:600;line-height:1.3}
 .nx-tag.no{left:10px;background:#2f7dff}.nx-tag.len{right:10px}.nx-tag.ok{left:10px;background:#ffd166;color:#241a00}
 .nx-bar{position:absolute;z-index:2;left:0;right:0;bottom:0;display:block;height:6px;background:#ffffff38;overflow:hidden}.nx-bar i{display:block;height:100%;background:#ffd166}
+/* the course we recommend, and an episode that is still being made */
+.nx-top.star,.tr-plans .star{box-shadow:0 0 0 2px #ffd166,0 0 44px #ffd16633}
+.nx-card.star{box-shadow:0 0 0 2px #ffd166,0 0 30px #ffd16633}
+.nx-tag.soon{left:10px;background:#e9f3ff;color:#0a1c48}
+.soon>.nx-pic img,.tr-plans li.soon .nx-pic img{filter:saturate(.45) brightness(.5)}
+.nx-ep .nx-pic.soon{border-radius:18px;box-shadow:0 0 0 1px #b9dbfe33}.nx-pic.soon img{filter:saturate(.45) brightness(.5)}
+.nx-pic .wait{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(26px,3.4vw,40px);font-weight:700;color:#fff}
+.tr-plans .tr-pic .nx-tag{top:14px;left:14px}
 /* inside a course */
 .nx-ep{margin-top:22px;padding:clamp(14px,2vw,22px);border-radius:26px;background:#131e37;box-shadow:inset 0 0 0 1px #b9dbfe2b}
 .nx-ep .head{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(16px,2.4vw,30px);align-items:center}
@@ -159,8 +167,8 @@
 .nx-ep p{margin:0;font-size:17px;line-height:1.55;color:#d7e8f9}.nx-ep small{display:block;margin-bottom:4px;font-size:16px;font-weight:700;color:#ffd166}
 .nx-ep .btn-row{margin-top:16px}
 .nx-ep h4{margin:22px 0 10px;font-size:18px;color:#fff}
-.nx-chs{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px 12px;margin:0;padding:0}
-.nx-ch{appearance:none;display:block;width:100%;padding:0;border:0;background:none;text-align:left;color:#fff;font:600 16px/1.4 var(--font);cursor:pointer}
+.nx-chs{list-style:none;display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:16px 12px;margin:0;padding:0}
+.nx-ch{appearance:none;position:relative;display:block;width:100%;padding:0;border:0;background:none;text-align:left;color:#fff;font:600 16px/1.4 var(--font);cursor:pointer}
 .nx-ch .nx-pic{margin-bottom:8px;border-radius:12px;box-shadow:0 0 0 1px #b9dbfe33}.nx-ch:hover .nx-pic{box-shadow:0 0 0 2px #7ab9fe,0 0 22px #2f7dff88}
 .nx-ch .nx-tag,.tr-steps .nx-tag{top:auto;bottom:6px;right:6px;padding:2px 7px;border-radius:7px}
 .nx-ch .nx-tag.no{top:6px;left:6px;right:auto;bottom:auto}.nx-ch .nx-tag.ok{top:6px;left:6px;right:auto;bottom:auto}
@@ -243,8 +251,8 @@
     <div class="tr-sell">
       <section class="tr-box" aria-label="สิ่งที่ได้">
         <ul class="tr-get">
-          <li><i aria-hidden="true"><svg class="ic"><use href="#i-film"/></svg></i><span><b>ทำคลิปรีวิวเป็น</b>ลัคกี้ช่วยคิดเรื่อง เขียนบท และตัดคลิป</span></li>
           <li><i aria-hidden="true"><svg class="ic"><use href="#i-chat"/></svg></i><span><b>คุยกับลูกค้าเป็นขั้น</b>พี่จาสอนขายทางแชต และแบบเจอตัว</span></li>
+          <li><i aria-hidden="true"><svg class="ic"><use href="#i-film"/></svg></i><span><b>รู้จักลัคกี้ คู่หู AI</b>ดู 12 อย่างที่ลัคกี้ช่วยพี่ทำคลิปได้</span></li>
           <li><i aria-hidden="true" class="gold"><svg class="ic"><use href="#i-star"/></svg></i><span><b>จบ 1 ตอน ได้ 1 ดาว</b>เรียนค้างไว้ กลับมาต่อได้ทุกเครื่อง</span></li>
           <li><i aria-hidden="true"><svg class="ic"><use href="#i-desk"/></svg></i><span><b>ได้ออฟฟิศส่วนตัว</b>รวมคลิป ยอดวิว และงานตรวจของพี่</span></li>
         </ul>
@@ -416,8 +424,17 @@
     text.append(el('b', l.title)); b.append(pic('l-' + l.id), el('span', l.progress.done ? '★ ได้ดาวแล้ว' : `ตอนที่ ${l.no}`, 'nx-tag ' + (l.progress.done ? 'ok' : 'no')), el('span', minutes(l), 'nx-tag len'), text);
     if (begun(l)) b.append(bar(l.progress.pct)); return b;
   }
+  // the next episode is not here yet: say so, and point at a course that is ready
+  const openCourse = c => courses.find(x => x !== c && inCourse(x).some(l => !l.progress.done));
+  const meanwhile = c => { const x = openCourse(c); return x ? `ระหว่างนี้ ไปเรียน${x.title}ก่อน` : 'เปิดเมื่อไร จะขึ้นตรงนี้'; };
+  function soonCard(c) {
+    const x = openCourse(c), b = button(null, 'nx-card soon', () => go(x ? x.id : c.id)), text = el('span', null, 'in');
+    text.append(el('b', `ตอนที่ ${c.soon} กำลังทำ`), el('span', meanwhile(c) + (x ? ' →' : ''))); b.append(pic('c-' + c.id), el('span', 'Coming Soon', 'nx-tag soon'), text); return b;
+  }
+  const cards = c => [...inCourse(c).map(lessonCard), ...(c.soon ? [soonCard(c)] : [])];
   function courseCard(c) {
-    const mine = inCourse(c), b = button(null, 'nx-card', () => go(c.id)), text = el('span', null, 'in');
+    const mine = inCourse(c), b = button(null, 'nx-card' + (c.featured ? ' star' : ''), () => go(c.id)), text = el('span', null, 'in');
+    if (c.featured) b.append(el('span', '★ คอร์สเด่น', 'nx-tag ok')); if (c.soon) b.append(el('span', `ตอนที่ ${c.soon} Coming Soon`, 'nx-tag soon'));
     text.append(el('b', c.title), el('span', c.lead), stars(won(mine), mine.length)); b.append(pic('c-' + c.id), el('span', `${mine.length} ตอน`, 'nx-tag len'), text); return b;
   }
   function billboard(image, small, title, lead, buttons, pct) {
@@ -425,15 +442,25 @@
     text.append(el('small', small), h, el('p', lead)); if (pct) text.append(bar(pct)); acts.append(...buttons); text.append(acts); box.append(pic(image, true), text); return box;
   }
   function home() {
-    const l = upNext(), c = l && courses.find(x => x.id === l.course), fresh = !lessons.some(x => x.progress.done || x.progress.pct), n = won(lessons), tot = el('p', null, 'tr-tot');
+    // the featured course stays on top until it is finished; anything half watched is in the row right below
+    const star = courses.find(x => x.featured && upNext(x)), l = star ? upNext(star) : upNext(), c = l && courses.find(x => x.id === l.course), fresh = !lessons.some(x => x.progress.done || x.progress.pct), n = won(lessons), tot = el('p', null, 'tr-tot');
     tot.append(stars(n, lessons.length), el('span', n === lessons.length ? 'ได้ดาวครบแล้ว เก่งมาก' : `ได้แล้ว ${n} จาก ${lessons.length} ดาว`));
     const rest = lessons.filter(x => begun(x) && x !== l);
+    const top = star && billboard('c-' + star.id, `★ คอร์สเด่น · สอนโดย${star.coach.name}${begun(l) ? ` · เรียนค้างไว้ ${l.progress.pct}%` : ''}`, star.title, star.lead, [button(`▶ ${verb(l)} ตอนที่ ${l.no}`, 'btn btn--glow', () => go(l.id, {})), button('ดูทั้งคอร์ส', 'btn btn--line', () => go(star.id))], l.progress.pct);
+    if (top) top.classList.add('star');
     $('home').replaceChildren(
-      l ? billboard('l-' + l.id, begun(l) ? `เรียนค้างไว้ ${l.progress.pct}%` : fresh ? 'เริ่มที่ตอนนี้' : `ตอนต่อไป · ${c.title}`, l.title, l.lead, [button('▶ ' + verb(l), 'btn btn--glow', () => go(l.id, {})), button('ดูทั้งคอร์ส', 'btn btn--line', () => go(c.id))], l.progress.pct)
+      top ? top : l ? billboard('l-' + l.id, begun(l) ? `เรียนค้างไว้ ${l.progress.pct}%` : fresh ? 'เริ่มที่ตอนนี้' : `ตอนต่อไป · ${c.title}`, l.title, l.lead, [button('▶ ' + verb(l), 'btn btn--glow', () => go(l.id, {})), button('ดูทั้งคอร์ส', 'btn btn--line', () => go(c.id))], l.progress.pct)
         : billboard('c-' + courses[0].id, 'ได้ดาวครบทุกตอน', 'เรียนจบครบแล้ว', 'กลับมาดูซ้ำได้ทุกเมื่อ', []),
       tot, ...(rest.length ? [row('เรียนค้างไว้', rest.map(lessonCard))] : []),
       row('เลือกคอร์ส', courses.map(courseCard), { big: true }),
-      ...courses.map(x => row(x.title, inCourse(x).map(lessonCard), { all: () => go(x.id) })));
+      ...courses.map(x => row(x.title, cards(x), { all: () => go(x.id) })));
+  }
+  function soonBox(c) {
+    const box = el('section', null, 'nx-ep'), head = el('div', null, 'head'), text = el('div'), p = pic('c-' + c.id), acts = el('div', null, 'btn-row'), x = openCourse(c);
+    p.classList.add('soon'); p.append(el('span', 'Coming Soon', 'wait')); p.setAttribute('aria-hidden', 'true');
+    text.append(el('small', `ตอนที่ ${c.soon} · Coming Soon`), el('h3', 'ตอนต่อไปกำลังทำ'), el('p', meanwhile(c)));
+    if (x) { acts.append(button(`ไปคอร์ส${x.title}`, 'btn btn--glow', () => go(x.id))); text.append(acts); }
+    head.append(p, text); box.append(head); return box;
   }
   function inside() {
     const mine = inCourse(course), l = upNext(course), back = button('‹ ทุกคอร์ส', 'nx-back', () => go(''));
@@ -445,7 +472,7 @@
         acts.append(button(verb(x), 'btn ' + (x === l ? 'btn--glow' : 'btn--line'), () => go(x.id, {})));
         text.append(el('small', p.done ? `★ ตอนที่ ${x.no} ได้ดาวแล้ว` : `ตอนที่ ${x.no} · ${x.kind}${p.pct ? ` · ${p.pct}%` : ''}`), el('h3', x.title), el('p', x.lead), acts); head.append(play, text); box.append(head);
         if (!x.doing) {
-          const list = el('ol', null, 'nx-chs');
+          const list = el('ol', null, 'nx-chs'); if (x.steps.length === 6) list.style.setProperty('--n', 6);
           list.append(...x.steps.map((s, i) => {
             const li = el('li'), b = button(null, 'nx-ch', () => go(x.id, { at: s.at })), box2 = pic(`${x.id}-${i}`), ok = p.steps[i] >= 90;
             if (ok || s.step) box2.append(el('span', ok ? '✓' : s.step, 'nx-tag ' + (ok ? 'ok' : 'no'))); box2.append(el('span', clock(s.at), 'nx-tag')); b.append(box2, s.title); if (ok) b.append(el('span', ' ดูแล้ว', 'sr')); li.append(b); return li;
@@ -453,7 +480,7 @@
           box.append(el('h4', 'เลือกดูเฉพาะช่วง'), list);
         }
         return box;
-      }));
+      }), ...(course.soon ? [soonBox(course)] : []));
   }
 
   /* ── where we are is in the address, so the phone's back button works ── */
@@ -503,7 +530,7 @@
       if (lesson.doing) b.append(el('i'), text); else { const p = pic(`${lesson.id}-${i}`); p.append(el('i'), el('span', clock(s.at), 'nx-tag')); b.className = 'pics'; b.append(p, text); }
       b.onclick = () => (lesson.doing ? check(lesson, i) : jump(s.at)); li.append(b); return li;
     }));
-    const then = inCourse(course)[inCourse(course).indexOf(lesson) + 1]; $('then').hidden = !then; $('then').replaceChildren(...(then ? [row('ตอนต่อไป', [lessonCard(then)])] : []));
+    const then = inCourse(course)[inCourse(course).indexOf(lesson) + 1]; const later = then ? lessonCard(then) : course.soon ? soonCard(course) : null; $('then').hidden = !later; $('then').replaceChildren(...(later ? [row('ตอนต่อไป', [later])] : []));
     state(); mark(how?.at ?? lesson.progress.pos);
     lesson.opened = call({ action: 'open', lesson: lesson.id }).catch(() => {});
     if (lesson.doing) { stop(); $('video').replaceChildren(); } else mount(lesson, how);
@@ -524,10 +551,10 @@
   }
   function finished(lesson) {
     if (lesson !== now) return;
-    const mine = inCourse(course), all = mine.every(l => l.progress.done), next = mine.find(l => !l.progress.done) || lessons.find(l => !l.progress.done), btn = $('winGo');
+    const mine = inCourse(course), all = !course.soon && mine.every(l => l.progress.done), next = mine.find(l => !l.progress.done) || lessons.find(l => !l.progress.done), btn = $('winGo');
     $('win').hidden = false; $('winTitle').textContent = all ? `เรียนจบคอร์ส “${course.title}” 🎓` : `ได้ดาวดวงที่ ${lessons.filter(l => l.progress.done).length} แล้ว`;
-    $('winText').textContent = next ? `ต่อไป ${next.title}` : 'ได้ดาวครบทุกตอนแล้ว ต่อไปเอาไปใช้จริงกับลัคกี้';
-    btn.hidden = !next; if (next) { btn.textContent = 'เรียนตอนต่อไป'; btn.onclick = () => go(next.id, {}); }
+    $('winText').textContent = next ? (next.course === course.id ? `ต่อไป ${next.title}` : `${course.soon ? `ตอนที่ ${course.soon} กำลังทำ ` : ''}ไปต่อที่ ${courses.find(c => c.id === next.course).title}`) : 'ได้ดาวครบทุกตอนแล้ว ต่อไปเอาไปใช้จริงกับลัคกี้';
+    btn.hidden = !next; if (next) { btn.textContent = next.course === course.id ? 'เรียนตอนต่อไป' : `ไปคอร์ส${courses.find(c => c.id === next.course).title}`; btn.onclick = () => go(next.id, {}); }
     $('win').scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
 
@@ -586,8 +613,9 @@
   // what the school teaches, for someone who has not joined yet
   function plans(j) {
     $('plans').replaceChildren(...j.courses.map(c => {
-      const box = el('section', null, 'tr-box'), list = el('ol'), top = pic('c-' + c.id); top.className = 'tr-pic'; box.append(top); const mine = j.lessons.filter(l => l.course === c.id);
+      const box = el('section', null, 'tr-box' + (c.featured ? ' star' : '')), list = el('ol'), top = pic('c-' + c.id); top.className = 'tr-pic'; if (c.featured) top.append(el('span', '★ คอร์สเด่น', 'nx-tag ok')); box.append(top); const mine = j.lessons.filter(l => l.course === c.id);
       list.append(...mine.map(l => { const li = el('li'); li.append(pic('l-' + l.id), el('b', l.title), el('span', minutes(l))); return li; }));
+      if (c.soon) { const li = el('li', null, 'soon'); li.append(pic('c-' + c.id), el('b', `ตอนที่ ${c.soon}`), el('span', 'Coming Soon')); list.append(li); }
       box.append(el('p', `สอนโดย ${c.coach.name} · ${mine.length} ตอน`, 'tr-coach'), el('h2', c.title), el('p', c.lead), list); return box;
     }));
   }
