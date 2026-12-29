@@ -404,6 +404,11 @@
       "permanent": false
     },
     {
+      "source": "/xvisor/studio/blueprint/",
+      "destination": "/xvisor/studio/",
+      "permanent": false
+    },
+    {
       "source": "/xvisor/studio/blueprint/:path*",
       "destination": "/xvisor/studio/",
       "permanent": false
