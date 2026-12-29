@@ -369,3 +369,9 @@ a.card:hover{transform:translateY(-4px);box-shadow:0 20px 40px -24px #1c254266;b
   .js .rv{opacity:1;transform:none}
 }
 @media print{.bar,.toast,.box__hint{display:none}.js .rv{opacity:1;transform:none}}
+
+/* หน้าเริ่ม Day 0 เท่านั้น (หน้าสำรอง v1 ใช้ไฟล์นี้ร่วมกัน จึงไม่แก้กฎเดิม): หัวข้อเผื่อที่ให้วรรณยุกต์ ตัวเลขไม่ตัดบรรทัด */
+.is-start .hero h1{line-height:1.32}
+.is-start .h2{line-height:1.36}
+.is-start .stat{padding-inline:8px}
+.is-start .stat b{font-size:clamp(17px,4.9vw,36px);white-space:nowrap}

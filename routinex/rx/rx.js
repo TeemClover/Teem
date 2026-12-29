@@ -25,12 +25,15 @@
 
   /* ----- คลิปวนเงียบ: โหลดเมื่อใกล้ถึง เล่นเฉพาะตอนอยู่บนจอ ----- */
   const wide = matchMedia(WIDE);
+  /* บางฉากมีภาพแนวตั้งกับแนวนอนคนละคลิป เลือกตามรูปจอ (ต้องตรงกับ <source> ของฉากกล่องและ rx.css) */
+  const BROAD = matchMedia('(min-aspect-ratio: 3/4)');
+  const srcOf = (v) => (BROAD.matches && v.dataset.loopBroad) || v.dataset.loop;
   const loops = $$('video[data-loop]').filter((v) => !(wide.matches && 'tall' in v.dataset)).map((v) => ({ v, near: false, seen: false }));
   const allow = () => !calm.matches && !slim;
   function runLoops() {
     for (const l of loops) {
       const want = allow() && l.seen && !d.hidden && !l.hold;
-      if (allow() && l.near && !l.v.src) { l.v.muted = true; l.v.src = l.v.dataset.loop; }
+      if (allow() && l.near && l.src !== srcOf(l.v)) { l.v.classList.remove('on'); l.v.muted = true; l.v.src = l.src = srcOf(l.v); }
       if (want && l.v.src) l.v.play()?.then?.(() => l.v.classList.add('on'), () => {});
       else if (!l.v.paused) l.v.pause();
     }
@@ -42,6 +45,7 @@
     if (d.readyState === 'complete') go(); else { let once; const first = () => { if (once) return; once = 1; go(); }; w.addEventListener('load', first); setTimeout(first, 1600); }
     d.addEventListener('visibilitychange', runLoops);
     calm.addEventListener?.('change', runLoops);
+    BROAD.addEventListener?.('change', runLoops);
   }
 
   /* ตัวคุมคลิป YouTube: โหลดเมื่อคนเริ่มกดเท่านั้น */
@@ -167,7 +171,7 @@
 
   /* ----- ฉากที่เลื่อนแล้วเปลี่ยนขั้น ----- */
   const scenes = $$('[data-scene]'), stack = $$('.room'), readEl = $('.read');
-  const flat = matchMedia(WIDE);
+  const flat = matchMedia(WIDE + ', (min-width: 600px)');   // การ์ด A B C D วางเรียงกัน ไม่ซ้อน
   {
     let raf;
     const run = () => {
@@ -183,13 +187,17 @@
       for (const s of scenes) {
         const r = s.getBoundingClientRect(), n = +(s.dataset.steps || 3);
         if (r.bottom < -200 || r.top > innerHeight + 200) continue;
-        const p = clamp(-r.top / Math.max(1, r.height - innerHeight));
+        /* ระยะที่ฉากติดอยู่กับที่ = สูงทั้งหมดลบความสูงของฉาก แบ่งให้แต่ละขั้นเท่ากัน */
+        const p = clamp(-r.top / Math.max(1, r.height - (s.firstElementChild?.offsetHeight || innerHeight)));
         s.style.setProperty('--sp', p.toFixed(4));
         const step = String(Math.min(n, 1 + Math.floor(p * n)));
         if (s.dataset.step !== step) s.dataset.step = step;
       }
     };
     const ask = () => { raf ??= requestAnimationFrame(run); };
+    /* การ์ดที่สูงกว่าจอ: ให้เลื่อนดูจนสุดใบก่อน แล้วค่อยติดอยู่กับที่ */
+    const tall = () => stack.forEach((el) => { const h = el.offsetHeight; if (el._h !== h) { el._h = h; el.style.setProperty('--rh', h + 'px'); } });
+    if (stack.length && 'ResizeObserver' in w) { const ro = new ResizeObserver(tall); stack.forEach((el) => ro.observe(el)); }
     w.addEventListener('scroll', ask, { passive: true });
     w.addEventListener('resize', ask);
     run();
@@ -205,6 +213,9 @@
     if (first) new IntersectionObserver((es) => { top = es[es.length - 1].isIntersecting; set(); }, { rootMargin: '-45% 0px -54% 0px' }).observe(first); else top = false;
     const io = new IntersectionObserver((es) => { es.forEach((e) => (e.isIntersecting ? live.add(e.target) : live.delete(e.target))); set(); }, { threshold: 0.7 });
     big.forEach((b) => io.observe(b));
+    /* จอคอม: แถบอยู่มุมขวาล่าง ตรงกับปุ่มของการ์ด D พอดี ให้หลบตอนปุ่มนั้นผ่านมา */
+    const last = $('.room--d .go');
+    if (last) new IntersectionObserver((es) => { if (es[es.length - 1].isIntersecting && wide.matches) live.add(last); else live.delete(last); set(); }, { rootMargin: '-84% 0px 0px 0px' }).observe(last);
     set();
   }
 
@@ -265,9 +276,13 @@
           .sort((a, b) => hl.has(b.id) - hl.has(a.id) || (b.views || 0) - (a.views || 0));
         /* บางช่องต่อท้ายชื่อด้วยแบรนด์อื่นหรืออีโมจิ ตรงนี้แสดงแค่ชื่อคน ชื่อเต็มอยู่ในหน้ารีวิว */
         const who = (x) => (x.name || '').split(/\s*[|｜]\s*/)[0].replace(/\p{Extended_Pictographic}|\p{Emoji_Modifier}|\uFE0F|\u200D/gu, '').trim() || x.by || 'ผู้ใช้จริง';
-        const seen = new Set(), list = [];
-        for (const x of pick) { const k = x.by || x.name; if (seen.has(k)) continue; seen.add(k); list.push(x); if (list.length === 6) break; }
+        /* Teem เลือกไว้ (29 ธ.ค. 2026): ใบสุดท้ายเป็นคลิป "ชุดนอนใหม่ของแฟน" ของ Teem แทนคลิปของ @panatdakongdee
+           คลิปนี้เป็นของทีมเราเอง จึงติดป้าย CloverX แบบเดียวกับในหน้ารีวิว */
+        const ourClip = { id: 'instagram-DgfJbF9yufz', name: 'Teem', cover: 'covers/instagram-DgfJbF9yufz.jpg', team: 'CloverX' };
+        const seen = new Set(['panatdakongdee']), list = [];
+        for (const x of pick) { const k = (x.by || x.name).replace(/^@/, ''); if (seen.has(k)) continue; seen.add(k); list.push(x); if (list.length === 5) break; }
         if (list.length < 3) return;
+        list.push(ourClip);
         for (const x of list) {
           const a = d.createElement('a');
           a.className = 'tile';
@@ -278,6 +293,7 @@
           const s = d.createElement('span'); s.textContent = who(x);
           const i = d.createElement('i'); i.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.6v14.8a1 1 0 0 0 1.5.9l12-7.4a1 1 0 0 0 0-1.8l-12-7.4a1 1 0 0 0-1.5.9Z"/></svg>';
           a.append(img, s, i);
+          if (x.team) { const t = d.createElement('em'); t.textContent = x.team; a.append(t); }
           reel.append(a);
         }
         reel.hidden = false;
