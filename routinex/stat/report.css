@@ -78,7 +78,9 @@ form button{font-size:16px;padding:12px}
 .track{height:8px;border-radius:6px;overflow:hidden;background:#edf2f3}
 .track i{display:block;background:var(--mint);height:100%;border-radius:6px}
 #sections i{background:var(--blue)}
-.table,#recent{max-height:365px;overflow:auto}
+.table,#recent{max-height:520px;overflow:auto}
+.table:has(#origins){max-height:none}
+.grid>:has(#recent){grid-column:1/-1}
 table{border-spacing:0;width:100%;font-size:15px}
 th,td{text-align:right;padding:10px 4px;border-bottom:1px solid var(--line)}
 th:first-child,td:first-child{text-align:left}

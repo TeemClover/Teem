@@ -129,9 +129,8 @@
       once('m_play');
       if (ifr) return seek(start);
       ifr = d.createElement('iframe');
-      /* cc_load_policy=0: ในคลิปมีซับไทยอยู่แล้ว ซับอัตโนมัติของ YouTube จะขึ้นมาทับ คนดูยังกด CC เปิดเองได้ */
       ifr.id = 'filmPlayer';
-      ifr.src = `https://www.youtube-nocookie.com/embed/${id}?enablejsapi=1&origin=${encodeURIComponent(location.origin)}&autoplay=1&playsinline=1&rel=0&modestbranding=1&cc_load_policy=0${start ? '&start=' + start : ''}`;
+      ifr.src = `https://www.youtube-nocookie.com/embed/${id}?enablejsapi=1&origin=${encodeURIComponent(location.origin)}&autoplay=1&playsinline=1&rel=0&modestbranding=1${start ? '&start=' + start : ''}`;
       ifr.title = film.dataset.title;
       ifr.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
       ifr.allowFullscreen = true;

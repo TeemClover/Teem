@@ -492,9 +492,10 @@
     pauseAll();
     pFrame.textContent = '';
     const f = d.createElement('iframe');
-    f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1&cc_load_policy=0`;
+    f.src = `https://www.youtube-nocookie.com/embed/${id}?enablejsapi=1&origin=${encodeURIComponent(location.origin)}&autoplay=1&rel=0&playsinline=1`;
     f.title = title; f.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen'; f.allowFullscreen = true;
     f.referrerPolicy = 'strict-origin-when-cross-origin';
+    window.MyCloverClips?.listen(f); // turns YouTube's own captions off: the films carry their subtitles in the picture
     pFrame.append(f);
     pTitle.textContent = title; pYt.href = `https://www.youtube.com/watch?v=${id}`;
     dlg.classList.toggle('is-vertical', !!vertical);
