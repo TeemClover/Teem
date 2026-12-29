@@ -8,9 +8,9 @@
 .rbar__home{display:inline-flex;align-items:center;gap:7px;min-height:44px;text-decoration:none;font-size:15.5px;font-weight:600}
 .rbar__home svg{width:20px;height:20px}
 .rbar nav{display:flex;gap:6px}
-.rbar nav a{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:16px;line-height:1;text-decoration:none;background:rgba(255,255,255,.3);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:background .3s,color .3s}
+.rbar nav a{width:40px;height:40px;padding-top:.19em;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:16px;line-height:1;text-decoration:none;background:rgba(255,255,255,.3);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:background .3s,color .3s}
 .rbar nav a[aria-current]{background:var(--leaf);color:#fff}
-.is-night .rbar,.is-night .say{color:var(--cream)}
+.is-night .rbar,.say.is-night{color:var(--cream)}
 .is-night .rbar nav a:not([aria-current]){background:rgba(247,242,234,.16)}
 .rbar,.rbar a{transition:color .4s}
 
@@ -22,6 +22,10 @@
 .lay{position:absolute;inset:0;overflow:hidden;contain:paint;background:var(--bg,#0f2f23)}
 .lay+.lay{visibility:hidden}
 .lay__in{position:absolute;left:50%;top:calc(50% + var(--down,0svh));width:max(100%,56.25vh);width:max(100%,56.25lvh);aspect-ratio:9/16;translate:-50% -50%;overflow:visible;will-change:transform}
+/* ฉากที่มีสินค้า: ภาพกว้างเท่าจอพอดี ขอบบนของภาพ (--y0) คิดจากความสูงของข้อความ สินค้าจึงเริ่มใต้ข้อความเสมอไม่ว่าจอสูงเท่าไร
+   --pw = ความกว้างภาพต่อจอ · --b = ขอบล่างของสินค้าในภาพ · จอเตี้ยเลื่อนขึ้นให้เห็นครบ จอสูงมากเลื่อนลงให้เต็มจอ */
+.lay--fit{--h:calc(177.8vw*var(--pw,1));--y:max(min(var(--y0),100% - var(--b)*var(--h) - 8px),100% - var(--h) + 1px)}
+:where(.lay--fit) .lay__in{width:calc(100vw*var(--pw,1));left:calc(50% + var(--dx,0vw));top:calc(var(--y) + var(--h)/2)}
 /* ภาพที่เลื่อนลงแล้วด้านบนว่าง: ต่อด้วยเงาสะท้อนของตัวเอง (ใส่ --mirror เฉพาะฉากที่พื้นมีลาย) */
 .lay__in::before{content:'';position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:26%;background:var(--mirror,none) 50% 0/100% auto no-repeat;transform:scaleY(-1)}
 .lay::after{content:'';position:absolute;inset:0;pointer-events:none;background:var(--veil,none)}
@@ -35,23 +39,27 @@
 
 .say{position:absolute;z-index:3;left:var(--pad);right:var(--pad);top:calc(74px + var(--sat));opacity:0;transform:translateY(24px);transition:opacity .4s,transform .7s var(--ease);pointer-events:none}
 .say.on{opacity:1;transform:none}
+/* เงาหลังข้อความ: สูงเท่าข้อความของฉากนั้น ขึ้นและหายพร้อมข้อความ จึงอ่านได้แม้ของในคลิปลอยผ่าน และไม่ทำให้สินค้าซีด */
+.say::before{content:'';position:absolute;z-index:-1;left:calc(var(--pad)*-1);right:calc(var(--pad)*-1);top:calc(-74px - var(--sat));bottom:calc(var(--fade,34px)*-1);pointer-events:none;background:linear-gradient(180deg,rgb(var(--vc)/var(--va)) 0,rgb(var(--vc)/var(--va)) calc(100% - 150px),rgb(var(--vc)/calc(var(--va)*.8)) calc(100% - 78px),rgb(var(--vc)/calc(var(--va)*.34)) calc(100% - 30px),rgb(var(--vc)/0))}
 .say.on a,.say.on button{pointer-events:auto}
 .say h1,.say h2{font-weight:600;font-size:clamp(2.35rem,10.9vw,4.6rem);line-height:1.28;text-wrap:balance}
 .say h1 i,.say h2 i{display:block;font-style:normal;font-weight:400}
 .say em{font-style:normal;color:#1f7a33}
-.is-night .say em{color:var(--leaf-2)}
+.say.is-night em{color:var(--leaf-2)}
 .say p{margin-top:9px;font-size:18px;line-height:1.56;max-width:21em;text-wrap:pretty}
+/* ข้อความที่มีสินค้าอยู่ข้าง ๆ: ใช้ครึ่งซ้ายของจอ */
+.say p.half{max-width:52vw}
 /* มีวลีที่กำหนดไว้เองแล้ว (.nb) ไม่ต้องให้เบราว์เซอร์เฉลี่ยบรรทัด Safari เฉลี่ยแล้วตัดกลางวลี */
 .say p:has(.nb),.ans p:has(.nb),.plate:has(.nb){text-wrap:wrap!important}
 .say .badge{margin:0 0 12px;font-size:14.5px;letter-spacing:.1em;gap:9px}
 .say .badge span{font-weight:400;letter-spacing:0;font-size:15.5px}
-.say .more{display:inline-flex;align-items:center;gap:8px;min-height:46px;margin-top:12px;padding:6px 18px;border-radius:999px;font-weight:600;font-size:16px;background:rgba(255,255,255,.7);color:var(--ink);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.is-night .say .more{background:rgba(247,242,234,.16);color:var(--cream)}
+.say .more{display:inline-flex;align-items:center;gap:8px;min-height:46px;margin-top:12px;padding:6px 18px;border-radius:999px;font-weight:600;font-size:16px;background:rgba(255,255,255,.92);color:var(--ink);box-shadow:0 10px 24px -14px rgba(0,0,0,.4)}
+.say.is-night .more{background:rgba(247,242,234,.94)}
 .cue{position:absolute;z-index:4;left:0;right:0;bottom:calc(32px + var(--sab) + var(--gap));display:flex;flex-direction:column;align-items:center;gap:4px;font-size:15px;color:var(--cream);text-shadow:0 1px 14px rgba(0,0,0,.45);transition:opacity .3s;pointer-events:none}
 .cue svg{width:20px;height:20px;animation:nod 1.9s ease-in-out infinite}
 .dive:not([data-step="1"]) .cue{opacity:0}
 .dive .ai{z-index:3;left:var(--pad);right:var(--pad);text-align:center;bottom:calc(9px + var(--sab) + var(--gap));color:var(--cream);opacity:.72}
-.dive .dots{z-index:4;right:12px}
+.dive .dots{z-index:4;right:12px;top:50%}
 .dive .dots i{height:6px}
 .is-night .dots i{background:rgba(247,242,234,.34)}
 .dots i.on{height:24px!important;background:var(--leaf)!important}
@@ -170,7 +178,7 @@
 .foods .opt{min-height:52px;padding:8px 20px;border-radius:999px;font-size:17.5px}
 .foods .opt::after{display:none}
 .lamps{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:24px 0 16px}
-.lamps li{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:17px;color:rgba(247,242,234,.46);box-shadow:inset 0 0 0 1.5px rgba(247,242,234,.22);transition:background .45s,color .3s,box-shadow .45s,scale .5s var(--ease)}
+.lamps li{aspect-ratio:1;padding-top:.16em;border-radius:50%;display:grid;place-items:center;font-size:17px;color:rgba(247,242,234,.46);box-shadow:inset 0 0 0 1.5px rgba(247,242,234,.22);transition:background .45s,color .3s,box-shadow .45s,scale .5s var(--ease)}
 .lamps b{font-weight:600;line-height:1}
 .lamps .on{color:#12301f;background:radial-gradient(circle at 36% 30%,#f3ffe3,#b9ec8c 55%,#8fd66b);box-shadow:0 0 0 4px rgba(155,227,138,.16),0 0 30px rgba(155,227,138,.5);scale:1.04}
 .plate{font-size:18.5px;line-height:1.55;min-height:4.65em;text-wrap:pretty}
@@ -288,7 +296,7 @@ dialog.clip::backdrop{background:rgba(6,18,13,.88);-webkit-backdrop-filter:blur(
 .use__pic+*{position:relative}
 .steps{counter-reset:s}
 .steps li{counter-increment:s;display:grid;grid-template-columns:46px 1fr;gap:12px;align-items:center;min-height:72px;padding:14px 0;border-bottom:1px solid var(--line);font-size:18px;line-height:1.5}
-.steps li::before{content:counter(s);width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:18px;background:var(--forest);color:var(--cream)}
+.steps li::before{content:counter(s);width:40px;height:40px;padding-top:.15em;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:18px;background:var(--forest);color:var(--cream)}
 .steps--day li::before{content:attr(data-n);background:var(--leaf);color:#fff}
 .steps--day+.link{margin-top:10px}
 .steps b{display:block;font-weight:600}
@@ -299,7 +307,7 @@ dialog.clip::backdrop{background:rgba(6,18,13,.88);-webkit-backdrop-filter:blur(
 .four{position:relative;z-index:1;background:var(--forest);color:var(--cream);padding:58px 0 10px}
 .four .h2{margin-bottom:14px}
 .four a{display:grid;grid-template-columns:46px 1fr 24px;gap:14px;align-items:center;min-height:80px;padding:12px 0;text-decoration:none;border-bottom:1px solid var(--line-d)}
-.four a>b{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:20px;line-height:1;background:rgba(247,242,234,.12)}
+.four a>b{width:46px;height:46px;padding-top:.16em;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:20px;line-height:1;background:rgba(247,242,234,.12)}
 .four span{font-size:16px;line-height:1.5;color:var(--mute-d)}
 .four strong{display:block;font-weight:600;font-size:21px;line-height:1.35;color:var(--cream)}
 .four a::after{content:'';justify-self:center;width:9px;height:9px;border:solid var(--mute-d);border-width:2px 2px 0 0;rotate:45deg}
@@ -310,18 +318,22 @@ dialog.clip::backdrop{background:rgba(6,18,13,.88);-webkit-backdrop-filter:blur(
 .rbar nav a.is-seen:not([aria-current])::after{content:'';position:absolute;right:-1px;bottom:-1px;width:13px;height:13px;border-radius:50%;background:var(--leaf);box-shadow:0 0 0 2px rgba(255,255,255,.8)}
 
 /* ---------- ห้องถัดไป + สั่งซื้อ ---------- */
-.next{position:relative;z-index:1;display:block;height:min(150vw,82svh,680px);overflow:hidden;color:var(--ink);text-decoration:none;background:var(--sand);isolation:isolate}
-.next__m{position:absolute;left:50%;top:50%;width:max(100%,46svh);aspect-ratio:9/16;translate:-50% calc(-50% + var(--down,0%));z-index:-2}
-.next::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--veil)}
-.next__t{position:absolute;left:var(--pad);right:var(--pad);top:34px}
+.next{--cw:100vw;--ph:calc(var(--cw)*var(--pw,1)*1.7778);position:relative;z-index:1;display:grid;grid-template:auto auto auto/minmax(0,1fr);row-gap:14px;padding:34px var(--pad) 30px;overflow:hidden;color:var(--ink);text-decoration:none;background:linear-gradient(rgb(var(--vt)) 40%,rgb(var(--vb)) 60%);isolation:isolate}
+/* วิธีจัดเดียวกับการ์ด A B C D หน้าแรก: แถวกลางสูงเท่าสินค้าในภาพ ตัวหนังสือจึงไม่ทับสินค้า */
+.next::before{content:'';grid-area:var(--at,2/1/3/2);height:calc((var(--b) - var(--a))*var(--ph))}
+.next::after{content:'';position:absolute;z-index:-1;inset:auto 0 0;height:128px;background:linear-gradient(0deg,rgb(var(--vb)) 40%,rgb(var(--vb)/0))}
+.next__m.loop{position:absolute;overflow:visible;grid-area:var(--at,2/1/3/2);left:50%;top:50%;width:calc(var(--cw)*var(--pw,1));aspect-ratio:9/16;translate:calc(-50% + var(--dx,0%)) calc((var(--a) + var(--b))*-50%);z-index:-2}
+.next__t{grid-area:1/1;position:relative}
+.next__t::before{content:'';position:absolute;z-index:-1;inset:-34px calc(var(--pad)*-1) -34px;background:linear-gradient(180deg,rgb(var(--vt)) 0,rgb(var(--vt)/.62) 40%,rgb(var(--vt)/0))}
 .next__t small{display:block;font-size:15.5px;margin-bottom:12px}
-.next__t strong{display:block;font-weight:600;font-size:clamp(2.6rem,12.4vw,5rem);line-height:1.18;margin-top:16px}
-.next .go{position:absolute;left:var(--pad);right:var(--pad);bottom:28px}
+.next__t strong{display:block;font-weight:600;font-size:min(12.6vw,5rem);line-height:1.16;margin-top:16px}
+.next .go{grid-area:3/1;position:relative}
 .next--dark{color:var(--cream)}
 .next--dark .go{background:var(--cream);color:var(--ink)}.next--dark .go i{color:#fff}
-.next--b{--veil:linear-gradient(180deg,rgba(8,26,14,.86) 0,rgba(8,26,14,.5) 26%,rgba(8,26,14,0) 50%),linear-gradient(0deg,rgba(8,26,14,.7) 0,rgba(8,26,14,0) 30%);--down:9%}
-.next--c{--veil:linear-gradient(180deg,rgba(236,229,216,.86) 0,rgba(236,229,216,0) 42%),linear-gradient(0deg,rgba(217,207,191,.85) 0,rgba(217,207,191,0) 26%);--down:9%}
-.next--d{--veil:linear-gradient(180deg,rgba(252,248,242,.92) 0,rgba(252,248,242,.2) 40%,rgba(252,248,242,0) 52%),linear-gradient(0deg,rgba(243,235,225,.9) 0,rgba(243,235,225,0) 24%);--down:5%}
+.next--b{--vt:10 28 16;--vb:9 27 15;--a:.152;--b:.755;--c:18 48 28;--z:1.5;--edge:14%}
+.next--c{--vt:228 220 206;--vb:217 207 191;--a:.255;--b:.625;--c:226 216 200;--z:1.8}
+.next--d{--vt:250 246 240;--vb:240 231 221;--a:.09;--b:.785;--pw:.955;--dx:2.4%;--at:1/1/3/2;--c:246 240 232;--z:1.3}
+
 .buy{position:relative;z-index:1;background:#0c3526;color:var(--cream);padding:58px 0 60px}
 .buy .wrap{display:grid;gap:14px}
 .buy__pic{justify-self:center;width:min(70vw,300px);aspect-ratio:1;margin:-8px 0 4px;object-fit:contain;filter:drop-shadow(0 30px 34px rgba(0,0,0,.42))}
@@ -344,18 +356,26 @@ dialog.clip::backdrop{background:rgba(6,18,13,.88);-webkit-backdrop-filter:blur(
 /* มาจากแผนที่แบรนด์ Xircle: แถบทางกลับแทนแถบสั่งซื้อ */
 .routinex-brand .dock{display:none}
 
+/* จอเตี้ยมาก (iPhone SE ในแอป LINE) */
+@media (max-height:600px) and (max-width:599.98px){.say{top:calc(62px + var(--sat))}.say h1,.say h2{font-size:8.8vw}.say p{margin-top:5px;font-size:16.5px;line-height:1.5}.say .badge{margin-bottom:6px}.say .more{min-height:42px;margin-top:9px}}
+@media (min-width:600px) and (max-width:899.98px) and (min-height:500.02px){.say h1,.say h2{font-size:3.3rem}.say p{max-width:46vw}}
 @media (min-width:900px),(min-width:560px) and (max-height:500px) and (orientation:landscape){
   .lamps{grid-template-columns:repeat(7,74px);gap:14px}.lamps li{font-size:20px}
   .rbar{left:max(40px,calc(50vw - 560px));right:max(40px,calc(50vw - 560px));top:22px}
   .rbar nav a{width:42px;height:42px}
   /* ภาพเต็มครึ่งขวาจากขอบบนถึงขอบล่าง ขอบซ้ายละลายเข้ากับสีของฉาก --py = ส่วนของภาพที่อยู่กลางจอ */
   .lay__in{--w:max(min(50vw,900px),57vh);--h:calc(var(--w)*16/9);left:auto;right:0;top:clamp(100vh - var(--h),50vh - var(--py,.5)*var(--h),0px);translate:none;width:var(--w);height:var(--h);-webkit-mask-image:linear-gradient(90deg,transparent,#000 28%);mask-image:linear-gradient(90deg,transparent,#000 28%)}
-  .lay__in::before,.lay::after{display:none}
+  .lay__in::before,.lay::after,.say::before{display:none}
+  /* ฉากแรก: เห็นสินค้าครบทั้งชิ้นและคมถึงขอบ ไม่ให้ขอบที่ละลายไปกินซอง · C กับ D ใช้ส่วนต่อด้านซ้ายแทนการละลาย */
+  .lay--fit .lay__in{--w:max(min(var(--ws,50vw),900px),57vh);-webkit-mask-image:none;mask-image:none}
+  .lay--fit .lay__in>img,.lay--fit .lay__in>video,.next__m>img,.next__m>video{-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--edge,0%));mask-image:linear-gradient(90deg,transparent,#000 var(--edge,0%))}
+  .xt--c::after{--xi:url(/routinex/rx/media/ext-c-2.webp)}
   .rbar nav{padding:5px;border-radius:999px;background:rgba(255,253,249,.5);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
   .is-night .rbar nav{background:rgba(6,20,14,.46)}
   .rbar nav a:not([aria-current]),.is-night .rbar nav a:not([aria-current]){background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
   .rbar nav a:not([aria-current]):hover{background:rgba(255,255,255,.34)}
   .say .badge{margin-bottom:20px}
+  .say p.half{max-width:21em}
   .hud--move{position:static;display:flex;width:max-content;margin-top:18px}
   .dive .ai{right:auto;left:max(40px,calc(50vw - 560px));bottom:26px;text-align:left;color:var(--ink);opacity:.6}
   .dive__pin.is-night .ai{color:var(--cream)}
@@ -396,12 +416,11 @@ dialog.clip::backdrop{background:rgba(6,18,13,.88);-webkit-backdrop-filter:blur(
   .use:has(.use__pic) .wrap{width:auto;max-width:none;margin:0;padding:0}
   .use__pic{margin:0;border-radius:34px}
   .use__pic::after{display:none}
-  .next{height:620px;width:min(100% - 80px,1120px);margin:90px auto;border-radius:34px}
-  .next__m{left:auto;right:0;width:56%;translate:0 -50%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 15%);mask-image:linear-gradient(90deg,transparent,#000 15%)}
-  .next__t{left:52px;top:60px;right:50%}.next__t strong{margin-top:24px}
-  .next .go{left:52px;right:auto;bottom:56px;min-width:320px}
-  .next::before{background:none}
-  .next--b{background:#12301c}.next--c{background:#e4dbcb}.next--d{background:#f3ebe1}
+  .next{display:block;height:620px;width:min(100% - 80px,1120px);margin:90px auto;padding:0;border-radius:34px;background:rgb(var(--c))}
+  .next::before,.next::after,.next__t::before,.next__m::before{display:none}
+  .next__m.loop{left:auto;right:0;width:auto;height:calc(620px*var(--z));translate:0 calc((var(--a) + var(--b))*-50%)}
+  .next__t{position:absolute;left:52px;top:60px;right:50%}.next__t strong{margin-top:24px}
+  .next .go{position:absolute;left:52px;right:auto;bottom:56px;min-width:320px}
   .buy .wrap{grid-template-columns:5fr 6fr;align-items:center;column-gap:56px;max-width:1040px}
   /* หัวข้อซ้าย เนื้อหาขวา ให้จอกว้างอ่านจบในสายตาเดียว */
   .use--plain .wrap,.four .wrap{display:grid;grid-template-columns:5fr 6fr;column-gap:72px;align-items:start;max-width:1040px}
@@ -427,11 +446,16 @@ dialog.clip::backdrop{background:rgba(6,18,13,.88);-webkit-backdrop-filter:blur(
 @media (min-width:560px) and (max-height:500px) and (orientation:landscape){
   .rbar{left:var(--pad);right:var(--pad);top:8px}
   .rbar nav{padding:3px}.rbar nav a{width:36px;height:36px}
+  .lay--fit .lay__in{top:clamp(100vh - var(--h),50vh - var(--pl,var(--py,.5))*var(--h),0px)}
   .say{left:var(--pad);width:46vw;top:calc(50% + 16px - var(--gap)/2)}
   .say h1,.say h2{font-size:min(11.4svh,5.1vw)}
   .say p{font-size:15.5px;margin-top:6px}
   .say .badge{margin-bottom:6px}
   .say .more{min-height:40px;margin-top:9px;font-size:15px}
+  .pinx{gap:6px;padding:3px 11px 3px 3px;font-size:14.5px}.pinx b{width:25px;height:25px}
+  .pinx:last-of-type{left:28%}
+  .sides li{font-size:14px;padding:4px 11px}
+  .port__hit span{font-size:13.5px;padding:4px 11px}
   .hud{padding:9px 14px;border-radius:18px}
   .hud small{font-size:12.5px}
   .hud--move{margin-top:10px;gap:12px}.hud--move strong b{font-size:26px}.ring{width:54px;height:54px}
@@ -460,6 +484,12 @@ dialog.clip::backdrop{background:rgba(6,18,13,.88);-webkit-backdrop-filter:blur(
   .clip__b a{display:none}
   .clip__b .btn{--h:44px;min-width:58px;padding:4px 12px;font-size:0;background:rgba(10,29,21,.78)}
   .clip__b .btn::before{content:'ปิด';font-size:15.5px}
+}
+@media (min-width:560px) and (max-height:360px) and (orientation:landscape){
+  .say h1,.say h2{font-size:min(10.2svh,4.8vw)}
+  .say .more{min-height:36px;margin-top:7px}
+  .hud{padding:7px 13px}.hud--move{margin-top:7px}.ring{width:48px;height:48px}
+  .dive .ai{bottom:4px}
 }
 @media (min-width:560px) and (max-width:740px) and (max-height:500px) and (orientation:landscape){
   .vita__card{display:block}.vita__day{margin-top:4px;text-align:left}

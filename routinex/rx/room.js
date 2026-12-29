@@ -26,9 +26,10 @@
     const pin = $('.dive__pin', dive), says = $$('.say', dive), dots = $$('.dots i', dive);
     const ring = $('.port', dive), hit = $('.port__hit', dive), tag = hit && $('span', hit);
     const L = $$('.lay', dive).map((el) => ({ el, inn: $('.lay__in', el), v: $('video[data-layer]', el), night: el.classList.contains('is-night'), fx: +el.dataset.fx || .5, fy: +el.dataset.fy || .6, label: el.dataset.port || '' }));
-    const n = L.length, R0 = 42, FROM = .3, LEN = .56, HOLD = .4, ALL = n - 1 + HOLD;   // HOLD: ฉากสุดท้ายอยู่ต่ออีกนิดก่อนปล่อย
+    const n = L.length, R0 = 42, FROM = .34, LEN = .46, HOLD = .4, ALL = n - 1 + HOLD;   // HOLD: ฉากสุดท้ายอยู่ต่ออีกนิดก่อนปล่อย
     let vw = 1, vh = 1, raf = 0, started = false, playing = '', beat = -1;
 
+    const far = (l, [a, b, c, e]) => Math.max(...[[a, b], [c, b], [a, e], [c, e]].map(([x, y]) => Math.hypot(x - l.x, y - l.y)));
     /* จุดกลางของช่อง คิดจากตำแหน่งจริงของภาพบนจอ */
     function measure() {
       vw = pin.clientWidth; vh = pin.clientHeight;
@@ -38,8 +39,16 @@
         const r = l.inn.getBoundingClientRect(); l.inn.style.transform = keep;
         l.x0 = r.left - p.left; l.y0 = r.top - p.top; l.W = r.width; l.H = r.height;
         l.x = Math.min(vw - 60, Math.max(60, l.x0 + l.fx * r.width)); l.y = Math.min(vh - 120, l.y0 + l.fy * r.height);
-        l.R = Math.max(...[[0, 0], [vw, 0], [0, vh], [vw, vh]].map(([a, b]) => Math.hypot(a - l.x, b - l.y))) + 4;
+        l.R = far(l, [0, 0, vw, vh]) + 4;
       }
+      /* ข้อความของฉากถัดไปขึ้นเมื่อวงกลมคลุมที่ของมันครบแล้วเท่านั้น จึงไม่มีช่วงที่ตัวหนังสือลอยอยู่บนภาพของฉากเก่า */
+      const box = (e) => { const r = e.getBoundingClientRect(); return [r.left - p.left, r.top - p.top - 8, r.right - p.left, r.bottom - p.top + 8]; };
+      const bar = $('.rbar', pin), top = bar && box(bar);
+      L.forEach((l, i) => {
+        const nxt = L[i + 1]; if (!nxt) return;
+        nxt.say = Math.max(...[says[i + 1], ...$$('.hud', says[i + 1])].map((e) => far(l, box(e))));
+        nxt.top = top ? far(l, top) : 0;
+      });
     }
 
     function videos(list) {
@@ -72,6 +81,7 @@
       const k = Math.min(n - 1, Math.floor(t + 1e-4)), last = k === n - 1, f = last ? 0 : t - k;
       const q = last ? 0 : clamp((f - FROM) / LEN);
       const cur = L[k], nxt = L[k + 1];
+      let rad = 0;
 
       L.forEach((l, i) => show(l, (i === k && q < 1) || (i === k + 1 && !last)));
       const rest = 1 + .045 * clamp(f / FROM);
@@ -81,10 +91,10 @@
         if (ring) ring.style.opacity = 0;
       } else {
         cur.el.style.clipPath = 'none';
-        move(cur, rest * Math.pow(2.1, q), cur.x, cur.y);
+        move(cur, rest * Math.pow(2.1, Math.pow(q, 1.4)), cur.x, cur.y);
         if (nxt) {
           const pop = k === 0 ? 1 : clamp(f / .1);
-          const rad = R0 * (.2 + .8 * pop) * Math.pow(cur.R / R0, q);
+          rad = R0 * (.2 + .8 * pop) * Math.pow(cur.R / R0, q);
           const { x, y } = cur, { x0, y0, W, H } = nxt;
           /* โลกข้างในเริ่มเล็ก แล้วโตพอให้เต็มช่องเสมอ */
           const need = Math.max(Math.min(rad, x) / (x - x0), Math.min(rad, vw - x) / (x0 + W - x), Math.min(rad, y) / (y - y0), Math.min(rad, vh - y) / (y0 + H - y));
@@ -100,19 +110,21 @@
         if (hit.hidden === on) hit.hidden = !on;
         if (on && hit._k !== k) { hit._k = k; hit.style.left = cur.x + 'px'; hit.style.top = cur.y + 'px'; tag.textContent = cur.label; hit.setAttribute('aria-label', cur.label); }
       }
-      const at = f < FROM + .1 ? k : f > .7 ? k + 1 : -1;
+      const full = (r) => q >= 1 || (calm.matches ? q > .8 : rad >= r);
+      const at = nxt && full(nxt.say) ? k + 1 : q < .12 ? k : -1;
       if (at !== beat) {
         beat = at;
         says.forEach((s, i) => { s.classList.toggle('on', i === at); s.inert = i !== at; });
         if (at >= 0) { L[at].el.classList.add('is-at'); count(L[at].el); count(says[at]); dive.dataset.step = at + 1; dots.forEach((x, i) => x.classList.toggle('on', i === at)); if (at) once('m_d' + (at + 1)); }
       }
-      const night = (nxt && f > FROM + LEN * .72 ? nxt : cur).night;
+      const night = (nxt && full(nxt.top) ? nxt : cur).night;
       if (pin._n !== night) { pin._n = night; pin.classList.toggle('is-night', night); }
       videos(last ? [k] : q >= 1 ? [k + 1] : [k, k + 1]);
     }
     const ask = () => { raf ||= requestAnimationFrame(draw); };
     w.addEventListener('scroll', ask, { passive: true });
     let vwas = 0;
+    d.fonts?.ready.then(() => { measure(); ask(); });   // ฟอนต์มาแล้วข้อความสูงไม่เท่าเดิม
     const re = () => { if (innerWidth === vwas && Math.abs(pin.clientHeight - vh) < 2) return ask(); vwas = innerWidth; measure(); L.forEach((l) => { l._m = null; }); if (hit) hit._k = null; ask(); };
     w.addEventListener('resize', re);
     d.addEventListener('visibilitychange', () => { playing = '-'; ask(); });
