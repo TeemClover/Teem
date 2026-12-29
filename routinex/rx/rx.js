@@ -20,8 +20,11 @@
     rise.forEach((el) => io.observe(el));
   } else rise.forEach((el) => el.classList.add('in'));
 
+  /* ต้องตรงกับ @media ของหน้าแบบจอกว้างใน rx.css และ room.css (จอกว้าง หรือมือถือแนวนอน) */
+  const WIDE = '(min-width: 900px), (min-width: 560px) and (max-height: 500px) and (orientation: landscape)';
+
   /* ----- คลิปวนเงียบ: โหลดเมื่อใกล้ถึง เล่นเฉพาะตอนอยู่บนจอ ----- */
-  const wide = matchMedia('(min-width: 900px)');
+  const wide = matchMedia(WIDE);
   const loops = $$('video[data-loop]').filter((v) => !(wide.matches && 'tall' in v.dataset)).map((v) => ({ v, near: false, seen: false }));
   const allow = () => !calm.matches && !slim;
   function runLoops() {
@@ -126,8 +129,9 @@
       once('m_play');
       if (ifr) return seek(start);
       ifr = d.createElement('iframe');
+      /* cc_load_policy=0: ในคลิปมีซับไทยอยู่แล้ว ซับอัตโนมัติของ YouTube จะขึ้นมาทับ คนดูยังกด CC เปิดเองได้ */
       ifr.id = 'filmPlayer';
-      ifr.src = `https://www.youtube-nocookie.com/embed/${id}?enablejsapi=1&origin=${encodeURIComponent(location.origin)}&autoplay=1&playsinline=1&rel=0&modestbranding=1${start ? '&start=' + start : ''}`;
+      ifr.src = `https://www.youtube-nocookie.com/embed/${id}?enablejsapi=1&origin=${encodeURIComponent(location.origin)}&autoplay=1&playsinline=1&rel=0&modestbranding=1&cc_load_policy=0${start ? '&start=' + start : ''}`;
       ifr.title = film.dataset.title;
       ifr.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
       ifr.allowFullscreen = true;
@@ -164,17 +168,17 @@
 
   /* ----- ฉากที่เลื่อนแล้วเปลี่ยนขั้น ----- */
   const scenes = $$('[data-scene]'), stack = $$('.room'), readEl = $('.read');
-  const flat = matchMedia('(min-width: 900px)');
+  const flat = matchMedia(WIDE);
   {
     let raf;
     const run = () => {
       raf = null;
       readEl?.style.setProperty('--read', clamp(scrollY / Math.max(1, root.scrollHeight - innerHeight)).toFixed(3));
-      /* การ์ดใบถัดไปทับขึ้นมาเท่าไร ใบล่างมืดลงเท่านั้น */
-      if (!flat.matches) stack.forEach((el, i) => {
+      /* การ์ดใบถัดไปทับขึ้นมาเท่าไร ใบล่างมืดลงเท่านั้น (จอกว้างไม่ซ้อนกัน จึงเป็น 0) */
+      stack.forEach((el, i) => {
         const next = stack[i + 1];
         if (!next) return;
-        const cover = clamp(1 - (next.getBoundingClientRect().top - el.getBoundingClientRect().top) / el.offsetHeight);
+        const cover = flat.matches ? 0 : clamp(1 - (next.getBoundingClientRect().top - el.getBoundingClientRect().top) / el.offsetHeight);
         if (el._c !== cover) { el._c = cover; el.style.setProperty('--cover', cover.toFixed(3)); }
       });
       for (const s of scenes) {

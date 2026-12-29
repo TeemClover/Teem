@@ -25,7 +25,8 @@ a{color:inherit;-webkit-tap-highlight-color:transparent}
 h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0;padding:0}
 ul,ol{list-style:none}
 :focus-visible{outline:3px solid var(--leaf-2);outline-offset:3px;border-radius:8px}
-.nb{white-space:nowrap}
+/* inline-block: Safari ไม่ยอมขึ้นบรรทัดก่อนข้อความ nowrap ถ้าเป็น inline ธรรมดา */
+.nb{display:inline-block;white-space:nowrap}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .skip{position:fixed;left:12px;top:-80px;z-index:99;background:var(--cream);color:var(--ink);padding:12px 18px;border-radius:12px}
 .skip:focus{top:12px}
@@ -33,7 +34,7 @@ video::-webkit-media-controls-start-playback-button{display:none!important;-webk
 
 /* ---------- ของใช้ร่วม ---------- */
 .wrap{width:min(100% - var(--pad)*2,1120px);margin-inline:auto}
-.h2{font-weight:600;font-size:clamp(2.2rem,9.6vw,4rem);line-height:1.3;text-wrap:balance}
+.h2{font-weight:600;font-size:clamp(2.2rem,9.6vw,4rem);line-height:1.33;text-wrap:balance}
 .h2 i{display:block;font-style:normal;font-weight:400;color:#2a8a3b}
 .on-dark .h2 i{color:var(--leaf-2)}
 .lead{font-size:clamp(1.06rem,4.5vw,1.3rem);line-height:1.62;color:var(--mute);text-wrap:pretty}
@@ -212,6 +213,8 @@ video::-webkit-media-controls-start-playback-button{display:none!important;-webk
 .room h3{font-weight:600;font-size:clamp(3rem,14vw,5.4rem);line-height:1.16;margin-top:20px}
 .room__bot{position:absolute;left:var(--pad);right:var(--pad);bottom:34px;display:grid;gap:13px}
 .room__bot>p{font-size:18.5px;line-height:1.5;text-wrap:pretty}
+/* มีวลีที่กำหนดไว้เองแล้ว (.nb) ไม่ต้องให้เบราว์เซอร์เฉลี่ยบรรทัด Safari เฉลี่ยแล้วตัดกลางวลี */
+.lead:has(.nb),.room__bot>p:has(.nb){text-wrap:wrap}
 .facts{display:flex;flex-wrap:wrap;gap:8px}
 .facts li{padding:7px 13px;border-radius:13px;font-size:15px;line-height:1.4;background:rgba(255,255,255,.66);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .facts b{font-weight:600}
@@ -314,7 +317,7 @@ dialog.sheet[open]{animation:sheet .45s var(--ease)}
 .sheet .fine a{color:#1f7a33;font-weight:600}
 
 /* ---------- จอกว้าง ---------- */
-@media (min-width:900px){
+@media (min-width:900px),(min-width:560px) and (max-height:500px) and (orientation:landscape){
   :root{--pad:40px}
   body{font-size:18px}
   .film{height:min(100svh,900px);display:grid}
@@ -377,6 +380,41 @@ dialog.sheet[open]{animation:sheet .45s var(--ease)}
   .room h3{font-size:clamp(2.6rem,12vw,4rem)}
   .room__bot{gap:10px;bottom:32px}
   .room__bot>p{font-size:17px}
+}
+/* มือถือแนวนอน: ใช้หน้าแบบจอกว้าง (ตัวหนังสือซ้าย ภาพขวา) แล้วย่อให้พอดีจอเตี้ย */
+@media (min-width:560px) and (max-height:500px) and (orientation:landscape){
+  :root{--pad:max(28px,calc(env(safe-area-inset-left,0px) + 8px))}
+  .h2{font-size:min(2.5rem,5.6vw)}
+  .lead{font-size:16.5px}
+  .film{height:100vh;height:100svh;min-height:0}
+  .film__bg{right:var(--pad);width:46svh;height:80svh;border-radius:20px}
+  .film__bar{left:var(--pad);right:var(--pad);top:10px}
+  .film__txt{left:var(--pad);width:min(560px,62vw);top:calc(50% + 18px)}
+  .film__who{font-size:14px}
+  .film h1{font-size:min(11.4svh,5.3vw);line-height:1.3;margin:2px 0 4px}
+  .film__say{font-size:15.5px;margin-bottom:10px}
+  .play{min-height:58px;padding:6px 26px 6px 6px}
+  .play__ic{width:46px;height:46px}
+  .play b{font-size:17.5px}.play small{font-size:13px}
+  .film__skip{min-height:38px;margin-top:4px;font-size:15px}
+  .film.is-done .film__on{padding:44px var(--pad) 10px}
+  .film__end{gap:8px}.film__end h2{font-size:min(9svh,4.4vw)}.film__end p{font-size:15px;margin-bottom:2px}.film__end .btn{--h:46px}
+  .scene__txt{left:var(--pad);top:24%;width:44vw}
+  .scene__txt h2{font-size:min(14svh,6.2vw)}
+  .scene__txt p{font-size:15.5px}
+  .when{left:var(--pad);width:44vw;bottom:calc(18px + var(--gap,0px))}
+  .when li{padding:8px 12px}.when b{font-size:15.5px}.when span{font-size:14px}
+  .dock{right:var(--pad);bottom:10px;width:244px;padding:5px;gap:4px}
+  .dock .btn{--h:42px;font-size:16.5px;padding:4px 10px}.dock .btn--ghost{font-size:15.5px}
+  .now{right:var(--pad);width:340px}
+  .brief,.faq{padding:56px 0}
+  .nums{column-gap:36px}
+  .abcd__stack{width:min(100% - var(--pad)*2,1120px);gap:14px;padding-bottom:56px}
+  .room{height:560px}
+  .room h3{font-size:2.6rem}
+  .room__top{left:22px;top:22px}.room__bot{left:22px;right:22px;bottom:40px}
+  .faq .wrap{column-gap:36px}
+  .order__in{width:min(100% - var(--pad)*2,1120px);gap:36px;padding:48px 0}
 }
 @media (max-width:359px){.num{grid-template-columns:74px 1fr}.num>b{font-size:68px}.dock .btn--ghost{font-size:16px}}
 @media (prefers-reduced-motion:reduce){
