@@ -20,7 +20,7 @@ Taken from the official site www.xircle.health on 2026-11-24. The owner's earlie
 | File | Source | Processing |
 | --- | --- | --- |
 | `band-onyx.webp`, `band-sand.webp`, `band-black-navy.webp`, `band-silver.webp` | `https://www.xircle.health/assets/band-{onyx,sand,black-navy,silver}.png` (302×373, transparent) | 2× Lanczos resize, light unsharp mask, WebP with alpha |
-| `band-mesh.webp` | `https://www.xircle.health/assets/band-hero-shot.png` | Cropped to the product, resized to 1100 px high, WebP with alpha |
+| `band-mesh.webp` (not used since 29 Dec 2026: metal strap) | `https://www.xircle.health/assets/band-hero-shot.png` | Cropped to the product, resized to 1100 px high, WebP with alpha |
 | `scale-flatlay.webp` | `https://www.xircle.health/assets/eco-scale.png` | WebP |
 | `scale-top.webp` | Company Drive product folder, `XIRCLE_Scale 02` (kit copy `sources/product/xircle-scale-02.jpg`) | White background removed by flood fill from the four corners, cropped, resized to 1000 px wide, WebP with alpha |
 
@@ -32,7 +32,7 @@ Both were made on 2026-11-24 at the owner's request, from real product photos, a
 
 | File | How it was made | Processing |
 | --- | --- | --- |
-| `band-seq/f000.webp` … `f073.webp` | Higgsfield, model Seedance 2.5, job `a2fef204-55ad-4f89-8494-9bdf9e91c769`: 5 s, 1080p, no audio, 80 credits. Reference frame: the official `band-hero-shot.png` placed on the page's night background. Brief: keep the product identical, slow 25° orbit, one pass of light over the mesh strap, then warm dawn light. | Frames 47–120 of 121 only. The first 47 frames are left out because the model drew a glowing blue edge on the module that the real product does not have. Cropped to the centre 1080×1080, resized to 720×720, WebP q56 (1.8 MB for 74 frames). |
+| `band-seq/f000.webp` … `f073.webp` (not used since 29 Dec 2026: metal strap) | Higgsfield, model Seedance 2.5, job `a2fef204-55ad-4f89-8494-9bdf9e91c769`: 5 s, 1080p, no audio, 80 credits. Reference frame: the official `band-hero-shot.png` placed on the page's night background. Brief: keep the product identical, slow 25° orbit, one pass of light over the mesh strap, then warm dawn light. | Frames 47–120 of 121 only. The first 47 frames are left out because the model drew a glowing blue edge on the module that the real product does not have. Cropped to the centre 1080×1080, resized to 720×720, WebP q56 (1.8 MB for 74 frames). |
 | `scale-hud.webp` | ChatGPT image generation with the real product photo (`XIRCLE_Scale 02`) as reference: top-down, two bare feet on the scale, dark slate floor, no text. | Centre-cropped to 16:9, 1600×900, WebP q80. The generated centre button shows the X mark without the small "XIRCLE" wordmark of the real one. |
 
 Second batch, same day, asked for by the owner with a brief to make the motion more imaginative:
@@ -88,3 +88,19 @@ The light that passes over the Band in the night scene is a CSS gradient masked 
 **Wear and charging line.** The 24/7 card in the Band chapter says "ใส่ได้ 24/7 · ชาร์จสัปดาห์ละครั้ง โดยไม่ต้องถอดจากข้อมือ". The wording was given by the owner on 24 Nov 2026. What the official site says, read the same day: the home page has "แบตเตอรี่ 10 วัน · ชาร์จครั้งเดียวใช้ได้ทั้งสัปดาห์ ไม่ต้องถอดบ่อย", the Band page has "ใส่ได้ทั้งวันทั้งคืน", wireless charging and a charging case with its own 210 mAh battery, and the support page has "ชาร์จ Band ด้วยแท่นชาร์จไร้สาย". None of those pages says in so many words that the Band charges while it is on the wrist, so that part rests on the owner's word.
 
 Still left out on purpose: a **battery-day figure**. The official home page says 10 days, the Band page says up to 15 days and its spec list says about 15 days in normal use. A test keeps a day figure off the page until the owner confirms which one to print.
+
+Seventh release, 29 Dec 2026. The media team delivered the "RoutineX Graphic Update" set (21 pictures without text, 21 layout examples). The files below come from it. Clips were made from those pictures with Higgsfield (Seedance 2.6, 720p, no audio, same picture as first and last frame), then trimmed, scaled and encoded with ffmpeg; every cover is the first frame of its own clip. In the stills the band, the scale display and the packs are the team's own pixels: wherever a tool had redrawn them, the original was pasted back. The clips are AI motion made from those stills, so what moves in them is generated.
+
+| File | Source | Notes |
+|---|---|---|
+| `day-07-1`, `day-12-1`, `day-18-1`, `day-22-1` (`.mp4`, `.webp`) | Picture 12 (four time cards), one card each | 4 s, 600×800; stills cleaned and extended to full frames first. Clip jobs `0b77b2ad…`, `216ca83e…`, `d4ad16a0…`, `6cf88573…` |
+| `hl-band-w-1` | Picture 10 (hands around a knee) | Loop, 1280×720. Job `3015ce40…`. Narrow screens use `/routinex/rx/media/c2-1` |
+| `hl-scale-w-1.webp`, `hl-scale-t-1.webp` | Picture 9 (feet on the Xircle Scale) | Stills. The tall one is extended; its display is pasted from the original |
+| `hl-food-w-1` | Picture 8 (Thai meal from above) | Loop, 1280×720. Job `3bd0472b…`. Narrow screens use `/routinex/rx/media/c-1` |
+| `hl-sleep-w-1` | Picture 7 (sleeping, band on the wrist) | Loop, 1280×720. Job `5f472dfe…`. Narrow screens use `/routinex/rx/media/c3-1` |
+| `hl-week-w-1`, `hl-week-t-1` | Picture 6 (weekly planner) | Loops, 1280×720 and 720×1280. Jobs `0a68524e…`, `c4a2b954…` |
+| `band-turn/w00.webp` … `w48.webp`, `band-turn/m00.webp` … `m32.webp` | Official 3D renders of the black fabric Band, front and back (`xircle-band-nylon-black`, `-back`) | The turn between the two renders is generated: Higgsfield Seedance 2.5, 4 s, 1440×1440, no audio, draft `9706ad9b…` (12 credits) and final `4ce2563f…` (64 credits). 97 frames resampled to 49 at 900 px (wide) and 33 at 640 px (narrow), background removed. The page labels the scene ภาพจำลอง |
+| `band-front-1.webp` | First frame of the same turn | Still for the first view, reduced motion and no script |
+| `order-band-1.webp` | Picture 20 (four real bands on stands) | Unchanged photograph, re-encoded only |
+
+People in pictures 6, 7, 10 and 12 come from the media team's files; ask the team before using them anywhere else. The files of earlier releases (`film-live`, `band-montage`, `scale-ripple`, `food-scan`, `sleep-night`, `habit-week`) are no longer loaded by the page and stay in this folder so the old hero and cards can be brought back.

@@ -3,7 +3,8 @@
      <script defer src="/share/ref.js"></script>
      <script defer src="/share/carry.js" data-page="xircle"></script>
    รหัสผู้แนะนำมาจาก ?ref= ในลิงก์ หรือรหัสล่าสุดที่จำไว้จากหน้า /share ถ้าไม่มีเลยใช้ CLOVERX
-   ปุ่มเปิดหน้าสั่งซื้อในแท็บใหม่ และบันทึกสถิติไปที่ /share/stat */
+   ปุ่มเปิดหน้าสั่งซื้อในแท็บใหม่ และบันทึกสถิติไปที่ /share/stat
+   ปุ่มสั่งซื้อในหน้าเองใส่ data-carry="buy" แล้วใช้รหัสกับสถิติชุดเดียวกัน */
 (function () {
   'use strict';
   var S = window.MyCloverShare;
@@ -48,7 +49,6 @@
 
   var link = shadow.querySelector('a');
   var label = shadow.querySelector('span');
-  link.href = S.buyUrl(ref);
   function text() {
     var en = /^en/i.test(document.documentElement.lang || '');
     label.textContent = en ? 'Order' : 'สั่งซื้อ';
@@ -57,13 +57,22 @@
   text();
   if (window.MutationObserver) new MutationObserver(text).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 
-  link.addEventListener('click', function () {
-    /* ถ้ามีคนเปิดลิงก์แชร์อื่นในแท็บอื่นระหว่างนี้ ใช้รหัสล่าสุด */
-    var now = urlRef;
-    if (!now) { try { now = S.clean(localStorage.getItem(KEY)); } catch (e) {} }
-    link.href = S.buyUrl(now);
-    S.track('click', page, 'buy', now);
-  });
+  /* ถ้ามีคนเปิดลิงก์แชร์อื่นในแท็บอื่นระหว่างนี้ ใช้รหัสล่าสุด */
+  function latest() {
+    if (urlRef) return urlRef;
+    try { return S.clean(localStorage.getItem(KEY)); } catch (e) { return ''; }
+  }
+  function order(a) {
+    a.href = S.buyUrl(ref);
+    a.addEventListener('click', function () {
+      var now = latest();
+      a.href = S.buyUrl(now);
+      S.track('click', page, 'buy', now);
+    });
+  }
+  order(link);
+  /* ปุ่มสั่งซื้อที่หน้าเว็บวางไว้เอง <a data-carry="buy"> ใช้รหัสและสถิติชุดเดียวกับปุ่มลอย */
+  Array.prototype.forEach.call(document.querySelectorAll('a[data-carry="buy"]'), order);
 
   document.body.appendChild(host);
   setTimeout(function () { link.classList.add('on'); }, 900);

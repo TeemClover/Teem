@@ -1737,9 +1737,22 @@
           "value": "public, max-age=2592000"
         }
       ]
+    },
+    {
+      "source": "/routinex/rx/media/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000"
+        }
+      ]
     }
   ],
   "rewrites": [
+    {
+      "source": "/routinex/v1/:room(absorb|build)/assets/:file*",
+      "destination": "/routinex/:room/assets/:file*"
+    },
     {
       "source": "/mcp",
       "destination": "/api/xvisor-mcp?p=mcp"

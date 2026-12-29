@@ -1,11 +1,12 @@
-import {pages} from '../../share/room-map.js';
+import {goals,nameOf,pages,sources} from '../../share/room-map.js';
 
 export const n = v => v.toLocaleString('th-TH');
 export const pct = (part,all) => all ? n(Math.round(part*1000/all)/10)+'%' : '—';
-export function label(page,code) {
-  const {sections,actions} = pages[page];
-  return (code.startsWith('s_') ? sections[code.slice(2)] : actions[code])?.[1] || 'รายการเดิม';
-}
+export const time = s => s ? (s >= 60 ? n(Math.floor(s/60))+' นาที'+(s%60 ? ' '+s%60+' วิ' : '') : n(s)+' วินาที') : '—';
+export const label = (page,code) => nameOf(page,code) || 'รายการเดิม';
+export const from = code => sources[code] || 'ไม่ทราบ';
+/** น้อยกว่านี้ยังสรุปไม่ได้ ตัวเลขแกว่งตามคนไม่กี่คน */
+export const ENOUGH = 30;
 
 export function summarize(data,page) {
   const own = row => row.page === page;
@@ -16,31 +17,51 @@ export function summarize(data,page) {
   const avg = depths.reduce((v,r)=>v+r.depth*r.views,0)/(views || 1);
   const steps = [0,25,50,75,90,100].map(at=>({at,views:reach(at)}));
   const events = data.events.filter(own);
-  const sections = Object.keys(pages[page].sections).map(key=>{
-    const code = 's_'+key;
-    return {code,views:events.find(e=>e.code===code)?.views || 0};
+  const seen = code => events.find(e=>e.code===code)?.views || 0;
+  // หัวข้อของหน้ารุ่นก่อนยังโชว์ ถ้าช่วงที่เลือกมีข้อมูลเดิมอยู่
+  const sections = [...Object.keys(pages[page].sections).map(key=>'s_'+key),
+    ...Object.keys(pages[page].old).filter(c=>c.startsWith('s_') && seen(c))].map(code=>({code,views:seen(code)}));
+  const actions = events.filter(e=>!/^[sm]_/.test(e.code)).sort((a,b)=>b.hits-a.hits);
+
+  const none = {views:0,bottom:0,buy:0,ask:0,goal:0,secs:null};
+  const total = cur => (data.totals || []).find(r=>own(r) && r.cur===cur) || none;
+  const now = total(true), before = total(false);
+  const funnel = [['เปิดหน้า',null,''],...pages[page].funnel]
+    .map(([title,code,hint])=>({title,code,hint,views:code===null?views:code==='goal'?now.goal:seen(code)}));
+  // ขั้นที่คนหายมากที่สุด เทียบกับขั้นก่อนหน้า ขั้นสุดท้ายคือการตัดสินใจซื้อซึ่งต่ำเป็นปกติ จึงดูแยก
+  let drop = null;
+  funnel.forEach((step,i)=>{
+    if (!i || step.code==='goal' || funnel[i-1].views<ENOUGH) return;
+    const rate = (funnel[i-1].views-step.views)/funnel[i-1].views;
+    if (rate>0 && (!drop || rate>drop.rate)) drop = {i,rate,from:funnel[i-1],to:step};
   });
-  const actions = events.filter(e=>!e.code.startsWith('s_')).sort((a,b)=>b.hits-a.hits);
-  return {views,clicked,avg,steps,sections,actions,recent:data.recent.filter(own),bottom:reach(100)};
+  const clip = pages[page].clip?.map(key=>({code:'m_'+key,views:seen('m_'+key)}));
+  const parts = pages[page].clip && Object.keys(pages[page].marks).filter(k=>/^c\d$/.test(k)).map(k=>({code:'m_'+k,views:seen('m_'+k)}));
+  const origins = (data.origins || []).filter(own).sort((a,b)=>b.views-a.views);
+  return {views,clicked,avg,steps,sections,actions,recent:data.recent.filter(own),bottom:reach(100),now,before,funnel,drop,clip,parts,origins};
 }
 
 // Local preview only. No writes, requests, identifiers or server data.
 export function example(days) {
-  const data = {depths:[],events:[],recent:[]};
+  const data = {depths:[],events:[],recent:[],totals:[],origins:[]};
+  const places = Object.keys(sources), buys = new Set(goals.buy), asks = new Set(goals.ask);
   Object.entries(pages).forEach(([page,config],i)=>{
-    const codes = Object.keys(config.sections).map(s=>'s_'+s);
+    const codes = Object.keys(config.sections).map(s=>'s_'+s), marks = Object.keys(config.marks).map(m=>'m_'+m);
     const actions = [
-      ['quick','box','quickbuy','card1','start','coach','clip','buy'],
-      ['read','water','item1','dformula','faq1','buy','build'],
-      ['read','protein','dhmb','dcycle','buy','control'],
-      ['demo','ep4','dorder','dapp','daily'],['item1','domega','dasta','buy','absorb'],
-      ['begin','day7','clip7','xircle','pack'],['food','move','sleep','ep4','kitapp','apple','playstore']
+      ['play','buydock','in0','q1','askdock','ask2','five','buyend'],
+      ['look','pick2','cut','dformula','q1','buydock','next'],
+      ['look','pick3','dhmb','dcycle','buydock','ask1','next'],
+      ['look','pick1','dorder','dapp','next'],['look','vita','dlabel','tovita','buyend'],
+      ['begin','day7','clip7','xircle','pack'],['deckfood','food','sleep','ep4','kitapp','apple','buyhero'],
+      ['pick1','clip','next','showroutinex','more','buyclip'],
     ][i];
-    const count = [168,52,41,39,32,64,111][i]*Math.ceil(days/4);
-    const totals = new Map();
+    const count = [168,52,41,39,32,64,111,96][i]*Math.ceil(days/4);
+    const totals = new Map(), origins = new Map();
+    const sum = {page,cur:true,views:count,bottom:0,buy:0,ask:0,goal:0,secs:74+i*9};
     for(let v=0;v<count;v++){
       const depth = Math.min(100,((v*43+i*17)%113));
       const trail = codes.map((code,j)=>[code,Math.round(100*j/codes.length)]).filter(([,at])=>at<=depth);
+      marks.forEach((code,j)=>{if((v*5+i)%(marks.length+4)>j+2)trail.push([code,Math.min(depth,2)]);});
       const clicked = v%3!==0;
       if(clicked) trail.push([actions[(v*7+Math.floor(v/3))%actions.length],depth]);
       if(clicked && v%5===0) trail.push([actions[0],depth]);
@@ -52,10 +73,22 @@ export function example(days) {
         unique.add(code);
         totals.set(code,row);
       }
+      const buy = [...unique].some(c=>buys.has(c)), ask = [...unique].some(c=>asks.has(c));
+      if(depth===100) sum.bottom++;
+      if(buy) sum.buy++;
+      if(ask) sum.ask++;
+      if(buy || ask) sum.goal++;
+      const source = places[(v*v+i)%7===0?0:(v+i)%places.length];
+      const o = origins.get(source) || {page,source,views:0,goal:0};
+      o.views++;
+      if(buy || ask) o.goal++;
+      origins.set(source,o);
       data.depths.push({page,depth,views:1,clicks:Number(clicked)});
-      if(v<20) data.recent.push({page,stamp:'ตัวอย่าง '+(v+1),depth,trail:trail.map(pair=>pair.join(':'))});
+      if(v<20) data.recent.push({page,stamp:'ตัวอย่าง '+(v+1),depth,secs:12+(v*29)%240,source,trail:trail.map(pair=>pair.join(':'))});
     }
     data.events.push(...totals.values());
+    data.origins.push(...origins.values());
+    data.totals.push(sum,{...sum,cur:false,views:Math.round(count*0.86),bottom:Math.round(sum.bottom*0.7),buy:Math.round(sum.buy*0.72),ask:Math.round(sum.ask*0.9),goal:Math.round(sum.goal*0.75),secs:sum.secs-11});
   });
   return data;
 }

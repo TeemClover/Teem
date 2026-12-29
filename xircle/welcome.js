@@ -24,7 +24,8 @@
   let lang = 'th'; // 'en' while the English dictionary is applied (see the language block at the end)
 
   /* ── small helpers ── */
-  const arm = v => { if (!v.getAttribute('src') && v.dataset.src) v.src = v.dataset.src; };
+  // a clip may carry an upright version for narrow screens (data-tall)
+  const arm = v => { const s = (narrowMq.matches && v.dataset.tall) || v.dataset.src; if (!v.getAttribute('src') && s) v.src = s; };
   const play = v => { if (!v || reduce()) return; arm(v); const p = v.play(); if (p) p.catch(() => {}); };
   const stop = v => { if (v && !v.paused) v.pause(); };
   const pauseAll = () => $$('video').forEach(stop);
@@ -80,28 +81,37 @@
     beats.forEach((b, i) => b.classList.toggle('on', i === idx));
   }
 
-  /* ── Band: scroll-driven product sequence ──
-     74 frames cut from one generated presentation clip of the real product photo. They load only when the night
-     scene is near, never with reduced motion or data saver, and narrow screens take every second frame. */
-  const SEQ_FRAMES = 74;
+  /* ── Band: one slow half turn, driven by the scroll ──
+     Frames of a generated turn between two official renders of the black fabric Band: front, side, then the sensor side.
+     Each caption gets its own view: light and no screen on the way to the side, the sensor while you sleep. They load
+     only when the night scene is near, never with reduced motion or data saver. Narrow screens get a smaller, shorter set. */
+  const ease = t => t * t * (3 - 2 * t);
+  const turnAt = p => p < 0.5 ? 0.42 * ease(clamp((p - 0.08) / 0.42)) : 0.42 + 0.58 * ease(clamp((p - 0.5) / 0.2));
   const seqCanvas = $('#band-seq');
-  let seqImgs = [], seqReady = false, seqLast = -1;
-  function seqDraw(p) {
-    if (!seqReady) return;
-    const f = clamp((p - 0.03) / 0.95) * (seqImgs.length - 1);
-    if (Math.abs(f - seqLast) < 0.01) return;
-    seqLast = f;
+  let seqImgs = [], seqReady = false, seqPos = -1, seqTo = 0, seqRaf = 0;
+  function seqPaint(f) {
     const i = Math.floor(f), t = f - i, ctx = seqCanvas.getContext('2d'), w = seqCanvas.width, h = seqCanvas.height;
     ctx.globalAlpha = 1; ctx.drawImage(seqImgs[i], 0, 0, w, h);
-    if (t > 0.02 && seqImgs[i + 1]) { ctx.globalAlpha = t; ctx.drawImage(seqImgs[i + 1], 0, 0, w, h); ctx.globalAlpha = 1; }
+    if (t > 0 && seqImgs[i + 1]) { ctx.globalAlpha = t; ctx.drawImage(seqImgs[i + 1], 0, 0, w, h); ctx.globalAlpha = 1; }
+  }
+  // frames blend while it moves, then settle on one whole frame, so the Band is always sharp at rest
+  function seqStep() {
+    const gap = seqTo - seqPos;
+    seqPos = Math.abs(gap) < 0.05 ? seqTo : seqPos + gap * 0.26;
+    seqPaint(seqPos);
+    seqRaf = seqPos === seqTo ? 0 : requestAnimationFrame(seqStep);
+  }
+  function seqDraw(p) {
+    if (!seqReady) return;
+    seqTo = Math.round(turnAt(p) * (seqImgs.length - 1));
+    if (seqPos < 0) { seqPos = seqTo; seqPaint(seqPos); } else if (seqPos !== seqTo && !seqRaf) seqRaf = requestAnimationFrame(seqStep);
   }
   function seqLoad() {
     if (seqImgs.length || !seqCanvas || !scene || reduce() || (navigator.connection && navigator.connection.saveData)) return;
-    const step = narrowMq.matches ? 2 : 1, ids = [];
-    for (let i = 0; i < SEQ_FRAMES; i += step) ids.push(i);
-    if (ids[ids.length - 1] !== SEQ_FRAMES - 1) ids.push(SEQ_FRAMES - 1);
-    let left = ids.length, failed = false;
-    seqImgs = ids.map(i => {
+    const [set, count, size] = narrowMq.matches ? ['m', 33, 640] : ['w', 49, 900];
+    seqCanvas.width = seqCanvas.height = size;
+    let left = count, failed = false;
+    seqImgs = Array.from({ length: count }, (_, i) => {
       const im = new Image();
       im.decoding = 'async';
       im.onload = im.onerror = e => {
@@ -109,7 +119,7 @@
         if (--left > 0 || failed) return;
         seqReady = true; scene.classList.add('has-seq'); seqDraw(bandP);
       };
-      im.src = `${ASSET}band-seq/f${String(i).padStart(3, '0')}.webp`;
+      im.src = `${ASSET}band-turn/${set}${pad(i)}.webp`;
       return im;
     });
   }
@@ -127,7 +137,7 @@
     }, { threshold: 0.5 }).observe(allday);
   }
 
-  if (scene && seqCanvas) new IntersectionObserver((es, io) => { if (es.some(e => e.isIntersecting)) { io.disconnect(); seqLoad(); } }, { rootMargin: '160% 0px' }).observe(scene);
+  if (scene && seqCanvas) new IntersectionObserver((es, io) => { if (es.some(e => e.isIntersecting)) { io.disconnect(); scene.classList.add('near'); seqLoad(); } }, { rootMargin: '160% 0px' }).observe(scene);
 
   let raf = 0;
   const onFrame = []; // later sections add their own scroll work here
@@ -151,77 +161,64 @@
   addEventListener('resize', requestFrame);
   frame();
 
-  /* ── hero film: gentle tilt toward the pointer ── */
-  const film = $('#film'), stage = $('.film-stage');
-  if (film && stage && finePointer.matches) {
-    film.addEventListener('pointermove', e => {
-      if (reduce()) return;
-      const r = film.getBoundingClientRect(), k = narrowMq.matches ? 1 : 0; // the full-screen stage does not lean
-      stage.style.setProperty('--ry', ((e.clientX - r.left) / r.width - 0.5) * 7 * k + 'deg');
-      stage.style.setProperty('--rx', (0.5 - (e.clientY - r.top) / r.height) * 5 * k + 'deg');
+  /* ── hero: one day in four cards ──
+     Each card is a still with a four-second clip over it. The clip plays while its card is in front, then fades back to the
+     still, which is the clip's own first frame. Narrow screens turn the stack; wide screens light the four cards in turn. */
+  const film = $('#film'), stage = $('.film-stage'), days = $$('#deck .dk');
+  if (film && stage && days.length) {
+    const clips = days.map(c => $('video', c)), heroDlg = $('#video-dialog'), n = days.length;
+    let front = 0, seen = false, loaded = d.readyState === 'complete', held = false, turnT = 0;
+    const live = () => loaded && seen && !d.hidden && !reduce() && !(navigator.connection && navigator.connection.saveData) && !(heroDlg && heroDlg.open);
+    const rest = v => { v.classList.remove('on'); setTimeout(() => { if (v.classList.contains('on')) return; stop(v); if (v.readyState) v.currentTime = 0; }, 640); };
+    clips.forEach(v => {
+      v.addEventListener('playing', () => { if (v === clips[front]) { v.classList.add('on'); arm(clips[(front + 1) % n]); } });
+      v.addEventListener('ended', () => rest(v));
     });
-    film.addEventListener('pointerleave', () => { stage.style.setProperty('--rx', '0deg'); stage.style.setProperty('--ry', '0deg'); });
-    // the pointer is a lens: the out-of-focus montage is sharp around it
-    stage.addEventListener('pointermove', e => {
-      const r = stage.getBoundingClientRect();
-      stage.style.setProperty('--lx', (e.clientX - r.left).toFixed(0) + 'px');
-      stage.style.setProperty('--ly', (e.clientY - r.top).toFixed(0) + 'px');
-      stage.style.setProperty('--lr', Math.round(clamp(r.height * 0.42, 150, 260)) + 'px');
-    });
-    stage.addEventListener('pointerleave', () => stage.style.setProperty('--lr', '0px'));
-  }
-
-  /* ── hero film, wide screens: a montage cut from the film itself plays out of focus behind Play ── */
-  const live = stage && $('.film-live', stage);
-  if (live) {
-    const nowName = $('#film-now'), ticks = $$('.film-ticks i', stage), heroDlg = $('#video-dialog');
-    const names = (live.dataset.names || '').split('|'), cues = (live.dataset.cues || '').split(',').map(Number);
-    let stageSeen = false, loaded = d.readyState === 'complete';
-    const liveSync = () => {
-      const ok = loaded && stageSeen && !narrowMq.matches && !reduce() && !(navigator.connection && navigator.connection.saveData) && !(heroDlg && heroDlg.open);
-      ok ? play(live) : stop(live);
+    const run = () => {
+      clearTimeout(turnT);
+      if (!live()) { clips.forEach(stop); return; }
+      play(clips[front]);
+      if (!held) turnT = setTimeout(() => show(front + 1), 3600);
     };
-    live.addEventListener('playing', () => stage.classList.add('live'));
-    live.addEventListener('timeupdate', () => {
-      let k = 0;
-      cues.forEach((c, i) => { if (live.currentTime >= c) k = i; });
-      if (nowName && names[k] && nowName.textContent !== names[k]) nowName.textContent = names[k];
-      ticks.forEach((t, i) => t.classList.toggle('on', i === k));
+    const show = i => {
+      front = (i + n) % n;
+      days.forEach((c, k) => {
+        c.dataset.pos = (k - front + n) % n;
+        c.classList.toggle('on', k === front);
+        if (k !== front && clips[k].classList.contains('on')) rest(clips[k]);
+      });
+      run();
+    };
+    days.forEach((c, k) => {
+      c.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && !narrowMq.matches) { held = true; show(k); } });
+      c.addEventListener('focusin', () => { held = true; show(k); });
+      c.addEventListener('focusout', () => { held = false; run(); });
+      // a card opens its own screen in the hands-on chapter below
+      $('a', c).addEventListener('click', () => { const tab = $(`[data-shot="${$('a', c).dataset.go}"]`); if (tab) tab.click(); });
     });
-    new IntersectionObserver(es => { stageSeen = es[0].isIntersecting; liveSync(); }, { threshold: 0.2 }).observe(stage);
-    if (!loaded) addEventListener('load', () => { loaded = true; liveSync(); }, { once: true });
-    narrowMq.addEventListener?.('change', liveSync);
-    reduceMq.addEventListener?.('change', () => { if (reduce()) stage.classList.remove('live'); liveSync(); });
-    if (heroDlg) heroDlg.addEventListener('close', liveSync);
-    // frosted top: a small copy of the frame feeds the blurred layer under the headline (the still, until the montage plays)
-    const soft = $('.film-soft', stage), sctx = soft && soft.getContext && soft.getContext('2d'), still = $('img', stage);
-    if (sctx) {
-      const softStill = () => { if (!stage.classList.contains('live') && still && still.complete && still.naturalWidth) sctx.drawImage(still, 0, 0, soft.width, soft.height); };
-      softStill();
-      if (still) still.addEventListener('load', softStill);
-      let softRaf = 0;
-      const softDraw = () => {
-        softRaf = 0;
-        if (live.paused || live.ended) return;
-        if (live.readyState >= 2) sctx.drawImage(live, 0, 0, soft.width, soft.height);
-        softRaf = requestAnimationFrame(softDraw);
-      };
-      live.addEventListener('playing', () => { if (!softRaf) softRaf = requestAnimationFrame(softDraw); });
-    }
-    // the lens: while the pointer is on the stage, a canvas keeps a sharp copy of the current frame (CSS shows it only around the pointer)
-    const lens = $('.film-lens', stage), lctx = lens && lens.getContext && lens.getContext('2d');
-    if (lctx && finePointer.matches) {
-      let lensOn = false, lensTail = 0, lensRaf = 0;
-      const lensDraw = () => {
-        lensRaf = 0;
-        if (!stage.classList.contains('live')) return;
-        if (live.readyState >= 2) lctx.drawImage(live, 0, 0, lens.width, lens.height);
-        if (lensOn || performance.now() < lensTail) lensRaf = requestAnimationFrame(lensDraw);
-      };
-      stage.addEventListener('pointermove', () => { lensOn = true; if (!lensRaf) lensRaf = requestAnimationFrame(lensDraw); });
-      stage.addEventListener('pointerleave', () => { lensOn = false; lensTail = performance.now() + 600; });
-    }
+    film.addEventListener('pointerleave', () => { if (held) { held = false; run(); } });
+    // narrow screens: a sideways swipe turns the stack, a tap still plays the film
+    let x0 = 0, y0 = 0, swiped = false;
+    stage.draggable = false;
+    stage.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; swiped = false; });
+    stage.addEventListener('pointerup', e => {
+      const dx = e.clientX - x0;
+      if (!narrowMq.matches || Math.abs(dx) < 36 || Math.abs(dx) < Math.abs(e.clientY - y0)) return;
+      swiped = true; show(front + (dx < 0 ? 1 : -1));
+    });
+    stage.addEventListener('click', e => { if (swiped) { e.preventDefault(); swiped = false; } });
+    new IntersectionObserver(es => { seen = es[0].isIntersecting; run(); }, { threshold: 0.3 }).observe(film);
+    if (!loaded) addEventListener('load', () => { loaded = true; run(); }, { once: true });
+    d.addEventListener('visibilitychange', run);
+    reduceMq.addEventListener?.('change', run);
+    if (heroDlg) heroDlg.addEventListener('close', run);
   }
+  // one order button at a time: the floating one waits while one of the page's own is on screen
+  const ownBuy = new Set(), buyIo = new IntersectionObserver(es => {
+    es.forEach(e => ownBuy[e.isIntersecting ? 'add' : 'delete'](e.target));
+    d.body.classList.toggle('has-buy', ownBuy.size > 0);
+  });
+  $$('a[data-carry]').forEach(a => buyIo.observe(a));
 
   /* ── highlights: scroll down and the cards pass one by one ──
      The section is tall and its stage is pinned. Vertical scroll moves the row sideways: it rests on each card long
@@ -240,6 +237,7 @@
      The per-dish numbers live in the markup (data-p / data-c / data-f, grams); energy is 4, 4 and 9 kcal per gram. */
   const scanCard = $('.hl-scan');
   const scanTags = scanCard ? $$('.scan-tags li', scanCard) : [];
+  const scanRings = scanCard ? $$('.scan i', scanCard) : []; // the two fruits share the last bowl
   const scanBox = {};
   if (scanCard) for (const k of ['p', 'c', 'f', 'k']) scanBox[k] = $(`[data-sum="${k}"]`, scanCard);
   const scanSteps = [];
@@ -257,7 +255,7 @@
     scanTimers.forEach(clearTimeout); scanTimers = [];
     $$('.fly', scanCard).forEach(n => n.remove());
     scanCard.classList.remove('summing');
-    scanTags.forEach(li => li.classList.remove('in'));
+    scanTags.concat(scanRings).forEach(el => el.classList.remove('in'));
     const end = scanSteps.length ? scanSteps[scanSteps.length - 1].sum : null;
     if (end) for (const k in scanBox) if (scanBox[k]) { scanShown[k] = end[k]; scanBox[k].textContent = end[k]; }
   }
@@ -271,6 +269,7 @@
   function scanFly(src, k, n, id, land) { // a "+n" chip travels from the dish to its total
     const cell = scanBox[k] && scanBox[k].closest('div');
     if (!src || !cell || !scanCard.animate) { land(); return; }
+    if (!src.offsetWidth) src = src.closest('li'); // narrow screens show the dish name only
     const base = scanCard.getBoundingClientRect(), a = src.getBoundingClientRect(), b = cell.getBoundingClientRect();
     const x0 = a.left + a.width / 2 - base.left, y0 = a.top + a.height / 2 - base.top;
     const x1 = b.left + b.width / 2 - base.left, y1 = b.top + b.height * 0.62 - base.top;
@@ -296,6 +295,8 @@
       scanTimers.push(setTimeout(() => {
         if (id !== scanRun) return;
         st.li.classList.add('in');
+        const ring = scanRings[Math.min(i, scanRings.length - 1)];
+        if (ring) ring.classList.add('in');
         scanTimers.push(setTimeout(() => {
           if (id !== scanRun) return;
           let energy = false;
@@ -306,16 +307,44 @@
     });
   }
 
+  /* Two cards tell their story on their own clock while the picture behind them loops. Sleep: one night runs through the app's
+     sleep screen (data-cues are fractions of the night, data-rows name the stage that starts there). MaxAge: seven days grow,
+     then the ruler takes its marks. With reduced motion both simply show the finished screen. */
+  const nightCard = $('.hl-sleep'), weekCard = $('.hl-habit');
+  let nightRun = 0, weekT = 0;
+  function nightStop() { if (nightCard) { nightRun++; nightCard.classList.remove('cued', 'woke'); $$('.cur', nightCard).forEach(li => li.classList.remove('cur')); } }
+  function nightStart() {
+    nightStop();
+    if (!nightCard || reduce()) return;
+    const id = nightRun, ms = (+nightCard.dataset.night || 6) * 1000, t0 = performance.now() + 450;
+    const cues = nightCard.dataset.cues.split(',').map(Number), names = nightCard.dataset.rows.split(','), rows = $$('[data-row]', nightCard);
+    nightCard.classList.add('cued');
+    const step = now => {
+      if (id !== nightRun) return;
+      const p = clamp((now - t0) / ms);
+      let k = 0;
+      cues.forEach((c, i) => { if (p >= c) k = i; });
+      nightCard.style.setProperty('--p', p.toFixed(3));
+      nightCard.classList.toggle('woke', k === cues.length - 1);
+      rows.forEach(li => li.classList.toggle('cur', p < 1 && li.dataset.row === names[k]));
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+  function weekStop() { clearTimeout(weekT); if (weekCard) weekCard.classList.remove('scored'); }
+  function weekStart() { weekStop(); if (weekCard && !reduce()) weekT = setTimeout(() => weekCard.classList.add('scored'), 1750); }
+
   function hlSet(i) {
     if (i === hlIdx) return;
     hlIdx = i;
     cards.forEach((c, k) => {
-      c.classList.toggle('on', k === i);
-      if (c === scanCard) k === i ? scanStart() : scanSettle();
+      const on = k === i;
+      c.classList.toggle('on', on);
+      if (c === scanCard) on ? scanStart() : scanSettle();
+      if (c === nightCard) on ? nightStart() : nightStop();
+      if (c === weekCard) on ? weekStart() : weekStop();
       const v = $('video', c);
-      if (!v) return;
-      if (k === i && 'once' in v.dataset && v.currentTime > 0) v.currentTime = 0; // one-shot clips start again each time their card comes forward
-      (k === i && hlVisible) ? play(v) : stop(v);
+      if (v) (on && hlVisible) ? play(v) : stop(v);
     });
     dots.forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-selected', k === i ? 'true' : 'false'); });
     if (hlCount) hlCount.textContent = `${i + 1} / ${cards.length}`;
@@ -341,37 +370,8 @@
     dots.forEach((b, k) => b.style.setProperty('--f', k === i ? Math.min(1, f / 0.62).toFixed(3) : '0'));
   }
   if (hlScroll && track && cards.length) {
-    // one-shot clips open on their first frame when motion is allowed; the still in the markup stays for everyone else
-    if (!reduce()) $$('video[data-poster-motion]', track).forEach(v => { v.poster = v.dataset.posterMotion; });
-    // a clip can mark the moment its headline number belongs on screen (the Habit Score ring closing)
-    $$('video[data-mark]', track).forEach(v => {
-      const card = v.closest('.hl-card'), mark = +v.dataset.mark || 1;
-      let counted = false;
-      const sync = () => {
-        const scored = reduce() || (v.duration > 0 && v.currentTime >= v.duration * mark);
-        card.classList.toggle('scored', scored);
-        if (scored && !counted) { counted = true; countUp(card); } else if (!scored) counted = false;
-      };
-      v.addEventListener('timeupdate', sync); v.addEventListener('seeked', sync); v.addEventListener('ended', sync);
-      sync();
-    });
-    // a clip can name the moments where its chapters start: the matching row of the app screen beside it lights up,
-    // the sleep line is drawn up to "now", and the totals arrive with the last chapter (morning)
-    $$('video[data-cues]', track).forEach(v => {
-      const card = v.closest('.hl-card'), rows = $$('[data-row]', card);
-      const cues = v.dataset.cues.split(',').map(Number).filter(n => n >= 0), names = (v.dataset.rows || '').split(',');
-      const sync = () => {
-        if (reduce()) { card.classList.remove('cued', 'woke'); return; }
-        let idx = 0;
-        cues.forEach((c, i) => { if (v.currentTime >= c) idx = i; });
-        card.classList.add('cued');
-        card.classList.toggle('woke', idx === cues.length - 1);
-        card.style.setProperty('--p', (v.duration > 0 ? clamp(v.currentTime / v.duration) : 0).toFixed(3));
-        rows.forEach(li => li.classList.toggle('cur', li.dataset.row === names[idx]));
-      };
-      v.addEventListener('timeupdate', sync); v.addEventListener('seeked', sync); v.addEventListener('ended', sync);
-      sync();
-    });
+    // turning the phone (or resizing) swaps every clip for the version that fits
+    narrowMq.addEventListener?.('change', () => { $$('video[data-tall]', track).forEach(v => { v.removeAttribute('src'); v.load(); }); hlRefresh(); });
     track.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); hlGo(hlIdx + 1); } if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); hlGo(hlIdx - 1); } });
     new IntersectionObserver(es => { hlVisible = es[0].isIntersecting; hlRefresh(); }, { threshold: 0.4 }).observe(hlPin);
     hlSet(0);
@@ -577,9 +577,6 @@
     home: ['home-ui.webp', 1], food: ['scan-short-poster.jpg', 4],
     move: ['move-ui.webp', 6], sleep: ['sleep-ui.webp', 3]
   };
-  const shortcut = $('.hero-next');
-  shortcut.href = '#try';
-  shortcut.firstChild.nodeValue = 'ลองใช้แอป ';
   let shot = 'home';
   $$('[data-shot]').forEach(b => b.addEventListener('click', () => {
     shot = b.dataset.shot;
