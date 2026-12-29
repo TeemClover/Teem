@@ -22,7 +22,7 @@
 <link rel="preload" href="/routinex/absorb/fonts/ibm-plex-sans-thai-thai-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/routinex/absorb/fonts/ibm-plex-sans-thai-thai-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/routinex/routine.css?v=20261126">
-<link rel="stylesheet" href="/routinex/inbox.css?v=20261202">
+<link rel="stylesheet" href="/routinex/inbox.css?v=20261229">
 <link rel="stylesheet" href="/routinex/bento.css?v=20261205">
 <link rel="stylesheet" href="/routinex/recap.css?v=20261205">
 <script defer src="/routinex/routine.js?v=20261213"></script>
@@ -33,10 +33,10 @@
 <!-- แตะปุ่มเข้าห้อง: เบราว์เซอร์เตรียมหน้าไว้ก่อน เปิดแล้วขึ้นทันที -->
 <script type="speculationrules">{"prefetch":[{"where":{"href_matches":["/routinex/absorb/*","/routinex/build/*","/routinex/control/*","/routinex/daily/*","/routinex/start/*"]},"eagerness":"moderate"}]}</script>
 <link rel="stylesheet" href="/routinex/guide.css?v=1">
-<link rel="stylesheet" href="/routinex/film.css?v=20261227">
+<link rel="stylesheet" href="/routinex/film.css?v=20261229">
 </head>
 <body class="has-inbox">
-<a class="skip" href="#film">ข้ามส่วนเปิดกล่อง</a>
+<a class="skip" href="#coach">ข้ามคลิปและส่วนเปิดกล่อง</a>
 
 <header class="bar">
   <a class="bar__logo" href="/routinex/" aria-label="RoutineX"><img src="/routinex/assets/logo-white.webp" alt="RoutineX" width="720" height="100"></a>
@@ -47,6 +47,34 @@
 </header>
 
 <main>
+<!-- ============ คลิปเจ้าของเล่าเอง: สิ่งแรกที่เห็นเมื่อเปิดหน้า ============ -->
+<section class="band band--navy film" id="film" aria-labelledby="film-title">
+  <div class="film__in">
+    <div class="film__head">
+      <p class="eyebrow">Founder Proof</p>
+      <h1 class="h2" id="film-title"><span>ก่อนจะให้ใครกิน</span> <span>เจ้าของกินเองมา 6 เดือน</span></h1>
+    </div>
+    <div class="film__screen">
+      <div class="clip" id="clipFounder" data-yt="tvBASGNRXv4" data-title="RoutineX Founder Proof: เจ้าของกินเองมา 6 เดือน">
+        <button class="clip__btn" type="button" aria-label="เล่นคลิป คุณทอมเล่าเรื่อง RoutineX ยาว 5 นาที">
+          <img src="/routinex/assets/poster-founder.webp" alt="" width="1440" height="810" fetchpriority="high">
+          <span class="film__play" aria-hidden="true"><i></i>ฟังคุณทอมเล่า <b>5 นาที</b></span>
+        </button>
+      </div>
+    </div>
+    <ol class="film__chap" aria-label="ในคลิปพูดเรื่องอะไรบ้าง กดเพื่อดูช่วงนั้น">
+      <li><button type="button" data-clip-for="clipFounder" data-clip-at="0"><b>0:00</b><span>กินเองมา 6 เดือน</span></button></li>
+      <li><button type="button" data-clip-for="clipFounder" data-clip-at="29"><b>0:29</b><span>5 มาตรฐานที่ใช้คัดสาร</span></button></li>
+      <li><button type="button" data-clip-for="clipFounder" data-clip-at="91"><b>1:31</b><span>ในซองมีอะไรบ้าง</span></button></li>
+      <li><button type="button" data-clip-for="clipFounder" data-clip-at="152"><b>2:32</b><span>ทำไมซองเดียวพอ</span></button></li>
+      <li><button type="button" data-clip-for="clipFounder" data-clip-at="184"><b>3:04</b><span>ทำไมกินอย่างเดียวไม่พอ</span></button></li>
+      <li><button type="button" data-clip-for="clipFounder" data-clip-at="238"><b>3:58</b><span>ค่าร่างกายที่วัดไว้</span></button></li>
+    </ol>
+    <p class="lead rv">คุณทอม เจ้าของแบรนด์ HabiX เล่าเองว่าคิดอะไรก่อนผลิต ในซองมีอะไร และวัดอะไรไว้บ้างตลอด 6 เดือน</p>
+    <p class="note rv">คุณทอมคุมอาหาร ออกกำลังกาย และนอนให้พอควบคู่กันไปด้วย ผลลัพธ์แตกต่างกันในแต่ละบุคคล ผลิตภัณฑ์เสริมอาหารไม่มีผลในการป้องกันหรือรักษาโรค</p>
+  </div>
+</section>
+
 <!-- ============ เปิดกล่อง: ของข้างในทีละชิ้น ============ -->
 <section class="inbox" id="inbox" aria-label="เปิดกล่อง RoutineX ดูของข้างในทีละชิ้น">
   <div class="inbox__pin">
@@ -55,11 +83,10 @@
       <div class="boxtxt">
         <div class="boxtxt__a">
           <p class="eyebrow">One Routine · Better Habits</p>
-          <h1>ลดน้ำหนักครั้งนี้<br>ให้เป็น <em>ครั้งสุดท้าย</em></h1>
+          <h2 class="boxhead">ลดน้ำหนักครั้งนี้<br>ให้เป็น <em>ครั้งสุดท้าย</em></h2>
           <p class="boxlead">RoutineX ไม่ได้ขอให้คุณอดทนมากขึ้น แต่จัดสิ่งที่ควรทำในแต่ละวันให้ง่ายพอจะทำซ้ำ มีจังหวะ 28 วัน และมีคนคอยดูไปด้วยกัน</p>
           <div class="boxcta">
             <a class="btn btn--go" href="/routinex/start/">ได้รับกล่องแล้ว เริ่มที่นี่ <span class="arr" aria-hidden="true">→</span></a>
-            <a class="btn btn--ghost" href="#film" data-room-event="film">ดูคลิปเจ้าของเล่าเอง 5 นาที</a>
           </div>
         </div>
         <div class="boxtxt__b">
@@ -71,7 +98,7 @@
         </div>
       </div>
       <button class="boxart" type="button" data-box-open aria-label="เปิดกล่อง RoutineX ดูของข้างใน">
-        <img class="bx bx--closed" src="/routinex/assets/box-closed.webp" alt="" width="760" height="783" fetchpriority="high">
+        <img class="bx bx--closed" src="/routinex/assets/box-closed.webp" alt="" width="760" height="783">
         <img class="bx bx--open" src="/routinex/assets/box-open.webp" alt="" width="680" height="958">
         <img class="pk" src="/routinex/assets/pack-daily.webp" alt="" width="549" height="900">
         <img class="fly fly--b" src="/routinex/assets/sachet-protein.webp" alt="" width="513" height="960">
@@ -211,34 +238,6 @@
       <button type="button" data-go="3" aria-label="C Control">C</button>
       <button type="button" data-go="4" aria-label="D Daily Balance">D</button>
     </nav>
-  </div>
-</section>
-
-<!-- ============ คลิปเจ้าของเล่าเอง: ตัวนำตัวเดียวของหน้านี้ ============ -->
-<section class="band band--navy film" id="film" aria-labelledby="film-title">
-  <div class="film__in">
-    <div class="film__head">
-      <p class="eyebrow rv">Founder Proof</p>
-      <h2 class="h2 rv" id="film-title">ก่อนจะให้ใครกิน<br>เจ้าของกินเองมา 6 เดือน</h2>
-      <p class="lead rv">คุณทอม เจ้าของแบรนด์ HabiX เล่าเองว่าคิดอะไรก่อนผลิต ในซองมีอะไร และวัดอะไรไว้บ้างตลอด 6 เดือน</p>
-    </div>
-    <div class="film__screen rv">
-      <div class="clip" id="clipFounder" data-yt="tvBASGNRXv4" data-title="RoutineX Founder Proof: เจ้าของกินเองมา 6 เดือน">
-        <button class="clip__btn" type="button" aria-label="เล่นคลิป คุณทอมเล่าเรื่อง RoutineX ยาว 5 นาที">
-          <img src="/routinex/assets/poster-founder.webp" alt="" width="1440" height="810" loading="lazy" decoding="async">
-          <span class="film__play" aria-hidden="true"><i></i>ฟังคุณทอมเล่า <b>5 นาที</b></span>
-        </button>
-      </div>
-    </div>
-    <ol class="film__chap rv" aria-label="ในคลิปพูดเรื่องอะไรบ้าง กดเพื่อดูช่วงนั้น">
-      <li><button type="button" data-clip-for="clipFounder" data-clip-at="0"><b>0:00</b><span>กินเองมา 6 เดือน</span></button></li>
-      <li><button type="button" data-clip-for="clipFounder" data-clip-at="29"><b>0:29</b><span>5 มาตรฐานที่ใช้คัดสาร</span></button></li>
-      <li><button type="button" data-clip-for="clipFounder" data-clip-at="91"><b>1:31</b><span>ในซองมีอะไรบ้าง</span></button></li>
-      <li><button type="button" data-clip-for="clipFounder" data-clip-at="152"><b>2:32</b><span>ทำไมซองเดียวพอ</span></button></li>
-      <li><button type="button" data-clip-for="clipFounder" data-clip-at="184"><b>3:04</b><span>ทำไมกินอย่างเดียวไม่พอ</span></button></li>
-      <li><button type="button" data-clip-for="clipFounder" data-clip-at="238"><b>3:58</b><span>ค่าร่างกายที่วัดไว้</span></button></li>
-    </ol>
-    <p class="note rv">คุณทอมคุมอาหาร ออกกำลังกาย และนอนให้พอควบคู่กันไปด้วย ผลลัพธ์แตกต่างกันในแต่ละบุคคล ผลิตภัณฑ์เสริมอาหารไม่มีผลในการป้องกันหรือรักษาโรค</p>
   </div>
 </section>
 

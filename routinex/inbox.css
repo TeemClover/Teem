@@ -18,8 +18,8 @@
 .stage--box{--bg:radial-gradient(120% 90% at 50% 100%,#24406055,#0000 60%),linear-gradient(#1c2542,#121930);display:grid;grid-template-rows:auto minmax(0,1fr);justify-items:center;text-align:center;padding:calc(64px + clamp(14px,3.2svh,44px)) 20px 0;min-height:640px}
 .boxtxt{position:relative;z-index:3;display:grid;justify-items:center;width:100%}
 .boxtxt .eyebrow{color:var(--green)}
-.boxtxt__a h1{margin-top:12px;font-size:clamp(34px,min(9.6vw,7.6svh),70px);line-height:1.16;font-weight:700;letter-spacing:-.015em;text-wrap:balance}
-.boxtxt__a h1 em{font-style:normal;color:var(--green);white-space:nowrap}
+.boxtxt__a .boxhead{margin-top:12px;font-size:clamp(34px,min(9.6vw,7.6svh),70px);line-height:1.16;font-weight:700;letter-spacing:-.015em;text-wrap:balance}
+.boxtxt__a .boxhead em{font-style:normal;color:var(--green);white-space:nowrap}
 .boxlead{margin:12px auto 0;max-width:30em;font-size:clamp(15.5px,2.1svh,19px);line-height:1.7;color:#d5daea;text-wrap:pretty}
 .boxcta{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:clamp(12px,2.4svh,24px)}
 .boxtxt__b{margin-top:34px}
@@ -177,7 +177,7 @@
   .boxsteps{justify-content:flex-start;font-size:14px}
   .boxlead{margin-left:0}
   .boxcta{justify-content:flex-start}
-  .boxtxt__a h1{font-size:clamp(44px,min(5.4vw,10svh),80px)}
+  .boxtxt__a .boxhead{font-size:clamp(44px,min(5.4vw,10svh),80px)}
   .boxart{justify-self:center;align-self:end;max-height:min(80svh,700px)}
   .boxsub{left:51%}
   .boxh{font-size:clamp(52px,min(6.6vw,12svh),104px)}
