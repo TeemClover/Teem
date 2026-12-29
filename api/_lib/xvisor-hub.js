@@ -3,6 +3,7 @@
    TikTok กับ YouTube อ่านยอดจากหน้าสาธารณะ ช่องอื่นเจ้าของโพสต์กรอกเอง ('self') ทุกหน้าบอกที่มาของตัวเลขเสมอ
    ทีม: คนหนึ่งอยู่ได้ทีมเดียว เข้าด้วยรหัสชวน เพื่อนในทีมเห็นชื่อ จำนวนคลิป โพสต์ ยอดวิว และบทที่เรียนจบ ไม่เห็นอีเมล */
 import { createHash, randomInt, randomUUID } from 'node:crypto';
+import { LESSONS } from './xvisor-training.js';
 
 export const HUB_SCHEMA = [
   `CREATE TABLE IF NOT EXISTS mc_xvisor_posts (
@@ -291,9 +292,9 @@ export async function teamRoom(sql, userId, lessons) {
   const [members, work, replies] = await Promise.all([
     sql.query(`SELECT m.id,m.user_id,m.joined_at,a.display_name,COALESCE(s.clips,0) clips,COALESCE(s.posts,0) posts,
         COALESCE((SELECT sum(p.views) FROM mc_xvisor_links l JOIN mc_xvisor_posts p ON p.ref=l.ref AND p.own<>'no' WHERE l.user_id=m.user_id AND l.verified),0)::bigint views,
-        (SELECT count(*) FROM mc_training_watch w WHERE w.user_id=m.user_id AND w.done_at IS NOT NULL)::int lessons
+        (SELECT count(*) FROM mc_training_watch w WHERE w.user_id=m.user_id AND w.done_at IS NOT NULL AND w.lesson=ANY($2))::int lessons
       FROM mc_xvisor_team_members m JOIN mc_accounts a ON a.id=m.user_id LEFT JOIN mc_xvisor_stats s ON s.user_id=m.user_id
-      WHERE m.team_id=$1 ORDER BY m.joined_at LIMIT ${TEAM_MAX}`, [me.team_id]),
+      WHERE m.team_id=$1 ORDER BY m.joined_at LIMIT ${TEAM_MAX}`, [me.team_id, LESSONS.map(l => l.id)]),
     sql.query(`SELECT w.id,w.user_id,w.to_id,w.text,w.url,w.done,w.created_at,w.updated_at,a.display_name FROM mc_xvisor_team_work w LEFT JOIN mc_accounts a ON a.id=w.user_id
       WHERE w.team_id=$1 ORDER BY w.done, w.updated_at DESC LIMIT 60`, [me.team_id]),
     sql.query(`SELECT r.work_id,r.user_id,r.text,r.created_at,a.display_name FROM mc_xvisor_team_replies r JOIN mc_xvisor_team_work w ON w.id=r.work_id LEFT JOIN mc_accounts a ON a.id=r.user_id

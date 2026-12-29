@@ -131,7 +131,7 @@ test('คำสั่งจากเว็บอื่นถูกปฏิเ�
   r = await w.call(ask, { origin: '' });
   assert.deepEqual(Object.keys(r).filter(k => k !== 'headers').sort(), ['clips', 'desk', 'goal', 'linked', 'need', 'ok', 'ref', 'status', 'training', 'unlocked', 'waiting']);
   assert.equal(r.unlocked, true);
-  assert.deepEqual([r.training.done, r.training.next.id], [0, 'meet']);
+  assert.deepEqual([r.training.done, r.training.next.id], [0, 'online']);
   assert.deepEqual(r.desk, { url: 'https://www.myclover.com/xvisor/me/', views: 1200, uncounted: 1, asked: 2 });
   w.watched.u1 = [{ lesson: 'online', seen: '1'.repeat(151), pct: 100, pos: 0, done_at: '2026-12-26T00:00:00Z' }];
   r = await w.call(ask, { origin: '' });

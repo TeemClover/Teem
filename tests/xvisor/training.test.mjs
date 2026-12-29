@@ -75,14 +75,14 @@ test('รายช่วงและสรุปให้ลัคกี้ต�
   assert.deepEqual(stepShares(ON, '1'.repeat(9)).slice(0, 2), [100, 0]);
   assert.equal(lessonState(ON, { pct: 91, done_at: '2026-12-26', seen: '' }).pct, 100);
   const s = schoolSummary([{ lesson: 'online', done_at: '2026-12-26', pct: 95 }]);
-  assert.deepEqual([s.done, s.stars, s.total, s.next.id], [1, 1, 7, 'offline']); assert.deepEqual(s.courses.map(c => [c.id, c.stars, c.total, c.done]), [['lucky', 0, 5, false], ['ja', 1, 2, false]]);
-  assert.equal(schoolSummary([]).next.id, 'meet');
+  assert.deepEqual([s.done, s.stars, s.total, s.next.id], [1, 1, 3, 'offline']); assert.deepEqual(s.courses.map(c => [c.id, c.stars, c.total, c.done]), [['ja', 1, 2, false], ['lucky', 0, 1, false]]);
+  assert.equal(schoolSummary([]).next.id, 'online');
   assert.equal(schoolSummary(LESSONS.map(l => ({ lesson: l.id, done_at: '2026-12-26' }))).next, null);
 });
 
 test('ไม่ล็อกอิน: เห็นแค่ชื่อบท ไม่มีรหัสคลิป และส่งการดูไม่ได้', async () => {
   const w = world({ user: null }), r = await w.call();
-  assert.equal(r.user, null); assert.equal(r.lessons.length, 7); assert.equal(r.courses.length, 2);
+  assert.equal(r.user, null); assert.equal(r.lessons.length, 3); assert.equal(r.courses.length, 2);
   assert.ok(!r.text.includes(IDS.online) && !r.text.includes(IDS.offline)); assert.match(r.headers['Cache-Control'], /no-store/);
   assert.equal((await w.call({ action: 'open', lesson: 'online' })).status, 401);
 });
@@ -102,15 +102,26 @@ test('ล็อกอินแล้ว: ได้คลิป ดูจนจ�
   assert.deepEqual((await w.call()).summary.done, 1);
 });
 
-test('บทแบบทำตาม: ติ๊กครบทุกขั้นได้ดาว เอาติ๊กออกแล้วดาวไม่หาย และใช้คำสั่งดูคลิปแทนไม่ได้', async () => {
-  const START = LESSONS.find(l => l.id === 'start'); assert.deepEqual([START.doing, tickStep(START, '', 0, true).pct], [true, 25]);
-  const w = world(); assert.equal((await w.call({ action: 'tick', lesson: 'start', step: 0, on: true })).status, 409);
-  await w.call({ action: 'open', lesson: 'start' });
-  for (const step of [-1, 4, '0x', null, 'length']) assert.equal((await w.call({ action: 'tick', lesson: 'start', step, on: true })).status, 400, String(step));
-  assert.equal((await w.call({ action: 'watch', lesson: 'start', seen: [[0, 9]] })).status, 400); assert.equal((await w.call({ action: 'tick', lesson: 'online', step: 0, on: true })).status, 400);
-  let r; for (const step of [0, 1, 2, 3]) r = await w.call({ action: 'tick', lesson: 'start', step, on: true });
-  assert.deepEqual([r.justDone, r.progress.done, r.summary.stars], [true, true, 1]);
-  r = await w.call({ action: 'tick', lesson: 'start', step: 1, on: false }); assert.deepEqual([r.justDone, r.progress.done, r.progress.steps, r.summary.stars], [false, true, [100, 0, 100, 100], 1]);
+test('บทแบบทำตาม: ติ๊กทีละขั้น ครบทุกขั้นคือจบ เอาติ๊กออกได้', () => {
+  const by = { doing: true, steps: [{}, {}, {}, {}] };       // no lesson of this kind is open today; the next Lucky episodes may be
+  let r = tickStep(by, '', 0, true); assert.deepEqual([r.pct, r.done], [25, false]);
+  for (const step of [1, 2, 3]) r = tickStep(by, r.seen, step, true);
+  assert.deepEqual([r.pct, r.done], [100, true]);
+  r = tickStep(by, r.seen, 1, false); assert.deepEqual([r.done, stepShares(by, r.seen)], [false, [100, 0, 100, 100]]);
+});
+
+test('คอร์สเด่นขึ้นก่อน และตอนที่ยังไม่มาบอกว่า Coming Soon ไม่นับเป็นดาวและไม่นับว่าจบคอร์ส', async () => {
+  assert.deepEqual(COURSES.map(c => [c.id, Boolean(c.featured), c.soon || 0]), [['ja', true, 0], ['lucky', false, 2]]);
+  for (const c of COURSES) if (c.soon) assert.ok(LESSONS.every(l => l.course !== c.id || l.no < c.soon), 'an open episode must not also be coming soon');
+  const s = schoolSummary([{ lesson: 'meet', done_at: '2026-12-30' }]);
+  assert.deepEqual([s.courses[1].stars, s.courses[1].done, s.next.id], [1, false, 'online']);
+  const w = world(); assert.equal((await w.call({ action: 'open', lesson: 'start' })).status, 400, 'a closed lesson cannot be opened');
+});
+
+test('คลิปที่เปลี่ยนเป็นตัวยาวกว่า: ดาวเดิมอยู่ครบ คนที่ดูค้างนับตามความยาวใหม่', () => {
+  const MEET = LESSONS.find(l => l.id === 'meet');
+  assert.equal(lessonState(MEET, { seen: '111111111', pct: 100, done_at: '2026-12-27' }).pct, 100);
+  assert.equal(lessonState(MEET, { seen: '11111111', pct: 88, done_at: null }).pct, Math.floor(8 / cells(MEET) * 100));
 });
 
 test('คำสั่งจากเว็บอื่นและข้อมูลผิดถูกปฏิเสธ', async () => {
@@ -135,7 +146,7 @@ test('หน้าของทีม: รหัสทะเบียนสมา
   assert.equal((await w.call(null, { url, key: 'nope' })).status, 401);
   assert.equal((await w.call(null, { url: url + '&who=u1', key: 'nope' })).status, 401);
   const r = await w.call(null, { url, key: 'registry-key' });
-  assert.equal(r.status, 200); assert.equal(r.waiting, 4); assert.equal(r.stars, 7);
+  assert.equal(r.status, 200); assert.equal(r.waiting, 4); assert.equal(r.stars, 3);
   assert.deepEqual(r.members.map(m => [m.name, m.ref, m.team, m.clips, m.waiting, m.views]), [['ใหม่', '', '', 0, 0, 0], ['ศรี', 'AAA111', 'ทีมใบไม้', 3, 1, 1290]]);
   assert.ok(!r.text.includes('@'));
   assert.equal((await world().call(null, { url, key: 'registry-key' })).status, 401, 'no registry password set = that way in stays shut');

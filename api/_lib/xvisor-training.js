@@ -4,7 +4,8 @@
    - การดูแบ่งเป็นช่องละ 5 วินาที ช่องที่เล่นผ่านจริงเท่านั้นที่นับ ลากข้ามไม่นับ ดูครบ 90% ของคลิป = ดูจบ
    - หลักสูตรอยู่ใน COURSES บทเรียนมี 3 แบบ: คลิป YouTube (รหัสอยู่ใน env) · คลิปในเว็บ (film) · ทำตามทีละขั้น (doing) ที่ติ๊กเอง
    - เรียนจบ 1 บท ได้ดาว 1 ดวง ได้แล้วไม่หาย
-   เพิ่มบทใหม่: เพิ่มใน LESSONS พร้อม course และเพิ่มรหัสวิดีโอใน env */
+   - featured = คอร์สเด่น ขึ้นก่อนทุกคอร์ส · soon = เลขตอนถัดไปที่ยังไม่เปิด หน้าเรียนขึ้น Coming Soon แล้วชวนไปคอร์สอื่นก่อน
+   เพิ่มบทใหม่: เพิ่มใน LESSONS พร้อม course และเพิ่มรหัสวิดีโอใน env ถ้าเป็นตอนที่รออยู่ ขยับหรือลบ soon ของคอร์สนั้นด้วย */
 
 export const SEG = 5;            // seconds in one cell
 export const DONE_AT = 0.9;      // share of the video that counts as finished
@@ -12,68 +13,10 @@ const MAX_CREDIT = 600;          // most seconds one report can add
 
 const COACH = { name: 'พี่จา', role: 'X-VISOR' }, LUCKY = { name: 'ลัคกี้', role: 'คู่หู AI' };
 export const COURSES = [
-  { id: 'lucky', title: 'ใช้ลัคกี้ทำคลิป', lead: 'เริ่มจากศูนย์ จนลงคลิปแรกและดูยอดเป็น', coach: LUCKY },
-  { id: 'ja', title: 'ขายกับพี่จา', lead: 'บทสนทนาขาย 8 ขั้น ทั้งทางแชตและเจอตัว', coach: COACH },
+  { id: 'ja', title: 'ขายกับพี่จา', lead: 'บทสนทนาขาย 8 ขั้น ทั้งทางแชตและเจอตัว', coach: COACH, featured: true },
+  { id: 'lucky', title: 'ใช้ลัคกี้ทำคลิป', lead: 'รู้จักลัคกี้ก่อน ตอนต่อไปกำลังทำ', coach: LUCKY, soon: 2 },
 ];
 export const LESSONS = [
-  {
-    id: 'meet', course: 'lucky', no: 1, title: 'รู้จักลัคกี้ 12 อย่าง', kind: 'คลิปสั้น', duration: 44, coach: LUCKY,
-    film: { src: '/xvisor/img/lucky/lucky-12.mp4?v=1', poster: '/xvisor/img/lucky/lucky-12.jpg?v=1', ratio: '4/5' },
-    lead: 'ดูรอบเดียว รู้ว่าให้ลัคกี้ช่วยอะไรได้บ้าง',
-    steps: [
-      { at: 0, title: 'ลัคกี้ทำอะไรได้บ้าง' },
-      { at: 3, title: 'คิดเรื่อง เขียนบท ตัดคลิป' },
-      { at: 11, title: 'ซับ ซีน หน้าแอป ภาพสินค้า' },
-      { at: 22, title: 'ตรวจคำ แคปชัน ตารางโพสต์' },
-      { at: 29, title: 'ดูยอด และ Lucky Ultra' },
-    ],
-    practice: 'ลัคกี้ พี่เพิ่งดูคลิป 12 อย่างจบ ช่วยเลือกให้หน่อยว่าพี่ควรเริ่มจากอย่างไหน ถามพี่ทีละข้อ ให้เลือก A หรือ B',
-  },
-  {
-    id: 'start', course: 'lucky', no: 2, title: 'เริ่มแชตกับลัคกี้', kind: 'ทำตามทีละขั้น', duration: 300, doing: true, coach: LUCKY,
-    lead: 'เปิดแชตครั้งแรก ให้ลัคกี้รู้จักพี่', page: '/xvisor/learn/start/',
-    steps: [
-      { title: 'เปิด ChatGPT หรือ Claude แล้วกดแชตใหม่', keep: 'เข้าสู่ระบบของแอปนั้นก่อน' },
-      { title: 'คัดลอกข้อความเริ่มงาน', keep: 'อยู่ในหน้าดูภาพทีละขั้น ขึ้นว่าคัดลอกแล้ว คือใช้ได้' },
-      { title: 'วางในช่องพิมพ์ แล้วกดส่ง', keep: 'Windows กด Ctrl+V · Mac กด ⌘+V · มือถือกดค้างแล้วเลือกวาง' },
-      { title: 'ตอบคำถามแรกของลัคกี้', keep: 'เลือก A หรือ B หรือพิมพ์เองก็ได้' },
-    ],
-    practice: 'ลัคกี้ พี่เริ่มแชตเป็นแล้ว ช่วยพาพี่ทำบทพูดคลิปแรกให้หน่อย ถามทีละข้อ',
-  },
-  {
-    id: 'clip', course: 'lucky', no: 3, title: 'รวมไฟล์ไว้โฟลเดอร์เดียว', kind: 'ทำตามทีละขั้น', duration: 480, doing: true, coach: LUCKY,
-    lead: 'ใช้คอมพิวเตอร์ ให้ลัคกี้เห็นรูปและคลิปทั้งหมดของพี่', page: '/xvisor/learn/clip/',
-    steps: [
-      { title: 'ส่งรูปและคลิปจากมือถือเข้าคอม', keep: 'AirDrop LINE หรือสาย USB ก็ได้' },
-      { title: 'ใส่ทั้งหมดไว้ในโฟลเดอร์เดียว', keep: 'ตั้งชื่ออะไรก็ได้ ภาพก่อนกับหลังแยกไว้จะดีที่สุด' },
-      { title: 'เปิดโฟลเดอร์นั้นใน Claude แท็บ Code', keep: 'แล้ววางข้อความเริ่มงาน' },
-      { title: 'ให้ลัคกี้ตั้งชื่อไฟล์ใหม่', keep: 'ดูตารางก่อน แล้วค่อยให้เปลี่ยนจริง' },
-      { title: 'บอกว่าอยากได้คลิปแบบไหน', keep: 'เช่น ดูไฟล์ในโฟลเดอร์นี้ แล้วช่วยทำคลิปรีวิวให้หน่อย' },
-    ],
-    practice: 'ลัคกี้ ไฟล์ของพี่อยู่ในโฟลเดอร์เดียวแล้ว ช่วยดูว่ามีอะไรบ้าง แล้วเลือกคลิปที่ทำง่ายที่สุดให้พี่ก่อน',
-  },
-  {
-    id: 'edit', course: 'lucky', no: 4, title: 'แก้งานด้วยคำของตัวเอง', kind: 'ทำตามทีละขั้น', duration: 300, doing: true, coach: LUCKY,
-    lead: 'บอกลัคกี้ทีละจุด จนเป็นเสียงของพี่', page: '/xvisor/learn/edit/',
-    steps: [
-      { title: 'หาประโยคที่ไม่เหมือนเสียงพี่', keep: 'เลือกจุดเดียวก่อน' },
-      { title: 'พิมพ์บอกเหมือนคุยกับเพื่อน', keep: 'บอกว่าตรงไหน อยากให้เป็นแบบไหน' },
-      { title: 'ดูเฉพาะจุดที่เปลี่ยน', keep: 'ข้อเท็จจริงและคำที่ห้ามพูดต้องเหมือนเดิม' },
-      { title: 'จดคำสั่งที่ชอบไว้ใช้ซ้ำ', keep: 'เช่น สั้นลงครึ่งหนึ่ง ใช้คำง่ายขึ้น' },
-    ],
-    practice: 'ลัคกี้ บทนี้ยังไม่เหมือนเสียงพี่ ช่วยถามพี่ทีละข้อว่าพี่พูดแบบไหน แล้วแก้ทีละจุดให้ดู',
-  },
-  {
-    id: 'views', course: 'lucky', no: 5, title: 'แปะลิงก์คลิป แล้วดูยอด', kind: 'ทำตามทีละขั้น', duration: 180, doing: true, coach: LUCKY,
-    lead: 'คลิปที่โพสต์แล้ว มารวมกันในออฟฟิศของพี่', page: '/xvisor/me/#views', pageTitle: 'เปิดออฟฟิศของพี่',
-    steps: [
-      { title: 'กดแชร์ที่คลิปของพี่ แล้วคัดลอกลิงก์', keep: 'TikTok YouTube Instagram หรือ Facebook' },
-      { title: 'วางในช่องแปะลิงก์ แล้วกดส่งคลิป', keep: 'ใช้คลิปในช่องของพี่เองเท่านั้น' },
-      { title: 'ดูยอดของคลิป', keep: 'TikTok กับ YouTube ขึ้นให้เอง ที่อื่นพี่กรอกได้' },
-      { title: 'รอทีมดูคลิป', keep: 'ทีมดูแล้วจึงนับเข้า 7 คลิปที่เปิด Lucky Ultra' },
-    ],
-    practice: 'ลัคกี้ พี่โพสต์คลิปแล้ว ช่วยดูว่าคลิปต่อไปควรทำเรื่องอะไร ถามยอดของคลิปที่ผ่านมาจากพี่ก่อน',
-  },
   {
     id: 'online', course: 'ja', no: 1, title: '8 ขั้น ขายแบบไม่เจอตัว', kind: 'ขายทางแชต', duration: 751, coach: COACH,
     lead: 'ลูกค้าทักมาถามราคา ตอบอย่างไรให้เขาอยากคุยต่อ',
@@ -107,6 +50,20 @@ export const LESSONS = [
       { at: 1611, title: 'สรุป 8 ขั้น' },
     ],
     practice: 'ลัคกี้ ช่วยซ้อมขายแบบเจอตัว 8 ขั้นกับพี่หน่อย ลัคกี้เป็นลูกค้าที่นัดเจอกันครั้งแรก ให้พี่พูดทีละขั้น จบแต่ละขั้นบอกว่าพี่ทำดีตรงไหน และปรับตรงไหน 1 ข้อ ช่วยเตือนด้วยถ้าพี่พูดคำที่รับปากผล',
+  },
+  {
+    id: 'meet', course: 'lucky', no: 1, title: 'รู้จักลัคกี้ 12 อย่าง', kind: 'คลิปสั้น', duration: 163, coach: LUCKY,
+    film: { src: '/xvisor/img/lucky/lucky-12-duo.mp4', poster: '/xvisor/img/lucky/lucky-12-duo.jpg', ratio: '4/5' },
+    lead: 'ลัคกี้พาดูเองทีละปุ่ม ว่าช่วยอะไรพี่ได้บ้าง',
+    steps: [
+      { at: 0, title: 'ลัคกี้ทำอะไรได้บ้าง' },
+      { at: 7, title: 'คิดเรื่อง เขียนบท ตัดคลิป' },
+      { at: 33, title: 'ซับ ซีน หน้าแอป ภาพสินค้า' },
+      { at: 70, title: 'ตรวจคำ แคปชัน ตารางโพสต์' },
+      { at: 97, title: 'ดูยอด และ Lucky Ultra' },
+      { at: 118, title: 'ติดตรงไหน พิมพ์ถามได้เลย' },
+    ],
+    practice: 'ลัคกี้ พี่เพิ่งดูคลิป 12 อย่างจบ ช่วยเลือกให้หน่อยว่าพี่ควรเริ่มจากอย่างไหน ถามพี่ทีละข้อ ให้เลือก A หรือ B',
   },
 ];
 export const lessonOf = id => LESSONS.find(lesson => lesson.id === id) || null;
@@ -178,8 +135,10 @@ export function stepShares(lesson, seen) {
 }
 
 const iso = v => { const d = v ? new Date(v) : null; return d && !Number.isNaN(d.getTime()) ? d.toISOString() : ''; };
+// the share comes from the cells, not the saved number: a clip that was replaced by a longer one starts counting on its new length
 export function lessonState(lesson, row) {
-  return { pct: row?.done_at ? 100 : Number(row?.pct) || 0, played: Number(row?.pct) || 0, pos: Number(row?.pos) || 0, done: Boolean(row?.done_at), doneAt: iso(row?.done_at), lastAt: iso(row?.last_at), steps: stepShares(lesson, row?.seen) };
+  const n = cells(lesson), pct = Math.floor(count(fit(row?.seen, n)) / n * 100);
+  return { pct: row?.done_at ? 100 : pct, played: pct, pos: Number(row?.pos) || 0, done: Boolean(row?.done_at), doneAt: iso(row?.done_at), lastAt: iso(row?.last_at), steps: stepShares(lesson, row?.seen) };
 }
 
 // what Lucky and /xvisor/me need: how many are finished and what comes next
@@ -189,7 +148,7 @@ export function schoolSummary(rows) {
   // carry on in the course that was opened last, then the first one still open
   const last = rows.filter(r => lessonOf(r.lesson)).sort((a, b) => new Date(b.last_at || 0) - new Date(a.last_at || 0))[0], here = last && lessonOf(last.lesson).course;
   const next = list.find(lesson => !lesson.done && lesson.course === here) || list.find(lesson => !lesson.done);
-  const courses = COURSES.map(c => { const mine = list.filter(l => l.course === c.id), n = mine.filter(l => l.done).length; return { id: c.id, title: c.title, stars: n, total: mine.length, done: n === mine.length }; });
+  const courses = COURSES.map(c => { const mine = list.filter(l => l.course === c.id), n = mine.filter(l => l.done).length; return { id: c.id, title: c.title, stars: n, total: mine.length, done: n === mine.length && !c.soon }; });
   return { stars: list.filter(l => l.done).length, courses, done: list.filter(l => l.done).length, total: list.length, next: next ? { id: next.id, title: next.title, url: `https://www.myclover.com/xvisor/training/#${next.id}` } : null, lessons: list };
 }
 
