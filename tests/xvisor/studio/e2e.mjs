@@ -45,7 +45,7 @@ async function saveDataUrl(dataUrl, file) { await writeFile(file, Buffer.from(da
   check('1 open /xvisor/studio directly', page.url().endsWith('/xvisor/studio/') || page.url().endsWith('/xvisor/studio'), page.url());
   await page.reload({ waitUntil: 'networkidle0' });
   const title = await page.title();
-  check('1 refresh keeps the page', title.includes('X‑VISOR Studio'), title);
+  check('1 refresh keeps the page', title.includes('สตูดิโอลัคกี้'), title);
   const heavy = await page.evaluate(() => performance.getEntriesByType('resource').map(r => r.name).filter(n => /render\.js|export\.js|fonts\.js/.test(n)));
   check('1 renderer not loaded before the demo is seen', heavy.length === 0, heavy.join(','));
   await page.screenshot({ path: `${OUT}/m1-landing.png` });
@@ -85,7 +85,7 @@ async function saveDataUrl(dataUrl, file) { await writeFile(file, Buffer.from(da
   check('2 sample preview plays to the end', ended);
 
   // 4. longer Thai hook
-  await page.click('#hook', { clickCount: 3 });
+  await page.click('#hook', { count: 3, clickCount: 3 });
   await page.keyboard.press('Backspace');
   await page.type('#hook', LONG_HOOK, { delay: 5 });
   await wait(300);
@@ -116,9 +116,9 @@ async function saveDataUrl(dataUrl, file) { await writeFile(file, Buffer.from(da
   await saveDataUrl(await page.evaluate(() => document.getElementById('preview').toDataURL('image/png')), `${OUT}/m5-preview-hook.png`);
 
   // brief + clipboard
-  await page.click('#claudeBtn');
+  await page.click('#luckyBtn');
   await wait(300);
-  await page.click('#copyOnly');
+  await page.click('#copyBrief');
   await wait(400);
   const clip = await page.evaluate(() => navigator.clipboard.readText().catch(e => 'ERR ' + e));
   const briefShown = await page.$eval('#brief', el => el.value);
@@ -126,14 +126,10 @@ async function saveDataUrl(dataUrl, file) { await writeFile(file, Buffer.from(da
   check('4 copied text = brief on screen', clip === briefShown, `${clip.length} chars`);
   check('4 brief has new hook, plan id and repo link', clip.includes(LONG_HOOK) && clip.includes(`ฉบับ ${plan2.id}`) && clip.startsWith('ชุดความรู้ X-VISOR อยู่ที่ https://github.com/TeemClover/xvisor'));
   check('4 brief does not keep the old hook', !clip.includes(plan0.shots[0].text));
-  await page.screenshot({ path: `${OUT}/m6-claude-sheet.png` });
-  const popup = new Promise(r => browser.once('targetcreated', t => r(t.url())));
-  await page.click('#copyOpen');
-  const opened = await Promise.race([popup, wait(4000).then(() => '')]);
-  check('3c "คัดลอกแล้วเปิด Claude" opens Claude from the tap', opened.startsWith('https://claude.ai/new'), opened);
-  for (const p of await browser.pages()) if (p.url().includes('claude.ai')) await p.close();
-  await page.bringToFront();
-  await page.evaluate(() => document.getElementById('claudeSheet').close());
+  await page.screenshot({ path: `${OUT}/m6-lucky-sheet.png` });
+  const sheet = await page.$eval('#luckySheet', el => el.innerText + [...el.querySelectorAll('a')].map(x => x.href).join(' '));
+  check('3c hand-off works with any AI: no single brand named or linked', !/claude|chatgpt|gemini/i.test(sheet + clip.replaceAll('TeemClover', '')));
+  await page.evaluate(() => document.getElementById('luckySheet').close());
 
   // export
   const support = await page.evaluate(async () => (await import('/xvisor/studio/engine/export.js')).exportSupport(''));
@@ -200,13 +196,13 @@ async function saveDataUrl(dataUrl, file) { await writeFile(file, Buffer.from(da
   check('3 duration 15–30 s, has start/middle/end', plan.duration >= 15 && plan.duration <= 30 && plan.shots[0].kind === 'hook' && plan.shots.at(-1).kind === 'close', `${plan.duration}s`);
   await page.evaluate(() => document.getElementById('editorPanel').scrollIntoView());
   await page.screenshot({ path: `${OUT}/d2-own-editor.png` });
-  await page.click('#claudeBtn');
+  await page.click('#luckyBtn');
   await wait(300);
   const brief = await page.$eval('#brief', e => e.value);
   const note = await page.$eval('#photoNote', e => !e.hidden);
   await writeFile(`${OUT}/brief-own-photo.txt`, brief);
   check('3 own-photo brief says to attach the original photo', note && /ไม่ได้ส่งมากับข้อความนี้/.test(brief) && !/ส่งรูปให้แล้ว|ติดตั้งสกิลให้แล้ว/.test(brief));
-  await page.screenshot({ path: `${OUT}/d3-own-claude.png` });
+  await page.screenshot({ path: `${OUT}/d3-own-lucky.png` });
   check('3 no console errors in own-photo flow', errors.length === 0, errors.join(' | '));
   await page.close();
 }
@@ -235,9 +231,9 @@ async function saveDataUrl(dataUrl, file) { await writeFile(file, Buffer.from(da
   await page.click('#playBtn');
   await wait(1200);
   check('6 no codec: preview still plays', (await playheadOf(page)) > 8.5);
-  await page.click('#claudeBtn');
+  await page.click('#luckyBtn');
   await wait(200);
-  await page.click('#copyOpen');
+  await page.click('#copyBrief');
   await wait(400);
   const manual = await page.$eval('#copyManual', e => !e.hidden);
   const selected = await page.evaluate(() => { const t = document.getElementById('brief'); return t.selectionEnd - t.selectionStart; });

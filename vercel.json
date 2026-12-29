@@ -404,8 +404,8 @@
       "permanent": false
     },
     {
-      "source": "/xvisor/studio/blueprint",
-      "destination": "/xvisor/studio/blueprint/",
+      "source": "/xvisor/studio/blueprint/:path*",
+      "destination": "/xvisor/studio/",
       "permanent": false
     },
     {

@@ -6,7 +6,6 @@
 export const XVISOR_REPO = 'https://github.com/TeemClover/xvisor';
 export const XVISOR_RAW = 'https://raw.githubusercontent.com/TeemClover/xvisor/main/';
 export const CLAIM_GUARD_URL = 'https://www.myclover.com/xircle/doc/xvisor/claims/';
-export const CLAUDE_URL = 'https://claude.ai/new';
 
 export const OFFICIAL_IMAGES = {
   scaleLifestyle: {

@@ -5,7 +5,7 @@
 @font-face{font-family:'Kanit';font-weight:600;font-display:swap;src:url(/assets/fonts/site/kanit-thai-600.woff2) format('woff2');unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
 @font-face{font-family:'Kanit';font-weight:600;font-display:swap;src:url(/assets/fonts/site/kanit-latin-600.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2122,U+2191,U+2193}
 
-:root{--navy:#182546;--navy2:#1e335d;--ink:#1e335d;--paper:#fffaf0;--card:#ffffff;--green:#4d8ce8;--green-d:#4377c5;--gold:#f1be47;--claude:#c96442;--muted:#657389;--line:#dbe0e6;--thai:'Anuphan','Noto Sans Thai','Thonburi',system-ui,sans-serif;--head:'Kanit','Anuphan','Noto Sans Thai',system-ui,sans-serif}
+:root{--navy:#182546;--navy2:#1e335d;--ink:#1e335d;--paper:#fffaf0;--card:#ffffff;--green:#4d8ce8;--green-d:#4377c5;--gold:#f1be47;--lucky:#2f6fe0;--muted:#657389;--line:#dbe0e6;--thai:'Anuphan','Noto Sans Thai','Thonburi',system-ui,sans-serif;--head:'Kanit','Anuphan','Noto Sans Thai',system-ui,sans-serif}
 *{box-sizing:border-box}
 html{background:var(--navy);-webkit-text-size-adjust:100%}
 body{margin:0;min-width:320px;color:var(--ink);font:400 17px/1.55 var(--thai);background:var(--navy)}
@@ -32,7 +32,7 @@ figcaption{font-size:13px;color:#a9c3cc;text-align:center}figcaption a{color:#ff
 .choose{display:grid;gap:10px}
 .btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:12px 20px;border-radius:14px;border:2px solid #fff;background:transparent;color:#fff;font:600 18px var(--thai);text-decoration:none;cursor:pointer;text-align:center}
 .btn.primary{background:var(--green);border-color:var(--green);color:#fff}
-.btn.claude{background:var(--claude);border-color:var(--claude);color:#fff}
+.btn.lucky{background:var(--lucky);border-color:var(--lucky);color:#fff}
 .btn.wide{width:100%}
 .btn:disabled{opacity:.55;cursor:progress}
 .tiny{margin:4px 0 0;font-size:13px;color:#a9c3cc}
@@ -44,7 +44,7 @@ figcaption{font-size:13px;color:#a9c3cc;text-align:center}figcaption a{color:#ff
 .panel .tiny{color:var(--muted)}
 .panel .btn{border-color:var(--navy);color:var(--navy)}
 .panel .btn.primary{color:#fff;border-color:var(--green)}
-.panel .btn.claude{color:#fff;border-color:var(--claude)}
+.panel .btn.lucky{color:#fff;border-color:var(--lucky)}
 .picker input{position:absolute;opacity:0;width:1px;height:1px}
 .picker .btn{width:100%}
 .picker input:focus-visible+.btn{outline:3px solid var(--gold);outline-offset:2px}
@@ -115,7 +115,7 @@ dialog::backdrop{background:rgba(8,16,37,.7)}
 #brief{font-size:14px;line-height:1.5;min-height:200px;background:#fbfcfc}
 .note{margin:8px 0;padding:10px 12px;border-radius:10px;background:#e8f1fb;color:#214488;font-size:14px}
 .sheet-actions{display:grid;gap:8px;margin-top:12px}
-.sheet .btn{border-color:var(--navy);color:var(--navy)}.sheet .btn.claude{color:#fff;border-color:var(--claude)}
+.sheet .btn{border-color:var(--navy);color:var(--navy)}.sheet .btn.lucky{color:#fff;border-color:var(--lucky)}
 .status{min-height:1.5em;margin:8px 0 0;font-weight:600;color:var(--green-d)}
 .manual{margin:6px 0;padding:10px 12px;border-radius:10px;background:#fff4d6;color:#6b4a00;font-size:14px}
 .noscript{color:#fff;text-align:center}
@@ -129,3 +129,4 @@ dialog::backdrop{background:rgba(8,16,37,.7)}
   dialog{margin:auto}
 }
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+.sheet .tiny{color:var(--muted)}

@@ -180,7 +180,7 @@
         b.append(kit);
         later(() => {
           const go = el('button', 'rec'); go.type = 'button';
-          go.append(el('b', '', '→'), document.createTextNode('ทำของจริงกับ Claude'));
+          go.append(el('b', '', '→'), document.createTextNode('ทำของจริงกับลัคกี้'));
           go.addEventListener('click', () => { if (start) start.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); });
           const again = el('button'); again.type = 'button';
           again.append(el('b', '', '↻'), document.createTextNode('ลองตอบใหม่'));
