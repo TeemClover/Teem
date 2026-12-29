@@ -61,6 +61,7 @@ html[lang=en] .allday-txt h3{font-size:clamp(1.7rem,3.5vw,2.75rem)}
 /* shared section heads */
 .sec-head{text-align:center;margin-inline:auto;max-width:880px}
 .nb{display:inline-block;white-space:nowrap;font-style:normal}
+a .nb{text-decoration:inherit} /* เส้นใต้ของลิงก์ไม่ข้ามเข้า inline-block เอง */
 .kicker{display:inline-flex;align-items:center;gap:.7em;font-size:14px;font-weight:600;letter-spacing:.01em;color:var(--accent2)}
 .kicker.dim{color:#9fb8ee}
 .clock{font-family:var(--display);font-weight:800;font-variant-numeric:tabular-nums;padding:.18em .7em;border-radius:999px;background:rgba(31,107,234,.13)}

@@ -456,7 +456,7 @@
       $('#xc-feedback').textContent = '';
     }
     cur = index;
-    $('#xc-ask').textContent = 'EP.' + eps[cur].n + ' · ลองทำตามแล้วเป็นอย่างไรบ้างครับ';
+    $('#xc-ask').firstChild.nodeValue = 'EP.' + eps[cur].n + ' · ลองทำตามแล้ว';
     eps.forEach((x, k) => { x.a.classList.toggle('on', k === cur); k === cur ? x.a.setAttribute('aria-current', 'true') : x.a.removeAttribute('aria-current'); });
     return eps[cur];
   }
