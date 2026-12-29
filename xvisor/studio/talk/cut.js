@@ -1,7 +1,7 @@
 // Cuts the clip on the phone: decode only the pieces that are kept, draw them upright at 9:16 with subtitles, encode H.264.
 // Sound is copied packet by packet, never re-encoded, so it works on phones that cannot encode AAC in the browser.
 import { sampleReader, writeMp4 } from './mp4.js';
-import { drawCaption } from './caption.js';
+import { createStage } from './stage.js';
 
 export const FPS = 30;
 const SIZES = [[1080, 1920, 8_000_000], [720, 1280, 5_000_000]];
@@ -35,24 +35,13 @@ export function layOut(cuts, audio) {
   });
 }
 
-function drawVideo(ctx, frame, rotation, zoom) {
-  const { width: W, height: H } = ctx.canvas, w = frame.displayWidth, h = frame.displayHeight, turned = rotation % 180 !== 0;
-  const scale = Math.max(W / (turned ? h : w), H / (turned ? w : h)) * zoom;
-  ctx.save();
-  ctx.translate(W / 2, H / 2);
-  ctx.rotate(rotation * Math.PI / 180);
-  ctx.drawImage(frame, -w * scale / 2, -h * scale / 2, w * scale, h * scale);
-  ctx.restore();
-}
-
 const turn = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); r(); }; c.port2.postMessage(0); });
 
 // → { blob, duration, seconds (time spent), width, height, drawn }
 export async function cutClip(clip, cuts, { support, onProgress, signal } = {}) {
   const began = performance.now(), { video, audio } = clip, pieces = layOut(cuts, audio);
   const total = pieces.reduce((n, p) => n + p.frames, 0), { width, height } = support.encode;
-  const canvas = globalThis.OffscreenCanvas ? new OffscreenCanvas(width, height) : Object.assign(document.createElement('canvas'), { width, height });
-  const ctx = canvas.getContext('2d', { alpha: false });
+  const stage = createStage(width, height);
   const out = [];
   let description = null, error = null, decoder = null, made = 0;
   const stop = e => { error ||= e; };
@@ -74,10 +63,10 @@ export async function cutClip(clip, cuts, { support, onProgress, signal } = {}) 
       const want = k => piece.start + (k + 0.5) / FPS; // source time in the middle of output frame k
       let k = 0, held = null;
       const emit = () => {
-        drawVideo(ctx, held, video.rotation, zoom);
         const t = piece.start + k / FPS, phrase = piece.captions?.find(p => t >= p.start && t < p.end) || null;
-        if (phrase) drawCaption(ctx, phrase.text, t - phrase.start);
-        const stamp = Math.round((piece.first + k) * 1e6 / FPS), frame = new VideoFrame(canvas, { timestamp: stamp, duration: Math.round(1e6 / FPS) });
+        stage.draw(held, video.rotation, zoom, phrase?.text, phrase ? t - phrase.start : 0);
+        if (stage.lost()) throw Object.assign(new Error('gpu-lost'), { code: 'gpu-lost' });
+        const stamp = Math.round((piece.first + k) * 1e6 / FPS), frame = new VideoFrame(stage.canvas, { timestamp: stamp, duration: Math.round(1e6 / FPS) });
         encoder.encode(frame, { keyFrame: (piece.first + k) % (FPS * 2) === 0 });
         frame.close();
         k++; made++;
@@ -105,6 +94,8 @@ export async function cutClip(clip, cuts, { support, onProgress, signal } = {}) 
         check();
         // Pictures can be stored out of order; a little past the end is enough to have them all.
         if (video.time[i] > piece.start + piece.frames / FPS + 0.5) break;
+        // Pictures shown before this key picture lean on ones we did not read. Safari stops on them, and they are not needed.
+        if (video.time[i] < video.time[from]) continue;
         decoder.decode(new EncodedVideoChunk({ type: video.key[i] ? 'key' : 'delta', timestamp: Math.round(video.time[i] * 1e6), data: await read(i) }));
         while ((decoder.decodeQueueSize > 4 || encoder.encodeQueueSize > 4) && !error) { await turn(); check(); }
       }
@@ -121,6 +112,7 @@ export async function cutClip(clip, cuts, { support, onProgress, signal } = {}) 
   } finally {
     if (decoder && decoder.state !== 'closed') decoder.close();
     if (encoder.state !== 'closed') encoder.close();
+    stage.close();
   }
 
   const TICK = 512, reordered = Math.max(0, ...out.map((s, i) => i - s.frame));

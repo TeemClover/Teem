@@ -56,7 +56,7 @@ export function speech(level, { gap = 0.16, blip = 0.08 } = {}) {
 const nearest = (list, t, reach) => list.reduce((best, x) => Math.abs(x - t) <= reach && (best === null || Math.abs(x - t) < Math.abs(best - t)) ? x : best, null);
 
 // Move each cut to the nearest start/end of speech. `reach` is how far off the AI may be.
-export function snapCuts(cuts, spans, duration, { reach = 0.6, before = 0.08, after = 0.14 } = {}) {
+export function snapCuts(cuts, spans, duration, { reach = 0.9, before = 0.12, after = 0.14 } = {}) {
   const starts = spans.map(s => s[0]), ends = spans.map(s => s[1]);
   return cuts.map(cut => {
     const s = nearest(starts, cut.start, reach);

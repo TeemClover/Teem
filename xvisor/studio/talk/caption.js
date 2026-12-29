@@ -1,7 +1,9 @@
 // Subtitle look: Kanit 600, white with a soft dark edge, one stressed word in light blue, low enough to stay off the face.
-import { fitText, FRAME, easeOut } from '../engine/layout.js';
+import { fitText, FRAME } from '../engine/layout.js';
 
 const FAMILY = '"XS Kanit Sub","Kanit","Noto Sans Thai","Thonburi",sans-serif';
+// The strip of the 1080 × 1920 picture that subtitles are drawn in.
+export const BAND = { top: 1160, bottom: 1560 };
 let ready = null;
 export function loadCaptionFont() {
   return ready ||= Promise.all([
@@ -10,20 +12,19 @@ export function loadCaptionFont() {
   ].map(([url, unicodeRange]) => { const f = new FontFace('XS Kanit Sub', `url(${url}) format("woff2")`, { weight: '600', unicodeRange }); document.fonts.add(f); return f.load(); }));
 }
 
-export function drawCaption(ctx, raw, age = 1) {
+// Draws in 1080 × 1920 units; the caller sets the scale.
+export function drawCaption(ctx, raw) {
   const text = raw.replace(/\*/g, '').trim(), strong = (raw.match(/\*([^*]+)\*/) || [])[1]?.trim();
   if (!text) return;
   ctx.save();
-  ctx.scale(ctx.canvas.width / FRAME.w, ctx.canvas.height / FRAME.h);
   const font = size => `600 ${size}px ${FAMILY}`;
   const fit = fitText(text, (s, size) => { ctx.font = font(size); return ctx.measureText(s).width; }, { maxSize: 78, minSize: 54, maxW: 860, maxLines: 2 });
-  const step = fit.size * 1.36, mid = 1360, p = easeOut(age / 0.16);
+  const step = fit.size * 1.36, mid = (BAND.top + BAND.bottom) / 2;
   ctx.font = font(fit.size);
   ctx.textBaseline = 'alphabetic';
   ctx.lineJoin = 'round';
-  ctx.globalAlpha = 0.25 + 0.75 * p;
   fit.lines.forEach((line, i) => {
-    const w = ctx.measureText(line).width, x = FRAME.w / 2 - w / 2, y = mid + (i - (fit.lines.length - 1) / 2) * step + fit.size * 0.35 + (1 - p) * 14;
+    const w = ctx.measureText(line).width, x = FRAME.w / 2 - w / 2, y = mid + (i - (fit.lines.length - 1) / 2) * step + fit.size * 0.35;
     ctx.shadowColor = 'rgba(4,11,31,.55)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 4;
     ctx.strokeStyle = 'rgba(4,11,31,.82)'; ctx.lineWidth = 11;
     ctx.strokeText(line, x, y);
