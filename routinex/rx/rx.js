@@ -263,6 +263,8 @@
         const other = ['xircle', 'leanlab', 'community'];
         const pick = items.filter((x) => x.cover && x.v !== false && !x.off && !ours.test(x.by + ' ' + x.name) && !skip.test(x.name + ' ' + x.cap) && (x.prod || []).some((p) => want.includes(p)) && !x.prod.some((p) => other.includes(p)))
           .sort((a, b) => hl.has(b.id) - hl.has(a.id) || (b.views || 0) - (a.views || 0));
+        /* บางช่องต่อท้ายชื่อด้วยแบรนด์อื่นหรืออีโมจิ ตรงนี้แสดงแค่ชื่อคน ชื่อเต็มอยู่ในหน้ารีวิว */
+        const who = (x) => (x.name || '').split(/\s*[|｜]\s*/)[0].replace(/\p{Extended_Pictographic}|\p{Emoji_Modifier}|\uFE0F|\u200D/gu, '').trim() || x.by || 'ผู้ใช้จริง';
         const seen = new Set(), list = [];
         for (const x of pick) { const k = x.by || x.name; if (seen.has(k)) continue; seen.add(k); list.push(x); if (list.length === 6) break; }
         if (list.length < 3) return;
@@ -273,7 +275,7 @@
           a.dataset.tile = '';
           const img = new Image(); img.loading = 'lazy'; img.decoding = 'async'; img.alt = ''; img.src = /^https:|^\//.test(x.cover) ? x.cover : '/review/' + x.cover;
           img.onerror = () => a.remove();
-          const s = d.createElement('span'); s.textContent = x.name || x.by || 'ผู้ใช้จริง';
+          const s = d.createElement('span'); s.textContent = who(x);
           const i = d.createElement('i'); i.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.6v14.8a1 1 0 0 0 1.5.9l12-7.4a1 1 0 0 0 0-1.8l-12-7.4a1 1 0 0 0-1.5.9Z"/></svg>';
           a.append(img, s, i);
           reel.append(a);
