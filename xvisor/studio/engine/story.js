@@ -1,5 +1,5 @@
 // X-VISOR Studio content "sauce": reads what the person wrote, picks a way to tell it, and builds the clip plan.
-// Pure module (no DOM). The live preview, the exported file and the Claude brief all read the plan built here.
+// Pure module (no DOM). The live preview, the exported file and the Lucky brief all read the plan built here.
 //
 // Rules that come from the X-VISOR skill (TeemClover/xvisor skills/xvisor/references/clip-playbook.md, claims.md):
 // - personal experience only comes from the person's own words; templates never add results, days of use or numbers

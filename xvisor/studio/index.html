@@ -4,17 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#102b3d">
-  <title>X‑VISOR Studio — จากรูปเดียว เป็นคลิปแรกของพี่</title>
-  <meta name="description" content="เลือกรูป 1–3 รูป เล่าด้วยคำของพี่เอง ได้คลิปแนวตั้งฉบับร่าง 15–30 วินาที บันทึกคลิป แล้วส่งบรีฟไปทำต่อใน Claude ไม่ต้องออกกล้อง ไม่ต้องสมัคร">
+  <title>สตูดิโอลัคกี้ — จากรูปเดียว เป็นคลิปแรกของพี่</title>
+  <meta name="description" content="เลือกรูป 1–3 รูป เล่าด้วยคำของพี่เอง ได้คลิปแนวตั้งฉบับร่าง 15–30 วินาที บันทึกคลิป แล้วส่งบทไปทำต่อกับลัคกี้ใน AI ตัวไหนก็ได้ ไม่ต้องออกกล้อง ไม่ต้องสมัคร">
   <link rel="canonical" href="https://www.myclover.com/xvisor/studio/">
   <meta property="og:locale" content="th_TH"><meta property="og:type" content="website"><meta property="og:site_name" content="myClover">
-  <meta property="og:title" content="X‑VISOR Studio — จากรูปเดียว เป็นคลิปแรกของพี่">
+  <meta property="og:title" content="สตูดิโอลัคกี้ — จากรูปเดียว เป็นคลิปแรกของพี่">
   <meta property="og:description" content="ไม่ต้องออกกล้อง ไม่ต้องสมัคร เลือกรูป เล่าเรื่อง ได้คลิปแนวตั้งฉบับแรก">
   <meta property="og:url" content="https://www.myclover.com/xvisor/studio/">
   <meta property="og:image" content="https://www.myclover.com/xvisor/studio/demo/xvisor-studio-story.jpg">
   <link rel="preload" href="/assets/fonts/site/anuphan-thai-600.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/xvisor/studio/studio.css?v=20261120-2">
-  <script type="module" src="/xvisor/studio/studio.js?v=20261120-2"></script>
+  <link rel="stylesheet" href="/xvisor/studio/studio.css?v=20261229-1">
+  <script type="module" src="/xvisor/studio/studio.js?v=20261229-1"></script>
 <!--xc-css--><link rel="stylesheet" href="/xvisor/xcademy.css?v=ad543cea8a"><!--/xc-css--></head>
 <body>
   <a class="skip" href="#start">ข้ามไปเริ่มทำคลิป</a>
@@ -33,9 +33,9 @@
   <main id="main">
     <section class="intro" aria-labelledby="introTitle">
       <div class="intro-copy">
-        <p class="eyebrow">ไม่ต้องออกกล้อง</p>
+        <p class="eyebrow">สตูดิโอลัคกี้ · ไม่ต้องออกกล้อง</p>
         <h1 id="introTitle">จากรูปเดียว<br>เป็นคลิปแรกของพี่</h1>
-        <p class="lead">เลือกรูป เล่าด้วยคำของพี่เอง แล้วได้คลิปแนวตั้ง 15–30 วินาที แก้ได้ บันทึกได้ และส่งต่อให้ Claude ช่วยทำต่อ</p>
+        <p class="lead">เลือกรูป เล่าด้วยคำของพี่เอง แล้วได้คลิปแนวตั้ง 15–30 วินาที แก้ได้ บันทึกได้ และส่งให้ลัคกี้ช่วยทำต่อ</p>
       </div>
 
       <figure class="demo" aria-label="ตัวอย่างคลิป">
@@ -50,13 +50,13 @@
           <button type="button" role="tab" aria-selected="false" data-demo="question">ชวนตอบคำถาม</button>
           <button type="button" role="tab" aria-selected="false" data-demo="steps">โชว์ทีละขั้น</button>
         </div>
-        <figcaption>ตัวอย่าง · ทำจากภาพทางการ XIRCLE ด้วย Studio นี้ <a href="/xvisor/studio/demo/xvisor-studio-story.mp4" id="demoFile" download>ไฟล์คลิป</a></figcaption>
+        <figcaption>ตัวอย่าง · ทำจากภาพทางการ XIRCLE ด้วยหน้านี้ <a href="/xvisor/studio/demo/xvisor-studio-story.mp4" id="demoFile" download>ไฟล์คลิป</a></figcaption>
       </figure>
 
       <div class="choose" id="start">
         <button class="btn primary" id="trySample" type="button">ลองด้วยภาพตัวอย่าง</button>
         <button class="btn" id="useOwn" type="button">ใช้รูปของพี่</button>
-        <p class="tiny">รูปของพี่ไม่ถูกอัปโหลดไปที่ไหน ทุกอย่างทำในมือถือเครื่องนี้</p>
+        <p class="tiny">รูปของพี่ไม่ถูกอัปโหลดไปที่ไหน ทุกอย่างทำในเครื่องของพี่</p>
       </div>
     </section>
 
@@ -131,29 +131,29 @@
           <div class="actions">
             <button class="btn primary wide" id="saveBtn" type="button">บันทึกคลิป</button>
             <p class="tiny" id="saveNote" aria-live="polite"></p>
-            <button class="btn claude wide" id="claudeBtn" type="button">ทำต่อใน Claude</button>
+            <button class="btn lucky wide" id="luckyBtn" type="button">ทำต่อกับลัคกี้</button>
           </div>
         </div>
       </div>
     </section>
   </main>
 
-  <dialog id="claudeSheet" aria-labelledby="sheetTitle">
+  <dialog id="luckySheet" aria-labelledby="sheetTitle">
     <form method="dialog" class="sheet">
-      <div class="sheet-head"><h2 id="sheetTitle">ทำต่อใน Claude</h2><button class="close" value="close" aria-label="ปิด">✕</button></div>
-      <p class="hint">อยากให้ Claude ช่วยอะไรต่อ</p>
+      <div class="sheet-head"><h2 id="sheetTitle">ทำต่อกับลัคกี้</h2><button class="close" value="close" aria-label="ปิด">✕</button></div>
+      <p class="hint">อยากให้ลัคกี้ช่วยอะไรต่อ</p>
       <div class="choices" id="nextList"></div>
       <textarea id="customRequest" rows="2" maxlength="200" placeholder="พิมพ์เอง เช่น ช่วยเขียนบทพากย์ให้สั้นลง" hidden></textarea>
       <p class="label">ข้อความที่จะส่ง <span class="sub" id="briefId"></span></p>
       <textarea id="brief" rows="10" readonly></textarea>
-      <p class="note" id="photoNote" hidden>รูปจากมือถือไม่ได้ติดไปกับข้อความ ถ้าอยากให้ Claude เห็นภาพจริง ให้แนบรูปเดิมในแชต Claude ด้วย</p>
+      <p class="note" id="photoNote" hidden>รูปจากมือถือไม่ได้ติดไปกับข้อความ ถ้าอยากให้ลัคกี้เห็นภาพจริง ให้แนบรูปเดิมในแชตด้วย</p>
       <div class="sheet-actions">
-        <a class="btn claude wide" id="copyOpen" href="https://claude.ai/new" target="_blank" rel="noopener">คัดลอกแล้วเปิด Claude</a>
-        <button class="btn wide" id="copyOnly" type="button" value="">คัดลอกข้อความอย่างเดียว</button>
+        <button class="btn lucky wide" id="copyBrief" type="button">คัดลอกข้อความ</button>
+        <p class="tiny">แล้ววางในแชตของแอป AI ตัวไหนก็ได้</p>
       </div>
       <p class="status" id="copyStatus" role="status"></p>
-      <p class="manual" id="copyManual" hidden>คัดลอกอัตโนมัติไม่ได้ในเบราว์เซอร์นี้ ให้แตะค้างในกล่องข้อความด้านบน เลือก “เลือกทั้งหมด” แล้ว “คัดลอก” จากนั้นเปิด Claude แล้ววาง</p>
-      <p class="tiny">ข้อความนี้มีลิงก์ชุดความรู้ X‑VISOR ให้ Claude เปิดอ่านเอง ไม่ได้ติดตั้งสกิลให้ในเครื่อง</p>
+      <p class="manual" id="copyManual" hidden>คัดลอกอัตโนมัติไม่ได้ในเบราว์เซอร์นี้ ให้แตะค้างในกล่องข้อความด้านบน เลือก “เลือกทั้งหมด” แล้ว “คัดลอก” จากนั้นเปิดแอป AI ของพี่แล้ววาง</p>
+      <p class="tiny">ข้อความนี้มีลิงก์ชุดความรู้ X‑VISOR ให้ลัคกี้เปิดอ่านเอง</p>
     </form>
   </dialog>
   <noscript><p class="noscript">หน้านี้ต้องเปิด JavaScript เพื่อทำคลิป</p></noscript>

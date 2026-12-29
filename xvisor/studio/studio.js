@@ -1,6 +1,6 @@
-// X-VISOR Studio page controller. One `state`, one `currentPlan()`: the preview, the saved file and the Claude
+// X-VISOR Studio page controller. One `state`, one `currentPlan()`: the preview, the saved file and the Lucky
 // brief all read the plan built from the latest state, so an edit reaches all three together.
-import { OFFICIAL_IMAGES, SAMPLE_SET, SAMPLE_STORY, CLAUDE_URL, sourceRect } from './engine/official-assets.js';
+import { OFFICIAL_IMAGES, SAMPLE_SET, SAMPLE_STORY, sourceRect } from './engine/official-assets.js';
 import { STYLES, STYLE_ORDER, STARTER_IDEAS, understand, openQuestions, audienceLabel, draftCopy, buildPlan, claimCheck } from './engine/story.js';
 import { buildBrief, NEXT_REQUESTS } from './engine/brief.js';
 
@@ -361,7 +361,7 @@ function refresh({ seek = null } = {}) {
   renderShotPhotos();
   renderWarnings();
   renderSaveLabel();
-  if ($('claudeSheet').open) renderBrief();
+  if ($('luckySheet').open) renderBrief();
   draw();
 }
 
@@ -590,7 +590,7 @@ $('saveBtn').addEventListener('click', async () => {
       const name = `xvisor-clip-${p.id}.${result.ext}`;
       const file = new File([result.blob], name, { type: result.mime });
       await deliver([file], name);
-      $('saveNote').textContent = `ได้ไฟล์ ${name} (${(result.blob.size / 1e6).toFixed(1)} MB · ${Math.round(result.duration)} วิ) ฉบับ ${p.id} ตรงกับบรีฟที่ส่ง Claude`;
+      $('saveNote').textContent = `ได้ไฟล์ ${name} (${(result.blob.size / 1e6).toFixed(1)} MB · ${Math.round(result.duration)} วิ) ฉบับ ${p.id} ตรงกับข้อความที่ส่งให้ลัคกี้`;
       window.__studioLastExport = { name, mime: result.mime, size: result.blob.size, id: p.id, url: URL.createObjectURL(result.blob) };
     } else {
       btn.textContent = 'กำลังทำภาพรายฉาก…';
@@ -622,14 +622,14 @@ function scriptText(p) {
   return `${buildBrief(p, briefContext())}\n`;
 }
 
-// ---------- Claude hand-off ----------
-$('claudeBtn').addEventListener('click', () => {
+// ---------- Lucky hand-off ----------
+$('luckyBtn').addEventListener('click', () => {
   pause();
   renderNext();
   renderBrief();
   $('copyStatus').textContent = '';
   $('copyManual').hidden = true;
-  $('claudeSheet').showModal();
+  $('luckySheet').showModal();
 });
 
 function renderNext() {
@@ -638,7 +638,7 @@ function renderNext() {
     const b = document.createElement('button');
     b.type = 'button';
     b.setAttribute('aria-pressed', String(r.id === state.nextRequest));
-    b.innerHTML = `<span class="letter">${'กขคงจ'[i]})</span> `;
+    b.innerHTML = `<span class="letter">${'ABCDE'[i]})</span> `;
     b.append(r.label);
     if (r.recommended) b.insertAdjacentHTML('beforeend', ' <span class="rec">แนะนำ</span>');
     b.addEventListener('click', () => {
@@ -665,7 +665,7 @@ async function copyBrief() {
   renderBrief();
   const text = $('brief').value;
   const ok = await writeClipboard(text);
-  $('copyStatus').textContent = ok ? 'คัดลอกแล้ว ไปวางในแชต Claude ได้เลย' : '';
+  $('copyStatus').textContent = ok ? 'คัดลอกแล้ว เปิดแอป AI ของพี่ แล้ววางในแชตได้เลย' : '';
   $('copyManual').hidden = ok;
   if (!ok) { $('brief').focus(); $('brief').select(); }
   window.__studioLastCopy = { ok, text };
@@ -686,14 +686,7 @@ async function writeClipboard(text) {
   } catch { return false; }
 }
 
-$('copyOnly').addEventListener('click', e => { e.preventDefault(); copyBrief(); });
-// The person taps the link themselves; copying starts inside the same tap so the clipboard is allowed.
-$('copyOpen').href = CLAUDE_URL;
-$('copyOpen').addEventListener('click', e => {
-  const pending = copyBrief();
-  if (FORCE.includes('noclip')) { e.preventDefault(); return; }
-  pending.then(ok => { if (!ok) $('copyStatus').textContent = 'เปิด Claude แล้ว แต่คัดลอกไม่สำเร็จ กลับมาคัดลอกจากกล่องข้อความได้'; });
-});
+$('copyBrief').addEventListener('click', copyBrief);
 
 // ---------- test and render hooks (used by tests/xvisor/studio) ----------
 window.__studio = {

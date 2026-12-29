@@ -1,4 +1,4 @@
-// The hand-off text for Claude, built from the same plan the preview draws and the export records.
+// The hand-off text for Lucky (any AI app), built from the same plan the preview draws and the export records.
 import { XVISOR_REPO, CLAIM_GUARD_URL, OFFICIAL_IMAGES, publicUrl } from './official-assets.js';
 import { STYLES } from './story.js';
 
@@ -57,7 +57,7 @@ export function buildBrief(plan, context) {
       lines.push(`- รูปที่ ${i + 1}: ภาพตัวอย่างทางการ ${OFFICIAL_IMAGES[key]?.label || p.label} ${key ? publicUrl(key) : ''}`.trim());
     }
   });
-  if (fromDevice) lines.push('รูปจากมือถือของพี่ไม่ได้ส่งมากับข้อความนี้ ถ้าต้องให้ Claude เห็นภาพจริง พี่จะแนบรูปเดิมในแชตนี้');
+  if (fromDevice) lines.push('รูปจากมือถือของพี่ไม่ได้ส่งมากับข้อความนี้ ถ้าต้องเห็นภาพจริง พี่จะแนบรูปเดิมในแชตนี้');
   lines.push('');
   lines.push('ขอบเขต');
   lines.push('- ประสบการณ์ส่วนตัวใช้เฉพาะที่พี่เล่าข้างบน ห้ามเติมผลลัพธ์ จำนวนวันที่ใช้ หรือตัวเลขสุขภาพ ถ้าจำเป็นให้เว้น [ใส่ประสบการณ์จริงของพี่]');
