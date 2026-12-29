@@ -10,7 +10,7 @@
   const $$ = (s, r = d) => Array.from(r.querySelectorAll(s));
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const reduceMq = matchMedia('(prefers-reduced-motion: reduce)');
-  const narrowMq = matchMedia('(max-width: 820px)');
+  const narrowMq = matchMedia('(max-width: 559.98px), (max-width: 820px) and (min-height: 500.02px)'); // the same list as the narrow blocks in welcome.css; a phone held sideways gets the wide layout
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
   const reduce = () => reduceMq.matches;
   const ASSET = '/xircle/assets/welcome/';
@@ -492,7 +492,7 @@
     pauseAll();
     pFrame.textContent = '';
     const f = d.createElement('iframe');
-    f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1`;
+    f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1&cc_load_policy=0`;
     f.title = title; f.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen'; f.allowFullscreen = true;
     f.referrerPolicy = 'strict-origin-when-cross-origin';
     pFrame.append(f);
@@ -637,7 +637,7 @@
     const link = $('#xc-back');
     link.hidden = false;
     if (back === 'control') {
-      link.href = '/routinex/control/#more';
+      link.href = '/routinex/control/#pack';
       link.textContent = 'กลับห้อง C →';
     }
   }
