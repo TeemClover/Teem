@@ -749,7 +749,8 @@ html.rm .hl-ctrl{display:none}
   .js:not(.rm) .day-beat:not(.on){opacity:1}
   .day-beat>p:not(.time){margin:.45em 0 auto;font-size:15.5px;line-height:1.6}
   .day-beat h3,.score-card h3{font-size:1.38rem}
-  .beat-shot{display:block;width:calc(100% + 40px);max-width:none;margin:0 -20px 18px;padding:20px 38px 0;height:auto;aspect-ratio:600/600;object-fit:cover;object-position:50% 0;background:linear-gradient(160deg,#1a3f8c,#0a1a44)}
+  /* the app screen fills the card edge to edge; 588 of 600 is where all four screens can be cut without slicing a line of text */
+  .beat-shot{display:block;width:calc(100% + 40px);max-width:none;margin:0 -20px 18px;height:auto;aspect-ratio:600/588;object-fit:cover;object-position:50% 0;background:#1b1d29}
   .score{grid-template-columns:1fr;gap:12px;margin-top:0}
   .score-card{grid-template-columns:96px 1fr;gap:16px;align-items:start;padding:20px 18px}
   .rings,.trend{width:96px}
