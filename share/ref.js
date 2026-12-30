@@ -74,8 +74,52 @@
     } catch (e) {}
   }
 
+  /* เปิดหน้าไหนแล้ว อ่านไปแล้วกี่ % จำไว้ในเครื่องของลูกค้าเอง ใช้ขึ้นบนการ์ดในหน้า /share/ ไม่ส่งออกไปไหน
+     { routinex: '1110…', xircle: '…', review: '', buy: '' } มีชื่อหน้า = เปิดแล้ว
+     หน้าหนึ่งแบ่งเป็น 50 ช่วง ช่วงที่ขึ้นจอจริงเป็น 1 คนที่กดข้ามไปท้ายหน้าจึงไม่กลายเป็นอ่านครบ */
+  var SEEN = 'myclover.share.seen';
+  var PARTS = 50;
+
+  function seen() {
+    try {
+      var all = JSON.parse(localStorage.getItem(SEEN));
+      return all && typeof all === 'object' && !Array.isArray(all) ? all : {};
+    } catch (e) { return {}; }
+  }
+
+  function keep(page, parts) {
+    try {
+      var all = seen();
+      if (!page || all[page] === parts) return;
+      all[page] = parts;
+      localStorage.setItem(SEEN, JSON.stringify(all));
+    } catch (e) {}
+  }
+
+  /* กดหรือเปิดหน้านี้แล้ว */
+  function opened(page) {
+    if (typeof seen()[page] !== 'string') keep(page, '');
+  }
+
+  /* เพิ่มช่วงที่เพิ่งขึ้นจอ from ถึง to เป็นสัดส่วนของทั้งหน้า 0–1 */
+  function readTo(parts, from, to) {
+    var out = '';
+    for (var i = 0; i < PARTS; i++) {
+      var middle = (i + 0.5) / PARTS;
+      out += String(parts || '').charAt(i) === '1' || (middle >= from && middle <= to) ? '1' : '0';
+    }
+    return out;
+  }
+  function read(page, from, to) { keep(page, readTo(seen()[page], from, to)); }
+
+  function percent(parts) {
+    var n = (String(parts || '').slice(0, PARTS).match(/1/g) || []).length;
+    return n >= PARTS - 2 ? 100 : Math.round(n / PARTS * 100);
+  }
+
   root.MyCloverShare = {
     DEFAULT_REF: DEFAULT_REF, clean: clean, fromInput: fromInput, buyUrl: buyUrl, shareUrl: shareUrl,
     withRef: withRef, track: track, off: off,
+    SEEN: SEEN, seen: seen, opened: opened, read: read, readTo: readTo, percent: percent,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

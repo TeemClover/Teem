@@ -1,6 +1,6 @@
 # /share · หน้าเดียวที่ X-VISOR ส่งให้ลูกค้า
 
-- `/share/?ref=CODE` ปุ่ม 2x2: รูทีน (`/routinex/`) · เซอเคิล (`/xircle/`) · รวมรีวิว (`/review/`) · สั่งซื้อ (`https://buy.xircle.health/?ref=CODE&openExternalBrowser=1`)
+- `/share/?ref=CODE` การ์ด 4 ใบ: รูทีน (`/routinex/`) · เซอเคิล (`/xircle/`) · รวมรีวิว (`/review/`) · สั่งซื้อ (`https://buy.xircle.health/?ref=CODE&openExternalBrowser=1`)
 - `/share/code/` X-VISOR ใส่ Code แล้วกด "สร้าง Link" ได้ลิงก์ `/share/?ref=CODE` พร้อมปุ่มคัดลอก ส่งต่อ และเปิดดู
 - `/share/slide/` สไลด์วิธีใช้ 10 ภาพ กดปุ่ม ลูกศรคีย์บอร์ด ปัด หรือแตะครึ่งจอเพื่อเปลี่ยน ลิงก์ตรงด้วย `#3` มีปุ่มบันทึกภาพ (JPG 1920×1080) และเต็มจอ ภาพอยู่ใน `slide/img/` ต้นฉบับ HTML ของสไลด์อยู่นอก repo ที่ `~/Claude/share-launch-slides/source/slides.html` บนเครื่อง M2 ของ Teem
 
@@ -11,15 +11,23 @@
 - รหัสล่าสุดถูกจำไว้ในเครื่องของลูกค้า (`localStorage` คีย์ `myclover.share.ref`) ถ้าเปิด `/share/` แบบไม่มีรหัส ปุ่มสั่งซื้อยังใช้รหัสเดิม รหัสในลิงก์มาก่อนรหัสที่จำไว้เสมอ
 - ไม่มีรหัสเลย (ไม่มีในลิงก์และไม่เคยจำไว้) ปุ่มสั่งซื้อใช้รหัสของบริษัท `CLOVERX` → `https://buy.xircle.health/?ref=CLOVERX&openExternalBrowser=1` (ตั้งที่ `DEFAULT_REF` ใน `ref.js` และ `href` ของปุ่มใน `index.html`) ป้ายรหัสบนปุ่มขึ้นเฉพาะรหัสของ X-VISOR
 
+## การ์ดและป้าย ใหม่ / กดแล้ว / อ่านแล้วกี่ % (30 ธ.ค. 2026)
+
+- สองมุมใหญ่คือ รูทีน (ซ้ายบน) กับ เซอเคิล (ขวาล่าง) มี % การอ่าน · สองมุมเล็กคือ รีวิว กับ สั่งซื้อ มีแค่ป้าย ใหม่ / กดแล้ว
+- ความจำอยู่ในเครื่องของลูกค้าเท่านั้น (`localStorage` คีย์ `myclover.share.seen`) ไม่ส่งขึ้นเซิร์ฟเวอร์ ล้างเบราว์เซอร์หรือเปลี่ยนเครื่องแล้วเริ่มใหม่
+- `carry.js` ในหน้า `/routinex/` `/xircle/` `/review/` เป็นคนจด: แบ่งหน้าเป็น 50 ช่วง ช่วงที่ขึ้นจอจริงนับเป็นอ่านแล้ว กดข้ามไปท้ายหน้าไม่นับว่าอ่านครบ หน้าเก่า `/routinex/v1/` ไม่นับ
+- ภาพการ์ด `assets/card-*-1.webp`: ฉากหลังทำกับ GPT แล้ววางภาพสินค้าจริงลงไป ชิ้นที่ลอยได้ (`card-band-*` `card-pack-*`) แยกไฟล์ ตำแหน่งเป็น % ของฉาก 941×2090 ใน `share.css`
+- เปลี่ยนภาพให้ตั้งชื่อไฟล์เลขใหม่ (`-2`) และทำ `assets/og-share.jpg` ใหม่ให้ตรงกับหน้า
+
 ## ไฟล์
 
 `index.html` `share.css` `share.js` `ref.js` `code/index.html` `code/code.js` `assets/`
 
-โทนสี: ขาวฟ้าของ Clover X (ฟ้าโลโก้ `#4388FD`, น้ำเงินเข้ม `#0E1B3D`) ตาม Teem 26 พ.ย. · `assets/cloverx-logo.png` ไดคัตจาก Source `cloverx-logo-01.jpg`
+โทนสี: หน้า `/share/` คละสีตามการ์ด (เขียว น้ำเงิน ชมพูแดง ส้ม) ส่วนหน้าสร้างลิงก์ สไลด์ และสถิติ: ขาวฟ้าของ Clover X (ฟ้าโลโก้ `#4388FD`, น้ำเงินเข้ม `#0E1B3D`) ตาม Teem 26 พ.ย. · `assets/cloverx-logo.png` ไดคัตจาก Source `cloverx-logo-01.jpg`
 
-- `assets/routinex-box.webp` `assets/routinex-logo.webp` ย่อจาก `/routinex/assets/`
-- `assets/xircle-band.webp` `assets/xircle-logo.svg` ย่อจาก `/xircle/assets/`
-- `assets/og-share.jpg` ภาพพรีวิวตอนส่งลิงก์ 1200×630 จัดวางด้วย HTML จากภาพสองชุดข้างบน
+- `assets/routinex-logo.webp` ย่อจาก `/routinex/assets/` · `assets/xircle-logo.svg` จาก `/xircle/assets/`
+- `assets/routinex-box.webp` `assets/xircle-band.webp` หน้า `/share/` ไม่ใช้แล้ว แต่ `/tour/` `/welcome/` `/xvisor/welcome/` ยังเรียก ห้ามลบ
+- `assets/og-share.jpg` ภาพพรีวิวตอนส่งลิงก์ 1200×630 ถ่ายจากการ์ดชุดเดียวกัน
 - ตัวอักษรใช้ไฟล์ของ `/xircle/assets/fonts/`
 
 ตรวจ: `node --test tests/share/share.test.mjs` · แก้ CSS หรือ JS แล้วเปลี่ยนเลข `?v=` ในทั้งสองหน้า
