@@ -55,3 +55,7 @@ The hero is an AI-generated presentation scene, not a documentary product photog
 The active landing now plays `scan-demo-fast-v2.mp4` (6.234 seconds) and `scan-demo-short-fast-v2.mp4` (5.634 seconds). These are local editorial cuts of the existing cropped, silent captures. They retain a 0.55-second scan glimpse, then hard-cut to a stable populated ingredient sheet, removing the processing wait. The short cut holds the final real nutrition frame for 1 extra second. They preserve 444×780 H.264, actual Thai UI/values, silent audio and faststart delivery. Original versions remain unchanged for provenance. Website captions identify the waiting-time edit.
 
 Routine X story covers `routine-absorb.jpg` and `routine-build.jpg` are existing site assets from `/routinex/absorb/assets/meal-zoom-v3.jpg` and `/routinex/build/assets/build-assembly-poster.jpg`, reused for direct links to the two completed experiences.
+
+## Card versions — 2026-12-30
+
+The phone layout of `/xircle/` shows four app screens edge to edge. `scan-card.jpg` is `scan-short-poster.jpg` without the scroll bar caught at its right edge. `move-card.jpg` is `move-ui.webp` with 14 px more background above the title. The app content itself is unchanged.
