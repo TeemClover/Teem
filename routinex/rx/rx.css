@@ -79,7 +79,7 @@ video::-webkit-media-controls-start-playback-button{display:none!important;-webk
 .film__hit{position:absolute;inset:0;z-index:0;width:100%;height:100%;border-radius:0}
 .film__bar{position:absolute;z-index:2;left:var(--pad);right:var(--pad);top:calc(14px + var(--sat));display:grid;gap:14px;pointer-events:none}
 .film__bar a{pointer-events:auto}
-.segs{display:grid;grid-template-columns:3.1fr 1.9fr 1.5fr 3.66fr;gap:5px}
+.segs{display:grid;grid-template-columns:4.27fr 1.73fr 1.5fr 3.42fr;gap:5px}
 .segs i{height:3px;border-radius:3px;background:rgba(247,242,234,.34);overflow:hidden}
 .segs i::after{content:'';display:block;height:100%;width:100%;background:#fff;border-radius:3px;transform-origin:0 50%;transform:scaleX(var(--p,0))}
 .film__nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
