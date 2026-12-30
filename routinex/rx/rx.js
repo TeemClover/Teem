@@ -27,7 +27,8 @@
   const wide = matchMedia(WIDE);
   /* บางฉากมีภาพแนวตั้งกับแนวนอนคนละคลิป เลือกตามรูปจอ (ต้องตรงกับ <source> ของฉากกล่องและ rx.css) */
   const BROAD = matchMedia('(min-aspect-ratio: 3/4)');
-  const srcOf = (v) => (BROAD.matches && v.dataset.loopBroad) || v.dataset.loop;
+  /* ฉากแรกใช้คลิปอีกชุดเมื่อภาพเป็นกรอบข้างข้อความ (WIDE) เพราะภาพก่อน-หลังวางซ้อนบนล่างแทนซ้ายขวา */
+  const srcOf = (v) => (wide.matches && v.dataset.loopWide) || (BROAD.matches && v.dataset.loopBroad) || v.dataset.loop;
   const loops = $$('video[data-loop]').filter((v) => !(wide.matches && 'tall' in v.dataset)).map((v) => ({ v, near: false, seen: false }));
   const allow = () => !calm.matches && !slim;
   function runLoops() {
@@ -46,6 +47,7 @@
     d.addEventListener('visibilitychange', runLoops);
     calm.addEventListener?.('change', runLoops);
     BROAD.addEventListener?.('change', runLoops);
+    wide.addEventListener?.('change', runLoops);
   }
 
   /* ตัวคุมคลิป YouTube: โหลดเมื่อคนเริ่มกดเท่านั้น */
@@ -64,7 +66,7 @@
   if (film) {
     const frame = $('#filmFrame'), now = $('#now'), title = $('[data-now-title]'), toggle = $('[data-now-toggle]');
     const bg = loops.find((l) => film.contains(l.v)), segs = $$('.segs i', film), says = $$('.film__say span', film);
-    const cuts = [0, 1.7, 3.8, 6.1, 8.2], toc = $$('.toc [data-at]', film), at = toc.map((b) => +b.dataset.at);
+    const cuts = [0, 3.1, 5, 6.5, 10.16], toc = $$('.toc [data-at]', film), at = toc.map((b) => +b.dataset.at);
     const names = toc.map((b) => b.lastElementChild.textContent), id = film.dataset.film;
     let player, ifr, timer, playing = false, heard = 0, last = null, total = 300, seenFrame = true, pending = null;
     const inCh = at.map(() => 0), sent = new Set();
