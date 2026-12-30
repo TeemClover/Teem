@@ -84,16 +84,60 @@ html:has(.share){background:#f4f3ef}
 .tile__art::after{content:"";position:absolute;inset:auto 0 0;height:calc(var(--text) + 34px);background:linear-gradient(0deg,var(--c2) 34%,color-mix(in srgb,var(--c2) 72%,transparent) 66%,transparent)}
 .tile{--text:62px;--base:.71;--ratio:1.1675}
 .tile--big{--text:134px;--base:.755;--ratio:2.2211}
-.tile--xircle{--base:.66}
+.tile--xircle{--base:.645}
 .tile--review{--base:.715;--ratio:1.2849}
 .tile__scene{--tall:max(100cqw*var(--ratio),100cqh);position:absolute;left:50%;top:clamp(100cqh - var(--tall) - 34px,100cqh - var(--text) - var(--tall)*var(--base),0px);width:calc(var(--tall)/var(--ratio));height:var(--tall);translate:-50% 0}
 .tile__scene .tile__set{width:100%;height:100%}
 .tile__fl{position:absolute;height:auto;filter:drop-shadow(0 14px 14px #0000004d);animation:float 5.6s ease-in-out infinite;will-change:transform}
-.tile__fl--band-sand{left:26.99%;top:25.74%;width:44.21%}
-.tile__fl--band-onyx{left:2.34%;top:42.68%;width:32.84%;animation-duration:6.4s;animation-delay:-2.1s}
-.tile__fl--band-navy{left:64.29%;top:37.51%;width:33.37%;animation-duration:7s;animation-delay:-4s}
+.tile__fl--app{left:31.3%;top:18.6%;width:36.5%;aspect-ratio:354/729;rotate:-1deg;filter:none}
+/* ฉากมีชีวิต: คลิปวนทับภาพนิ่งเมื่อเล่นได้จริงเท่านั้น เล่นไม่ได้ก็ยังเห็นภาพนิ่งครบ */
+.tile__live{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;opacity:0;transition:opacity .7s}
+.tile__live.on{opacity:1}
+/* App เลื่อนโชว์ 6 หน้าใน 15 วิ · Band สว่างตอนหน้า ขยับ/นอน · Scale สว่างตอนหน้า ร่างกาย */
+.app{position:absolute;left:4.4%;top:2.1%;width:91.2%;height:95.8%;border-radius:13%/6%;overflow:hidden;background:#15161d}
+.app__strip{position:absolute;left:0;top:0;width:700%;max-width:none;height:100%;animation:app 15s cubic-bezier(.65,0,.2,1) infinite;will-change:transform}
+.app__body{position:absolute;inset:0;width:100%;height:100%;border-radius:15%/7.4%;box-shadow:0 16px 22px -6px #0009}
+.app__tag{position:absolute;left:64%;top:23%;padding:.32em .72em .36em;border-radius:99px;background:#fff;color:#0a36c8;font-size:max(10.5px,5.5cqw);font-weight:700;line-height:1.25;white-space:nowrap;box-shadow:0 8px 18px -6px #000a;opacity:0;transform-origin:0 60%;animation:var(--k) 15s ease infinite}
+@keyframes app{0%,13%{transform:none}16.67%,29.7%{transform:translateX(-14.2857%)}33.33%,46.3%{transform:translateX(-28.5714%)}50%,63%{transform:translateX(-42.8571%)}66.67%,79.7%{transform:translateX(-57.1429%)}83.33%,96.3%{transform:translateX(-71.4286%)}100%{transform:translateX(-85.7143%)}}
+@keyframes tag-eat{0%,17%{opacity:0;transform:scale(.7)}19%,45.5%{opacity:1;transform:none}47%,100%{opacity:0;transform:scale(.9)}}
+@keyframes tag-move{0%,50.3%{opacity:0;transform:scale(.7)}52.3%,62.2%{opacity:1;transform:none}63.6%,100%{opacity:0;transform:scale(.9)}}
+@keyframes tag-sleep{0%,67%{opacity:0;transform:scale(.7)}69%,78.9%{opacity:1;transform:none}80.3%,100%{opacity:0;transform:scale(.9)}}
+@keyframes tag-body{0%,83.6%{opacity:0;transform:scale(.7)}85.6%,95.5%{opacity:1;transform:none}97%,100%{opacity:0;transform:scale(.9)}}
+.tile__glow{position:absolute;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,#e2f8ff,#86d6ffd9 46%,#3f9bff66 72%,transparent);opacity:0;will-change:opacity,transform}
+.tile__fl--band-sand{animation:float 6.4s ease-in-out -2.1s infinite,pop-band 15s ease infinite}
+.tile__fl--scale{animation:float 7s ease-in-out -4s infinite,pop-scale 15s ease infinite}
+@keyframes pop-band{0%,50%,82%,100%{scale:1}54%,78%{scale:1.07}}
+@keyframes pop-scale{0%,83%,99%,100%{scale:1}87%,95%{scale:1.08}}
+.tile__glow--band{left:-16%;top:38%;width:72%;animation:glow-band 15s ease infinite}
+.tile__glow--scale{left:43%;top:34.5%;width:72%;animation:glow-scale 15s ease infinite}
+@keyframes glow-band{0%,50%,82%,100%{opacity:0;transform:scale(.8)}54%,62%{opacity:1;transform:none}66%{opacity:.6;transform:scale(.94)}70%,78%{opacity:1;transform:none}}
+@keyframes glow-scale{0%,83%,99%,100%{opacity:0;transform:scale(.8)}87%,95%{opacity:1;transform:none}}
+/* รีวิว: ปกคลิปจริงสลับคนในจอโทรศัพท์ (จังหวะอยู่ใน share.js) · เอียงตามเครื่องด้วย matrix */
+.rv{position:absolute;left:41.9%;top:14.26%;width:31.13%;height:48.84%;transform:matrix(1,-.1152,.2421,1,0,0);border-radius:19%/9.4%;overflow:hidden;opacity:0;transition:opacity .6s}
+.rv.on{opacity:1}
+.rv::after{content:"";position:absolute;left:36.5%;top:1.7%;width:29%;height:4.6%;border-radius:99px;background:#150b12}
+.rv__s{position:absolute;inset:0;opacity:0;background:#2a0a18}
+.rv__s img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.rv__s--star img{scale:var(--z);transform-origin:var(--o);object-position:var(--o)}
+.rv__s b{position:absolute;left:50%;bottom:11%;translate:-50% 0;padding:.26em .7em .32em;border-radius:99px;background:#fff;color:#c20a40;font-size:max(10px,5.4cqw);font-weight:700;line-height:1.25;white-space:nowrap;box-shadow:0 4px 10px -3px #0009}
+.rv__s--star::after{content:"";position:absolute;inset:auto 0 0;height:36%;background:linear-gradient(transparent,#2a0a18e6 58%,#2a0a18)}
+.rv__s--star b{z-index:1;bottom:9%;font-size:max(11px,6.4cqw)}
+.rv__h,.rv__like{position:absolute;aspect-ratio:1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ff1f4b' d='M12 21S3 14.6 3 8.6A4.9 4.9 0 0 1 12 6a4.9 4.9 0 0 1 9 2.6C21 14.6 12 21 12 21z'/%3E%3C/svg%3E") center/contain no-repeat}
+.rv__like{left:77.4%;top:11.6%;width:9.4%;animation:beat 2.5s ease-in-out infinite}
+.rv__h{left:70%;top:46%;width:7%;opacity:0;animation:up 2.5s ease-out infinite}
+.rv__h:nth-of-type(2){left:76%;width:5%;animation-delay:.5s}
+.rv__h:nth-of-type(3){left:66%;width:4.4%;animation-delay:1s}
+@keyframes beat{0%,40%,100%{transform:none}8%{transform:scale(1.28)}16%{transform:scale(.96)}24%{transform:scale(1.14)}}
+@keyframes up{0%{opacity:0;transform:translateY(0) scale(.5)}15%{opacity:1}70%{opacity:.9}100%{opacity:0;transform:translate(40%,-520%) scale(1.1) rotate(14deg)}}
+.tile__fl--scale{left:59.51%;top:40.81%;width:39.53%;animation-duration:7s;animation-delay:-4s}
+.tile__fl--band-sand{left:1.06%;top:40.48%;width:38.26%;animation-duration:6.4s;animation-delay:-2.1s}
 .tile__fl--pack-a{left:.85%;top:48.9%;width:33.79%;animation-duration:6.6s;animation-delay:-3s}
 .tile__fl--pack-b{left:18.7%;top:51.91%;width:31.35%}
+.tile__fl--buy-pack{left:17.7%;top:43.44%;width:18.26%;animation:hop 5.2s ease-in-out infinite}
+.tile__fl--buy-band{left:67.78%;top:50.82%;width:17.46%;animation:hop 5.2s ease-in-out -4.6s infinite}
+.tile__fl--pack-b{animation:shake 6.4s ease-in-out infinite}
+@keyframes hop{0%,34%,100%{transform:none}8%{transform:translateY(-13%) rotate(-5deg)}15%{transform:none}21%{transform:translateY(-5%) rotate(3deg)}27%{transform:none}}
+@keyframes shake{0%,48%,100%{transform:none}24%{transform:translateY(-3%) rotate(1.4deg)}56%{transform:translateY(-10%) rotate(-3deg)}62%{transform:translateY(-10%) rotate(6deg)}68%{transform:translateY(-10%) rotate(-6deg)}74%{transform:translateY(-10%) rotate(5deg)}80%{transform:translateY(-9%) rotate(-2deg)}90%{transform:none}}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-3.4%) rotate(1.6deg)}}
 
 /* ป้าย ใหม่ / กดแล้ว มุมซ้ายบน */
@@ -126,10 +170,11 @@ html:has(.share){background:#f4f3ef}
   .tile__brand{display:none}
   .tile--big{--text:114px}
   .tile--xircle{--base:.625}
+  .tile__fl--app{left:33.8%;top:23.2%;width:31.6%}
   .tile--review{--base:.69}
 }
-@media (max-width:374px){.tile__sub{font-size:12px}}
-@media (max-width:340px){.tile{padding:12px}.tile .tile__go{display:none}.tile__sub{padding-right:0}}
+@media (max-width:374px){.tile__sub{font-size:12px}.tile--big .tile__sub{font-size:13px}}
+@media (max-width:340px){.tile{padding:12px}.tile .tile__go{display:none}.tile__sub{padding-right:0}.tile--big .tile__sub{font-size:12px;letter-spacing:-.01em}}
 @media (max-height:640px){
   .page{gap:9px;padding-top:max(10px,env(safe-area-inset-top))}
   .share .brand{display:none}
@@ -182,6 +227,8 @@ html:has(.share){background:#f4f3ef}
 .btn--main{border:0;background:var(--blue);color:#fff}
 .btn.is-done{background:#1fa463;color:#fff;border-color:transparent}
 
+/* จอแคบ: ป้ายบอกหน้าของ App ขยับเข้าในการ์ด ไม่โดนขอบตัด */
+@media (max-width:374px){.app__tag{left:46%;font-size:max(9.5px,5.2cqw)}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }

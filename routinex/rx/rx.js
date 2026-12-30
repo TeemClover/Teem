@@ -66,7 +66,7 @@
   if (film) {
     const frame = $('#filmFrame'), now = $('#now'), title = $('[data-now-title]'), toggle = $('[data-now-toggle]');
     const bg = loops.find((l) => film.contains(l.v)), segs = $$('.segs i', film), says = $$('.film__say span', film);
-    const cuts = [0, 4.27, 6, 7.5, 10.92], toc = $$('.toc [data-at]', film), at = toc.map((b) => +b.dataset.at);
+    const cuts = [0, 1.5, 4.23, 9.2, 10.92], toc = $$('.toc [data-at]', film), at = toc.map((b) => +b.dataset.at);
     const names = toc.map((b) => b.lastElementChild.textContent), id = film.dataset.film;
     let player, ifr, timer, playing = false, heard = 0, last = null, total = 300, seenFrame = true, pending = null;
     const inCh = at.map(() => 0), sent = new Set();

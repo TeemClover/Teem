@@ -80,6 +80,69 @@
     });
   }
 
+  /* ฉากมีชีวิต: รอหน้าโหลดเสร็จก่อนค่อยขอคลิปกับปกรีวิว หน้าแรกจึงขึ้นเร็วเท่าเดิม
+     เครื่องที่ตั้งลดการเคลื่อนไหวหรือประหยัดเน็ตไว้ได้ภาพนิ่ง · เครื่องที่ไม่ยอมให้เล่นเอง เอาคลิปออก ไม่มีปุ่มเล่นค้าง */
+  var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var saver = navigator.connection && navigator.connection.saveData;
+  var clips = [];
+  function play(v) {
+    var p = v.play();
+    if (p && p.catch) p.catch(function (err) { if (err && err.name === 'NotAllowedError') v.classList.remove('on'); });
+  }
+  function live() {
+    if (still || saver) return;
+    document.querySelectorAll('.tile__set[data-live]').forEach(function (img) {
+      var v = document.createElement('video');
+      v.className = 'tile__live';
+      v.muted = v.defaultMuted = v.loop = v.playsInline = true;
+      v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
+      v.disablePictureInPicture = true;
+      v.tabIndex = -1;
+      v.addEventListener('playing', function () { v.classList.add('on'); });
+      v.src = img.getAttribute('data-live');
+      img.after(v);
+      clips.push(v);
+      play(v);
+    });
+  }
+  /* จอรีวิว: 3 คนแรกค้างคนละ 2.2 วิ ที่เหลือตัดรัวคนละ .34 วิ แล้ววนกลับ
+     ภาพไหนโหลดไม่ได้เอาออกก่อนนับจังหวะ จึงไม่มีช่องว่าง · โหลดไม่ได้เลยสักภาพ จอชมพูเดิมยังอยู่ */
+  function reel(box) {
+    var list = Array.prototype.slice.call(box.querySelectorAll('.rv__s'));
+    var hold = list.map(function (s) { return s.classList.contains('rv__s--star') ? 2200 : 340; });
+    var total = hold.reduce(function (a, b) { return a + b; }, 0);
+    var at = 0;
+    if (!list.length || !box.animate) return;
+    list.forEach(function (s, i) {
+      var opt = { duration: total, delay: at, iterations: Infinity };
+      var end = hold[i] / total;
+      var pop = Math.min(300, hold[i]) / total;
+      s.animate([{ opacity: 1, offset: 0 }, { opacity: 1, offset: end }, { opacity: 0, offset: end }, { opacity: 0, offset: 1 }], opt);
+      s.firstChild.animate([
+        { transform: 'scale(1.16)', offset: 0, easing: 'cubic-bezier(.2,.8,.2,1)' },
+        { transform: 'scale(1.02)', offset: pop },
+        { transform: hold[i] > 1000 ? 'scale(1.08)' : 'scale(1.02)', offset: end },
+        { transform: 'scale(1.16)', offset: 1 }
+      ], opt);
+      at += hold[i];
+    });
+    box.classList.add('on');
+  }
+  function faces() {
+    var box = document.querySelector('.rv');
+    if (!box || still || saver) return;
+    var imgs = box.querySelectorAll('img[data-src]');
+    var left = imgs.length;
+    function done() { left -= 1; if (!left) reel(box); }
+    imgs.forEach(function (img) {
+      img.onload = done;
+      img.onerror = function () { img.parentNode.remove(); done(); };
+      img.src = img.getAttribute('data-src');
+    });
+  }
+  function start() { setTimeout(function () { live(); faces(); }, 200); }
+  if (document.readyState === 'complete') start(); else window.addEventListener('load', start);
+
   /* กดแล้วปุ่มยุบลงเล็กน้อย ให้รู้ว่ากดติด แล้วคืนรูปเมื่อกลับมาที่แท็บนี้ */
   function settle() {
     document.querySelectorAll('.tile.is-going').forEach(function (t) { t.classList.remove('is-going'); });
@@ -90,7 +153,7 @@
       setTimeout(settle, 900);
     });
   });
-  function back() { settle(); paint(); }
+  function back() { settle(); paint(); clips.forEach(play); }
   window.addEventListener('pageshow', back);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) back(); });
 })();
