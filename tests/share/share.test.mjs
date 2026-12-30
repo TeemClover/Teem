@@ -51,7 +51,7 @@ test('หน้า /share/ มีปุ่ม 4 ใบตามลำดับ �
   ]);
   assert.equal([...html.matchAll(/<a class="tile [^>]*target="_blank" rel="noopener"/g)].length, 4, 'ปุ่มทั้ง 4 เปิดแท็บใหม่');
   assert.match(html, /<script defer src="\/share\/ref\.js[^"]*"><\/script>\s*<script defer src="\/share\/share\.js/);
-  assert.match(html, /property="og:image" content="https:\/\/www\.myclover\.com\/share\/assets\/og-share\.jpg"/);
+  assert.match(html, /property="og:image" content="https:\/\/www\.myclover\.com\/share\/assets\/og-share-2\.jpg"/);
 });
 
 test('ใบใหญ่คือ รูทีน กับ เซอเคิล มี % การอ่าน ส่วน รีวิว กับ สั่งซื้อ มีแค่ป้าย ใหม่ / กดแล้ว', async () => {
@@ -114,7 +114,7 @@ test('ไฟล์ที่หน้าเรียกใช้มีอยู�
   const local = new Set([...pages.matchAll(/(?:src|href)="(\/share\/[^"?#]+\.[a-z0-9]+)/g)].map(m => m[1]));
   assert.ok(local.size >= 6);
   for (const path of local) await readFile(new URL('.' + path, root));
-  await readFile(new URL('share/assets/og-share.jpg', root));
+  await readFile(new URL('share/assets/og-share-2.jpg', root));
 });
 
 test('หน้า /share/slide/ มีสไลด์ 10 ภาพ ภาพใหญ่ ภาพย่อ และไฟล์ให้บันทึกครบ', async () => {
