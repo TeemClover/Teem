@@ -79,7 +79,7 @@ video::-webkit-media-controls-start-playback-button{display:none!important;-webk
 .film__hit{position:absolute;inset:0;z-index:0;width:100%;height:100%;border-radius:0}
 .film__bar{position:absolute;z-index:2;left:var(--pad);right:var(--pad);top:calc(14px + var(--sat));display:grid;gap:14px;pointer-events:none}
 .film__bar a{pointer-events:auto}
-.segs{display:grid;grid-template-columns:1.7fr 2.1fr 2.3fr 2.1fr;gap:5px}
+.segs{display:grid;grid-template-columns:3.1fr 1.9fr 1.5fr 3.66fr;gap:5px}
 .segs i{height:3px;border-radius:3px;background:rgba(247,242,234,.34);overflow:hidden}
 .segs i::after{content:'';display:block;height:100%;width:100%;background:#fff;border-radius:3px;transform-origin:0 50%;transform:scaleX(var(--p,0))}
 .film__nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -91,6 +91,7 @@ video::-webkit-media-controls-start-playback-button{display:none!important;-webk
 .film h1{font-weight:600;font-size:clamp(2.3rem,10.4vw,4.4rem);line-height:1.24;margin:4px 0 8px;letter-spacing:-.005em}
 .film h1 em{font-style:normal;color:var(--leaf-2)}
 .film__say{height:1.6em;font-size:17px;line-height:1.6;color:var(--cream);position:relative;margin-bottom:18px}
+.film__vary{font-size:13.5px;line-height:1.5;color:var(--mute-d);margin:-12px 0 14px}
 .film__say span{position:absolute;inset:0;opacity:0;transform:translateY(8px);transition:opacity .35s,transform .45s var(--ease)}
 .film__say span.on{opacity:1;transform:none}
 .play{display:flex;align-items:center;gap:15px;width:100%;min-height:72px;padding:8px 22px 8px 8px;border-radius:999px;background:var(--cream);color:var(--ink);box-shadow:0 22px 50px -18px rgba(0,0,0,.7);transition:transform .25s var(--ease)}
@@ -440,8 +441,9 @@ dialog.sheet[open]{animation:sheet .45s var(--ease)}
   .when{bottom:calc(14% + var(--gap))}
   .dots{right:22px;top:46%}
 }
+/* จอเตี้ย: หัวเรื่องลงสองบรรทัด ภาพก่อน-หลังจะได้เห็นถึงเอว */
+@media (max-height:780px) and (max-width:899px){.film h1{font-size:clamp(1.55rem,8.1vw,3rem)}}
 @media (max-height:700px) and (max-width:899px){
-  .film h1{font-size:clamp(2rem,9.2vw,3rem)}
   .play{min-height:66px}
   .room__bot{gap:10px}
   .room__bot>p{font-size:17px}
@@ -461,6 +463,7 @@ dialog.sheet[open]{animation:sheet .45s var(--ease)}
   .film__who{font-size:14px}
   .film h1{font-size:min(11.4svh,5.3vw);line-height:1.3;margin:2px 0 4px}
   .film__say{font-size:15.5px;margin-bottom:10px}
+  .film__vary{font-size:13px;margin:-8px 0 8px}
   .play{min-height:58px;padding:6px 26px 6px 6px}
   .play__ic{width:46px;height:46px}
   .play b{font-size:17.5px}.play small{font-size:13px}
