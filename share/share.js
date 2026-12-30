@@ -24,15 +24,33 @@
   document.querySelectorAll('.tile[data-go]').forEach(function (tile) {
     var go = tile.getAttribute('data-go');
     if (go !== 'buy') tile.href = S.withRef(tile.getAttribute('href'), ref);
-    tile.addEventListener('click', function () { S.track('click', 'share', go, ref); });
+    tile.addEventListener('click', function () { S.track('click', 'share', go, ref); S.opened(go); });
   });
 
-  var tag = document.getElementById('buy-tag');
-  if (tag && ref) {
-    tag.textContent = 'รหัส ' + ref;
-    tag.lang = 'th';
-    tag.classList.add('tile__tag--code');
+  var sub = document.getElementById('buy-sub');
+  if (sub && ref) sub.textContent = 'รหัส ' + ref;
+
+  /* ป้ายบนการ์ด: ยังไม่เคยเปิด = ใหม่ · เปิดแล้ว = กดแล้ว · รูทีนกับเซอเคิลบอกด้วยว่าอ่านแล้วกี่ %
+     อ่านจากความจำในเครื่องนี้ แล้วอัปเดตเองทันทีที่ลูกค้ากลับมาที่แท็บนี้ */
+  function paint() {
+    var seen = S.seen();
+    document.querySelectorAll('.tile[data-go]').forEach(function (tile) {
+      var parts = seen[tile.getAttribute('data-go')];
+      var opened = typeof parts === 'string';
+      var state = tile.querySelector('.tile__state');
+      state.textContent = opened ? 'กดแล้ว' : 'ใหม่';
+      state.hidden = false;
+      tile.classList.toggle('is-seen', opened);
+      var read = tile.querySelector('.tile__read');
+      if (!read) return;
+      var n = S.percent(parts);
+      read.hidden = !n;
+      read.querySelector('.tile__pct').textContent = n === 100 ? 'อ่านครบแล้ว' : 'อ่านแล้ว ' + n + '%';
+      read.style.setProperty('--read', n);
+    });
   }
+  paint();
+  window.addEventListener('storage', paint);
 
   /* ปุ่มส่งต่อ: ลิงก์ที่ส่งออกไปมีรหัสเดิมติดไปด้วยเสมอ */
   var fwd = document.getElementById('fwd');
@@ -72,6 +90,7 @@
       setTimeout(settle, 900);
     });
   });
-  window.addEventListener('pageshow', settle);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) settle(); });
+  function back() { settle(); paint(); }
+  window.addEventListener('pageshow', back);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) back(); });
 })();

@@ -54,6 +54,46 @@ test('หน้า /share/ มีปุ่ม 4 ใบตามลำดับ �
   assert.match(html, /property="og:image" content="https:\/\/www\.myclover\.com\/share\/assets\/og-share\.jpg"/);
 });
 
+test('ใบใหญ่คือ รูทีน กับ เซอเคิล มี % การอ่าน ส่วน รีวิว กับ สั่งซื้อ มีแค่ป้าย ใหม่ / กดแล้ว', async () => {
+  const html = await read('share/index.html');
+  const tiles = Object.fromEntries(html.split('<a class="tile ').slice(1).map(part => [/data-go="([^"]+)"/.exec(part)[1], part]));
+  for (const go of ['routinex', 'xircle']) {
+    assert.match(tiles[go], /^tile--big /, go);
+    assert.match(tiles[go], /class="tile__read"/, go);
+  }
+  for (const go of ['review', 'buy']) {
+    assert.doesNotMatch(tiles[go], /tile--big|tile__read/, go);
+  }
+  for (const go of Object.keys(tiles)) assert.match(tiles[go], /class="tile__state" hidden/, go);
+  const js = await read('share/share.js');
+  for (const text of ['ใหม่', 'กดแล้ว', 'อ่านแล้ว ', 'อ่านครบแล้ว']) assert.ok(js.includes(text), text);
+});
+
+test('จำการอ่านไว้ในเครื่อง: เปิดแล้วเป็นกดแล้ว อ่านถึงไหนนับถึงนั้น กระโดดข้ามไม่นับ และไม่ลดลง', async () => {
+  const box = new Map();
+  const sandbox = { localStorage: { getItem: k => box.get(k) ?? null, setItem: (k, v) => box.set(k, String(v)) } };
+  vm.runInNewContext(await read('share/ref.js'), sandbox);
+  const S = sandbox.MyCloverShare;
+  assert.equal(S.seen().routinex, undefined);
+  S.opened('routinex');
+  assert.equal(S.seen().routinex, '');
+  assert.equal(S.percent(S.seen().routinex), 0);
+  S.read('routinex', 0, 0.1);
+  assert.equal(S.percent(S.seen().routinex), 10);
+  S.read('routinex', 0.9, 1);
+  assert.equal(S.percent(S.seen().routinex), 20, 'กดข้ามไปท้ายหน้าไม่ใช่อ่านครบ');
+  S.read('routinex', 0, 0.05);
+  S.opened('routinex');
+  assert.equal(S.percent(S.seen().routinex), 20, 'กลับมาเปิดใหม่ไม่ลดลง');
+  S.read('routinex', 0, 1);
+  assert.equal(S.percent(S.seen().routinex), 100);
+  assert.equal(S.seen().xircle, undefined, 'แต่ละหน้าแยกกัน');
+  for (const broken of ['null', '[]', '{', '5']) {
+    box.set(S.SEEN, broken);
+    assert.equal(Object.keys(S.seen()).length, 0, broken);
+  }
+});
+
 test('หน้า /share/code/ ใช้ได้แม้ไม่มี JavaScript และไม่ให้ค้นเจอ', async () => {
   const html = await read('share/code/index.html');
   assert.match(html, /<form[^>]*action="\/share\/"[^>]*method="get"/);
@@ -109,6 +149,8 @@ test('หน้า รูทีน และ เซอเคิล มีปุ�
   const carry = await read('share/carry.js');
   assert.match(carry, /S\.buyUrl\(/);
   assert.match(carry, /target="_blank"/);
+  assert.match(carry, /S\.opened\(page\)/);
+  assert.match(carry, /S\.read\(page, /);
 });
 
 test('หน้า /share/stat/ ไม่ให้ค้นเจอ และอ่านข้อมูลผ่านล็อกอินหลังบ้าน', async () => {
