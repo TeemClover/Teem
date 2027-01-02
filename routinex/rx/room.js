@@ -266,7 +266,7 @@
     b.addEventListener('click', () => {
       const [from, to, ch] = b.dataset.cut.split(',').map(Number), box = $('.clip__f', clip);
       const f = d.createElement('iframe');
-      f.src = `https://www.youtube-nocookie.com/embed/tvBASGNRXv4?enablejsapi=1&origin=${encodeURIComponent(location.origin)}&autoplay=1&playsinline=1&rel=0&modestbranding=1&start=${from}&end=${to}`;
+      f.src = `https://www.youtube-nocookie.com/embed/8DXaeTJLENE?enablejsapi=1&origin=${encodeURIComponent(location.origin)}&autoplay=1&playsinline=1&rel=0&modestbranding=1&start=${from}&end=${to}`;
       f.title = 'คุณทอมเล่าเรื่อง RoutineX'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin';
       box.replaceChildren(f);
       clip.showModal(); root.style.overflow = 'hidden';
